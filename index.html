@@ -111,6 +111,27 @@
     .alert-rare strong { color: var(--gold); }
     .alert-rare.rapture strong { color: var(--ethereal); }
 
+    .portrait-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .portrait-banner img {
+      width: 112px;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      background: var(--panel-2);
+    }
+
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
@@ -322,6 +343,16 @@
     </header>
 
     <div id="rareAlertBox" class="alert-rare"></div>
+
+    <div class="portrait-banner">
+      <img id="characterPortrait" src="./inf_bastiao_m_negra.jpg" alt="Retrato do personagem" />
+      <div>
+        <div class="stat-label">Retrato da Crônica</div>
+        <div id="portraitCaption" style="font-weight: 600; margin-top: 2px;">Fase 1 — Infância · Estilo Bastião</div>
+        <div class="stat-sub">Jogo gratuito · Itens pagos apenas na loja · Atualização automática pelo estilo</div>
+      </div>
+    </div>
+
     <div class="stats-grid" id="statsGrid"></div>
 
     <div class="tabs">
@@ -341,12 +372,11 @@
     <section id="storeTab" class="section">
       <div class="section-title">Loja de Aeterna — Clareza de Compra e Uso</div>
       <p class="section-desc">
-        Veja exatamente o que cada item faz, quanto custa e quais são seus limites antes de confirmar.
+        O jogo é gratuito; apenas os itens desta loja são pagos. Veja o que cada item faz, quanto custa e seus limites antes de confirmar.
       </p>
       <div id="storeGrid" class="list-box"></div>
       <div id="honorsBox" class="list-box" style="margin-top: 16px;"></div>
     </section>
-
     <section id="familyTab" class="section">
       <div class="section-title">Chave da Família, PINs & Segurança</div>
       <p class="section-desc">
@@ -407,10 +437,9 @@
   <script>
     const STORAGE_KEY = "aeterna_mvp_state_v5";
     const GAME_DAYS_PER_REAL_DAY = 15;
-    const TOTAL_GAME_DAYS = 18 * 365; // 6570 dias no jogo (438 dias reais no ritmo base)
+    const TOTAL_GAME_DAYS = 18 * 365;
     const REAL_CYCLE_DAYS = Math.ceil(TOTAL_GAME_DAYS / GAME_DAYS_PER_REAL_DAY);
 
-    // Requisitos oficiais para se tornar Divo / Diva ao final do 7º dia do Arrebatamento
     const DIVO_REQ_STEPS = 42000;
     const DIVO_REQ_RAIDS = 50;
     const DIVO_REQ_RARE = 6;
@@ -520,7 +549,6 @@
       { day: 432, pts: 500, phase: "Limiar", focus: "Preparo final antes da Janela de 7 dias", title: "Última Vigília" }
     ];
 
-    // 7 Dias do Arrebatamento — apenas dia atual + próximo dia ficam visíveis
     const RAPTURE_TRIALS = [
       {
         day: 1, title: "O Chamado do Limiar", minPts: 150, maxPts: 260, requireTimer: true,
@@ -685,17 +713,16 @@
         rivals: JSON.parse(JSON.stringify(INITIAL_RIVALS)),
         ethereals: JSON.parse(JSON.stringify(INITIAL_ETHEREALS)),
         divos: JSON.parse(JSON.stringify(INITIAL_DIVOS)),
-        // Arrebatamento de 7 dias
-        raptureDay: 0, // 0 = não iniciado; 1..7 = dia atual; 8 = finalizado (Etéreo ou Divo/Diva)
-        raptureTimes: { 1: "20:30", 2: "20:30" }, // formato HH:MM entre 06:00 e 22:00
-        raptureTimeConfirmed: {}, // { [day]: boolean }
-        raptureReschedulesUsed: {}, // { [day]: number } (máx 1/dia por R$ 5,90)
-        raptureResults: {}, // { [day]: { status: 'done'|'missed', pts: number, note: string, late: boolean } }
+        raptureDay: 0,
+        raptureTimes: { 1: "20:30", 2: "20:30" },
+        raptureTimeConfirmed: {},
+        raptureReschedulesUsed: {},
+        raptureResults: {},
         raptureTimerSeconds: 0,
         raptureTimerRunning: false,
         raptureLateMode: false,
         lastActionAtMs: 0,
-        finalOutcome: null // null | 'ethereal' | 'divo'
+        finalOutcome: null
       };
     }
 
@@ -723,7 +750,6 @@
       window.__toastTimer = setTimeout(() => el.classList.remove("show"), 4000);
     }
 
-    // Trava anti-robô simples de ritmo humano entre envios
     function checkHumanCadence() {
       const now = Date.now();
       if (state.lastActionAtMs && now - state.lastActionAtMs < 600) {
@@ -776,9 +802,9 @@
     }
 
     function getEarnedHonorsCount() {
-      let count = 1; // Título do estilo ativo sempre visível
-      if (state.familyLogs.length >= 3) count += 1; // Pilar do Lar
-      if (state.raptureDay >= 1) count += 1; // Senhor/Senhora do Limiar
+      let count = 1;
+      if (state.familyLogs.length >= 3) count += 1;
+      if (state.raptureDay >= 1) count += 1;
       count += state.hiddenAchievements.length;
       return count;
     }
@@ -839,7 +865,6 @@
       if (age.inRapture || age.finishedJourney) unlock("Sentinela do Limiar");
     }
 
-    // Verifica se o jogador ainda tem chance prática de atingir os 4 requisitos de Divo / Diva ao fim dos 7 dias
     function hasRealisticChanceForDivo() {
       const age = getGameAge();
       const remainingRaptureDays = age.inRapture ? (8 - state.raptureDay) : 7;
@@ -872,7 +897,6 @@
       );
     }
 
-    // Loja: Escudos (corte automático na virada dos 18 anos e perda ao atacar), Poções (+45d) e Remarcação (R$ 5,90 no Arrebatamento)
     function buyShield(days) {
       if (!checkHumanCadence()) return;
       const age = getGameAge();
@@ -910,7 +934,7 @@
 
       state.potionsThisMonth += 1;
       state.potionsTotalUsed += 1;
-      state.bonusDays += 3; // 3 dias reais efetivos x 15 = +45 dias no jogo
+      state.bonusDays += 3;
 
       const afterAge = getGameAge();
       if (afterAge.inRapture) {
@@ -951,13 +975,12 @@
       renderAll();
     }
 
-    // Hora da missão no Arrebatamento: 06:00 até 22:00
     function isValidRaptureHour(hhmm) {
       if (!/^\d{2}:\d{2}$/.test(hhmm)) return false;
       const [h, m] = hhmm.split(":").map(Number);
       if (h < 0 || h > 23 || m < 0 || m > 59) return false;
       const totalMinutes = h * 60 + m;
-      return totalMinutes >= 360 && totalMinutes <= 1320; // 06:00 (360) a 22:00 (1320)
+      return totalMinutes >= 360 && totalMinutes <= 1320;
     }
 
     function updateRaptureTimeInput(dayNum, val) {
@@ -1069,7 +1092,6 @@
       const day = state.raptureDay;
       if (state.raptureResults[day]) return;
 
-      // Perder uma missão no Arrebatamento não zera nada: apenas deixa de ganhar os Passos daquela missão
       state.raptureResults[day] = {
         status: "missed",
         pts: 0,
@@ -1140,7 +1162,6 @@
       }
     }
 
-    // Assaltos (80–160 Passos)
     function performRaid(rivalId) {
       if (!checkHumanCadence()) return;
       const age = getGameAge();
@@ -1265,6 +1286,22 @@
       renderAll();
     }
 
+    function updatePortraitUI(phase) {
+      const portraitEl = document.getElementById("characterPortrait");
+      const captionEl = document.getElementById("portraitCaption");
+      if (portraitEl && typeof window.getInfanciaPortraitPath === "function") {
+        portraitEl.src = window.getInfanciaPortraitPath({
+          estilo: state.style,
+          sexo: "m",
+          pele: "negra",
+          baseDir: "."
+        });
+      }
+      if (captionEl) {
+        captionEl.textContent = `${phase.name} · Estilo ${state.style}`;
+      }
+    }
+
     function renderAll() {
       checkHiddenAchievements();
       saveState();
@@ -1274,7 +1311,8 @@
       const phase = getPhaseInfo(age.years, age.inRapture, age.finishedJourney);
       const honorsCount = getEarnedHonorsCount();
 
-      // Banner superior
+      updatePortraitUI(phase);
+
       const rareBox = document.getElementById("rareAlertBox");
       if (age.finishedJourney) {
         rareBox.className = "alert-rare rapture";
@@ -1325,7 +1363,6 @@
         }
       }
 
-      // Cards de status
       document.getElementById("statsGrid").innerHTML = `
         <div class="stat-card">
           <div class="stat-label">Passos Totais</div>
@@ -1355,7 +1392,6 @@
         </div>
       `;
 
-      // Aba Principal
       const missionsArea = document.getElementById("missionsMainArea");
 
       if (age.finishedJourney) {
@@ -1605,7 +1641,6 @@
         `;
       }
 
-      // Aba Loja & Proteções (clareza de o que faz e o que não faz)
       const daysUntil18 = getDaysUntil18Years();
       document.getElementById("storeGrid").innerHTML = `
         <div class="info-box">
@@ -1676,7 +1711,6 @@
         </div>
       `;
 
-      // Aba Família & Chave
       document.getElementById("chronicleKeyBox").innerHTML = `
         <div>
           <strong>Código da Crônica / Chave da Família:</strong> <span class="pts-badge">${state.chronicleCode}</span> · Personagem: <strong>${state.chronicleName}</strong>
@@ -1701,7 +1735,6 @@
           </div>
         `).join("") || `<div class="info-box"><span class="stat-sub">Nenhum registro familiar ainda.</span></div>`;
 
-      // Aba Raras
       document.getElementById("rareList").innerHTML = RARE_MISSIONS.map((r) => {
         const done = state.completedRareIds.includes(r.day);
         return `
@@ -1720,7 +1753,6 @@
         <strong>${currentSeason}:</strong> Conclua ao menos 4 missões diárias no dia para somar +10 Passos extras de época.
       `;
 
-      // Aba Perfis, Saques & Pegadas
       const profilesHeader = document.getElementById("profilesHeaderArea");
       if (age.inRapture || age.finishedJourney) {
         profilesHeader.innerHTML = `
@@ -1770,7 +1802,6 @@
         `;
       }).join("");
 
-      // Aba Etéreos
       const sortedEthereals = [...state.ethereals].sort((a, b) => b.steps - a.steps || a.potionsUsed - b.potionsUsed);
       document.getElementById("etherealsList").innerHTML = sortedEthereals.map((e, idx) => `
         <div class="info-box">
@@ -1786,7 +1817,6 @@
         </div>
       `).join("");
 
-      // Aba Divos / Divas + Ranqueamento
       const cSteps = age.totalPts >= DIVO_REQ_STEPS;
       const cRaids = state.raidsWon >= DIVO_REQ_RAIDS;
       const cRare = state.completedRareIds.length >= DIVO_REQ_RARE;
