@@ -38,6 +38,126 @@
 
     .container { max-width: 1220px; margin: 0 auto; }
 
+    /* TELA DE ENTRADA E CRIAÇÃO DO PERSONAGEM */
+    .entry-screen {
+      max-width: 880px;
+      margin: 24px auto;
+      background: var(--panel);
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .entry-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .entry-header h1 {
+      letter-spacing: 0.28em;
+      font-size: 2rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .entry-header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .entry-grid {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .entry-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .entry-preview-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .entry-preview-card img {
+      width: 190px;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      margin-bottom: 10px;
+      background: #0e1118;
+    }
+
+    .entry-form-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .style-cards-mini {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .style-option-btn {
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .style-option-btn.selected {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .style-option-btn strong {
+      display: block;
+      color: var(--gold);
+      font-size: 0.92rem;
+    }
+
+    .style-option-btn span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 2px;
+    }
+
+    .entry-actions {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-launch {
+      padding: 12px 24px;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* PAINEL DO JOGO */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -115,7 +235,8 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 14px;
+      justify-content: space-between;
+      gap: 16px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -123,9 +244,15 @@
       margin-bottom: 18px;
     }
 
+    .portrait-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
     .portrait-banner img {
-      width: 112px;
-      height: 112px;
+      width: 104px;
+      height: 104px;
       object-fit: cover;
       border-radius: 10px;
       border: 1px solid var(--gold);
@@ -322,120 +449,202 @@
 </head>
 <body>
   <div class="container">
-    <header>
-      <div class="brand">
+    <!-- TELA INICIAL DE ENTRADA E CRIAÇÃO DO PERSONAGEM -->
+    <div id="entryScreen" class="entry-screen" style="display: none;">
+      <div class="entry-header">
         <h1>AETERNA</h1>
-        <p>1 dia real = 15 dias no jogo · 18 anos no jogo · Arrebatamento de 7 dias</p>
+        <p>
+          Uma crônica de constância, escolhas diárias, saques estratégicos e 7 dias decisivos no Arrebatamento. Formate seu personagem na Infância para começar.
+        </p>
       </div>
-      <div class="top-controls">
-        <label for="styleSelect" class="stat-label">Estilo:</label>
-        <select id="styleSelect" onchange="changeStyle(this.value)">
-          <option value="Bastião">Bastião</option>
-          <option value="Sombra">Sombra</option>
-          <option value="Sentinela">Sentinela</option>
-          <option value="Arcanista">Arcanista</option>
-        </select>
-        <button onclick="advanceDay(1)">Avançar +1 Dia</button>
-        <button onclick="advanceDay(15)">Avançar +15 Dias</button>
-        <button class="ethereal-btn" onclick="jumpToRapture()">Ir para 18 Anos (Arrebatamento 7d)</button>
-        <button onclick="resetDemo()">Reiniciar MVP</button>
-      </div>
-    </header>
 
-    <div id="rareAlertBox" class="alert-rare"></div>
+      <div class="entry-grid">
+        <div class="entry-preview-card">
+          <img id="entryPortraitPreview" src="./inf_bastiao_m_negra.jpg" alt="Retrato inicial do personagem" />
+          <div class="stat-label">Fase Inicial · Infância</div>
+          <div id="entryPreviewTitle" style="font-weight: 700; color: var(--gold); margin-top: 4px;">Bastião</div>
+          <div id="entryPreviewSub" class="stat-sub">Masculino · Negra</div>
+        </div>
 
-    <div class="portrait-banner">
-      <img id="characterPortrait" src="./inf_bastiao_m_negra.jpg" alt="Retrato do personagem" />
-      <div>
-        <div class="stat-label">Retrato da Crônica</div>
-        <div id="portraitCaption" style="font-weight: 600; margin-top: 2px;">Fase 1 — Infância · Estilo Bastião</div>
-        <div class="stat-sub">Jogo gratuito · Itens pagos apenas na loja · Atualização automática pelo estilo</div>
+        <div class="entry-form-box">
+          <div class="field-group">
+            <label class="stat-label" for="entryNameInput">Nome do Personagem / Crônica</label>
+            <input id="entryNameInput" type="text" maxlength="28" placeholder="Ex: Kael, Lyra, Crônica do Vale..." value="Viajante de Aeterna" />
+          </div>
+
+          <div class="field-group">
+            <span class="stat-label">Escolha seu Estilo Principal</span>
+            <div class="style-cards-mini" id="entryStyleCards">
+              <button type="button" class="style-option-btn selected" data-style="Bastião" onclick="selectEntryStyle('Bastião')">
+                <strong>Bastião</strong>
+                <span>Firmeza, base organizada e sustento da rotina.</span>
+              </button>
+              <button type="button" class="style-option-btn" data-style="Sombra" onclick="selectEntryStyle('Sombra')">
+                <strong>Sombra</strong>
+                <span>Execução silenciosa e precisão nos detalhes.</span>
+              </button>
+              <button type="button" class="style-option-btn" data-style="Sentinela" onclick="selectEntryStyle('Sentinela')">
+                <strong>Sentinela</strong>
+                <span>Vigilância, prevenção e ritmo constante.</span>
+              </button>
+              <button type="button" class="style-option-btn" data-style="Arcanista" onclick="selectEntryStyle('Arcanista')">
+                <strong>Arcanista</strong>
+                <span>Foco, aprendizado e resolução clara.</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="row-form" style="margin-bottom: 0;">
+            <div class="field-group" style="flex: 1; min-width: 150px;">
+              <label class="stat-label" for="entrySexSelect">Sexo</label>
+              <select id="entrySexSelect" onchange="updateEntryPreview()">
+                <option value="m">Masculino</option>
+                <option value="f">Feminino</option>
+              </select>
+            </div>
+
+            <div class="field-group" style="flex: 1; min-width: 170px;">
+              <label class="stat-label" for="entrySkinSelect">Pele / Traços</label>
+              <select id="entrySkinSelect" onchange="updateEntryPreview()">
+                <option value="negra">Negra</option>
+                <option value="branca">Branca</option>
+                <option value="parda">Parda</option>
+                <option value="indigena">Indígena</option>
+                <option value="asiatica">Asiática</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="entry-actions">
+            <button type="button" class="primary btn-launch" onclick="startChronicleFromEntry()">Iniciar Crônica na Infância</button>
+            <span class="stat-sub">100% gratuito para jogar · Itens opcionais apenas na loja</span>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="stats-grid" id="statsGrid"></div>
+    <!-- PAINEL PRINCIPAL DO JOGO -->
+    <div id="gameApp" style="display: none;">
+      <header>
+        <div class="brand">
+          <h1>AETERNA</h1>
+          <p id="headerChronicleLine">1 dia real = 15 dias no jogo · 18 anos no jogo · Arrebatamento de 7 dias</p>
+        </div>
+        <div class="top-controls">
+          <label for="styleSelect" class="stat-label">Estilo:</label>
+          <select id="styleSelect" onchange="changeStyle(this.value)">
+            <option value="Bastião">Bastião</option>
+            <option value="Sombra">Sombra</option>
+            <option value="Sentinela">Sentinela</option>
+            <option value="Arcanista">Arcanista</option>
+          </select>
+          <button onclick="advanceDay(1)">Avançar +1 Dia</button>
+          <button onclick="advanceDay(15)">Avançar +15 Dias</button>
+          <button class="ethereal-btn" onclick="jumpToRapture()">Ir para 18 Anos (Arrebatamento 7d)</button>
+          <button onclick="resetDemo()">Nova Crônica (Tela Inicial)</button>
+        </div>
+      </header>
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="openTab('missionsTab', this)">Missões & Arrebatamento</button>
-      <button class="tab-btn" onclick="openTab('storeTab', this)">Loja & Proteções</button>
-      <button class="tab-btn" onclick="openTab('familyTab', this)">Família & Chave</button>
-      <button class="tab-btn" onclick="openTab('rareTab', this)">10 Raras & Época</button>
-      <button class="tab-btn" onclick="openTab('profilesTab', this)">Perfis, Saques & Pegadas</button>
-      <button class="tab-btn" onclick="openTab('etherealsTab', this)">Etéreos</button>
-      <button class="tab-btn" onclick="openTab('divosTab', this)">Divos / Divas</button>
-    </div>
+      <div id="rareAlertBox" class="alert-rare"></div>
 
-    <section id="missionsTab" class="section active">
-      <div id="missionsMainArea"></div>
-    </section>
-
-    <section id="storeTab" class="section">
-      <div class="section-title">Loja de Aeterna — Clareza de Compra e Uso</div>
-      <p class="section-desc">
-        O jogo é gratuito; apenas os itens desta loja são pagos. Veja o que cada item faz, quanto custa e seus limites antes de confirmar.
-      </p>
-      <div id="storeGrid" class="list-box"></div>
-      <div id="honorsBox" class="list-box" style="margin-top: 16px;"></div>
-    </section>
-    <section id="familyTab" class="section">
-      <div class="section-title">Chave da Família, PINs & Segurança</div>
-      <p class="section-desc">
-        Máximo de 1 registro por papel familiar por dia. Com 2 ou mais PINs distintos no dia, ativa +15 Passos.
-      </p>
-      <div id="chronicleKeyBox" class="info-box" style="margin-bottom: 14px;"></div>
-      <div class="row-form">
-        <select id="familyRole">
-          <option value="Guardião / Guardiã">Guardião / Guardiã</option>
-          <option value="Parceiro / Parceira">Parceiro / Parceira</option>
-          <option value="Irmão / Irmã">Irmão / Irmã</option>
-          <option value="Apoio da Casa">Apoio da Casa</option>
-        </select>
-        <input id="familyPin" type="password" maxlength="6" placeholder="PIN (ex: 1234)" />
-        <input id="familyNote" type="text" placeholder="Registro curto do apoio no dia" />
-        <button class="primary" onclick="registerFamily()">Registrar Apoio</button>
+      <div class="portrait-banner">
+        <div class="portrait-left">
+          <img id="characterPortrait" src="./inf_bastiao_m_negra.jpg" alt="Retrato do personagem" />
+          <div>
+            <div class="stat-label" id="portraitPlayerName">Crônica do Viajante</div>
+            <div id="portraitCaption" style="font-weight: 600; margin-top: 2px;">Fase 1 — Infância · Estilo Bastião</div>
+            <div id="portraitTraitsLine" class="stat-sub">Traços: Masculino · Negra</div>
+          </div>
+        </div>
+        <div class="stat-sub">
+          Infância protegida contra saques até chegar à Juventude.
+        </div>
       </div>
-      <div id="familyStatus" class="info-box"></div>
-      <div id="familyLogs" class="list-box"></div>
-    </section>
 
-    <section id="rareTab" class="section">
-      <div class="section-title">10 Missões Raras Escalonadas & Desafios de Época</div>
-      <p class="section-desc">
-        Aviso prévio em D-3 e reforço em D-1 ("Prepare-se, e boa sorte!"). Mínimo de 6 missões raras para se tornar Divo / Diva.
-      </p>
-      <div id="rareList" class="list-box"></div>
-      <div class="section-title" style="margin-top: 20px;">Desafio de Época Ativo</div>
-      <div id="seasonBox" class="info-box"></div>
-    </section>
+      <div class="stats-grid" id="statsGrid"></div>
 
-    <section id="profilesTab" class="section">
-      <div id="profilesHeaderArea"></div>
-      <div id="footprintsBox" class="info-box" style="margin-bottom: 14px;"></div>
-      <div id="profilesList" class="list-box"></div>
-    </section>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('missionsTab', this)">Missões & Arrebatamento</button>
+        <button class="tab-btn" onclick="openTab('storeTab', this)">Loja & Proteções</button>
+        <button class="tab-btn" onclick="openTab('familyTab', this)">Família & Chave</button>
+        <button class="tab-btn" onclick="openTab('rareTab', this)">10 Raras & Época</button>
+        <button class="tab-btn" onclick="openTab('profilesTab', this)">Perfis, Saques & Pegadas</button>
+        <button class="tab-btn" onclick="openTab('etherealsTab', this)">Etéreos</button>
+        <button class="tab-btn" onclick="openTab('divosTab', this)">Divos / Divas</button>
+      </div>
 
-    <section id="etherealsTab" class="section">
-      <div class="section-title">Aba dos Etéreos — Ranqueamento Final</div>
-      <p class="section-desc">
-        Reúne os jogadores que concluíram a jornada e entraram para o ranqueamento dos Etéreos (com descrição, Passos, estilos, saques e defesas bem-sucedidas, missões raras e poções).
-      </p>
-      <div id="etherealsList" class="list-box"></div>
-    </section>
+      <section id="missionsTab" class="section active">
+        <div id="missionsMainArea"></div>
+      </section>
 
-    <section id="divosTab" class="section">
-      <div class="section-title">Aba dos Divos / Divas — Sala no Mundo Eterno & Ranqueamento</div>
-      <p class="section-desc">
-        Exige chegar ao 7º dia do Arrebatamento com <strong>42.000+ Passos</strong>, <strong>50+ saques bem-sucedidos</strong>, <strong>6+ missões raras</strong> e <strong>1+ Título de Honra</strong>. Quem alcança esse patamar aparece sempre ao lado de Ravena na cena final para todos que finalizarem o jogo.
-      </p>
-      <div id="divosProgressBox" class="info-box" style="margin-bottom: 14px;"></div>
-      <div id="divosRankingList" class="list-box"></div>
-    </section>
+      <section id="storeTab" class="section">
+        <div class="section-title">Loja de Aeterna — Clareza de Compra e Uso</div>
+        <p class="section-desc">
+          O jogo é gratuito; apenas os itens desta loja são pagos. Veja o que cada item faz, quanto custa e seus limites antes de confirmar.
+        </p>
+        <div id="storeGrid" class="list-box"></div>
+        <div id="honorsBox" class="list-box" style="margin-top: 16px;"></div>
+      </section>
+      <section id="familyTab" class="section">
+        <div class="section-title">Chave da Família, PINs & Segurança</div>
+        <p class="section-desc">
+          Máximo de 1 registro por papel familiar por dia. Com 2 ou mais PINs distintos no dia, ativa +15 Passos.
+        </p>
+        <div id="chronicleKeyBox" class="info-box" style="margin-bottom: 14px;"></div>
+        <div class="row-form">
+          <select id="familyRole">
+            <option value="Guardião / Guardiã">Guardião / Guardiã</option>
+            <option value="Parceiro / Parceira">Parceiro / Parceira</option>
+            <option value="Irmão / Irmã">Irmão / Irmã</option>
+            <option value="Apoio da Casa">Apoio da Casa</option>
+          </select>
+          <input id="familyPin" type="password" maxlength="6" placeholder="PIN (ex: 1234)" />
+          <input id="familyNote" type="text" placeholder="Registro curto do apoio no dia" />
+          <button class="primary" onclick="registerFamily()">Registrar Apoio</button>
+        </div>
+        <div id="familyStatus" class="info-box"></div>
+        <div id="familyLogs" class="list-box"></div>
+      </section>
+
+      <section id="rareTab" class="section">
+        <div class="section-title">10 Missões Raras Escalonadas & Desafios de Época</div>
+        <p class="section-desc">
+          Aviso prévio em D-3 e reforço em D-1 ("Prepare-se, e boa sorte!"). Mínimo de 6 missões raras para se tornar Divo / Diva.
+        </p>
+        <div id="rareList" class="list-box"></div>
+        <div class="section-title" style="margin-top: 20px;">Desafio de Época Ativo</div>
+        <div id="seasonBox" class="info-box"></div>
+      </section>
+
+      <section id="profilesTab" class="section">
+        <div id="profilesHeaderArea"></div>
+        <div id="footprintsBox" class="info-box" style="margin-bottom: 14px;"></div>
+        <div id="profilesList" class="list-box"></div>
+      </section>
+
+      <section id="etherealsTab" class="section">
+        <div class="section-title">Aba dos Etéreos — Ranqueamento Final</div>
+        <p class="section-desc">
+          Reúne os jogadores que concluíram a jornada e entraram para o ranqueamento dos Etéreos (com descrição, Passos, estilos, saques e defesas bem-sucedidas, missões raras e poções).
+        </p>
+        <div id="etherealsList" class="list-box"></div>
+      </section>
+
+      <section id="divosTab" class="section">
+        <div class="section-title">Aba dos Divos / Divas — Sala no Mundo Eterno & Ranqueamento</div>
+        <p class="section-desc">
+          Exige chegar ao 7º dia do Arrebatamento com <strong>42.000+ Passos</strong>, <strong>50+ saques bem-sucedidos</strong>, <strong>6+ missões raras</strong> e <strong>1+ Título de Honra</strong>. Quem alcança esse patamar aparece sempre ao lado de Ravena na cena final para todos que finalizarem o jogo.
+        </p>
+        <div id="divosProgressBox" class="info-box" style="margin-bottom: 14px;"></div>
+        <div id="divosRankingList" class="list-box"></div>
+      </section>
+    </div>
   </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "aeterna_mvp_state_v5";
+    const STORAGE_KEY = "aeterna_mvp_state_v6";
     const GAME_DAYS_PER_REAL_DAY = 15;
     const TOTAL_GAME_DAYS = 18 * 365;
     const REAL_CYCLE_DAYS = Math.ceil(TOTAL_GAME_DAYS / GAME_DAYS_PER_REAL_DAY);
@@ -629,6 +838,15 @@
       Arcanista: "Tecelão do Saber"
     };
 
+    const SEX_LABELS = { m: "Masculino", f: "Feminino" };
+    const SKIN_LABELS = {
+      negra: "Negra",
+      branca: "Branca",
+      parda: "Parda",
+      indigena: "Indígena",
+      asiatica: "Asiática"
+    };
+
     const INITIAL_RIVALS = [
       { id: "aldric", name: "Aldric", style: "Bastião", realDay: 40, devLevel: 3, breathPts: 1200, rarePts: 250, potionsUsed: 0, shieldDays: 0, lastRaidAt: -999, autoProtUntil: -999, activeMission: "Firmeza do Dia", recentCombat: "Sustentou defesa contra investida de Sombra" },
       { id: "vesper", name: "Vesper", style: "Sombra", realDay: 95, devLevel: 6, breathPts: 2450, rarePts: 570, potionsUsed: 1, shieldDays: 1, lastRaidAt: -999, autoProtUntil: -999, activeMission: "Execução Silenciosa", recentCombat: "Saqueou 118 Passos em embate equilibrado" },
@@ -684,12 +902,15 @@
 
     function defaultState() {
       return {
-        chronicleName: "Crônica do Viajante",
+        hasStarted: false,
+        chronicleName: "Viajante de Aeterna",
         chronicleCode: generateChronicleCode(),
         realDay: 1,
         hoursElapsed: 0,
         bonusDays: 0,
         style: "Bastião",
+        portraitSex: "m",
+        portraitSkin: "negra",
         breathPts: 240,
         rarePts: 0,
         raidsWon: 0,
@@ -727,6 +948,7 @@
     }
 
     let state = loadState();
+    let entryDraftStyle = state.style || "Bastião";
     let timerInterval = null;
 
     function loadState() {
@@ -740,6 +962,60 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function resolvePortraitSrc(estilo, sexo, pele) {
+      if (typeof window.getInfanciaPortraitPath === "function") {
+        return window.getInfanciaPortraitPath({
+          estilo,
+          sexo,
+          pele,
+          baseDir: "."
+        });
+      }
+      return "./inf_bastiao_m_negra.jpg";
+    }
+
+    // CONTROLES DA TELA INICIAL DE ENTRADA
+    function selectEntryStyle(styleName) {
+      entryDraftStyle = styleName;
+      document.querySelectorAll("#entryStyleCards .style-option-btn").forEach((btn) => {
+        btn.classList.toggle("selected", btn.getAttribute("data-style") === styleName);
+      });
+      updateEntryPreview();
+    }
+
+    function updateEntryPreview() {
+      const sex = document.getElementById("entrySexSelect").value;
+      const skin = document.getElementById("entrySkinSelect").value;
+      const previewImg = document.getElementById("entryPortraitPreview");
+      const previewTitle = document.getElementById("entryPreviewTitle");
+      const previewSub = document.getElementById("entryPreviewSub");
+
+      const src = resolvePortraitSrc(entryDraftStyle, sex, skin);
+      previewImg.src = src;
+      previewImg.onerror = () => {
+        previewImg.onerror = null;
+        previewImg.src = "./inf_bastiao_m_negra.jpg";
+      };
+      previewTitle.textContent = entryDraftStyle;
+      previewSub.textContent = `${SEX_LABELS[sex] || sex} · ${SKIN_LABELS[skin] || skin}`;
+    }
+
+    function startChronicleFromEntry() {
+      const rawName = (document.getElementById("entryNameInput").value || "").trim();
+      const sex = document.getElementById("entrySexSelect").value;
+      const skin = document.getElementById("entrySkinSelect").value;
+
+      state = defaultState();
+      state.hasStarted = true;
+      state.chronicleName = rawName.length >= 2 ? rawName : "Viajante de Aeterna";
+      state.style = entryDraftStyle;
+      state.portraitSex = sex;
+      state.portraitSkin = skin;
+
+      showToast(`Crônica iniciada para ${state.chronicleName} (${state.style}) na Infância!`);
+      renderAll();
     }
 
     function showToast(msg) {
@@ -1288,21 +1564,52 @@
 
     function updatePortraitUI(phase) {
       const portraitEl = document.getElementById("characterPortrait");
+      const nameEl = document.getElementById("portraitPlayerName");
       const captionEl = document.getElementById("portraitCaption");
-      if (portraitEl && typeof window.getInfanciaPortraitPath === "function") {
-        portraitEl.src = window.getInfanciaPortraitPath({
-          estilo: state.style,
-          sexo: "m",
-          pele: "negra",
-          baseDir: "."
-        });
+      const traitsEl = document.getElementById("portraitTraitsLine");
+
+      const resolvedSrc = resolvePortraitSrc(
+        state.style,
+        state.portraitSex || "m",
+        state.portraitSkin || "negra"
+      );
+
+      if (portraitEl) {
+        portraitEl.src = resolvedSrc;
+        portraitEl.onerror = () => {
+          portraitEl.onerror = null;
+          portraitEl.src = "./inf_bastiao_m_negra.jpg";
+        };
+      }
+      if (nameEl) {
+        nameEl.textContent = `${state.chronicleName} · ${STYLE_TITLES[state.style]}`;
       }
       if (captionEl) {
         captionEl.textContent = `${phase.name} · Estilo ${state.style}`;
       }
+      if (traitsEl) {
+        const sLabel = SEX_LABELS[state.portraitSex] || "Masculino";
+        const pLabel = SKIN_LABELS[state.portraitSkin] || "Negra";
+        traitsEl.textContent = `Traços: ${sLabel} · ${pLabel}`;
+      }
     }
 
     function renderAll() {
+      saveState();
+
+      const entryEl = document.getElementById("entryScreen");
+      const gameEl = document.getElementById("gameApp");
+
+      if (!state.hasStarted) {
+        entryEl.style.display = "block";
+        gameEl.style.display = "none";
+        selectEntryStyle(entryDraftStyle);
+        return;
+      }
+
+      entryEl.style.display = "none";
+      gameEl.style.display = "block";
+
       checkHiddenAchievements();
       saveState();
 
@@ -1310,6 +1617,9 @@
       const age = getGameAge();
       const phase = getPhaseInfo(age.years, age.inRapture, age.finishedJourney);
       const honorsCount = getEarnedHonorsCount();
+
+      document.getElementById("headerChronicleLine").textContent =
+        `${state.chronicleName} · 1 dia real = 15 dias no jogo · 18 anos no jogo · Arrebatamento de 7 dias`;
 
       updatePortraitUI(phase);
 
@@ -1358,7 +1668,7 @@
             <div>
               <strong>Radar de Missões Raras:</strong> ${nextRare ? `Próxima janela no Dia ${nextRare.day} (${nextRare.phase}).` : "Ciclo de missões raras concluído."}
             </div>
-            <span class="stat-sub">Sigilo de Ravena ativo até o fim</span>
+            <span class="stat-sub">Sigilo ativo até o encerramento</span>
           `;
         }
       }
@@ -2003,7 +2313,8 @@
     function resetDemo() {
       clearInterval(timerInterval);
       state = defaultState();
-      showToast("MVP reiniciado.");
+      entryDraftStyle = "Bastião";
+      showToast("Retornando para a tela inicial de criação.");
       renderAll();
     }
 
