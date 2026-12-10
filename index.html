@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETERNA — Crônica & MVP</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #141821;
+      --panel-2: #1b202c;
+      --border: #2a3142;
+      --text: #eef1f6;
+      --muted: #9aa4b8;
+      --gold: #d4a84f;
+      --gold-soft: rgba(212, 168, 79, 0.14);
+      --ok: #47b881;
+      --warn: #e09f3e;
+      --danger: #d9534f;
+      --bastiao: #c97a3d;
+      --sombra: #7c6fd6;
+      --sentinela: #4ea89b;
+      --arcanista: #5c8be6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top, #151a26 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      letter-spacing: 0.22em;
+      font-size: 1.5rem;
+      color: var(--gold);
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select, input, button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    button {
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--gold);
+    }
+
+    button.primary {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .alert-rare {
+      background: linear-gradient(90deg, rgba(212, 168, 79, 0.16), rgba(20, 24, 33, 0.95));
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .alert-rare strong {
+      color: var(--gold);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+
+    .stat-sub {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .section {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .missions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .mission-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mission-card.Bastião { border-left-color: var(--bastiao); }
+    .mission-card.Sombra { border-left-color: var(--sombra); }
+    .mission-card.Sentinela { border-left-color: var(--sentinela); }
+    .mission-card.Arcanista { border-left-color: var(--arcanista); }
+
+    .mission-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .pts-badge {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .mission-card h4 {
+      font-size: 0.98rem;
+      margin: 4px 0;
+    }
+
+    .mission-card p {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .done-tag {
+      color: var(--ok);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .row-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .list-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .info-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.88rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--panel-2);
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: 340px;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>AETERNA</h1>
+        <p>3 anos reais = 18 anos no jogo · Janela Final de 14 dias · Crônica MVP</p>
+      </div>
+      <div class="top-controls">
+        <label for="styleSelect" class="stat-label">Estilo:</label>
+        <select id="styleSelect" onchange="changeStyle(this.value)">
+          <option value="Bastião">Bastião</option>
+          <option value="Sombra">Sombra</option>
+          <option value="Sentinela">Sentinela</option>
+          <option value="Arcanista">Arcanista</option>
+        </select>
+        <button onclick="advanceDay(1)">Avançar +1 Dia</button>
+        <button onclick="advanceDay(15)">Avançar +15 Dias</button>
+        <button onclick="resetDemo()">Reiniciar MVP</button>
+      </div>
+    </header>
+
+    <div id="rareAlertBox" class="alert-rare"></div>
+
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('missionsTab', this)">8 Missões Diárias & Especiais</button>
+      <button class="tab-btn" onclick="openTab('familyTab', this)">Família & PINs</button>
+      <button class="tab-btn" onclick="openTab('rareTab', this)">10 Missões Raras & Época</button>
+      <button class="tab-btn" onclick="openTab('chronicleTab', this)">Títulos, Conquistas & Proteções</button>
+      <button class="tab-btn" onclick="openTab('profilesTab', this)">Perfis & Ranking Eterno</button>
+    </div>
+
+    <section id="missionsTab" class="section active">
+      <div class="section-title">Painel Diário de Passos</div>
+      <p class="section-desc">
+        2 missões por estilo (15 Passos nas 2 do seu estilo escolhido; 10 Passos nas demais). A dificuldade cresce conforme a fase da idade.
+      </p>
+      <div class="row-form" style="margin-bottom: 16px;">
+        <button id="birthdayBtn" class="primary" onclick="claimBirthday()">Missão de Aniversário (+50 Passos)</button>
+      </div>
+      <div id="missionsGrid" class="missions-grid"></div>
+    </section>
+
+    <section id="familyTab" class="section">
+      <div class="section-title">Registro Familiar com PIN Individual</div>
+      <p class="section-desc">
+        Máximo de 1 registro por papel familiar por dia. Com 2 ou mais identidades distintas no dia, ativa o bônus diário de +15 Passos.
+      </p>
+      <div class="row-form">
+        <select id="familyRole">
+          <option value="Guardião / Guardiã">Guardião / Guardiã</option>
+          <option value="Parceiro / Parceira">Parceiro / Parceira</option>
+          <option value="Irmão / Irmã">Irmão / Irmã</option>
+          <option value="Apoio da Casa">Apoio da Casa</option>
+        </select>
+        <input id="familyPin" type="password" maxlength="6" placeholder="PIN (ex: 1234)" />
+        <input id="familyNote" type="text" placeholder="Registro curto do apoio no dia" />
+        <button class="primary" onclick="registerFamily()">Registrar Apoio</button>
+      </div>
+      <div id="familyStatus" class="info-box"></div>
+      <div id="familyLogs" class="list-box"></div>
+    </section>
+
+    <section id="rareTab" class="section">
+      <div class="section-title">10 Missões Raras Escalonadas & Desafios de Época</div>
+      <p class="section-desc">
+        Aviso prévio em D-3 e reforço em D-1 ("Prepare-se, e boa sorte!"). Sem pistas sobre o mistério final antes da consagração.
+      </p>
+      <div id="rareList" class="list-box"></div>
+      <div class="section-title" style="margin-top: 20px;">Desafio de Época Ativo</div>
+      <div id="seasonBox" class="info-box"></div>
+    </section>
+
+    <section id="chronicleTab" class="section">
+      <div class="section-title">Títulos de Honra, Conquistas Ocultas & Proteções</div>
+      <p class="section-desc">
+        Conquistas ocultas só aparecem quando desbloqueadas. Escudo de Descanso protege por 7 dias contra perda leve após 3 dias sem atividade.
+      </p>
+      <div class="row-form">
+        <button onclick="activateShield()">Ativar Escudo de Descanso (7 dias)</button>
+        <button onclick="claimReturnBonus()">Coletar Bônus de Retorno (+20 Passos)</button>
+        <button onclick="simulatePotion()">Simular Poção de Crescimento (+15 dias · R$ 5,90 · Máx 3/mês)</button>
+      </div>
+      <div id="chronicleBoxes" class="list-box"></div>
+    </section>
+
+    <section id="profilesTab" class="section">
+      <div class="section-title">Perfis de Jogadores & Base do Ranking Eterno</div>
+      <p class="section-desc">
+        Acompanhe o ritmo de outros jogadores (estilo, fase, Passos e títulos visíveis). Em empate no Eterno, vence quem usou menos poções.
+      </p>
+      <div id="profilesList" class="list-box"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "aeterna_mvp_state_v1";
+    const TOTAL_GAME_DAYS = 18 * 365; // 18 anos no jogo
+    const REAL_CYCLE_DAYS = 3 * 365; // 3 anos reais
+
+    const DAILY_MISSIONS = [
+      { id: "b1", style: "Bastião", title: "Firmeza do Dia", baseDesc: "Cumprir a meta principal de disciplina ou resistência do dia." },
+      { id: "b2", style: "Bastião", title: "Base Organizada", baseDesc: "Deixar espaço, rotina ou preparação essencial em ordem." },
+      { id: "s1", style: "Sombra", title: "Execução Silenciosa", baseDesc: "Concluir uma tarefa importante sem procrastinar nem alarde." },
+      { id: "s2", style: "Sombra", title: "Precisão nos Detalhes", baseDesc: "Revisar ou refinar algo com capricho para evitar falhas." },
+      { id: "se1", style: "Sentinela", title: "Vigilância & Prevenção", baseDesc: "Checar prazos, pendências, saúde ou riscos antes do aperto." },
+      { id: "se2", style: "Sentinela", title: "Ritmo Constante", baseDesc: "Manter atenção contínua ao longo do dia sem perder o rumo." },
+      { id: "a1", style: "Arcanista", title: "Foco & Aprendizado", baseDesc: "Dedicar um bloco de estudo, leitura ou estratégia prática." },
+      { id: "a2", style: "Arcanista", title: "Resolução Clara", baseDesc: "Resolver um problema ou organizar uma ideia com clareza." }
+    ];
+
+    const RARE_MISSIONS = [
+      { day: 45, pts: 250, phase: "Infância", focus: "Primeira constância diária e apoio da casa", title: "Alvorada da Crônica" },
+      { day: 120, pts: 320, phase: "Juventude", focus: "Sequência firme sem adiar tarefas essenciais", title: "Trilha do Horizonte" },
+      { day: 210, pts: 320, phase: "Juventude", focus: "Precisão de rotina e alinhamento ao estilo", title: "Lâmina no Crepúsculo" },
+      { day: 310, pts: 320, phase: "Juventude", focus: "Participação familiar variada em dias distintos", title: "Elo das Estações" },
+      { day: 430, pts: 400, phase: "Maioridade", focus: "Alta disciplina sem depender de poções", title: "Prova da Muralha" },
+      { day: 560, pts: 400, phase: "Maioridade", focus: "Vigilância contínua e fechamento impecável", title: "Vigília do Norte" },
+      { day: 700, pts: 400, phase: "Maioridade", focus: "Estratégia de longo prazo e ritmo estável", title: "Tecelagem do Tempo" },
+      { day: 840, pts: 500, phase: "Limiar", focus: "Resistência sob pressão e constância plena", title: "Juramento do Limiar" },
+      { day: 970, pts: 500, phase: "Limiar", focus: "Domínio da rotina e apoio familiar sólido", title: "Chama Contida" },
+      { day: 1080, pts: 500, phase: "Limiar", focus: "Preparo final antes da Janela de 14 dias", title: "Última Vigília" }
+    ];
+
+    const STYLE_TITLES = {
+      Bastião: "Muralha Viva",
+      Sombra: "Passo Oculto",
+      Sentinela: "Olho do Horizonte",
+      Arcanista: "Tecelão do Saber"
+    };
+
+    const OTHER_PROFILES = [
+      { name: "Aldric", style: "Bastião", realDay: 190, breathPts: 2480, rarePts: 320, potionsUsed: 0, title: "Muralha Viva" },
+      { name: "Vesper", style: "Sombra", realDay: 340, breathPts: 4390, rarePts: 640, potionsUsed: 1, title: "Passo Oculto" },
+      { name: "Orin", style: "Sentinela", realDay: 510, breathPts: 6420, rarePts: 720, potionsUsed: 2, title: "Olho do Horizonte" },
+      { name: "Lyra", style: "Arcanista", realDay: 620, breathPts: 7850, rarePts: 1120, potionsUsed: 0, title: "Tecelão do Saber" }
+    ];
+
+    function defaultState() {
+      return {
+        realDay: 1,
+        bonusDays: 0,
+        style: "Bastião",
+        breathPts: 0,
+        rarePts: 0,
+        completedDailyIds: [],
+        birthdayDone: false,
+        completedRareIds: [],
+        shieldDaysLeft: 0,
+        shieldFreeUsed: false,
+        shieldPaidUsed: false,
+        inactiveDays: 0,
+        returnBonusAvailable: false,
+        potionsThisMonth: 0,
+        potionsTotalUsed: 0,
+        familyLogs: [],
+        familyBonusClaimedToday: false,
+        hiddenAchievements: []
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function getGameAge() {
+      const effectiveRealDays = state.realDay + state.bonusDays;
+      const ratio = TOTAL_GAME_DAYS / REAL_CYCLE_DAYS;
+      const gameDays = Math.floor(effectiveRealDays * ratio);
+      const years = Math.min(18, Math.floor(gameDays / 365));
+      const inFinalWindow = years >= 18 && state.realDay >= REAL_CYCLE_DAYS;
+      return { effectiveRealDays, gameDays, years, inFinalWindow };
+    }
+
+    function getPhaseInfo(years) {
+      if (years < 6) return { name: "Fase 1 — Infância", scaleNote: "Base leve: foco em criar hábito e ritmo." };
+      if (years < 12) return { name: "Fase 2 — Juventude", scaleNote: "Escalonamento moderado: consistência e sem adiar." };
+      if (years < 17) return { name: "Fase 3 — Maioridade", scaleNote: "Escalonamento alto: regularidade e controle de recursos." };
+      return { name: "Fase 4 — Limiar do Eterno", scaleNote: "Exigência máxima rumo aos 18 anos e Janela Final de 14 dias." };
+    }
+
+    function getMissionPoints(missionStyle) {
+      return missionStyle === state.style ? 15 : 10;
+    }
+
+    function getScaledDesc(mission, years) {
+      if (years < 6) return `${mission.baseDesc} (Ritmo inicial simples).`;
+      if (years < 12) return `${mission.baseDesc} (Conclua sem adiar no dia).`;
+      if (years < 17) return `${mission.baseDesc} (Mantenha padrão rigoroso e foco).`;
+      return `${mission.baseDesc} (Compromisso pleno de limiar).`;
+    }
+
+    function checkHiddenAchievements() {
+      const unlock = (name) => {
+        if (!state.hiddenAchievements.includes(name)) {
+          state.hiddenAchievements.push(name);
+          showToast(`Conquista Oculta desbloqueada: ${name}`);
+        }
+      };
+
+      if (state.breathPts >= 300 && state.inactiveDays === 0) unlock("Raiz de Ferro");
+      const distinctPins = new Set(state.familyLogs.map((l) => l.pin));
+      if (distinctPins.size >= 2 && state.familyLogs.length >= 2) unlock("Casa Unida");
+      if (state.realDay >= 60 && state.potionsTotalUsed === 0) unlock("Mão Firme");
+      if (state.shieldDaysLeft > 0) unlock("Retorno Honrado");
+      const age = getGameAge();
+      if (age.years >= 17) unlock("Sentinela do Limiar");
+    }
+
+    function renderAll() {
+      checkHiddenAchievements();
+      saveState();
+
+      document.getElementById("styleSelect").value = state.style;
+      const age = getGameAge();
+      const phase = getPhaseInfo(age.years);
+      const totalPts = state.breathPts + state.rarePts;
+
+      // Alerta Missão Rara (D-3 e D-1)
+      const rareBox = document.getElementById("rareAlertBox");
+      const upcoming = RARE_MISSIONS.find((r) => {
+        const diff = r.day - state.realDay;
+        return diff === 3 || diff === 1 || diff === 0;
+      });
+
+      if (upcoming && upcoming.day === state.realDay && !state.completedRareIds.includes(upcoming.day)) {
+        rareBox.innerHTML = `
+          <div>
+            <strong>MISSÃO RARA ATIVA HOJE: ${upcoming.title}</strong> (${upcoming.pts} Passos Raros) — Foco: ${upcoming.focus}.
+          </div>
+          <button class="primary" onclick="completeRare(${upcoming.day})">Concluir Missão Rara</button>
+        `;
+      } else if (upcoming && (upcoming.day - state.realDay === 3 || upcoming.day - state.realDay === 1)) {
+        const dLeft = upcoming.day - state.realDay;
+        rareBox.innerHTML = `
+          <div>
+            <strong>AVISO DE MISSÃO RARA (D-${dLeft}):</strong> No Dia ${upcoming.day} há uma missão rara com foco em <em>${upcoming.focus}</em>. <strong>Prepare-se, e boa sorte!</strong>
+          </div>
+          <span class="stat-sub">Alerta automático</span>
+        `;
+      } else {
+        const nextRare = RARE_MISSIONS.find((r) => r.day > state.realDay);
+        rareBox.innerHTML = `
+          <div>
+            <strong>Radar de Missões Raras:</strong> ${nextRare ? `Próxima janela prevista no Dia ${nextRare.day} (${nextRare.phase}).` : "Ciclo de missões raras concluído."}
+          </div>
+          <span class="stat-sub">Sigilo ativo até o Eterno</span>
+        `;
+      }
+
+      // Cards de status
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Passos Totais</div>
+          <div class="stat-value">${totalPts}</div>
+          <div class="stat-sub">Fôlego: ${state.breathPts} · Raros: ${state.rarePts}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Idade & Fase</div>
+          <div class="stat-value">${age.years} anos</div>
+          <div class="stat-sub">${phase.name} · Dia real ${state.realDay}/${REAL_CYCLE_DAYS}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Estilo & Título</div>
+          <div class="stat-value">${state.style}</div>
+          <div class="stat-sub">Título: ${STYLE_TITLES[state.style]}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Proteção & Poções</div>
+          <div class="stat-value">${state.shieldDaysLeft > 0 ? state.shieldDaysLeft + "d Escudo" : "Sem Escudo"}</div>
+          <div class="stat-sub">Poções este mês: ${state.potionsThisMonth}/3 · Total: ${state.potionsTotalUsed}</div>
+        </div>
+      `;
+
+      // Botão aniversário (simulado a cada 30 dias reais no MVP para facilitar teste)
+      const bBtn = document.getElementById("birthdayBtn");
+      const isBirthdayWindow = state.realDay % 30 === 0;
+      bBtn.disabled = state.birthdayDone || !isBirthdayWindow;
+      bBtn.textContent = state.birthdayDone
+        ? "Aniversário Concluído (+50 Passos)"
+        : isBirthdayWindow
+          ? "Missão de Aniversário Disponível (+50 Passos)"
+          : `Aniversário (próximo marco no Dia ${Math.ceil(state.realDay / 30) * 30})`;
+
+      // 8 Missões Diárias
+      document.getElementById("missionsGrid").innerHTML = DAILY_MISSIONS.map((m) => {
+        const done = state.completedDailyIds.includes(m.id);
+        const pts = getMissionPoints(m.style);
+        const isMain = m.style === state.style;
+        return `
+          <div class="mission-card ${m.style}">
+            <div>
+              <div class="mission-meta">
+                <span>${m.style}${isMain ? " · Principal" : ""}</span>
+                <span class="pts-badge">+${pts} Passos</span>
+              </div>
+              <h4>${m.title}</h4>
+              <p>${getScaledDesc(m, age.years)}</p>
+            </div>
+            <div>
+              ${done
+                ? `<span class="done-tag">Concluída hoje</span>`
+                : `<button onclick="completeDaily('${m.id}', '${m.style}')">Concluir Missão</button>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Família
+      const todayLogs = state.familyLogs.filter((l) => l.day === state.realDay);
+      const distinctPinsToday = new Set(todayLogs.map((l) => l.pin));
+      document.getElementById("familyStatus").innerHTML = `
+        <strong>Dia ${state.realDay}:</strong> ${todayLogs.length} registro(s) hoje · ${distinctPinsToday.size} identidade(s) distinta(s) ·
+        Bônus familiar diário (+15 Passos): <strong>${state.familyBonusClaimedToday ? "Ativado" : distinctPinsToday.size >= 2 ? "Pronto" : "Aguardando 2+ PINs distintos"}</strong>
+      `;
+      document.getElementById("familyLogs").innerHTML = state.familyLogs
+        .slice(-6)
+        .reverse()
+        .map((l) => `
+          <div class="info-box">
+            <strong>${l.role}</strong> · Dia ${l.day} · PIN ••••<br />
+            <span>${l.note || "Participação registrada"}</span>
+          </div>
+        `).join("") || `<div class="info-box">Nenhum registro familiar ainda.</div>`;
+
+      // Missões Raras & Época
+      document.getElementById("rareList").innerHTML = RARE_MISSIONS.map((r) => {
+        const done = state.completedRareIds.includes(r.day);
+        return `
+          <div class="info-box">
+            <div class="mission-meta">
+              <span>Dia ${r.day} · ${r.phase}</span>
+              <span class="pts-badge">${r.pts} Passos Raros</span>
+            </div>
+            <h4 style="margin: 6px 0;">${r.title}</h4>
+            <p style="color: var(--muted); font-size: 0.84rem;">Foco: ${r.focus}</p>
+            <p style="margin-top: 8px; font-size: 0.82rem; color: ${done ? "var(--ok)" : "var(--muted)"};">
+              ${done ? "Concluída" : "Aguardando janela"}
+            </p>
+          </div>
+        `;
+      }).join("");
+
+      const seasonNames = ["Época da Firmeza", "Época da Precisão", "Época da Vigilância", "Época da Sabedoria"];
+      const currentSeason = seasonNames[Math.floor((state.realDay - 1) / 90) % seasonNames.length];
+      document.getElementById("seasonBox").innerHTML = `
+        <strong>${currentSeason}:</strong> Mantenha ao menos 4 missões diárias concluídas por dia para somar +10 Passos extras de época.
+      `;
+
+      // Títulos, Conquistas e Proteções
+      document.getElementById("chronicleBoxes").innerHTML = `
+        <div class="info-box">
+          <strong>Títulos de Honra</strong><br />
+          • ${STYLE_TITLES[state.style]} (Estilo ${state.style})<br />
+          • Andarilho das Eras (ativo)<br />
+          • Pilar do Lar (${state.familyLogs.length >= 3 ? "Conquistado" : "Em progresso"})
+        </div>
+        <div class="info-box">
+          <strong>Conquistas Ocultas Desbloqueadas</strong><br />
+          ${state.hiddenAchievements.length
+            ? state.hiddenAchievements.map((a) => `• ${a}`).join("<br />")
+            : "Nenhuma revelada até o momento."}
+        </div>
+        <div class="info-box">
+          <strong>Escudo de Descanso & Regras</strong><br />
+          • Escudo grátis (7 dias / 6 meses): ${state.shieldFreeUsed ? "Usado" : "Disponível"}<br />
+          • Escudo extra (R$ 5,90 / 6 meses): ${state.shieldPaidUsed ? "Adquirido" : "Disponível"}<br />
+          • Perda leve após 3 dias sem atividade (se sem escudo).
+        </div>
+      `;
+
+      // Perfis e Ranking Eterno
+      const allProfiles = [
+        ...OTHER_PROFILES,
+        {
+          name: "Você (Crônica Atual)",
+          style: state.style,
+          realDay: state.realDay,
+          breathPts: state.breathPts,
+          rarePts: state.rarePts,
+          potionsUsed: state.potionsTotalUsed,
+          title: STYLE_TITLES[state.style]
+        }
+      ].sort((a, b) => {
+        const sumA = a.breathPts + a.rarePts;
+        const sumB = b.breathPts + b.rarePts;
+        if (sumB !== sumA) return sumB - sumA;
+        return a.potionsUsed - b.potionsUsed;
+      });
+
+      document.getElementById("profilesList").innerHTML = allProfiles.map((p, idx) => `
+        <div class="info-box">
+          <div class="mission-meta">
+            <span>#${idx + 1} · ${p.style}</span>
+            <span class="pts-badge">${p.breathPts + p.rarePts} Passos</span>
+          </div>
+          <h4 style="margin: 6px 0;">${p.name}</h4>
+          <p style="color: var(--muted); font-size: 0.84rem;">
+            Título: ${p.title} · Dia real: ${p.realDay}<br />
+            Poções usadas (desempate): ${p.potionsUsed}
+          </p>
+        </div>
+      `).join("");
+    }
+
+    function changeStyle(newStyle) {
+      state.style = newStyle;
+      showToast(`Estilo alterado para ${newStyle}.`);
+      renderAll();
+    }
+
+    function completeDaily(id, missionStyle) {
+      if (state.completedDailyIds.includes(id)) return;
+      const pts = getMissionPoints(missionStyle);
+      state.completedDailyIds.push(id);
+      state.breathPts += pts;
+      state.inactiveDays = 0;
+
+      if (state.completedDailyIds.length === 4) {
+        state.breathPts += 10; // Bônus de época
+        showToast(`+${pts} Passos e +10 Passos de Desafio de Época!`);
+      } else {
+        showToast(`+${pts} Passos de Fôlego / Domínio!`);
+      }
+      renderAll();
+    }
+
+    function claimBirthday() {
+      if (state.birthdayDone || state.realDay % 30 !== 0) return;
+      state.birthdayDone = true;
+      state.breathPts += 50;
+      showToast("Aniversário celebrado! +50 Passos.");
+      renderAll();
+    }
+
+    function completeRare(day) {
+      const mission = RARE_MISSIONS.find((r) => r.day === day);
+      if (!mission || state.completedRareIds.includes(day)) return;
+      state.completedRareIds.push(day);
+      state.rarePts += mission.pts;
+      showToast(`Missão Rara concluída! +${mission.pts} Passos Raros.`);
+      renderAll();
+    }
+
+    function registerFamily() {
+      const role = document.getElementById("familyRole").value;
+      const pin = document.getElementById("familyPin").value.trim();
+      const note = document.getElementById("familyNote").value.trim();
+
+      if (!pin || pin.length < 4) {
+        showToast("Informe um PIN individual de pelo menos 4 dígitos.");
+        return;
+      }
+
+      const alreadyRoleToday = state.familyLogs.some((l) => l.day === state.realDay && l.role === role);
+      if (alreadyRoleToday) {
+        showToast(`Limite atingido: 1 registro por papel (${role}) por dia.`);
+        return;
+      }
+
+      state.familyLogs.push({ day: state.realDay, role, pin, note });
+      document.getElementById("familyPin").value = "";
+      document.getElementById("familyNote").value = "";
+
+      const distinctPins = new Set(
+        state.familyLogs.filter((l) => l.day === state.realDay).map((l) => l.pin)
+      );
+
+      if (distinctPins.size >= 2 && !state.familyBonusClaimedToday) {
+        state.familyBonusClaimedToday = true;
+        state.breathPts += 15;
+        showToast("Bônus familiar diário ativado! +15 Passos (2+ identidades distintas).");
+      } else {
+        showToast(`Registro salvo para ${role}.`);
+      }
+      renderAll();
+    }
+
+    function activateShield() {
+      if (state.shieldDaysLeft > 0) {
+        showToast("Escudo de Descanso já está ativo.");
+        return;
+      }
+      if (!state.shieldFreeUsed) {
+        state.shieldFreeUsed = true;
+        state.shieldDaysLeft = 7;
+        showToast("Escudo de Descanso gratuito (7 dias) ativado.");
+      } else if (!state.shieldPaidUsed) {
+        state.shieldPaidUsed = true;
+        state.shieldDaysLeft = 7;
+        showToast("Escudo de Descanso extra (R$ 5,90 · 7 dias) ativado.");
+      } else {
+        showToast("Limite semestral de Escudos de Descanso atingido.");
+        return;
+      }
+      renderAll();
+    }
+
+    function claimReturnBonus() {
+      if (!state.returnBonusAvailable) {
+        showToast("Bônus de Retorno disponível após pausa registrada.");
+        return;
+      }
+      state.returnBonusAvailable = false;
+      state.breathPts += 20;
+      showToast("Bem-vindo de volta! +20 Passos de Retorno.");
+      renderAll();
+    }
+
+    function simulatePotion() {
+      if (state.potionsThisMonth >= 3) {
+        showToast("Limite de 3 Poções de Crescimento por mês atingido.");
+        return;
+      }
+      state.potionsThisMonth += 1;
+      state.potionsTotalUsed += 1;
+      state.bonusDays += 15;
+      showToast("Poção de Crescimento aplicada (+15 dias · R$ 5,90). Conta no desempate do Eterno.");
+      renderAll();
+    }
+
+    function advanceDay(days) {
+      for (let i = 0; i < days; i++) {
+        state.realDay += 1;
+        if (state.realDay % 30 === 1) {
+          state.potionsThisMonth = 0;
+          state.birthdayDone = false;
+        }
+        if (state.realDay % 180 === 1) {
+          state.shieldFreeUsed = false;
+          state.shieldPaidUsed = false;
+        }
+
+        if (state.shieldDaysLeft > 0) {
+          state.shieldDaysLeft -= 1;
+        } else if (state.completedDailyIds.length === 0) {
+          state.inactiveDays += 1;
+          if (state.inactiveDays >= 3) {
+            state.breathPts = Math.max(0, state.breathPts - 10);
+            state.returnBonusAvailable = true;
+            showToast("3 dias sem atividade: perda leve de 10 Passos.");
+          }
+        }
+
+        state.completedDailyIds = [];
+        state.familyBonusClaimedToday = false;
+      }
+      renderAll();
+    }
+
+    function openTab(tabId, btn) {
+      document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function resetDemo() {
+      state = defaultState();
+      showToast("MVP reiniciado.");
+      renderAll();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
