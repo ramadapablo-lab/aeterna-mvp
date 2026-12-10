@@ -17,6 +17,8 @@
       --ok: #47b881;
       --warn: #e09f3e;
       --danger: #d9534f;
+      --ethereal: #8ab4f8;
+      --ethereal-soft: rgba(138, 180, 248, 0.12);
       --bastiao: #c97a3d;
       --sombra: #7c6fd6;
       --sentinela: #4ea89b;
@@ -53,13 +55,20 @@
 
     .top-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
-    select, input, button {
+    select, input, textarea, button {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 12px;
       font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 70px;
+      resize: vertical;
     }
 
     button { cursor: pointer; transition: 0.15s ease; }
@@ -70,6 +79,13 @@
       background: var(--gold-soft);
       border-color: var(--gold);
       color: var(--gold);
+      font-weight: 600;
+    }
+
+    button.ethereal-btn {
+      background: var(--ethereal-soft);
+      border-color: var(--ethereal);
+      color: var(--ethereal);
       font-weight: 600;
     }
 
@@ -86,7 +102,13 @@
       gap: 12px;
     }
 
+    .alert-rare.rapture {
+      background: linear-gradient(90deg, rgba(138, 180, 248, 0.18), rgba(20, 24, 33, 0.96));
+      border-color: var(--ethereal);
+    }
+
     .alert-rare strong { color: var(--gold); }
+    .alert-rare.rapture strong { color: var(--ethereal); }
 
     .stats-grid {
       display: grid;
@@ -103,7 +125,7 @@
     }
 
     .stat-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
-    .stat-value { font-size: 1.55rem; font-weight: 700; color: var(--gold); margin-top: 4px; }
+    .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--gold); margin-top: 4px; }
     .stat-sub { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
 
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
@@ -122,33 +144,49 @@
     .section-title { font-size: 1.1rem; color: var(--gold); margin-bottom: 6px; }
     .section-desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
 
-    .missions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .missions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 14px; }
 
     .mission-card {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-left-width: 4px;
       border-radius: 10px;
-      padding: 14px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     .mission-card.Bastião { border-left-color: var(--bastiao); }
     .mission-card.Sombra { border-left-color: var(--sombra); }
     .mission-card.Sentinela { border-left-color: var(--sentinela); }
     .mission-card.Arcanista { border-left-color: var(--arcanista); }
+    .mission-card.Rapture { border-left-color: var(--ethereal); }
 
-    .mission-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); }
+    .mission-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); gap: 8px; }
     .pts-badge { color: var(--gold); font-weight: 700; }
-    .mission-card h4 { font-size: 0.98rem; margin: 4px 0; }
+    .ethereal-badge { color: var(--ethereal); font-weight: 700; }
+    .mission-card h4 { font-size: 1rem; margin: 4px 0; }
     .mission-card p { font-size: 0.86rem; color: var(--muted); }
     .done-tag { color: var(--ok); font-size: 0.82rem; font-weight: 600; }
+    .missed-tag { color: var(--warn); font-size: 0.82rem; font-weight: 600; }
 
-    .row-form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    .list-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+    .saved-answer {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: rgba(71, 184, 129, 0.08);
+      border: 1px solid rgba(71, 184, 129, 0.25);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .choice-group { display: flex; flex-direction: column; gap: 6px; }
+    .choice-btn { text-align: left; font-size: 0.83rem; padding: 7px 10px; background: #141821; }
+
+    .row-form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .list-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 12px; margin-top: 12px; }
 
     .info-box {
       background: var(--panel-2);
@@ -169,6 +207,26 @@
       border: 1px solid rgba(217, 83, 79, 0.4);
     }
 
+    .timer-pill {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--ethereal-soft);
+      border: 1px solid var(--ethereal);
+      color: var(--ethereal);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .eternal-banner {
+      background: linear-gradient(135deg, rgba(212, 168, 79, 0.16), rgba(138, 180, 248, 0.12));
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
     .toast {
       position: fixed;
       bottom: 18px;
@@ -182,7 +240,8 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
-      max-width: 360px;
+      max-width: 400px;
+      z-index: 99;
     }
 
     .toast.show { opacity: 1; }
@@ -193,7 +252,7 @@
     <header>
       <div class="brand">
         <h1>AETERNA</h1>
-        <p>1 dia real = 15 dias no jogo · 18 anos no jogo · Janela Final de 14 dias</p>
+        <p>1 dia real = 15 dias no jogo · 18 anos no jogo · Arrebatamento de 14 dias</p>
       </div>
       <div class="top-controls">
         <label for="styleSelect" class="stat-label">Estilo:</label>
@@ -205,6 +264,7 @@
         </select>
         <button onclick="advanceDay(1)">Avançar +1 Dia</button>
         <button onclick="advanceDay(15)">Avançar +15 Dias</button>
+        <button class="ethereal-btn" onclick="jumpToRapture()">Ir para 18 Anos (Arrebatamento)</button>
         <button onclick="resetDemo()">Reiniciar MVP</button>
       </div>
     </header>
@@ -213,7 +273,7 @@
     <div class="stats-grid" id="statsGrid"></div>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="openTab('missionsTab', this)">8 Missões Diárias & Especiais</button>
+      <button class="tab-btn active" onclick="openTab('missionsTab', this)">Missões & Arrebatamento</button>
       <button class="tab-btn" onclick="openTab('familyTab', this)">Família & PINs</button>
       <button class="tab-btn" onclick="openTab('rareTab', this)">10 Missões Raras & Época</button>
       <button class="tab-btn" onclick="openTab('chronicleTab', this)">Escudos, Conquistas & Poções</button>
@@ -221,14 +281,7 @@
     </div>
 
     <section id="missionsTab" class="section active">
-      <div class="section-title">Painel Diário de Passos</div>
-      <p class="section-desc">
-        2 missões por estilo (15 Passos nas 2 do seu estilo escolhido; 10 Passos nas demais). A dificuldade cresce conforme a fase etária.
-      </p>
-      <div class="row-form">
-        <button id="birthdayBtn" class="primary" onclick="claimBirthday()">Missão de Aniversário (+50 Passos)</button>
-      </div>
-      <div id="missionsGrid" class="missions-grid"></div>
+      <div id="missionsMainArea"></div>
     </section>
 
     <section id="familyTab" class="section">
@@ -262,25 +315,22 @@
     </section>
 
     <section id="chronicleTab" class="section">
-      <div class="section-title">Escudos de 1, 3 e 7 Dias, Conquistas & Poções</div>
+      <div class="section-title">Escudos, Conquistas & Poções de Crescimento</div>
       <p class="section-desc">
-        Assaltos valem de 80 a 160 Passos. Proteja-se com escudos para evitar perdas e manter ritmo.
+        Escudos têm valores distintos por duração e caem imediatamente se você atacar. Poções dão +45 dias no jogo (R$ 5,90 · Máx 3/mês).
       </p>
       <div class="row-form">
-        <button onclick="buyShield(1)">Escudo 1 Dia</button>
-        <button onclick="buyShield(3)">Escudo 3 Dias</button>
-        <button onclick="buyShield(7)">Escudo 7 Dias</button>
+        <button onclick="buyShield(1)">Escudo 1 Dia (R$ 2,90)</button>
+        <button onclick="buyShield(3)">Escudo 3 Dias (R$ 5,90)</button>
+        <button onclick="buyShield(7)">Escudo 7 Dias (R$ 11,90)</button>
         <button onclick="claimReturnBonus()">Bônus de Retorno (+20 Passos)</button>
-        <button onclick="simulatePotion()">Poção de Crescimento (+15 dias · R$ 5,90 · Máx 3/mês)</button>
+        <button onclick="simulatePotion()">Poção de Crescimento (+45 dias · R$ 5,90 · Máx 3/mês)</button>
       </div>
       <div id="chronicleBoxes" class="list-box"></div>
     </section>
 
     <section id="profilesTab" class="section">
-      <div class="section-title">Perfis, Assaltos (80–160 Passos) & Pegadas</div>
-      <p class="section-desc">
-        Limite de 3 assaltos/dia · 1x a cada 6h sofrendo assalto · 6h de proteção automática após ser assaltado · Infância protegida e corte severo contra alvos bem mais jovens/fracos.
-      </p>
+      <div id="profilesHeaderArea"></div>
       <div id="footprintsBox" class="info-box" style="margin-bottom: 14px;"></div>
       <div id="profilesList" class="list-box"></div>
     </section>
@@ -289,20 +339,124 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "aeterna_mvp_state_v2";
+    const STORAGE_KEY = "aeterna_mvp_state_v4";
     const GAME_DAYS_PER_REAL_DAY = 15;
-    const TOTAL_GAME_DAYS = 18 * 365; // 6570 dias no jogo (~438 dias reais)
+    const TOTAL_GAME_DAYS = 18 * 365; // 6570 dias no jogo (438 dias reais sem poção)
     const REAL_CYCLE_DAYS = Math.ceil(TOTAL_GAME_DAYS / GAME_DAYS_PER_REAL_DAY);
 
+    const BLOCKED_WORDS = [
+      "porra", "caralho", "merda", "bosta", "puta", "puto", "fdp", "filho da puta",
+      "desgraca", "arrombado", "arrombada", "babaca", "otario", "otaria", "idiota",
+      "imbecil", "cuzao", "cuzona", "buceta", "pinto", "rola", "viado", "corno",
+      "vai se foder", "foder", "foda", "vagabundo", "vagabunda", "lixo", "teste123",
+      "asdf", "qwerty", "blablabla", "nada", "nenhum", "nao fiz"
+    ];
+
     const DAILY_MISSIONS = [
-      { id: "b1", style: "Bastião", title: "Firmeza do Dia", baseDesc: "Cumprir a meta principal de disciplina ou resistência do dia." },
-      { id: "b2", style: "Bastião", title: "Base Organizada", baseDesc: "Deixar espaço, rotina ou preparação essencial em ordem." },
-      { id: "s1", style: "Sombra", title: "Execução Silenciosa", baseDesc: "Concluir uma tarefa importante sem procrastinar nem alarde." },
-      { id: "s2", style: "Sombra", title: "Precisão nos Detalhes", baseDesc: "Revisar ou refinar algo com capricho para evitar falhas." },
-      { id: "se1", style: "Sentinela", title: "Vigilância & Prevenção", baseDesc: "Checar prazos, pendências, saúde ou riscos antes do aperto." },
-      { id: "se2", style: "Sentinela", title: "Ritmo Constante", baseDesc: "Manter atenção contínua ao longo do dia sem perder o rumo." },
-      { id: "a1", style: "Arcanista", title: "Foco & Aprendizado", baseDesc: "Dedicar um bloco de estudo, leitura ou estratégia prática." },
-      { id: "a2", style: "Arcanista", title: "Resolução Clara", baseDesc: "Resolver um problema ou organizar uma ideia com clareza." }
+      {
+        id: "b1",
+        slot: 1,
+        style: "Bastião",
+        title: "Firmeza do Dia",
+        scene: "O peso do dia exige sustentação. Como você manteve sua base firme hoje?",
+        choices: [
+          { label: "Cumpri a meta principal no horário", valid: true },
+          { label: "Adaptei a rotina sem abandonar o dever", valid: true },
+          { label: "Deixei passar hoje", valid: false }
+        ],
+        writePrompt: "Descreva a ação principal de firmeza ou disciplina que você sustentou hoje."
+      },
+      {
+        id: "b2",
+        slot: 2,
+        style: "Bastião",
+        title: "Base Organizada",
+        scene: "Antes que o dia feche, o chão sob os seus pés precisa estar firme.",
+        choices: [
+          { label: "Deixei ambiente e prioridades em ordem", valid: true },
+          { label: "Organizei o essencial para amanhã", valid: true },
+          { label: "Não organizei nada hoje", valid: false }
+        ],
+        writePrompt: "Qual parte do seu espaço, rotina ou preparação essencial você colocou em ordem hoje — e como isso te ajuda amanhã?"
+      },
+      {
+        id: "s1",
+        slot: 1,
+        style: "Sombra",
+        title: "Execução Silenciosa",
+        scene: "Uma tarefa importante aguardava ação sem alarde. Qual foi sua postura?",
+        choices: [
+          { label: "Resolvi direto, sem procrastinar", valid: true },
+          { label: "Avancei a etapa mais difícil em silêncio", valid: true },
+          { label: "Adiei novamente", valid: false }
+        ],
+        writePrompt: "Qual tarefa importante você executou em silêncio hoje sem adiar?"
+      },
+      {
+        id: "s2",
+        slot: 2,
+        style: "Sombra",
+        title: "Precisão nos Detalhes",
+        scene: "Um pequeno descuido pode custar caro mais à frente na crônica.",
+        choices: [
+          { label: "Revisei com capricho e corrigi falhas", valid: true },
+          { label: "Conferi cada detalhe antes de fechar", valid: true },
+          { label: "Fiz às pressas sem revisar", valid: false }
+        ],
+        writePrompt: "O que você revisou ou refinou com precisão hoje para evitar falhas futuras?"
+      },
+      {
+        id: "se1",
+        slot: 1,
+        style: "Sentinela",
+        title: "Vigilância & Prevenção",
+        scene: "O horizonte muda rápido para quem não observa os sinais.",
+        choices: [
+          { label: "Chequei prazos, pendências ou saúde antes do aperto", valid: true },
+          { label: "Antecipei um risco do dia", valid: true },
+          { label: "Ignorei os alertas de hoje", valid: false }
+        ],
+        writePrompt: "Que prazo, pendência, cuidado ou risco você verificou antecipadamente hoje?"
+      },
+      {
+        id: "se2",
+        slot: 2,
+        style: "Sentinela",
+        title: "Ritmo Constante",
+        scene: "Manter a guarda erguida vale mais do que um impulso passageiro.",
+        choices: [
+          { label: "Mantive atenção constante ao longo do dia", valid: true },
+          { label: "Retomei o foco sempre que dispersei", valid: true },
+          { label: "Perdi o rumo do dia", valid: false }
+        ],
+        writePrompt: "Como você manteve sua constância e atenção ao longo do dia de hoje?"
+      },
+      {
+        id: "a1",
+        slot: 1,
+        style: "Arcanista",
+        title: "Foco & Aprendizado",
+        scene: "A mente afiada transforma experiência em estratégia.",
+        choices: [
+          { label: "Dediquei um bloco real de estudo ou leitura", valid: true },
+          { label: "Apliquei um aprendizado novo na prática", valid: true },
+          { label: "Não dediquei tempo ao estudo hoje", valid: false }
+        ],
+        writePrompt: "O que você estudou, leu ou aprofundou hoje que fortalece sua estratégia?"
+      },
+      {
+        id: "a2",
+        slot: 2,
+        style: "Arcanista",
+        title: "Resolução Clara",
+        scene: "Diante de um nó difícil, clareza vale mais que força bruta.",
+        choices: [
+          { label: "Estruturei uma solução objetiva para um problema", valid: true },
+          { label: "Organizei ideias e próximos passos com clareza", valid: true },
+          { label: "Deixei o problema sem direção", valid: false }
+        ],
+        writePrompt: "Qual problema ou ideia você organizou com clareza hoje e qual foi a solução?"
+      }
     ];
 
     const RARE_MISSIONS = [
@@ -318,6 +472,212 @@
       { day: 432, pts: 500, phase: "Limiar", focus: "Preparo final antes da Janela de 14 dias", title: "Última Vigília" }
     ];
 
+    // Os 14 desafios do Arrebatamento — nunca revelados todos de uma vez (apenas dia atual + dia seguinte)
+    const RAPTURE_TRIALS = [
+      {
+        day: 1,
+        title: "O Chamado do Limiar",
+        minPts: 120,
+        maxPts: 220,
+        requireTimer: true,
+        prompt: "Sustente 3 minutos de presença ativa na Hora X e declare por escrito do que você abre mão para alcançar o Eterno.",
+        choiceQuestion: "Diante do fim dos saques, qual postura sustenta sua caminhada?",
+        choices: [
+          { label: "Disciplina silenciosa mesmo sem recompensa imediata", bonus: 25 },
+          { label: "Constância diária acima do impulso", bonus: 20 },
+          { label: "Apenas cumprir o mínimo necessário", bonus: 0 }
+        ]
+      },
+      {
+        day: 2,
+        title: "Prova da Guarda Silenciosa",
+        minPts: 130,
+        maxPts: 230,
+        requireTimer: false,
+        prompt: "Use os poderes do Arrebatamento para visitar perfis pelo reino (sem assaltar) e escreva o que observou sobre o equilíbrio deles.",
+        choiceQuestion: "Ao observar outros caminhantes sem poder saquear, o que mais pesa?",
+        choices: [
+          { label: "Coerência entre estilo escolhido e ritmo diário", bonus: 25 },
+          { label: "Capacidade de proteger o que foi construído", bonus: 20 },
+          { label: "Velocidade isolada sem preparo", bonus: 0 }
+        ]
+      },
+      {
+        day: 3,
+        title: "Vigília do Relógio Quebrado",
+        minPts: 140,
+        maxPts: 240,
+        requireTimer: true,
+        prompt: "Permaneça online por 3 minutos na janela marcada e registre como você lida quando o tempo aperta.",
+        choiceQuestion: "Quando o prazo está no limite, qual decisão evita a queda?",
+        choices: [
+          { label: "Cortar distrações e fechar o essencial primeiro", bonus: 30 },
+          { label: "Manter calma e revisar cada passo", bonus: 20 },
+          { label: "Agir no improviso sem critério", bonus: 0 }
+        ]
+      },
+      {
+        day: 4,
+        title: "Espelho da Crônica",
+        minPts: 140,
+        maxPts: 250,
+        requireTimer: false,
+        prompt: "Inspecione missões pelo reino e escreva qual falha do seu próprio percurso você corrigiria se pudesse voltar.",
+        choiceQuestion: "O que define alguém pronto para o juízo final?",
+        choices: [
+          { label: "Reconhecer falhas sem esconder o rastro", bonus: 30 },
+          { label: "Sustentar o padrão mesmo sem plateia", bonus: 20 },
+          { label: "Depender de atalhos externos", bonus: 0 }
+        ]
+      },
+      {
+        day: 5,
+        title: "Arena das Sombras",
+        minPts: 150,
+        maxPts: 260,
+        requireTimer: true,
+        prompt: "Assista aos combates do reino durante os 3 minutos de vigília e analise por escrito o erro decisivo observado.",
+        choiceQuestion: "Em um embate equilibrado, o que decide o desfecho?",
+        choices: [
+          { label: "Preparo acumulado e leitura de momento", bonus: 30 },
+          { label: "Saber quando recuar e proteger a base", bonus: 20 },
+          { label: "Atacar sem medir consequências", bonus: 0 }
+        ]
+      },
+      {
+        day: 6,
+        title: "Juramento sob Pressão",
+        minPts: 150,
+        maxPts: 260,
+        requireTimer: true,
+        prompt: "Sustente os 3 minutos online enquanto defende por escrito por que o seu estilo merece consagração.",
+        choiceQuestion: "Qual é a maior armadilha do seu próprio estilo?",
+        choices: [
+          { label: "Excesso de confiança quando tudo parece estável", bonus: 30 },
+          { label: "Rigidez ou isolamento nos momentos críticos", bonus: 25 },
+          { label: "Nenhuma, meu estilo não tem falhas", bonus: 0 }
+        ]
+      },
+      {
+        day: 7,
+        title: "A Travessia do Meio",
+        minPts: 160,
+        maxPts: 270,
+        requireTimer: false,
+        prompt: "Metade do Arrebatamento concluída. Escreva uma síntese honesta do que mudou na sua postura desde o Dia 1/14.",
+        choiceQuestion: "Ao chegar na metade da travessia, qual é a prioridade?",
+        choices: [
+          { label: "Não afrouxar o ritmo na segunda metade", bonus: 30 },
+          { label: "Refinar detalhes e manter horários exatos", bonus: 25 },
+          { label: "Relaxar achando que já está garantido", bonus: 0 }
+        ]
+      },
+      {
+        day: 8,
+        title: "O Peso das Escolhas",
+        minPts: 160,
+        maxPts: 280,
+        requireTimer: true,
+        prompt: "Complete os 3 minutos de presença ativa e justifique por escrito a escolha mais difícil que sustentou na jornada.",
+        choiceQuestion: "Entre velocidade e solidez, o que permanece no Eterno?",
+        choices: [
+          { label: "Solidez construída dia após dia", bonus: 30 },
+          { label: "Equilíbrio entre ritmo e constância", bonus: 25 },
+          { label: "Apenas chegar primeiro a qualquer custo", bonus: 0 }
+        ]
+      },
+      {
+        day: 9,
+        title: "Sentinela da Tempestade",
+        minPts: 170,
+        maxPts: 280,
+        requireTimer: true,
+        prompt: "Mantenha a vigília completa de 3 minutos na Hora X e registre como você protege sua mente quando tudo oscila.",
+        choiceQuestion: "Quando o cenário muda de repente, qual é o primeiro passo?",
+        choices: [
+          { label: "Observar antes de reagir", bonus: 30 },
+          { label: "Reorganizar prioridades imediatamente", bonus: 25 },
+          { label: "Abandonar o plano", bonus: 0 }
+        ]
+      },
+      {
+        day: 10,
+        title: "Crivo da Memória",
+        minPts: 170,
+        maxPts: 290,
+        requireTimer: false,
+        prompt: "Revisite suas conquistas e marcos e escreva qual aprendizado real você leva para além do jogo.",
+        choiceQuestion: "O que transforma uma rotina comum em legado?",
+        choices: [
+          { label: "Repetição consciente com propósito", bonus: 30 },
+          { label: "Apoio mútuo dentro de casa", bonus: 25 },
+          { label: "Acúmulo sem direção", bonus: 0 }
+        ]
+      },
+      {
+        day: 11,
+        title: "Olho sobre o Reino",
+        minPts: 180,
+        maxPts: 300,
+        requireTimer: true,
+        prompt: "Observe perfis, combates e missões durante 3 minutos e redija seu conselho para quem ainda está na infância.",
+        choiceQuestion: "Que orientação você deixaria para um iniciante?",
+        choices: [
+          { label: "Construa constância antes de buscar atalhos", bonus: 35 },
+          { label: "Valorize cada dia sem subestimar o tempo", bonus: 25 },
+          { label: "Gaste tudo logo no início", bonus: 0 }
+        ]
+      },
+      {
+        day: 12,
+        title: "Prova da Clareza",
+        minPts: 180,
+        maxPts: 310,
+        requireTimer: false,
+        prompt: "Sem rodeios: escreva com máxima clareza o que define a sua honra diante do Eterno.",
+        choiceQuestion: "Qual sinal confirma que uma palavra tem peso?",
+        choices: [
+          { label: "Quando as ações do dia confirmam o que foi dito", bonus: 35 },
+          { label: "Quando há coerência mesmo sob pressão", bonus: 25 },
+          { label: "Quando soa bonito apenas no papel", bonus: 0 }
+        ]
+      },
+      {
+        day: 13,
+        title: "A Véspera do Selo",
+        minPts: 190,
+        maxPts: 320,
+        requireTimer: true,
+        prompt: "Sustente os 3 minutos de vigília da véspera e escreva o juramento final antes do último dia.",
+        choiceQuestion: "Na véspera do encerramento, qual postura honra a crônica?",
+        choices: [
+          { label: "Gratidão, lucidez e firmeza até o último instante", bonus: 35 },
+          { label: "Manter a guarda erguida até o fechamento", bonus: 25 },
+          { label: "Dar o ciclo por encerrado antes da hora", bonus: 0 }
+        ]
+      },
+      {
+        day: 14,
+        title: "O Juízo do Eterno",
+        minPts: 200,
+        maxPts: 350,
+        requireTimer: true,
+        prompt: "Último dia do Arrebatamento. Cumpridos os 3 minutos na Hora X, deixe seu registro final para a eternidade.",
+        choiceQuestion: "Diante do selo final, o que resume sua travessia?",
+        choices: [
+          { label: "Cada passo foi sustentado com verdade e constância", bonus: 40 },
+          { label: "Enfrentei cada prova sem fugir do compromisso", bonus: 30 },
+          { label: "Apenas atravessei os dias", bonus: 10 }
+        ]
+      }
+    ];
+
+    const TIME_SLOTS = {
+      manha: { label: "Manhã (08h00 · tolerância até 08h05)", timeStr: "08h00", lateStr: "08h05" },
+      tarde: { label: "Tarde (15h00 · tolerância até 15h05)", timeStr: "15h00", lateStr: "15h05" },
+      noite: { label: "Noite (20h30 · após 20h e antes das 22h · tolerância até 20h35)", timeStr: "20h30", lateStr: "20h35" }
+    };
+
     const STYLE_TITLES = {
       Bastião: "Muralha Viva",
       Sombra: "Passo Oculto",
@@ -326,10 +686,10 @@
     };
 
     const INITIAL_RIVALS = [
-      { id: "aldric", name: "Aldric", style: "Bastião", realDay: 40, devLevel: 3, breathPts: 1200, rarePts: 250, potionsUsed: 0, shieldDays: 0, lastRaidAt: -999, autoProtUntil: -999 },
-      { id: "vesper", name: "Vesper", style: "Sombra", realDay: 95, devLevel: 6, breathPts: 2450, rarePts: 570, potionsUsed: 1, shieldDays: 1, lastRaidAt: -999, autoProtUntil: -999 },
-      { id: "orin", name: "Orin", style: "Sentinela", realDay: 185, devLevel: 11, breathPts: 4120, rarePts: 890, potionsUsed: 1, shieldDays: 0, lastRaidAt: -999, autoProtUntil: -999 },
-      { id: "lyra", name: "Lyra", style: "Arcanista", realDay: 290, devLevel: 16, breathPts: 6300, rarePts: 1290, potionsUsed: 0, shieldDays: 2, lastRaidAt: -999, autoProtUntil: -999 }
+      { id: "aldric", name: "Aldric", style: "Bastião", realDay: 40, devLevel: 3, breathPts: 1200, rarePts: 250, potionsUsed: 0, shieldDays: 0, lastRaidAt: -999, autoProtUntil: -999, activeMission: "Firmeza do Dia", recentCombat: "Sustentou defesa contra investida de Sombra" },
+      { id: "vesper", name: "Vesper", style: "Sombra", realDay: 95, devLevel: 6, breathPts: 2450, rarePts: 570, potionsUsed: 1, shieldDays: 1, lastRaidAt: -999, autoProtUntil: -999, activeMission: "Execução Silenciosa", recentCombat: "Saqueou 118 Passos em embate equilibrado" },
+      { id: "orin", name: "Orin", style: "Sentinela", realDay: 185, devLevel: 11, breathPts: 4120, rarePts: 890, potionsUsed: 1, shieldDays: 0, lastRaidAt: -999, autoProtUntil: -999, activeMission: "Vigilância & Prevenção", recentCombat: "Interceptou investida no limiar da noite" },
+      { id: "lyra", name: "Lyra", style: "Arcanista", realDay: 290, devLevel: 16, breathPts: 6300, rarePts: 1290, potionsUsed: 0, shieldDays: 2, lastRaidAt: -999, autoProtUntil: -999, activeMission: "Resolução Clara", recentCombat: "Venceu duelo estratégico por margem alta" }
     ];
 
     function defaultState() {
@@ -341,6 +701,7 @@
         breathPts: 240,
         rarePts: 0,
         completedDailyIds: [],
+        dailyResponses: {},
         birthdayDone: false,
         completedRareIds: [],
         shieldDaysLeft: 0,
@@ -355,11 +716,20 @@
         familyBonusClaimedToday: false,
         hiddenAchievements: [],
         footprints: [],
-        rivals: JSON.parse(JSON.stringify(INITIAL_RIVALS))
+        rivals: JSON.parse(JSON.stringify(INITIAL_RIVALS)),
+        // Estado do Arrebatamento (14 dias finais)
+        raptureDay: 0, // 0 = ainda não entrou; 1..14 = dia atual no Arrebatamento; 15 = Eterno concluído
+        raptureSchedules: { 1: "noite", 2: "noite" }, // escolha de horário (manha, tarde, noite)
+        raptureResults: {}, // { [day]: { status: 'done'|'missed', pts: number, note: string } }
+        raptureTimerSeconds: 0,
+        raptureTimerRunning: false,
+        raptureLateMode: false, // false = dentro da Hora X / 5 min tolerância; true = simulando atraso > 5 min
+        eternalConsecrated: false
       };
     }
 
     let state = loadState();
+    let timerInterval = null;
 
     function loadState() {
       try {
@@ -379,7 +749,52 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3800);
+    }
+
+    function normalizeTextForFilter(text) {
+      return text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[@4]/g, "a")
+        .replace(/3/g, "e")
+        .replace(/[1!]/g, "i")
+        .replace(/0/g, "o")
+        .replace(/[$5]/g, "s")
+        .replace(/(.)\1{2,}/g, "$1$1")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function validateWrittenAnswer(rawText, minLen = 12) {
+      const cleaned = rawText.trim();
+      if (cleaned.length < minLen) {
+        return { ok: false, reason: `Escreva pelo menos ${minLen} caracteres descrevendo sua resposta com clareza.` };
+      }
+
+      const uniqueChars = new Set(cleaned.toLowerCase().replace(/\s/g, ""));
+      if (uniqueChars.size < 4) {
+        return { ok: false, reason: "Resposta inválida: evite repetição de caracteres e escreva uma resposta real." };
+      }
+
+      const normalized = normalizeTextForFilter(cleaned);
+      const tokens = normalized.split(" ");
+
+      for (const bad of BLOCKED_WORDS) {
+        const normBad = normalizeTextForFilter(bad);
+        if (!normBad) continue;
+        if (normBad.includes(" ")) {
+          if (normalized.includes(normBad)) {
+            return { ok: false, reason: "Resposta bloqueada: evite palavrões ou termos não aceitos e reescreva." };
+          }
+        } else if (tokens.includes(normBad)) {
+          return { ok: false, reason: "Resposta bloqueada: evite palavrões ou termos não aceitos e reescreva." };
+        }
+      }
+
+      return { ok: true, text: cleaned };
     }
 
     function getDevLevel(years, pts) {
@@ -390,27 +805,38 @@
       const effectiveRealDays = state.realDay + state.bonusDays;
       const gameDays = Math.min(TOTAL_GAME_DAYS, effectiveRealDays * GAME_DAYS_PER_REAL_DAY);
       const years = Math.min(18, Math.floor(gameDays / 365));
-      const inFinalWindow = years >= 18;
       const devLevel = getDevLevel(years, state.breathPts + state.rarePts);
-      return { effectiveRealDays, gameDays, years, inFinalWindow, devLevel };
+
+      if (years >= 18 && state.raptureDay === 0) {
+        state.raptureDay = 1;
+      }
+
+      const inRapture = state.raptureDay >= 1 && state.raptureDay <= 14;
+      const inEternal = state.raptureDay >= 15 || state.eternalConsecrated;
+
+      return { effectiveRealDays, gameDays, years, inRapture, inEternal, devLevel };
     }
 
-    function getPhaseInfo(years) {
-      if (years < 6) return { name: "Fase 1 — Infância", tier: 1, scaleNote: "Infância protegida contra saques adultos." };
-      if (years < 12) return { name: "Fase 2 — Juventude", tier: 2, scaleNote: "Escalonamento moderado: consistência e sem adiar." };
-      if (years < 17) return { name: "Fase 3 — Maioridade", tier: 3, scaleNote: "Escalonamento alto: regularidade e controle de recursos." };
-      return { name: "Fase 4 — Limiar do Eterno", tier: 4, scaleNote: "Exigência máxima rumo aos 18 anos e Janela Final de 14 dias." };
+    function getPhaseInfo(years, inRapture, inEternal) {
+      if (inEternal) return { name: "Eterno — Crônica Consagrada", tier: 5 };
+      if (inRapture) return { name: `Arrebatamento — Dia ${state.raptureDay}/14`, tier: 4 };
+      if (years < 6) return { name: "Fase 1 — Infância", tier: 1 };
+      if (years < 12) return { name: "Fase 2 — Juventude", tier: 2 };
+      if (years < 17) return { name: "Fase 3 — Maioridade", tier: 3 };
+      return { name: "Fase 4 — Limiar dos 18 Anos", tier: 4 };
     }
 
-    function getMissionPoints(missionStyle) {
-      return missionStyle === state.style ? 15 : 10;
+    function getPhasePrefix(years) {
+      if (years < 6) return "Início da jornada:";
+      if (years < 12) return "Ritmo firme:";
+      if (years < 17) return "Padrão rigoroso:";
+      return "Limiar dos 18 anos:";
     }
 
-    function getScaledDesc(mission, years) {
-      if (years < 6) return `${mission.baseDesc} (Ritmo inicial simples).`;
-      if (years < 12) return `${mission.baseDesc} (Conclua sem adiar no dia).`;
-      if (years < 17) return `${mission.baseDesc} (Mantenha padrão rigoroso e foco).`;
-      return `${mission.baseDesc} (Compromisso pleno de limiar).`;
+    // Resposta escrita do estilo principal = 25 Passos; as outras 7 de escolha = 10 Passos
+    function getMissionPoints(missionStyle, slot) {
+      if (missionStyle === state.style && slot === 2) return 25;
+      return 10;
     }
 
     function checkHiddenAchievements() {
@@ -427,10 +853,17 @@
       if (state.realDay >= 45 && state.potionsTotalUsed === 0) unlock("Mão Firme");
       if (state.shieldDaysLeft > 0) unlock("Retorno Honrado");
       const age = getGameAge();
-      if (age.years >= 17) unlock("Sentinela do Limiar");
+      if (age.inRapture || age.inEternal) unlock("Sentinela do Limiar");
     }
 
+    // Assaltos (80–160 Passos) + perda imediata de escudo/proteção de 6h se decidir atacar
     function performRaid(rivalId) {
+      const age = getGameAge();
+      if (age.inRapture || age.inEternal) {
+        showToast("Os seus tempos de saque terminaram. No Arrebatamento você visita perfis apenas em observação.");
+        return;
+      }
+
       const rival = state.rivals.find((r) => r.id === rivalId);
       if (!rival) return;
 
@@ -439,46 +872,69 @@
         return;
       }
 
-      const age = getGameAge();
+      const hasShield = state.shieldDaysLeft > 0;
+      const hasAutoProt = state.autoProtHoursLeft > 0;
+
+      if (hasShield || hasAutoProt) {
+        const protLabel = hasShield
+          ? `Escudo ativo de ${state.shieldDaysLeft} dia(s)`
+          : `Proteção automática restante de ${state.autoProtHoursLeft}h após sofrer ataque`;
+
+        const confirmed = window.confirm(
+          `AVISO DE COMBATE: Você possui ${protLabel}.\n\nSe decidir atacar agora, perderá seu escudo/proteção automaticamente e ficará vulnerável a novos ataques.\n\nDeseja abrir mão da proteção e atacar ${rival.name}?`
+        );
+
+        if (!confirmed) {
+          showToast("Ataque cancelado. Seu escudo permaneceu ativo.");
+          return;
+        }
+
+        state.shieldDaysLeft = 0;
+        state.autoProtHoursLeft = 0;
+        showToast("Você entrou em combate: seu escudo/proteção foi removido imediatamente.");
+      }
+
       const rivalAgeYears = Math.min(18, Math.floor((rival.realDay * GAME_DAYS_PER_REAL_DAY) / 365));
-      const rivalPhase = getPhaseInfo(rivalAgeYears);
-      const myPhase = getPhaseInfo(age.years);
+      const rivalPhase = getPhaseInfo(rivalAgeYears, false, false);
+      const myPhase = getPhaseInfo(age.years, false, false);
 
       if (rivalPhase.tier === 1) {
         showToast("Alvo na Infância: protegido contra saques.");
+        renderAll();
         return;
       }
 
       if (rival.shieldDays > 0) {
         showToast(`${rival.name} está protegido por Escudo.`);
+        renderAll();
         return;
       }
 
       const currentHour = state.hoursElapsed;
       if (currentHour - rival.lastRaidAt < 6 || currentHour < rival.autoProtUntil) {
         showToast(`${rival.name} está no intervalo/proteção automática de 6h entre assaltos.`);
+        renderAll();
         return;
       }
 
       const rivalTotalPts = rival.breathPts + rival.rarePts;
-      const protectedFloor = 120; // Bolsa mínima protegida
+      const protectedFloor = 120;
       const availableToSteal = rivalTotalPts - protectedFloor;
       if (availableToSteal < 80) {
         showToast(`${rival.name} não possui Passos acima da reserva protegida para um saque de 80–160.`);
+        renderAll();
         return;
       }
 
-      // Combate por nível de desenvolvimento + parâmetro adulto vs. criança/novato
       const levelDiff = age.devLevel - rival.devLevel;
       const isStrongerAttackerOverGap = levelDiff >= 6 || (myPhase.tier - rivalPhase.tier >= 2);
 
       let rawAmount;
       if (isStrongerAttackerOverGap) {
-        // Corte severo contra alvo bem mais jovem/fraco: aproxima-se do piso de 80
         rawAmount = 80 + Math.max(0, Math.min(15, levelDiff * 2));
       } else {
         const combatRatio = Math.max(0.15, Math.min(1, 0.55 + levelDiff * 0.06));
-        rawAmount = Math.round(80 + combatRatio * 80); // 80 a 160
+        rawAmount = Math.round(80 + combatRatio * 80);
       }
 
       const stolen = Math.min(160, Math.max(80, Math.min(availableToSteal, rawAmount)));
@@ -506,46 +962,213 @@
       renderAll();
     }
 
+    function simulateIncomingRaid() {
+      const age = getGameAge();
+      if (age.inRapture || age.inEternal) {
+        showToast("No Arrebatamento não há mais saques.");
+        return;
+      }
+      if (state.shieldDaysLeft > 0 || state.autoProtHoursLeft > 0) {
+        showToast("Você já está protegido por escudo no momento.");
+        return;
+      }
+      const loss = Math.min(95, Math.max(0, state.breathPts - 120));
+      state.breathPts -= loss;
+      state.autoProtHoursLeft = 6;
+      state.lastRaidedAtHour = state.hoursElapsed;
+      state.footprints.unshift(`Ataque sofrido: Vesper saqueou ${loss} Passos. Proteção automática de 6h ativada (cairá se você atacar).`);
+      showToast(`Você sofreu um ataque (-${loss} Passos) e recebeu 6h de proteção automática.`);
+      renderAll();
+    }
+
+    // Controles do Arrebatamento (14 dias finais)
+    function setRaptureSlot(dayNum, slotKey) {
+      state.raptureSchedules[dayNum] = slotKey;
+      showToast(`Janela do Dia ${dayNum}/14 definida para ${TIME_SLOTS[slotKey].label}.`);
+      renderAll();
+    }
+
+    function startRapturePresenceTimer() {
+      if (state.raptureTimerRunning) return;
+      state.raptureTimerRunning = true;
+      showToast("Vigília de 3 minutos iniciada (no MVP, 1s real = 15s de vigília para teste rápido).");
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!state.raptureTimerRunning) {
+          clearInterval(timerInterval);
+          return;
+        }
+        state.raptureTimerSeconds = Math.min(180, state.raptureTimerSeconds + 15);
+        if (state.raptureTimerSeconds >= 180) {
+          state.raptureTimerRunning = false;
+          clearInterval(timerInterval);
+          showToast("3 minutos de vigília concluídos! Agora registre sua resposta.");
+        }
+        renderAll();
+      }, 1000);
+      renderAll();
+    }
+
+    function toggleRaptureLateMode() {
+      state.raptureLateMode = !state.raptureLateMode;
+      showToast(
+        state.raptureLateMode
+          ? "Simulação: atraso superior aos 5 minutos de tolerância ativado."
+          : "Simulação: dentro da Hora X / margem de 5 minutos de tolerância."
+      );
+      renderAll();
+    }
+
+    function submitRaptureTrial() {
+      const day = state.raptureDay;
+      const trial = RAPTURE_TRIALS.find((t) => t.day === day);
+      if (!trial || state.raptureResults[day]) return;
+
+      if (trial.requireTimer && state.raptureTimerSeconds < 180) {
+        showToast("Conclua primeiro os 3 minutos de presença online na janela escolhida.");
+        return;
+      }
+
+      const choiceEl = document.getElementById("raptureChoiceSelect");
+      const textEl = document.getElementById("raptureTextInput");
+      if (!choiceEl || !textEl) return;
+
+      const check = validateWrittenAnswer(textEl.value, 20);
+      if (!check.ok) {
+        showToast(check.reason);
+        return;
+      }
+
+      const choiceIdx = parseInt(choiceEl.value, 10);
+      const selectedChoice = trial.choices[choiceIdx] || trial.choices[0];
+
+      // Pontuação variável entre minPts e maxPts conforme desenvolvimento dentro da missão
+      const span = trial.maxPts - trial.minPts;
+      const lengthFactor = Math.min(1, (check.text.length - 20) / 100); // até +100 chars melhora nota
+      const choiceFactor = selectedChoice.bonus / 40;
+      const latePenalty = state.raptureLateMode ? 0.35 : 0; // atraso > 5 min reduz pontuação, sem zerar nada
+
+      const rawRatio = Math.max(0, Math.min(1, 0.35 + lengthFactor * 0.4 + choiceFactor * 0.35 - latePenalty));
+      const earned = Math.round(trial.minPts + span * rawRatio);
+
+      state.breathPts += earned;
+      state.raptureResults[day] = {
+        status: "done",
+        pts: earned,
+        note: check.text,
+        late: state.raptureLateMode
+      };
+
+      showToast(`Prova do Dia ${day}/14 concluída! +${earned} Passos (faixa ${trial.minPts}–${trial.maxPts}).`);
+      renderAll();
+    }
+
+    function missRaptureTrial() {
+      const day = state.raptureDay;
+      if (state.raptureResults[day]) return;
+
+      // Perder uma missão no Arrebatamento não zera nada: apenas deixa de ganhar os Passos daquela missão
+      state.raptureResults[day] = {
+        status: "missed",
+        pts: 0,
+        note: "Janela perdida (além dos 5 min de tolerância). Nenhum Passo acumulado foi zerado."
+      };
+      showToast(`Missão do Dia ${day}/14 perdida. Seus Passos acumulados permanecem intactos.`);
+      renderAll();
+    }
+
+    function advanceRaptureDay() {
+      const day = state.raptureDay;
+      if (day < 1 || day > 14) return;
+
+      if (!state.raptureResults[day]) {
+        state.raptureResults[day] = {
+          status: "missed",
+          pts: 0,
+          note: "Dia encerrado sem envio. Nenhum Passo acumulado foi zerado."
+        };
+      }
+
+      state.raptureTimerSeconds = 0;
+      state.raptureTimerRunning = false;
+      state.raptureLateMode = false;
+      clearInterval(timerInterval);
+
+      if (day === 14) {
+        state.raptureDay = 15;
+        state.eternalConsecrated = true;
+        showToast("Os 14 dias do Arrebatamento se encerraram. Bem-vindo ao Eterno.");
+      } else {
+        state.raptureDay += 1;
+        if (!state.raptureSchedules[state.raptureDay + 1] && state.raptureDay < 14) {
+          state.raptureSchedules[state.raptureDay + 1] = "noite";
+        }
+        showToast(`Avançou para o Dia ${state.raptureDay}/14 do Arrebatamento.`);
+      }
+      renderAll();
+    }
+
     function renderAll() {
       checkHiddenAchievements();
       saveState();
 
       document.getElementById("styleSelect").value = state.style;
       const age = getGameAge();
-      const phase = getPhaseInfo(age.years);
+      const phase = getPhaseInfo(age.years, age.inRapture, age.inEternal);
       const totalPts = state.breathPts + state.rarePts;
 
+      // Banner superior
       const rareBox = document.getElementById("rareAlertBox");
-      const upcoming = RARE_MISSIONS.find((r) => {
-        const diff = r.day - state.realDay;
-        return diff === 3 || diff === 1 || diff === 0;
-      });
-
-      if (upcoming && upcoming.day === state.realDay && !state.completedRareIds.includes(upcoming.day)) {
+      if (age.inEternal) {
+        rareBox.className = "alert-rare rapture";
         rareBox.innerHTML = `
           <div>
-            <strong>MISSÃO RARA ATIVA HOJE: ${upcoming.title}</strong> (${upcoming.pts} Passos Raros) — Foco: ${upcoming.focus}.
+            <strong>ETERNO ALCANÇADO:</strong> Crônica encerrada definitivamente. <strong>Ravena</strong> foi revelada no desfecho e sua 1ª crônica agora guia os novos caminhantes.
           </div>
-          <button class="primary" onclick="completeRare(${upcoming.day})">Concluir Missão Rara</button>
+          <span class="ethereal-badge">Legado Selado</span>
         `;
-      } else if (upcoming && (upcoming.day - state.realDay === 3 || upcoming.day - state.realDay === 1)) {
-        const dLeft = upcoming.day - state.realDay;
+      } else if (age.inRapture) {
+        rareBox.className = "alert-rare rapture";
         rareBox.innerHTML = `
           <div>
-            <strong>AVISO DE MISSÃO RARA (D-${dLeft}):</strong> No Dia ${upcoming.day} há uma missão rara com foco em <em>${upcoming.focus}</em>. <strong>Prepare-se, e boa sorte!</strong>
+            <strong>MODO ARREBATAMENTO (Dia ${state.raptureDay}/14):</strong> <em>"Os seus tempos de saque terminaram."</em> Poderes ativos para viajar pelo reino, visitar perfis sem assaltar, assistir combates e inspecionar missões.
           </div>
-          <span class="stat-sub">Alerta automático</span>
+          <span class="ethereal-badge">Juízo do Eterno</span>
         `;
       } else {
-        const nextRare = RARE_MISSIONS.find((r) => r.day > state.realDay);
-        rareBox.innerHTML = `
-          <div>
-            <strong>Radar de Missões Raras:</strong> ${nextRare ? `Próxima janela prevista no Dia ${nextRare.day} (${nextRare.phase}).` : "Ciclo de missões raras concluído."}
-          </div>
-          <span class="stat-sub">Sigilo ativo até o Eterno</span>
-        `;
+        rareBox.className = "alert-rare";
+        const upcoming = RARE_MISSIONS.find((r) => {
+          const diff = r.day - state.realDay;
+          return diff === 3 || diff === 1 || diff === 0;
+        });
+
+        if (upcoming && upcoming.day === state.realDay && !state.completedRareIds.includes(upcoming.day)) {
+          rareBox.innerHTML = `
+            <div>
+              <strong>MISSÃO RARA ATIVA HOJE: ${upcoming.title}</strong> (${upcoming.pts} Passos Raros) — Foco: ${upcoming.focus}.
+            </div>
+            <button class="primary" onclick="completeRare(${upcoming.day})">Concluir Missão Rara</button>
+          `;
+        } else if (upcoming && (upcoming.day - state.realDay === 3 || upcoming.day - state.realDay === 1)) {
+          const dLeft = upcoming.day - state.realDay;
+          rareBox.innerHTML = `
+            <div>
+              <strong>AVISO DE MISSÃO RARA (D-${dLeft}):</strong> No Dia ${upcoming.day} há uma missão rara com foco em <em>${upcoming.focus}</em>. <strong>Prepare-se, e boa sorte!</strong>
+            </div>
+            <span class="stat-sub">Alerta automático</span>
+          `;
+        } else {
+          const nextRare = RARE_MISSIONS.find((r) => r.day > state.realDay);
+          rareBox.innerHTML = `
+            <div>
+              <strong>Radar de Missões Raras:</strong> ${nextRare ? `Próxima janela prevista no Dia ${nextRare.day} (${nextRare.phase}).` : "Ciclo de missões raras concluído."}
+            </div>
+            <span class="stat-sub">Sigilo ativo até o Eterno</span>
+          `;
+        }
       }
 
+      // Cards de status
       document.getElementById("statsGrid").innerHTML = `
         <div class="stat-card">
           <div class="stat-label">Passos Totais</div>
@@ -555,7 +1178,7 @@
         <div class="stat-card">
           <div class="stat-label">Idade & Nível</div>
           <div class="stat-value">${age.years} anos · Nv. ${age.devLevel}</div>
-          <div class="stat-sub">${phase.name} · Dia ${state.realDay}/${REAL_CYCLE_DAYS}</div>
+          <div class="stat-sub">${phase.name}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Estilo & Título</div>
@@ -563,44 +1186,242 @@
           <div class="stat-sub">Título: ${STYLE_TITLES[state.style]}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Assaltos & Escudo</div>
-          <div class="stat-value">${state.raidsToday}/3 hoje</div>
-          <div class="stat-sub">Escudo: ${state.shieldDaysLeft}d · Auto-prot: ${state.autoProtHoursLeft}h</div>
+          <div class="stat-label">${age.inRapture || age.inEternal ? "Estado do Reino" : "Assaltos & Escudo"}</div>
+          <div class="stat-value">${age.inEternal ? "Eterno" : age.inRapture ? `Dia ${state.raptureDay}/14` : `${state.raidsToday}/3 hoje`}</div>
+          <div class="stat-sub">${
+            age.inEternal
+              ? "Crônica consagrada"
+              : age.inRapture
+                ? "Saques encerrados · Visão ampla ativa"
+                : `Escudo: ${state.shieldDaysLeft}d · Auto-prot: ${state.autoProtHoursLeft}h`
+          }</div>
         </div>
       `;
 
-      const bBtn = document.getElementById("birthdayBtn");
-      const isBirthdayWindow = state.realDay % 30 === 0;
-      bBtn.disabled = state.birthdayDone || !isBirthdayWindow;
-      bBtn.textContent = state.birthdayDone
-        ? "Aniversário Concluído (+50 Passos)"
-        : isBirthdayWindow
-          ? "Missão de Aniversário Disponível (+50 Passos)"
-          : `Aniversário (próximo marco no Dia ${Math.ceil(state.realDay / 30) * 30})`;
+      // Aba Principal: Missões Diárias OU Arrebatamento (14 dias) OU Eterno
+      const missionsArea = document.getElementById("missionsMainArea");
 
-      document.getElementById("missionsGrid").innerHTML = DAILY_MISSIONS.map((m) => {
-        const done = state.completedDailyIds.includes(m.id);
-        const pts = getMissionPoints(m.style);
-        const isMain = m.style === state.style;
-        return `
-          <div class="mission-card ${m.style}">
-            <div>
-              <div class="mission-meta">
-                <span>${m.style}${isMain ? " · Principal" : ""}</span>
-                <span class="pts-badge">+${pts} Passos</span>
-              </div>
-              <h4>${m.title}</h4>
-              <p>${getScaledDesc(m, age.years)}</p>
+      if (age.inEternal) {
+        const tieBreakerNote = state.potionsTotalUsed === 0
+          ? "Vantagem máxima no desempate (0 Poções de Crescimento usadas)"
+          : `${state.potionsTotalUsed} Poção(ões) usada(s) — critério de desempate aplicado`;
+
+        missionsArea.innerHTML = `
+          <div class="eternal-banner">
+            <div class="section-title">Consagração no Eterno — O Desfecho de Ravena</div>
+            <p style="margin: 8px 0; color: var(--text);">
+              A travessia dos 18 anos e dos 14 dias do Arrebatamento chegou ao fim. Agora, pela primeira vez, a verdade oculta por trás de cada escolha se revela: <strong>Ravena</strong> sempre foi o fio silencioso que observou cada passo da sua crônica.
+            </p>
+            <p style="color: var(--muted); font-size: 0.9rem;">
+              Este personagem está definitivamente encerrado e registrado no <strong>Ranking Eterno</strong> (${totalPts} Passos · ${tieBreakerNote}). Como sua <strong>1ª crônica consagrada</strong>, este nome passa a atuar no reino como <strong>Conselheiro(a) (FAQ vivo)</strong> e <strong>Missão Especial</strong> para os próximos caminhantes.
+            </p>
+          </div>
+          <div class="list-box">
+            <div class="info-box">
+              <strong>Ranking Eterno — Síntese da Crônica</strong><br />
+              • Passos Totais: <strong>${totalPts}</strong><br />
+              • Missões Raras Concluídas: <strong>${state.completedRareIds.length}/10</strong><br />
+              • Registros Familiares (PIN): <strong>${state.familyLogs.length}</strong><br />
+              • Poções de Crescimento: <strong>${state.potionsTotalUsed}</strong> (${tieBreakerNote})
             </div>
-            <div>
-              ${done
-                ? `<span class="done-tag">Concluída hoje</span>`
-                : `<button onclick="completeDaily('${m.id}', '${m.style}')">Concluir Missão</button>`}
+            <div class="info-box">
+              <strong>Papel no Reino (1ª Crônica)</strong><br />
+              • <strong>Conselheiro(a) Vivo:</strong> Responde dúvidas reais de novos jogadores com base nesta trajetória.<br />
+              • <strong>Missão Especial:</strong> Seu estilo (${state.style}) e suas respostas escritas tornam-se uma prova especial para a próxima geração.
             </div>
           </div>
         `;
-      }).join("");
+      } else if (age.inRapture) {
+        const currentDay = state.raptureDay;
+        const currentTrial = RAPTURE_TRIALS.find((t) => t.day === currentDay);
+        const nextTrial = currentDay < 14 ? RAPTURE_TRIALS.find((t) => t.day === currentDay + 1) : null;
+        const currentResult = state.raptureResults[currentDay];
+        const chosenSlotKey = state.raptureSchedules[currentDay] || "noite";
+        const chosenSlot = TIME_SLOTS[chosenSlotKey];
+        const nextSlotKey = nextTrial ? (state.raptureSchedules[currentDay + 1] || "noite") : null;
 
+        missionsArea.innerHTML = `
+          <div class="section-title" style="color: var(--ethereal);">Arrebatamento — Dia ${currentDay} de 14</div>
+          <p class="section-desc">
+            <em>"Os seus tempos de saque terminaram."</em> Escolha sua janela diária (Manhã, Tarde ou Noite entre 20h e 22h, com <strong>5 minutos de tolerância</strong>). Perder uma missão não zera seus Passos — você apenas deixa de ganhar os Passos daquele dia. Apenas hoje e o próximo dia ficam visíveis.
+          </p>
+
+          <div class="row-form">
+            <label class="stat-label" for="slotTodaySelect">Janela de Hoje (Dia ${currentDay}/14):</label>
+            <select id="slotTodaySelect" onchange="setRaptureSlot(${currentDay}, this.value)" ${currentResult ? "disabled" : ""}>
+              <option value="manha" ${chosenSlotKey === "manha" ? "selected" : ""}>${TIME_SLOTS.manha.label}</option>
+              <option value="tarde" ${chosenSlotKey === "tarde" ? "selected" : ""}>${TIME_SLOTS.tarde.label}</option>
+              <option value="noite" ${chosenSlotKey === "noite" ? "selected" : ""}>${TIME_SLOTS.noite.label}</option>
+            </select>
+            <button onclick="toggleRaptureLateMode()" ${currentResult ? "disabled" : ""}>
+              ${state.raptureLateMode ? "Simulando: Atraso > 5 min" : "Simulando: No horário (tolerância 5 min)"}
+            </button>
+            <button class="ethereal-btn" onclick="advanceRaptureDay()">
+              ${currentDay === 14 ? "Concluir 14º Dia e Entrar no Eterno" : `Encerrar Dia ${currentDay}/14 e Ir para Dia ${currentDay + 1}/14`}
+            </button>
+          </div>
+
+          <div class="missions-grid">
+            <div class="mission-card Rapture">
+              <div>
+                <div class="mission-meta">
+                  <span>HOJE · DIA ${currentDay}/14 · ${chosenSlot.timeStr} (tol. ${chosenSlot.lateStr})</span>
+                  <span class="ethereal-badge">${currentTrial.minPts}–${currentTrial.maxPts} Passos</span>
+                </div>
+                <h4>${currentTrial.title}</h4>
+                <p style="margin-bottom: 10px;">${currentTrial.prompt}</p>
+
+                ${currentTrial.requireTimer && !currentResult ? `
+                  <div class="timer-pill">
+                    Vigília Online: ${state.raptureTimerSeconds}s / 180s (3 min)
+                  </div>
+                  <div style="margin-bottom: 10px;">
+                    <button class="ethereal-btn" onclick="startRapturePresenceTimer()" ${state.raptureTimerSeconds >= 180 ? "disabled" : ""}>
+                      ${state.raptureTimerSeconds >= 180 ? "3 Minutos Concluídos" : "Iniciar Vigília de 3 Minutos"}
+                    </button>
+                  </div>
+                ` : ""}
+              </div>
+
+              <div>
+                ${currentResult
+                  ? currentResult.status === "done"
+                    ? `<span class="done-tag">Prova concluída · +${currentResult.pts} Passos</span>
+                       <div class="saved-answer">"${currentResult.note}"</div>`
+                    : `<span class="missed-tag">Missão perdida — Passos acumulados mantidos intactos</span>
+                       <div class="saved-answer">${currentResult.note}</div>`
+                  : `
+                    <label class="stat-label" style="display:block; margin-bottom: 4px;">${currentTrial.choiceQuestion}</label>
+                    <select id="raptureChoiceSelect" style="width: 100%; margin-bottom: 8px;">
+                      ${currentTrial.choices.map((c, idx) => `<option value="${idx}">${c.label}</option>`).join("")}
+                    </select>
+                    <textarea id="raptureTextInput" placeholder="Escreva sua resposta completa (mín. 20 caracteres; quanto mais consistente, mais perto de ${currentTrial.maxPts} Passos)..."></textarea>
+                    <div class="row-form" style="margin-top: 8px; margin-bottom: 0;">
+                      <button class="primary" onclick="submitRaptureTrial()">Consagrar Prova do Dia</button>
+                      <button onclick="missRaptureTrial()">Simular Perda de Janela</button>
+                    </div>
+                  `}
+              </div>
+            </div>
+
+            ${nextTrial ? `
+              <div class="mission-card Rapture" style="opacity: 0.92;">
+                <div>
+                  <div class="mission-meta">
+                    <span>PRÓXIMO DIA · DIA ${nextTrial.day}/14</span>
+                    <span class="ethereal-badge">${nextTrial.minPts}–${nextTrial.maxPts} Passos</span>
+                  </div>
+                  <h4>${nextTrial.title}</h4>
+                  <p style="margin-bottom: 10px;">${nextTrial.prompt}</p>
+                  <p style="font-size: 0.82rem; color: var(--ethereal);">
+                    Agende antecipadamente sua janela para amanhã (dias ${nextTrial.day + 1} a 14 permanecem ocultos):
+                  </p>
+                </div>
+                <div>
+                  <select style="width: 100%;" onchange="setRaptureSlot(${nextTrial.day}, this.value)">
+                    <option value="manha" ${nextSlotKey === "manha" ? "selected" : ""}>${TIME_SLOTS.manha.label}</option>
+                    <option value="tarde" ${nextSlotKey === "tarde" ? "selected" : ""}>${TIME_SLOTS.tarde.label}</option>
+                    <option value="noite" ${nextSlotKey === "noite" ? "selected" : ""}>${TIME_SLOTS.noite.label}</option>
+                  </select>
+                </div>
+              </div>
+            ` : `
+              <div class="mission-card Rapture">
+                <div>
+                  <div class="mission-meta">
+                    <span>SELO FINAL</span>
+                    <span class="ethereal-badge">Eterno</span>
+                  </div>
+                  <h4>O Limiar do Desfecho</h4>
+                  <p>Não há dias seguintes após o Dia 14/14. Ao encerrar este dia, sua crônica será selada no Eterno e a verdade sobre Ravena será revelada.</p>
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      } else {
+        const isBirthdayWindow = state.realDay % 30 === 0;
+        const orderedMissions = [...DAILY_MISSIONS].sort((a, b) => {
+          const aMain = a.style === state.style ? 0 : 1;
+          const bMain = b.style === state.style ? 0 : 1;
+          if (aMain !== bMain) return aMain - bMain;
+          return a.slot - b.slot;
+        });
+
+        missionsArea.innerHTML = `
+          <div class="section-title">Painel Diário de Passos</div>
+          <p class="section-desc">
+            A missão escrita do seu estilo principal (${state.style}) vale <strong>25 Passos</strong>. As outras <strong>7 missões de escolha</strong> valem <strong>10 Passos</strong> cada.
+          </p>
+          <div class="row-form">
+            <button id="birthdayBtn" class="primary" onclick="claimBirthday()" ${state.birthdayDone || !isBirthdayWindow ? "disabled" : ""}>
+              ${state.birthdayDone
+                ? "Aniversário Concluído (+50 Passos)"
+                : isBirthdayWindow
+                  ? "Missão de Aniversário Disponível (+50 Passos)"
+                  : `Aniversário (próximo marco no Dia ${Math.ceil(state.realDay / 30) * 30})`}
+            </button>
+          </div>
+          <div class="missions-grid">
+            ${orderedMissions.map((m) => {
+              const done = state.completedDailyIds.includes(m.id);
+              const pts = getMissionPoints(m.style, m.slot);
+              const isMain = m.style === state.style;
+              const isWrittenCard = isMain && m.slot === 2;
+              const savedInfo = state.dailyResponses[m.id];
+
+              if (isWrittenCard) {
+                return `
+                  <div class="mission-card ${m.style}">
+                    <div>
+                      <div class="mission-meta">
+                        <span>${m.style} · Principal · Resposta Escrita</span>
+                        <span class="pts-badge">+${pts} Passos</span>
+                      </div>
+                      <h4>${m.title}</h4>
+                      <p><strong>${getPhasePrefix(age.years)}</strong> ${m.writePrompt}</p>
+                    </div>
+                    <div>
+                      ${done
+                        ? `<span class="done-tag">Concluída hoje · Resposta registrada</span>
+                           <div class="saved-answer">"${savedInfo || ""}"</div>`
+                        : `<textarea id="write_${m.id}" placeholder="Escreva em 1 ou 2 linhas o que você cumpriu hoje (mín. 12 caracteres)..."></textarea>
+                           <button class="primary" style="margin-top: 8px; width: 100%;" onclick="submitWrittenDaily('${m.id}', '${m.style}', ${m.slot})">Registrar Resposta (+25 Passos)</button>`}
+                    </div>
+                  </div>
+                `;
+              }
+
+              return `
+                <div class="mission-card ${m.style}">
+                  <div>
+                    <div class="mission-meta">
+                      <span>${m.style}${isMain ? " · Principal" : ""} · Escolha</span>
+                      <span class="pts-badge">+${pts} Passos</span>
+                    </div>
+                    <h4>${m.title}</h4>
+                    <p><strong>${getPhasePrefix(age.years)}</strong> ${m.scene}</p>
+                  </div>
+                  <div>
+                    ${done
+                      ? `<span class="done-tag">Concluída hoje</span>
+                         <div class="saved-answer">${savedInfo || "Postura confirmada"}</div>`
+                      : `<div class="choice-group">
+                          ${m.choices.map((c, idx) => `
+                            <button class="choice-btn" onclick="submitChoiceDaily('${m.id}', '${m.style}', ${m.slot}, ${idx})">
+                              ${c.label}
+                            </button>
+                          `).join("")}
+                         </div>`}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      // Aba Família
       const todayLogs = state.familyLogs.filter((l) => l.day === state.realDay);
       const distinctPinsToday = new Set(todayLogs.map((l) => l.pin));
       document.getElementById("familyStatus").innerHTML = `
@@ -617,6 +1438,7 @@
           </div>
         `).join("") || `<div class="info-box">Nenhum registro familiar ainda.</div>`;
 
+      // Aba Raras
       document.getElementById("rareList").innerHTML = RARE_MISSIONS.map((r) => {
         const done = state.completedRareIds.includes(r.day);
         return `
@@ -640,11 +1462,14 @@
         <strong>${currentSeason}:</strong> Conclua ao menos 4 missões diárias no dia para somar +10 Passos extras de época.
       `;
 
+      // Aba Escudos & Poções
       document.getElementById("chronicleBoxes").innerHTML = `
         <div class="info-box">
-          <strong>Escudos Ativos</strong><br />
-          • Escudo de 1, 3 ou 7 dias: <strong>${state.shieldDaysLeft} dia(s) restante(s)</strong><br />
-          • Poções este mês: ${state.potionsThisMonth}/3 · Total usado: ${state.potionsTotalUsed}
+          <strong>Escudos & Proteções Ativas</strong><br />
+          • Escudo comprado ativo: <strong>${state.shieldDaysLeft} dia(s)</strong> (1d R$ 2,90 · 3d R$ 5,90 · 7d R$ 11,90)<br />
+          • Proteção automática pós-ataque: <strong>${state.autoProtHoursLeft}h</strong><br />
+          • Regra de combate: atacar remove automaticamente qualquer escudo ou proteção de 6h.<br />
+          • Poções este mês: <strong>${state.potionsThisMonth}/3</strong> (+45 dias cada · R$ 5,90) · Total usado: <strong>${state.potionsTotalUsed}</strong>
         </div>
         <div class="info-box">
           <strong>Títulos de Honra</strong><br />
@@ -660,6 +1485,27 @@
         </div>
       `;
 
+      // Aba Perfis, Assaltos & Pegadas (adapta-se automaticamente no modo Arrebatamento!)
+      const profilesHeader = document.getElementById("profilesHeaderArea");
+      if (age.inRapture || age.inEternal) {
+        profilesHeader.innerHTML = `
+          <div class="section-title" style="color: var(--ethereal);">Visão do Reino (Poderes do Arrebatamento)</div>
+          <p class="section-desc">
+            <em>"Os seus tempos de saque terminaram."</em> Você pode viajar pelo reino, visitar perfis, ver combates recentes e inspecionar missões ativas sem poder assaltar.
+          </p>
+        `;
+      } else {
+        profilesHeader.innerHTML = `
+          <div class="section-title">Perfis, Assaltos (80–160 Passos) & Pegadas</div>
+          <p class="section-desc">
+            Limite de 3 assaltos/dia · 1x a cada 6h sofrendo assalto · 6h de proteção automática após sofrer assalto · Se atacar com escudo ou proteção de 6h, perde a proteção na hora.
+          </p>
+          <div class="row-form">
+            <button onclick="simulateIncomingRaid()">Simular Ataque Sofrido (ativa escudo 6h)</button>
+          </div>
+        `;
+      }
+
       document.getElementById("footprintsBox").innerHTML = `
         <strong>Rastro de Pegadas Recentes</strong><br />
         ${state.footprints.length
@@ -669,7 +1515,7 @@
 
       document.getElementById("profilesList").innerHTML = state.rivals.map((r) => {
         const rYears = Math.min(18, Math.floor((r.realDay * GAME_DAYS_PER_REAL_DAY) / 365));
-        const rPhase = getPhaseInfo(rYears);
+        const rPhase = getPhaseInfo(rYears, false, false);
         const rTotal = r.breathPts + r.rarePts;
         return `
           <div class="info-box">
@@ -681,24 +1527,36 @@
             <p style="color: var(--muted); font-size: 0.84rem;">
               ${rPhase.name} (${rYears} anos) · Escudo: ${r.shieldDays}d
             </p>
-            <div style="margin-top: 10px;">
-              <button onclick="performRaid('${r.id}')">Assaltar (80–160 Passos)</button>
-            </div>
+            ${(age.inRapture || age.inEternal)
+              ? `<p style="margin-top: 8px; font-size: 0.82rem; color: var(--ethereal);">
+                  • Missão ativa: ${r.activeMission}<br />
+                  • Último combate: ${r.recentCombat}
+                 </p>
+                 <div style="margin-top: 8px;">
+                   <button class="ethereal-btn" onclick="visitProfileObserver('${r.name}')">Visitar Perfil em Observação</button>
+                 </div>`
+              : `<div style="margin-top: 10px;">
+                   <button onclick="performRaid('${r.id}')">Assaltar (80–160 Passos)</button>
+                 </div>`}
           </div>
         `;
       }).join("");
     }
 
+    function visitProfileObserver(name) {
+      showToast(`Visitando o perfil de ${name} sob os poderes do Arrebatamento (sem saque).`);
+    }
+
     function changeStyle(newStyle) {
       state.style = newStyle;
-      showToast(`Estilo alterado para ${newStyle}.`);
+      showToast(`Estilo alterado para ${newStyle}. A missão escrita (+25 Passos) agora pertence a ${newStyle}.`);
       renderAll();
     }
 
-    function completeDaily(id, missionStyle) {
-      if (state.completedDailyIds.includes(id)) return;
-      const pts = getMissionPoints(missionStyle);
+    function awardDailyCompletion(id, missionStyle, slot, summaryText) {
+      const pts = getMissionPoints(missionStyle, slot);
       state.completedDailyIds.push(id);
+      state.dailyResponses[id] = summaryText;
       state.breathPts += pts;
       state.inactiveDays = 0;
 
@@ -709,6 +1567,35 @@
         showToast(`+${pts} Passos de Fôlego / Domínio!`);
       }
       renderAll();
+    }
+
+    function submitChoiceDaily(id, missionStyle, slot, choiceIndex) {
+      if (state.completedDailyIds.includes(id)) return;
+      const mission = DAILY_MISSIONS.find((m) => m.id === id);
+      if (!mission) return;
+      const choice = mission.choices[choiceIndex];
+      if (!choice) return;
+
+      if (!choice.valid) {
+        showToast("Ação ainda não cumprida hoje. Conclua primeiro antes de registrar.");
+        return;
+      }
+
+      awardDailyCompletion(id, missionStyle, slot, choice.label);
+    }
+
+    function submitWrittenDaily(id, missionStyle, slot) {
+      if (state.completedDailyIds.includes(id)) return;
+      const inputEl = document.getElementById(`write_${id}`);
+      if (!inputEl) return;
+
+      const check = validateWrittenAnswer(inputEl.value, 12);
+      if (!check.ok) {
+        showToast(check.reason);
+        return;
+      }
+
+      awardDailyCompletion(id, missionStyle, slot, check.text);
     }
 
     function claimBirthday() {
@@ -763,8 +1650,9 @@
     }
 
     function buyShield(days) {
+      const prices = { 1: "R$ 2,90", 3: "R$ 5,90", 7: "R$ 11,90" };
       state.shieldDaysLeft += days;
-      showToast(`Escudo de ${days} dia(s) ativado (${state.shieldDaysLeft}d no total).`);
+      showToast(`Escudo de ${days} dia(s) (${prices[days]}) ativado. Lembre-se: atacar remove o escudo.`);
       renderAll();
     }
 
@@ -786,8 +1674,17 @@
       }
       state.potionsThisMonth += 1;
       state.potionsTotalUsed += 1;
-      state.bonusDays += 15;
-      showToast("Poção de Crescimento aplicada (+15 dias · R$ 5,90).");
+      state.bonusDays += 3; // 3 dias efetivos x 15 = +45 dias no jogo!
+      showToast("Poção de Crescimento aplicada (+45 dias no jogo · R$ 5,90).");
+      renderAll();
+    }
+
+    function jumpToRapture() {
+      state.realDay = REAL_CYCLE_DAYS;
+      state.raptureDay = 1;
+      state.shieldDaysLeft = 0;
+      state.autoProtHoursLeft = 0;
+      showToast("18 anos alcançados! Você entrou no Arrebatamento (Dia 1/14).");
       renderAll();
     }
 
@@ -823,6 +1720,7 @@
         });
 
         state.completedDailyIds = [];
+        state.dailyResponses = {};
         state.familyBonusClaimedToday = false;
       }
       renderAll();
@@ -836,6 +1734,7 @@
     }
 
     function resetDemo() {
+      clearInterval(timerInterval);
       state = defaultState();
       showToast("MVP reiniciado.");
       renderAll();
