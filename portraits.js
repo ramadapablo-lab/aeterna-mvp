@@ -1,68 +1,49 @@
-// Lista oficial dos 20 retratos da Infância já gerados (formato 1:1)
-export const INFANCIA_PORTRAITS = new Set([
-  // Arcanista
-  "inf_arcanista_f_branca.jpg",
-  "inf_arcanista_f_negra.jpg",
-  "inf_arcanista_f_parda.jpg",
-  "inf_arcanista_m_branca.jpg",
-  "inf_arcanista_m_indigena.jpg",
+// Catálogo oficial das 10 criaturas inéditas de Aeterna (40 artes: 10 seres × 4 fases)
+const AETERNA_CREATURES = [
+  { id: "alvor", name: "Alvor", title: "Raposa-Prisma Celestial", color: "Prata Opalino" },
+  { id: "nyxel", name: "Nyxel", title: "Coruja-Grifo Cósmica", color: "Índigo Estelar" },
+  { id: "ametis", name: "Ametis", title: "Dragão de Cristal", color: "Púrpura Ametista" },
+  { id: "solis", name: "Solis", title: "Leão-Grifo Solar", color: "Amarelo-Ouro" },
+  { id: "zefiro", name: "Zéfiro", title: "Viajante das Nuvens", color: "Azul-Celeste" },
+  { id: "florael", name: "Florael", title: "Cervo da Floresta Celeste", color: "Verde-Esmeralda" },
+  { id: "coralim", name: "Coralim", title: "Salamandra das Chamas Serenas", color: "Laranja-Coral" },
+  { id: "rosalia", name: "Rosália", title: "Espírito das Auroras", color: "Rosa-Magenta" },
+  { id: "aquaris", name: "Aquaris", title: "Guardião das Marés Claras", color: "Turquesa" },
+  { id: "rubion", name: "Rubion", title: "Guardião de Rubi Lapidado", color: "Vermelho-Rubi" }
+];
 
-  // Bastião
-  "inf_bastiao_f_branca.jpg",
-  "inf_bastiao_m_asiatica.jpg",
-  "inf_bastiao_m_indigena.jpg",
-  "inf_bastiao_m_negra.jpg",
-  "inf_bastiao_m_parda.jpg",
-
-  // Sentinela
-  "inf_sentinela_f_asiatica.jpg",
-  "inf_sentinela_f_negra.jpg",
-  "inf_sentinela_f_parda.jpg",
-  "inf_sentinela_m_branca.jpg",
-  "inf_sentinela_m_negra.jpg",
-
-  // Sombra
-  "inf_sombra_f_asiatica.jpg",
-  "inf_sombra_f_branca.jpg",
-  "inf_sombra_f_indigena.jpg",
-  "inf_sombra_m_branca.jpg",
-  "inf_sombra_m_negra.jpg",
-]);
+const VALID_CREATURE_IDS = new Set(AETERNA_CREATURES.map((c) => c.id));
 
 /**
- * Monta o caminho do retrato na fase da Infância.
- * Se a combinação exata ainda não existir no conjunto atual,
- * busca o retrato mais próximo do mesmo estilo/sexo ou o padrão do estilo.
+ * Converte a fase atual do jogo no prefixo exato da imagem:
+ * - Infância -> "inf"
+ * - Juventude -> "juv"
+ * - Maioridade -> "mai"
+ * - Limiar dos 18 Anos / Arrebatamento / Eterno -> "arr"
  */
-export function getInfanciaPortraitPath({
-  estilo,
-  sexo,
-  pele,
-  baseDir = "assets/portraits",
-}) {
-  const e = String(estilo || "bastiao").toLowerCase().trim();
-  const s = String(sexo || "m").toLowerCase().trim();
-  const p = String(pele || "branca").toLowerCase().trim();
-
-  const exato = `inf_${e}_${s}_${p}.jpg`;
-  if (INFANCIA_PORTRAITS.has(exato)) {
-    return `${baseDir}/${exato}`;
-  }
-
-  // Fallback 1: mesmo estilo e mesmo sexo
-  for (const nome of INFANCIA_PORTRAITS) {
-    if (nome.startsWith(`inf_${e}_${s}_`)) {
-      return `${baseDir}/${nome}`;
-    }
-  }
-
-  // Fallback 2: mesmo estilo (qualquer sexo disponível no lote)
-  for (const nome of INFANCIA_PORTRAITS) {
-    if (nome.startsWith(`inf_${e}_`)) {
-      return `${baseDir}/${nome}`;
-    }
-  }
-
-  // Fallback final seguro
-  return `${baseDir}/inf_bastiao_m_negra.jpg`;
+function getPhasePrefixCode(phaseTier) {
+  if (phaseTier <= 1) return "inf";
+  if (phaseTier === 2) return "juv";
+  if (phaseTier === 3) return "mai";
+  return "arr";
 }
+
+/**
+ * Retorna o caminho da imagem da criatura conforme o ser escolhido e a fase etária.
+ */
+function getCreaturePortraitPath({ creatureId, phaseTier = 1, baseDir = "." }) {
+  const cleanId = String(creatureId || "alvor")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+
+  const finalId = VALID_CREATURE_IDS.has(cleanId) ? cleanId : "alvor";
+  const prefix = getPhasePrefixCode(phaseTier);
+  const cleanDir = String(baseDir || ".").replace(/\/+$/, "");
+
+  return `${cleanDir}/${prefix}_${finalId}.jpg`;
+}
+
+window.AETERNA_CREATURES = AETERNA_CREATURES;
+window.getCreaturePortraitPath = getCreaturePortraitPath;
