@@ -33,12 +33,12 @@
       background-attachment: fixed;
       color: var(--text);
       line-height: 1.5;
-      padding: 16px;
+      padding: 16px 16px 96px;
     }
 
     .container { max-width: 1080px; margin: 0 auto; }
 
-    /* Tela Inicial de Criação (Mobile-safe + Título Grande) */
+    /* Overlays de Entrada e Aparição de Ravena */
     .entry-overlay {
       position: fixed;
       inset: 0;
@@ -62,6 +62,40 @@
       border-radius: 20px;
       padding: 22px;
       box-shadow: 0 20px 50px rgba(8, 3, 20, 0.65);
+    }
+
+    /* Tela Majestosa de Ravena no Trono */
+    .ravena-throne-card {
+      width: 100%;
+      max-width: 780px;
+      margin: auto 0;
+      background: rgba(24, 12, 46, 0.98);
+      border: 1px solid rgba(255, 209, 102, 0.5);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(5, 2, 16, 0.8);
+    }
+    .ravena-throne-banner {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
+      background: #241242;
+      border-bottom: 1px solid rgba(255, 209, 102, 0.35);
+    }
+    .ravena-throne-body {
+      padding: 22px 24px 24px;
+    }
+    .ravena-speech {
+      font-size: 1.02rem;
+      line-height: 1.65;
+      color: #fff;
+      background: rgba(54, 32, 94, 0.65);
+      border-left: 3px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 12px 0 18px;
     }
 
     .game-main-title {
@@ -400,9 +434,81 @@
     .req-ok { background: rgba(56, 228, 174, 0.16); color: var(--ok); border: 1px solid rgba(56, 228, 174, 0.45); }
     .req-no { background: rgba(255, 107, 139, 0.16); color: var(--danger); border: 1px solid rgba(255, 107, 139, 0.45); }
 
+    /* Avatar Guia no Canto com Balão de Dicas e Metas */
+    .guide-dock {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 80;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      max-width: calc(100vw - 32px);
+    }
+    .guide-dock.hidden { display: none; }
+
+    .guide-bubble {
+      background: rgba(34, 18, 64, 0.96);
+      border: 1px solid rgba(255, 209, 102, 0.55);
+      border-radius: 16px 16px 4px 16px;
+      padding: 11px 14px;
+      max-width: 310px;
+      box-shadow: 0 12px 32px rgba(5, 2, 16, 0.65);
+      backdrop-filter: blur(8px);
+    }
+    .guide-bubble.collapsed { display: none; }
+
+    .guide-bubble-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .guide-bubble-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+    .guide-bubble-text {
+      font-size: 0.82rem;
+      color: var(--text);
+      line-height: 1.42;
+    }
+    .guide-mini-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .guide-avatar-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      padding: 0;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      background: #241242;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      flex-shrink: 0;
+      position: relative;
+    }
+    .guide-avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .toast {
       position: fixed;
-      bottom: 18px;
+      top: 18px;
       right: 18px;
       background: #29144d;
       border: 1px solid var(--gold);
@@ -424,12 +530,14 @@
       .brand h1 { font-size: 1.4rem; }
       .entry-hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
       .entry-preview-img { width: 120px; height: 120px; }
+      .guide-bubble { max-width: 245px; padding: 9px 12px; }
+      .guide-avatar-btn { width: 52px; height: 52px; }
     }
   </style>
   <script src="./portraits.js"></script>
 </head>
 <body>
-  <!-- TELA DE ABERTURA: CRÔNICAS DE AETERNA · ESCOLHA DA PERSONA -->
+  <!-- TELA 1: ESCOLHA DA PERSONA DE AETERNA -->
   <div id="entryOverlay" class="entry-overlay">
     <div class="entry-card">
       <div class="game-main-title">Crônicas de Aeterna</div>
@@ -473,7 +581,21 @@
 
       <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 10px;">
         <button id="cancelEditBtn" class="secondary" style="display: none;" onclick="closeEntryModal()">Cancelar</button>
-        <button id="confirmEntryBtn" onclick="confirmCharacterCreation()">Iniciar Jornada na Infância</button>
+        <button id="confirmEntryBtn" onclick="confirmCharacterCreation()">Confirmar Crônica</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA 2: APARIÇÃO DE RAVENA NO TRONO (LOGO APÓS ESCOLHER A PERSONA) -->
+  <div id="ravenaOverlay" class="entry-overlay hidden">
+    <div class="ravena-throne-card">
+      <img src="./ravena_trono.jpg" alt="Ravena, a Eterna em seu trono" class="ravena-throne-banner" />
+      <div class="ravena-throne-body">
+        <span class="badge">Amaravati · O Trono Eterno</span>
+        <div id="ravenaWelcomeText" class="ravena-speech"></div>
+        <div style="display: flex; justify-content: flex-end;">
+          <button onclick="dismissRavenaIntro()">Entrar em Aeterna</button>
+        </div>
       </div>
     </div>
   </div>
@@ -491,7 +613,7 @@
         </div>
       </div>
 
-      <!-- Menu discreto de testes (oculto para o jogador comum) -->
+      <!-- Menu discreto de testes -->
       <div id="testDrawer" class="test-drawer">
         <span style="font-size: 0.78rem; color: var(--muted); font-weight: 600;">Controles de Teste:</span>
         <button class="secondary" onclick="simulateNextDay()">Avançar +1 Dia</button>
@@ -616,7 +738,7 @@
       </div>
     </section>
 
-    <!-- ABA 7: DIVOS / DIVAS (COM RANQUEAMENTO INTERNO) -->
+    <!-- ABA 7: DIVOS / DIVAS (COM RANQUEAMENTO INTERNO & AMARAVATI) -->
     <section id="divosTab" class="section">
       <div class="panel">
         <h2>Panteão & Ranking dos Divos / Divas</h2>
@@ -629,15 +751,29 @@
     </section>
   </div>
 
+  <!-- AVATAR GUIA NO CANTO COM BALÃO DINÂMICO DE DICAS E METAS -->
+  <div id="guideDock" class="guide-dock hidden">
+    <div id="guideBubble" class="guide-bubble">
+      <div class="guide-bubble-header">
+        <span id="guideTitle" class="guide-bubble-title">Guia da Jornada</span>
+        <button type="button" class="guide-mini-btn" onclick="toggleGuideBubble()">Minimizar</button>
+      </div>
+      <div id="guideText" class="guide-bubble-text"></div>
+    </div>
+    <button type="button" class="guide-avatar-btn" onclick="toggleGuideBubble()" title="Abrir ou minimizar dicas da Persona">
+      <img id="guideAvatarImg" src="./inf_alvor.jpg" alt="Avatar Guia" />
+    </button>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "cronicas_aeterna_55d_v1";
+    const STORAGE_KEY = "cronicas_aeterna_55d_v2";
     const CYCLE_REAL_DAYS = 55; // 10 Infância + 15 Juventude + 15 Maioridade + 15 Limiar
     const TOTAL_GAME_DAYS = 18 * 365; // 6.570 dias no jogo (~119,45 dias no jogo por dia real)
     const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
-    // Suporte opcional para os 7 fundos leves do mundo de Aeterna (carrega automaticamente se existirem no GitHub)
+    // Suporte automático para os 7 fundos leves de Aeterna (carrega se existirem no GitHub)
     const TAB_BACKGROUNDS = {
       entry: "./bg_inicio.jpg",
       missionsTab: "./bg_missoes.jpg",
@@ -813,6 +949,8 @@
     function defaultState() {
       return {
         initialized: false,
+        ravenaSeen: false,
+        guideMinimized: false,
         createdAt: null,
         playerName: "",
         creatureId: "alvor",
@@ -896,7 +1034,7 @@
       return `${hrs}h ${mins}m restantes para alterar`;
     }
 
-    // Tela de Entrada & Edição (24h)
+    // Tela 1: Escolha da Persona & Criação
     function renderEntryModal(isEditMode = false) {
       applyAmbientBackground("entry");
       const overlay = document.getElementById("entryOverlay");
@@ -913,7 +1051,7 @@
       document.getElementById("cancelEditBtn").style.display = isEditMode ? "inline-block" : "none";
       document.getElementById("confirmEntryBtn").textContent = isEditMode
         ? "Salvar Alterações"
-        : "Iniciar Jornada na Infância";
+        : "Confirmar Crônica";
 
       if (isEditMode) {
         selectedEntryCreature = state.creatureId;
@@ -962,19 +1100,48 @@
         return;
       }
 
+      const isFirstCreation = !state.initialized;
       state.creatureId = selectedEntryCreature;
       state.playerName = rawName;
       state.style = chosenStyle;
 
-      if (!state.initialized) {
+      if (isFirstCreation) {
         state.initialized = true;
         state.createdAt = Date.now();
       }
 
       saveState();
       closeEntryModal();
+
+      // Logo após escolher a Persona na criação inicial, mostra Ravena em seu trono
+      if (!state.ravenaSeen) {
+        openRavenaIntro();
+      } else {
+        applyAmbientBackground("missionsTab");
+        showToast(`Crônica "${state.playerName}" com ${getCreatureObj(state.creatureId).name} atualizada!`);
+        renderAll();
+      }
+    }
+
+    // Tela 2: Aparição de Ravena no Trono logo após a escolha da Persona
+    function openRavenaIntro() {
+      const overlay = document.getElementById("ravenaOverlay");
+      const creature = getCreatureObj(state.creatureId);
+      const speechEl = document.getElementById("ravenaWelcomeText");
+
+      speechEl.innerHTML = `
+        "Olá, <strong>${creature.name}</strong>! Eu sou <strong>Ravena</strong>, a Eterna. A partir de agora você tem <strong>55 dias</strong> no seu mundo — que são <strong>18 anos</strong> no meu — para conquistar o seu lugar em <strong>Amaravati</strong>, o Panteão dos Divos ou Divas. Essa é a última vez que nos falamos. Boa sorte!"
+      `;
+
+      overlay.classList.remove("hidden");
+      overlay.scrollTop = 0;
+    }
+
+    function dismissRavenaIntro() {
+      state.ravenaSeen = true;
+      saveState();
+      document.getElementById("ravenaOverlay").classList.add("hidden");
       applyAmbientBackground("missionsTab");
-      showToast(`Crônica "${state.playerName}" com ${getCreatureObj(state.creatureId).name} salva!`);
       renderAll();
     }
 
@@ -992,6 +1159,12 @@
 
     function toggleTestDrawer() {
       document.getElementById("testDrawer").classList.toggle("open");
+    }
+
+    function toggleGuideBubble() {
+      state.guideMinimized = !state.guideMinimized;
+      saveState();
+      updateGuideDock();
     }
 
     // Cálculo de Idade & Fase no Ciclo de 55 Dias (10 + 15 + 15 + 15) + Poções (+45 dias no jogo)
@@ -1039,6 +1212,71 @@
         : Math.min(100, Math.round((totalGameDays / TOTAL_GAME_DAYS) * 100));
 
       return { totalGameDays, years, level, inRapture, inEternal, isInfancy, phaseName, phaseTier, progressPct };
+    }
+
+    // Avatar Guia no Canto com Balão Vivo de Metas & Dicas
+    function updateGuideDock() {
+      const dock = document.getElementById("guideDock");
+      if (!state.initialized || !state.ravenaSeen) {
+        dock.classList.add("hidden");
+        return;
+      }
+
+      dock.classList.remove("hidden");
+      const prog = getProgressInfo();
+      const creature = getCreatureObj(state.creatureId);
+
+      const avatarImg = document.getElementById("guideAvatarImg");
+      avatarImg.src = resolvePortrait(creature.id, prog.phaseTier);
+      avatarImg.onerror = () => { avatarImg.src = `./inf_${creature.id}.jpg`; };
+
+      const bubble = document.getElementById("guideBubble");
+      bubble.classList.toggle("collapsed", !!state.guideMinimized);
+
+      document.getElementById("guideTitle").textContent = `${creature.name} · Dicas & Metas`;
+
+      const missingSteps = Math.max(0, 12500 - state.steps);
+      const missingRaids = Math.max(0, 40 - state.raidsWon);
+      const missingRares = Math.max(0, 4 - state.completedRare.length);
+
+      let tip = "";
+      if (prog.inEternal) {
+        const isDivo = missingSteps === 0 && missingRaids === 0 && missingRares === 0 && state.honorTitles.length >= 1;
+        tip = isDivo
+          ? `Jornada consagrada! Você reuniu todos os requisitos e atravessou os portões de Amaravati.`
+          : `Crônica selada no Eterno com ${state.steps.toLocaleString("pt-BR")} Passos. Seu legado permanece vivo em Aeterna.`;
+      } else if (prog.inRapture) {
+        tip = `Dia ${state.raptureDay}/7 do Arrebatamento: confirme sua Hora da missão (06h00–22h00) e registre a prova do dia. ${
+          missingSteps > 0 ? `Faltam ${missingSteps.toLocaleString("pt-BR")} Passos para os 12.500 de Amaravati.` : "Meta de 12.500 Passos alcançada!"
+        }`;
+      } else {
+        const upcomingRare = RARE_MISSIONS.find((r) => !state.completedRare.includes(r.id) && (r.day - state.realDay === 1 || r.day === state.realDay));
+        const pendingBdays = [];
+        for (let y = 1; y <= Math.min(18, prog.years); y++) {
+          if (!state.celebratedBirthdays.includes(y)) pendingBdays.push(y);
+        }
+
+        if (upcomingRare) {
+          tip = upcomingRare.day === state.realDay
+            ? `Missão Rara "${upcomingRare.title}" liberada hoje (+${upcomingRare.pts} Passos)!`
+            : `Atenção: amanhã (Dia ${upcomingRare.day}) abre a Missão Rara "${upcomingRare.title}" (+${upcomingRare.pts} Passos). Prepare-se!`;
+        } else if (pendingBdays.length > 0) {
+          tip = `Você tem ${pendingBdays.length} aniversário(s) pronto(s) para celebrar (+${pendingBdays.length * 25} Passos) na aba Missões!`;
+        } else if (prog.isInfancy) {
+          const daysToYouth = Math.max(1, 11 - state.realDay);
+          tip = `Infância ativa (ganho dobrado 50/20 Passos)! Faltam ${daysToYouth} dia(s) para a Juventude e ${missingSteps.toLocaleString("pt-BR")} Passos para a meta de Amaravati.`;
+        } else {
+          const parts = [];
+          if (missingSteps > 0) parts.push(`${missingSteps.toLocaleString("pt-BR")} Passos`);
+          if (missingRaids > 0) parts.push(`${missingRaids} saque(s)`);
+          if (missingRares > 0) parts.push(`${missingRares} missão(ões) rara(s)`);
+          tip = parts.length
+            ? `Para entrar em Amaravati ainda faltam: ${parts.join(", ")}.`
+            : `Todos os 4 critérios de Amaravati já estão cumpridos! Mantenha o ritmo até o 7º dia do Arrebatamento.`;
+        }
+      }
+
+      document.getElementById("guideText").textContent = tip;
     }
 
     function validateText(raw, minLen = 12) {
@@ -1384,9 +1622,18 @@
       saveState();
 
       if (!state.initialized) {
+        updateGuideDock();
         renderEntryModal(false);
         return;
       }
+
+      if (!state.ravenaSeen) {
+        updateGuideDock();
+        openRavenaIntro();
+        return;
+      }
+
+      updateGuideDock();
 
       const prog = getProgressInfo();
       const creature = getCreatureObj(state.creatureId);
@@ -1441,7 +1688,7 @@
         <div class="stat-card">
           <div class="stat-label">Passos Acumulados</div>
           <div class="stat-value">${state.steps.toLocaleString("pt-BR")}</div>
-          <div class="stat-sub">Meta Divo/Diva: 12.500+ Passos</div>
+          <div class="stat-sub">Meta Amaravati: 12.500+ Passos</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Idade & Nível</div>
@@ -1472,22 +1719,24 @@
         </div>
       `;
 
-      // Aba 1: Missões Diárias OU Arrebatamento (7 Dias) OU Eterno (Revelação de Ravena + Divos)
+      // Aba 1: Missões Diárias OU Arrebatamento (7 Dias) OU Eterno (Amaravati & Ravena)
       const missionsDiv = document.getElementById("missionsContent");
       if (prog.inEternal) {
         const isDivo = state.steps >= 12500 && state.raidsWon >= 40 && state.completedRare.length >= 4 && state.honorTitles.length >= 1;
         missionsDiv.innerHTML = `
           <div class="panel">
-            <h2>Consagração no Eterno — A Revelação de Ravena</h2>
+            <h2>Consagração no Eterno — Os Portões de Amaravati</h2>
             <p class="desc" style="color: var(--text);">
-              A travessia dos 55 dias até os 18 anos e dos 7 dias do Arrebatamento chegou ao fim. Agora, no encerramento definitivo da crônica, a verdade silenciosa se revela: <strong>Ravena</strong> sempre foi a presença eterna que acompanhou cada passo da sua jornada — ladeada pelos <strong>Divos e Divas</strong> que alcançaram a consagração suprema.
+              ${isDivo
+                ? `A travessia dos 55 dias até os 18 anos e dos 7 dias do Arrebatamento chegou ao fim. Por cumprir os 4 critérios supremos, os portões de <strong>Amaravati</strong>, o Reino da Eterna <strong>Ravena</strong>, se abrem diante de você — onde os Divos e Divas permanecem eternizados.`
+                : `A travessia dos 55 dias até os 18 anos e dos 7 dias do Arrebatamento chegou ao fim. Sua crônica foi selada como <strong>Etérea</strong> nos registros de Aeterna, contemplando de longe o brilho de <strong>Amaravati</strong>, o Reino da Eterna <strong>Ravena</strong> reservado aos Divos e Divas.`}
             </p>
             <div class="info-box">
-              <strong>Classificação Final: ${isDivo ? "DIVO / DIVA DO REINO (Eternizado ao lado de Ravena)" : "ETÉREO CONSAGRADO"}</strong><br />
+              <strong>Classificação Final: ${isDivo ? "DIVO / DIVA DE AMARAVATI (Reino da Eterna Ravena)" : "ETÉREO CONSAGRADO"}</strong><br />
               • Crônica: <strong>${state.playerName}</strong> · Persona: <strong>${creature.name}</strong><br />
-              • Passos Totais: <strong>${state.steps.toLocaleString("pt-BR")}</strong> (requisito Divo/Diva: 12.500+)<br />
-              • Saques Vencidos: <strong>${state.raidsWon}</strong> (requisito Divo/Diva: 40+)<br />
-              • Missões Raras: <strong>${state.completedRare.length}/6</strong> (requisito Divo/Diva: 4+) · Títulos de Honra: <strong>${state.honorTitles.length}</strong> (requisito: 1+)
+              • Passos Totais: <strong>${state.steps.toLocaleString("pt-BR")}</strong> (requisito Amaravati: 12.500+)<br />
+              • Saques Vencidos: <strong>${state.raidsWon}</strong> (requisito Amaravati: 40+)<br />
+              • Missões Raras: <strong>${state.completedRare.length}/6</strong> (requisito Amaravati: 4+) · Títulos de Honra: <strong>${state.honorTitles.length}</strong> (requisito: 1+)
             </div>
           </div>
         `;
@@ -1743,7 +1992,7 @@
       const playerIsDivo = prog.inEternal && reqSteps && reqRaids && reqRares && reqHonor;
 
       document.getElementById("divoStatusBox").innerHTML = `
-        <strong>Progresso para Eternização como Divo / Diva:</strong>
+        <strong>Progresso para entrar em Amaravati como Divo / Diva:</strong>
         <div>
           <span class="req-pill ${reqSteps ? "req-ok" : "req-no"}">12.500+ Passos (${state.steps.toLocaleString("pt-BR")})</span>
           <span class="req-pill ${reqRaids ? "req-ok" : "req-no"}">40+ Saques (${state.raidsWon}/40)</span>
@@ -1768,7 +2017,7 @@
       }
 
       // Ordena por Passos totais e desempata por menor uso de poções e mais missões raras
-      divosRanking.sort((a, b) => (b.steps - a.steps) || (a.potions - b.potions) || (b.rares - a.rares));
+      divosRanking.sort((a, b) => (b.steps - a.steps) || (a.potions - b.potions) || (b.rares - a.res));
 
       document.getElementById("divosRankingList").innerHTML = divosRanking.map((h, idx) => {
         const hc = getCreatureObj(h.creatureId);
