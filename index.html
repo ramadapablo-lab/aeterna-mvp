@@ -8,8 +8,8 @@
     :root {
       --bg: #170d2b;
       --bg-gradient: radial-gradient(circle at top right, #3a1d6e 0%, #1d1038 48%, #120924 100%);
-      --panel: rgba(38, 22, 68, 0.88);
-      --panel-soft: rgba(54, 32, 94, 0.72);
+      --panel: rgba(38, 22, 68, 0.9);
+      --panel-soft: rgba(54, 32, 94, 0.74);
       --border: rgba(196, 162, 255, 0.28);
       --text: #fbf8ff;
       --muted: #d4c4f0;
@@ -21,6 +21,7 @@
       --arcanista: #5ce1e6;
       --danger: #ff6b8b;
       --ok: #38e4ae;
+      --divo: #ffe082;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -37,7 +38,7 @@
 
     .container { max-width: 1080px; margin: 0 auto; }
 
-    /* Tela Inicial de Criação (Corrigida para rolar perfeitamente no celular sem cortar o topo) */
+    /* Tela Inicial de Criação (Mobile-safe + Título Grande) */
     .entry-overlay {
       position: fixed;
       inset: 0;
@@ -56,24 +57,22 @@
       width: 100%;
       max-width: 720px;
       margin: auto 0;
-      background: rgba(34, 19, 62, 0.96);
+      background: rgba(34, 19, 62, 0.97);
       border: 1px solid rgba(212, 180, 255, 0.35);
       border-radius: 20px;
-      padding: 20px;
+      padding: 22px;
       box-shadow: 0 20px 50px rgba(8, 3, 20, 0.65);
     }
 
-    .entry-badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      letter-spacing: 0.14em;
+    .game-main-title {
+      font-size: 1.95rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--gold);
-      background: var(--gold-soft);
-      border: 1px solid rgba(255, 209, 102, 0.35);
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 8px;
+      line-height: 1.15;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 14px rgba(255, 209, 102, 0.25);
     }
 
     .entry-hero {
@@ -145,12 +144,26 @@
     }
 
     .brand h1 {
-      font-size: 1.45rem;
-      letter-spacing: 0.08em;
+      font-size: 1.85rem;
+      letter-spacing: 0.07em;
       color: var(--gold);
       text-transform: uppercase;
+      line-height: 1.15;
     }
-    .brand p { font-size: 0.86rem; color: var(--muted); }
+    .brand p { font-size: 0.86rem; color: var(--muted); margin-top: 2px; }
+
+    .test-drawer {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(20, 10, 38, 0.78);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .test-drawer.open { display: flex; }
 
     .portrait-banner {
       display: flex;
@@ -172,6 +185,22 @@
       border: 2px solid var(--gold);
       background: #241242;
       flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(18, 9, 36, 0.85);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #b583ff, #ffd166);
+      border-radius: 999px;
+      transition: width 0.25s ease;
     }
 
     .stats-grid {
@@ -227,9 +256,9 @@
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 9px 14px;
+      padding: 9px 13px;
       cursor: pointer;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       transition: all 0.15s ease;
     }
@@ -314,7 +343,6 @@
       font-weight: 500;
     }
     button.choice-btn:hover { border-color: var(--gold); background: rgba(255, 209, 102, 0.12); }
-    button.danger { background: var(--danger); color: #fff; }
 
     input, select, textarea {
       background: rgba(22, 11, 42, 0.85);
@@ -392,6 +420,8 @@
     .toast.show { opacity: 1; }
 
     @media (max-width: 600px) {
+      .game-main-title { font-size: 1.5rem; }
+      .brand h1 { font-size: 1.4rem; }
       .entry-hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
       .entry-preview-img { width: 120px; height: 120px; }
     }
@@ -402,10 +432,10 @@
   <!-- TELA DE ABERTURA: CRÔNICAS DE AETERNA · ESCOLHA DA PERSONA -->
   <div id="entryOverlay" class="entry-overlay">
     <div class="entry-card">
-      <span class="entry-badge">Crônicas de Aeterna</span>
-      <h2 id="entryModalTitle" style="font-size: 1.4rem; color: #fff; margin-bottom: 4px;">Escolha sua Persona de Aeterna</h2>
+      <div class="game-main-title">Crônicas de Aeterna</div>
+      <h2 id="entryModalTitle" style="font-size: 1.2rem; color: #fff; margin-bottom: 4px;">Escolha sua Persona de Aeterna</h2>
       <p id="entryModalSubtitle" style="font-size: 0.86rem; color: var(--muted);">
-        Selecione uma das 10 Personas de Aeterna, nomeie sua crônica e escolha o seu estilo. Após iniciar, você terá <strong>24 horas</strong> para ajustar sua escolha.
+        Selecione uma das <strong>10 Personas de Aeterna</strong>, nomeie sua crônica e escolha o seu estilo. Após iniciar, você terá <strong>24 horas</strong> para ajustar sua escolha.
       </p>
 
       <div class="entry-hero">
@@ -415,7 +445,7 @@
           <h3 id="entryCreatureName" style="font-size: 1.2rem; margin: 6px 0 2px; color: var(--gold);">Alvor</h3>
           <p id="entryCreatureDesc" style="font-size: 0.86rem; color: var(--muted);">Raposa-Prisma Celestial · Fase 1: Infância</p>
           <p style="font-size: 0.78rem; color: var(--muted); margin-top: 8px;">
-            Sua Persona evoluirá visualmente por 4 fases até alcançar os 18 anos e o Arrebatamento.
+            Ciclo completo de <strong>55 dias</strong> (10 + 15 + 15 + 15) + <strong>7 dias do Arrebatamento</strong>. Sua Persona evolui visualmente pelas 4 fases até os 18 anos.
           </p>
         </div>
       </div>
@@ -453,25 +483,39 @@
       <div class="top-row">
         <div class="brand">
           <h1>Crônicas de Aeterna</h1>
-          <p id="chronicleSubtitle">Crônica em andamento · Ritmo: 1 dia real = 15 dias no jogo até os 18 anos</p>
+          <p id="chronicleSubtitle">Ciclo de 55 dias (10 + 15 + 15 + 15) até os 18 anos + 7 dias do Arrebatamento</p>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
           <button id="editProfileBtn" class="secondary" onclick="openEditCharacterModal()">Editar Crônica (24h)</button>
-          <button class="secondary" onclick="simulateNextDay()">Avançar +1 Dia</button>
-          <button class="secondary" onclick="simulateReceiveRaid()">Simular Ataque Sofrido</button>
+          <button class="secondary" style="font-size: 0.78rem; padding: 6px 10px;" onclick="toggleTestDrawer()">Modo Teste</button>
         </div>
+      </div>
+
+      <!-- Menu discreto de testes (oculto para o jogador comum) -->
+      <div id="testDrawer" class="test-drawer">
+        <span style="font-size: 0.78rem; color: var(--muted); font-weight: 600;">Controles de Teste:</span>
+        <button class="secondary" onclick="simulateNextDay()">Avançar +1 Dia</button>
+        <button class="secondary" onclick="simulateJumpToPhase2()">Ir para Dia 11 (Saques)</button>
+        <button class="secondary" onclick="simulateReceiveRaid()">Simular Ataque Sofrido</button>
+        <button class="secondary" onclick="resetChronicleDemo()">Reiniciar Crônica</button>
       </div>
 
       <div class="portrait-banner">
         <img id="characterPortrait" class="portrait-frame" src="./inf_alvor.jpg" alt="Persona da Crônica" />
         <div style="flex: 1; min-width: 220px;">
           <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 4px;">
-            <span class="badge" id="creatureBadge">Alvor · Raposa-Prisma Celestial</span>
+            <span class="badge" id="creatureBadge">Persona: Alvor · Raposa-Prisma Celestial</span>
             <span class="badge" id="editWindowBadge">Edição livre nas primeiras 24h</span>
           </div>
           <h3 id="playerDisplayName" style="font-size: 1.18rem; color: #fff;">Crônica de Aeterna</h3>
           <p id="portraitCaption" style="font-size: 0.85rem; color: var(--muted);">
             Fase 1: Infância · Estilo Bastião
+          </p>
+          <div class="progress-track">
+            <div id="cycleProgressFill" class="progress-fill" style="width: 2%;"></div>
+          </div>
+          <p id="cycleProgressLabel" style="font-size: 0.76rem; color: var(--muted); margin-top: 4px;">
+            Dia 1 de 55 até os 18 anos · Infância: ganho dobrado (50/20 Passos) e proteção contra saques
           </p>
         </div>
       </div>
@@ -487,16 +531,17 @@
 
       <div class="stats-grid" id="statsGrid"></div>
     </header>
-<div class="nav-tabs">
+    <div class="nav-tabs">
       <button class="tab-btn active" onclick="openTab('missionsTab', this)">Missões & Arrebatamento</button>
       <button class="tab-btn" onclick="openTab('familyTab', this)">Família & PINs</button>
-      <button class="tab-btn" onclick="openTab('rareTab', this)">Missões Raras & Época</button>
+      <button class="tab-btn" onclick="openTab('rareTab', this)">6 Missões Raras & Época</button>
       <button class="tab-btn" onclick="openTab('shopTab', this)">Loja, Escudos & Poções</button>
       <button class="tab-btn" onclick="openTab('profilesTab', this)">Perfis, Saques & Pegadas</button>
-      <button class="tab-btn" onclick="openTab('etereosTab', this)">Etéreos & Divos/Divas</button>
+      <button class="tab-btn" onclick="openTab('etereosTab', this)">Etéreos</button>
+      <button class="tab-btn" onclick="openTab('divosTab', this)">Divos / Divas</button>
     </div>
 
-    <!-- ABA 1: MISSÕES DIÁRIAS & ARREBATAMENTO (7 DIAS) -->
+    <!-- ABA 1: MISSÕES DIÁRIAS, 18 ANIVERSÁRIOS & ARREBATAMENTO (7 DIAS) -->
     <section id="missionsTab" class="section active">
       <div id="missionsContent"></div>
     </section>
@@ -528,18 +573,18 @@
       <div class="panel">
         <h2>6 Missões Raras Escalonadas & Desafio de Época</h2>
         <p class="desc">
-          Avisos prévios aparecem em <strong>D-3</strong> e <strong>D-1</strong> ("Prepare-se, e boa sorte!"). Apenas o foco é antecipado; o texto final só abre no dia.
+          Distribuídas após a Infância: <strong>2 na Juventude</strong> (320 Passos cada), <strong>2 na Maioridade</strong> (400 Passos cada) e <strong>2 no Limiar dos 18 Anos</strong> (500 Passos cada). Avisos prévios em <strong>D-3</strong> e <strong>D-1</strong> ("Prepare-se, e boa sorte!").
         </p>
         <div id="rareList" class="missions-grid"></div>
       </div>
     </section>
 
-    <!-- ABA 4: LOJA CLARA, ESCUDOS & POÇÕES -->
+    <!-- ABA 4: LOJA CLARA, ESCUDOS (1D E 3D) & POÇÕES -->
     <section id="shopTab" class="section">
       <div class="panel">
         <h2>Loja Oficial, Escudos & Poções de Crescimento</h2>
         <p class="desc">
-          O jogo é gratuito com itens opcionais apenas aqui na Loja. Escudos caem na hora se você atacar alguém e são encerrados automaticamente na virada para os 18 anos.
+          O jogo é gratuito com itens opcionais apenas aqui na Loja. Os escudos possuem renovação livre, caem imediatamente se você atacar alguém e são encerrados automaticamente na virada para os 18 anos.
         </p>
         <div class="two-col" id="shopGrid"></div>
       </div>
@@ -550,7 +595,7 @@
       <div class="panel">
         <h2>Perfis do Reino, Saques (80–160 Passos) & Pegadas</h2>
         <p class="desc">
-          Limite de 3 saques por dia · Proteção automática de 6h após sofrer ataque · Atacar remove qualquer escudo ou proteção de 6h na hora.
+          Saques liberados a partir da Juventude (Dia 11) · Máximo de 3 saques por dia · 6h de proteção automática após sofrer ataque · Atacar remove qualquer escudo ou proteção de 6h na hora.
         </p>
         <div id="profilesGrid" class="missions-grid"></div>
       </div>
@@ -560,15 +605,26 @@
       </div>
     </section>
 
-    <!-- ABA 6: ETÉREOS & DIVOS/DIVAS -->
+    <!-- ABA 6: ETÉREOS -->
     <section id="etereosTab" class="section">
       <div class="panel">
-        <h2>Galeria dos Etéreos & Divos / Divas</h2>
+        <h2>Galeria dos Etéreos</h2>
         <p class="desc">
-          Ao concluir os 7 dias do Arrebatamento, todos entram nos <strong>Etéreos</strong>. Quem atinge os <strong>4 requisitos</strong> conquista o título supremo de <strong>Divo / Diva</strong>.
+          Crônicas que concluíram os 55 dias até os 18 anos e os 7 dias do Arrebatamento, entrando no registro eterno de Aeterna.
         </p>
-        <div id="eternalStatusBox" class="info-box" style="margin-bottom: 14px;"></div>
-        <div id="hallOfFameGrid" class="two-col"></div>
+        <div id="etereosList" class="two-col"></div>
+      </div>
+    </section>
+
+    <!-- ABA 7: DIVOS / DIVAS (COM RANQUEAMENTO INTERNO) -->
+    <section id="divosTab" class="section">
+      <div class="panel">
+        <h2>Panteão & Ranking dos Divos / Divas</h2>
+        <p class="desc">
+          Conquistado ao concluir o 7º dia do Arrebatamento cumprindo os <strong>4 critérios</strong>: <strong>12.500+ Passos</strong>, <strong>40+ saques</strong>, <strong>4+ missões raras</strong> e <strong>1+ Título de Honra</strong>. Os Divos e Divas acompanham <strong>Ravena</strong> na cena final.
+        </p>
+        <div id="divoStatusBox" class="info-box" style="margin-bottom: 14px;"></div>
+        <div id="divosRankingList" class="two-col"></div>
       </div>
     </section>
   </div>
@@ -576,11 +632,37 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "cronicas_aeterna_purple_v1";
-    const GAME_DAYS_PER_REAL_DAY = 15;
-    const TOTAL_GAME_DAYS = 18 * 365; // 6570 dias no jogo (438 dias reais sem poção)
-    const REAL_CYCLE_DAYS = Math.ceil(TOTAL_GAME_DAYS / GAME_DAYS_PER_REAL_DAY);
-    const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 horas para editar após criar
+    const STORAGE_KEY = "cronicas_aeterna_55d_v1";
+    const CYCLE_REAL_DAYS = 55; // 10 Infância + 15 Juventude + 15 Maioridade + 15 Limiar
+    const TOTAL_GAME_DAYS = 18 * 365; // 6.570 dias no jogo (~119,45 dias no jogo por dia real)
+    const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+    // Suporte opcional para os 7 fundos leves do mundo de Aeterna (carrega automaticamente se existirem no GitHub)
+    const TAB_BACKGROUNDS = {
+      entry: "./bg_inicio.jpg",
+      missionsTab: "./bg_missoes.jpg",
+      familyTab: "./bg_familia.jpg",
+      rareTab: "./bg_raras.jpg",
+      shopTab: "./bg_loja.jpg",
+      profilesTab: "./bg_perfis.jpg",
+      etereosTab: "./bg_etereos.jpg",
+      divosTab: "./bg_etereos.jpg"
+    };
+
+    function applyAmbientBackground(key) {
+      const url = TAB_BACKGROUNDS[key];
+      if (!url) return;
+      const tester = new Image();
+      tester.onload = () => {
+        document.body.style.backgroundImage = `linear-gradient(rgba(23, 13, 43, 0.78), rgba(18, 9, 36, 0.88)), url('${url}')`;
+        document.body.style.backgroundSize = "cover";
+        document.body.style.backgroundPosition = "center";
+      };
+      tester.onerror = () => {
+        document.body.style.backgroundImage = "var(--bg-gradient)";
+      };
+      tester.src = url;
+    }
 
     const PERSONAS_FALLBACK = [
       { id: "alvor", name: "Alvor", title: "Raposa-Prisma Celestial", color: "Prata Opalino" },
@@ -690,13 +772,14 @@
       }
     ];
 
+    // 6 Missões Raras do Ciclo de 55 Dias (2 Juventude = 320, 2 Maioridade = 400, 2 Limiar = 500)
     const RARE_MISSIONS = [
-      { id: "r1", day: 45, pts: 600, title: "Alvorada da Constância", focus: "Sequência firme nos primeiros passos da jornada", prompt: "Relate o hábito que você sustentou com mais alegria nesta etapa inicial." },
-      { id: "r2", day: 115, pts: 900, title: "Senda das Estrelas", focus: "Equilíbrio entre estilo principal e apoios diários", prompt: "Como sua Persona refletiu sua disciplina nesta fase?" },
-      { id: "r3", day: 195, pts: 1200, title: "Coração Cristalino", focus: "Superação de distrações e clareza de propósito", prompt: "Qual mudança positiva mais marcou sua evolução até aqui?" },
-      { id: "r4", day: 280, pts: 1500, title: "Horizonte Aberto", focus: "Maturidade de rotina e apoio familiar", prompt: "Como o apoio ao redor fortaleceu sua caminhada na maioridade?" },
-      { id: "r5", day: 360, pts: 1900, title: "Chama Serena", focus: "Preparação consciente rumo ao limiar dos 18 anos", prompt: "O que você aprendeu sobre constância que levará adiante?" },
-      { id: "r6", day: 425, pts: 2400, title: "Portal do Limiar", focus: "Consagração final antes do Arrebatamento", prompt: "Deixe sua mensagem de preparo antes de cruzar para os 18 anos." }
+      { id: "r1", day: 15, phase: "Juventude", pts: 320, title: "O Teste da Lâmina e da Calma", focus: "Firmeza e precisão logo após deixar a proteção da Infância", prompt: "Como você equilibrou ação rápida e serenidade ao entrar na Juventude?" },
+      { id: "r2", day: 22, phase: "Juventude", pts: 320, title: "O Eco da Casa", focus: "Constância diária e apoio familiar na Juventude", prompt: "De que forma o apoio ao seu redor fortaleceu sua caminhada até aqui?" },
+      { id: "r3", day: 31, phase: "Maioridade", pts: 400, title: "A Travessia Sem Escudo", focus: "Autonomia e disciplina sob pressão na Maioridade", prompt: "Relate uma decisão firme que você sustentou sem depender de atalhos." },
+      { id: "r4", day: 38, phase: "Maioridade", pts: 400, title: "O Peso do Relógio", focus: "Pontualidade e fechamento impecável das metas", prompt: "Qual hábito você consolidou na Maioridade que transformou sua rotina?" },
+      { id: "r5", day: 46, phase: "Limiar", pts: 500, title: "O Julgamento das Pegadas", focus: "Coerência entre conquistas e postura no Limiar dos 18 Anos", prompt: "Olhando para suas escolhas até o Limiar, o que define a sua honra?" },
+      { id: "r6", day: 53, phase: "Limiar", pts: 500, title: "A Última Vigília Antes do Véu", focus: "Preparo definitivo antes dos 7 dias do Arrebatamento", prompt: "Deixe sua mensagem de preparo antes de cruzar para os 18 anos." }
     ];
 
     const RAPTURE_DAYS = [
@@ -710,16 +793,21 @@
     ];
 
     const INITIAL_RIVALS = [
-      { id: "p1", name: "Crônica de Lira", creatureId: "solis", style: "Bastião", phaseTier: 2, years: 8, level: 9, steps: 4850, shieldDays: 0, lastRaidHour: -99 },
-      { id: "p2", name: "Crônica de Kael", creatureId: "nyxel", style: "Sombra", phaseTier: 3, years: 14, level: 15, steps: 14200, shieldDays: 0, lastRaidHour: -99 },
-      { id: "p3", name: "Crônica de Mira", creatureId: "aquaris", style: "Sentinela", phaseTier: 2, years: 10, level: 11, steps: 7900, shieldDays: 1, lastRaidHour: -99 },
-      { id: "p4", name: "Crônica de Téo", creatureId: "ametis", style: "Arcanista", phaseTier: 4, years: 17, level: 19, steps: 28400, shieldDays: 0, lastRaidHour: -99 }
+      { id: "p1", name: "Crônica de Lira", creatureId: "solis", style: "Bastião", phaseTier: 2, years: 8, level: 9, steps: 3250, shieldDays: 0, lastRaidHour: -99 },
+      { id: "p2", name: "Crônica de Kael", creatureId: "nyxel", style: "Sombra", phaseTier: 3, years: 13, level: 15, steps: 6800, shieldDays: 0, lastRaidHour: -99 },
+      { id: "p3", name: "Crônica de Mira", creatureId: "aquaris", style: "Sentinela", phaseTier: 2, years: 10, level: 11, steps: 4100, shieldDays: 1, lastRaidHour: -99 },
+      { id: "p4", name: "Crônica de Téo", creatureId: "ametis", style: "Arcanista", phaseTier: 4, years: 17, level: 19, steps: 10900, shieldDays: 0, lastRaidHour: -99 }
     ];
 
-    const HALL_OF_FAME = [
-      { name: "Crônica de Selene", creatureId: "alvor", style: "Arcanista", steps: 46800, raids: 64, rares: 6, honor: "Luz da Aurora", tier: "Diva" },
-      { name: "Crônica de Dante", creatureId: "rubion", style: "Bastião", steps: 43150, raids: 52, rares: 6, honor: "Escudo Inabalável", tier: "Divo" },
-      { name: "Crônica de Nora", creatureId: "florael", style: "Sentinela", steps: 34900, raids: 38, rares: 5, honor: "Essência Serena", tier: "Etéreo" }
+    const ETEREOS_SEED = [
+      { name: "Crônica de Nora", creatureId: "florael", style: "Sentinela", steps: 11400, raids: 34, defenses: 19, rares: 4, potions: 0, desc: "Manteve constância serena até o 7º dia do Arrebatamento." },
+      { name: "Crônica de Caio", creatureId: "zefiro", style: "Sombra", steps: 10250, raids: 28, defenses: 14, rares: 3, potions: 1, desc: "Atravessou os 55 dias com agilidade e precisão nas missões." }
+    ];
+
+    const DIVOS_SEED = [
+      { name: "Crônica de Selene", creatureId: "alvor", style: "Arcanista", steps: 15800, raids: 48, rares: 6, potions: 0, honor: "Luz da Aurora", tier: "Diva" },
+      { name: "Crônica de Dante", creatureId: "rubion", style: "Bastião", steps: 14650, raids: 43, rares: 5, potions: 0, honor: "Escudo Inabalável", tier: "Divo" },
+      { name: "Crônica de Íris", creatureId: "rosalia", style: "Sentinela", steps: 13400, raids: 41, rares: 5, potions: 1, honor: "Guardiã das Auroras", tier: "Diva" }
     ];
 
     function defaultState() {
@@ -735,8 +823,10 @@
         steps: 120,
         completedDaily: [],
         dailyAnswers: {},
+        celebratedBirthdays: [], // 1 a 18 anos (+25 Passos cada)
         completedRare: [],
         raidsWon: 0,
+        defensesWon: 0,
         raidsToday: 0,
         shieldDays: 0,
         autoProtHours: 0,
@@ -808,6 +898,7 @@
 
     // Tela de Entrada & Edição (24h)
     function renderEntryModal(isEditMode = false) {
+      applyAmbientBackground("entry");
       const overlay = document.getElementById("entryOverlay");
       overlay.classList.remove("hidden");
       overlay.scrollTop = 0;
@@ -843,7 +934,6 @@
 
     function selectEntryCreature(id) {
       selectedEntryCreature = id;
-      document.querySelectorAll(".creature-chip").forEach((el) => el.classList.remove("active"));
       renderEntryModal(state.initialized);
     }
 
@@ -883,6 +973,7 @@
 
       saveState();
       closeEntryModal();
+      applyAmbientBackground("missionsTab");
       showToast(`Crônica "${state.playerName}" com ${getCreatureObj(state.creatureId).name} salva!`);
       renderAll();
     }
@@ -899,22 +990,29 @@
       document.getElementById("entryOverlay").classList.add("hidden");
     }
 
-    // Cálculo de Idade & Fase (1 dia real = 15 dias no jogo)
-    function getProgressInfo() {
-      const totalGameDays = Math.min(TOTAL_GAME_DAYS, state.realDay * GAME_DAYS_PER_REAL_DAY + state.bonusGameDays);
-      const years = Math.min(18, Math.floor(totalGameDays / 365));
-      const level = Math.max(1, years + Math.floor(state.steps / 1200));
+    function toggleTestDrawer() {
+      document.getElementById("testDrawer").classList.toggle("open");
+    }
 
-      if (years >= 18 && state.raptureDay === 0) {
+    // Cálculo de Idade & Fase no Ciclo de 55 Dias (10 + 15 + 15 + 15) + Poções (+45 dias no jogo)
+    function getProgressInfo() {
+      const baseGameDays = Math.floor((state.realDay / CYCLE_REAL_DAYS) * TOTAL_GAME_DAYS);
+      const totalGameDays = Math.min(TOTAL_GAME_DAYS, baseGameDays + state.bonusGameDays);
+      const years = Math.min(18, Math.floor(totalGameDays / 365));
+      const level = Math.max(1, years + Math.floor(state.steps / 800));
+
+      const reached18 = state.realDay > CYCLE_REAL_DAYS || totalGameDays >= TOTAL_GAME_DAYS;
+      if (reached18 && state.raptureDay === 0) {
         state.raptureDay = 1;
-        state.shieldDays = 0;
+        state.shieldDays = 0; // Corte automático na virada para os 18 anos
         state.autoProtHours = 0;
       }
 
       const inRapture = state.raptureDay >= 1 && state.raptureDay <= 7;
       const inEternal = state.raptureDay >= 8;
+      const isInfancy = !inRapture && !inEternal && state.realDay <= 10 && years < 6;
 
-      let phaseName = "Fase 1 — Infância";
+      let phaseName = "Fase 1 — Infância (Dias 1–10)";
       let phaseTier = 1;
       if (inEternal) {
         phaseName = "Eterno — Crônica Consagrada";
@@ -922,21 +1020,25 @@
       } else if (inRapture) {
         phaseName = `Arrebatamento — Dia ${state.raptureDay}/7`;
         phaseTier = 4;
-      } else if (years < 6) {
-        phaseName = "Fase 1 — Infância";
+      } else if (isInfancy) {
+        phaseName = "Fase 1 — Infância (Dias 1–10)";
         phaseTier = 1;
-      } else if (years < 12) {
-        phaseName = "Fase 2 — Juventude";
+      } else if (state.realDay <= 25 && years < 12) {
+        phaseName = "Fase 2 — Juventude (Dias 11–25)";
         phaseTier = 2;
-      } else if (years < 17) {
-        phaseName = "Fase 3 — Maioridade";
+      } else if (state.realDay <= 40 && years < 17) {
+        phaseName = "Fase 3 — Maioridade (Dias 26–40)";
         phaseTier = 3;
       } else {
-        phaseName = "Fase 4 — Limiar dos 18 Anos";
+        phaseName = "Fase 4 — Limiar dos 18 Anos (Dias 41–55)";
         phaseTier = 4;
       }
 
-      return { totalGameDays, years, level, inRapture, inEternal, phaseName, phaseTier };
+      const progressPct = inRapture || inEternal
+        ? 100
+        : Math.min(100, Math.round((totalGameDays / TOTAL_GAME_DAYS) * 100));
+
+      return { totalGameDays, years, level, inRapture, inEternal, isInfancy, phaseName, phaseTier, progressPct };
     }
 
     function validateText(raw, minLen = 12) {
@@ -949,7 +1051,12 @@
       return { ok: true, text: txt };
     }
 
-    // Missões Diárias
+    // Ganho dobrado na Infância (50/20 Passos); padrão a partir da Juventude (25/10 Passos)
+    function getDailyStepValue(isWritten, isInfancy) {
+      if (isInfancy) return isWritten ? 50 : 20;
+      return isWritten ? 25 : 10;
+    }
+
     function completeChoiceDaily(id, style, choiceIdx) {
       if (state.completedDaily.includes(id)) return;
       const m = DAILY_MISSIONS.find((item) => item.id === id);
@@ -957,14 +1064,16 @@
         showToast("Conclua a ação hoje antes de registrar.");
         return;
       }
+      const prog = getProgressInfo();
+      const pts = getDailyStepValue(false, prog.isInfancy);
       state.completedDaily.push(id);
       state.dailyAnswers[id] = m.choices[choiceIdx].label;
-      state.steps += 10;
+      state.steps += pts;
       if (state.completedDaily.length === 4) {
         state.steps += 15;
-        showToast("+10 Passos e +15 Passos de Bônus de Época!");
+        showToast(`+${pts} Passos e +15 Passos de Bônus de Época!`);
       } else {
-        showToast("+10 Passos conquistados!");
+        showToast(`+${pts} Passos conquistados!`);
       }
       renderAll();
     }
@@ -977,19 +1086,35 @@
         showToast(check.reason);
         return;
       }
+      const prog = getProgressInfo();
+      const pts = getDailyStepValue(true, prog.isInfancy);
       state.completedDaily.push(id);
       state.dailyAnswers[id] = check.text;
-      state.steps += 25;
+      state.steps += pts;
       if (state.completedDaily.length === 4) {
         state.steps += 15;
-        showToast("+25 Passos (Estilo Principal) e +15 Passos de Época!");
+        showToast(`+${pts} Passos (Estilo Principal) e +15 Passos de Época!`);
       } else {
-        showToast("+25 Passos conquistados no seu Estilo Principal!");
+        showToast(`+${pts} Passos conquistados no seu Estilo Principal!`);
       }
       renderAll();
     }
 
-    // Missões Raras
+    // 18 Missões Especiais de Aniversário (+25 Passos por ano de vida no jogo)
+    function celebrateAvailableBirthdays(currentYears) {
+      const available = [];
+      for (let y = 1; y <= Math.min(18, currentYears); y++) {
+        if (!state.celebratedBirthdays.includes(y)) available.push(y);
+      }
+      if (!available.length) return;
+      available.forEach((y) => state.celebratedBirthdays.push(y));
+      const gained = available.length * 25;
+      state.steps += gained;
+      showToast(`Aniversário(s) celebrado(s): ${available.map((y) => `${y}º ano`).join(", ")} (+${gained} Passos)!`);
+      renderAll();
+    }
+
+    // 6 Missões Raras
     function completeRareMission(id) {
       if (state.completedRare.includes(id)) return;
       const rare = RARE_MISSIONS.find((r) => r.id === id);
@@ -1036,7 +1161,7 @@
       renderAll();
     }
 
-    // Loja: Escudos & Poções
+    // Loja Oficial (Apenas Escudo 1 Dia e 3 Dias + Poção de Crescimento)
     function buyShield(days, priceLabel) {
       const prog = getProgressInfo();
       if (prog.inRapture || prog.inEternal) {
@@ -1068,6 +1193,10 @@
     // Saques (80-160 Passos) & Pegadas
     function raidRival(rivalId) {
       const prog = getProgressInfo();
+      if (prog.isInfancy) {
+        showToast("Na Infância (Dias 1–10) os saques ainda não estão liberados. Eles abrem na Juventude (Dia 11).");
+        return;
+      }
       if (prog.inRapture || prog.inEternal) {
         showToast("Os seus tempos de saque terminaram.");
         return;
@@ -1100,7 +1229,7 @@
       state.steps += stolen;
       state.raidsToday += 1;
       state.raidsWon += 1;
-      if (state.raidsWon >= 50 && !state.honorTitles.includes("Saqueador Lendário")) {
+      if (state.raidsWon >= 40 && !state.honorTitles.includes("Saqueador Lendário")) {
         state.honorTitles.push("Saqueador Lendário");
       }
 
@@ -1112,12 +1241,18 @@
 
     function simulateReceiveRaid() {
       const prog = getProgressInfo();
+      if (prog.isInfancy) {
+        showToast("Na Infância (Dias 1–10) você possui proteção inicial contra ataques.");
+        return;
+      }
       if (prog.inRapture || prog.inEternal) {
         showToast("No Arrebatamento não há mais saques.");
         return;
       }
       if (state.shieldDays > 0 || state.autoProtHours > 0) {
-        showToast("Você já está protegido por Escudo no momento.");
+        state.defensesWon += 1;
+        showToast("Seu escudo bloqueou o ataque! Defesa bem-sucedida registrada.");
+        renderAll();
         return;
       }
       const lost = Math.min(95, Math.max(0, state.steps - 100));
@@ -1216,11 +1351,32 @@
       renderAll();
     }
 
+    function simulateJumpToPhase2() {
+      if (state.realDay < 11) {
+        state.realDay = 11;
+        state.hoursElapsed += 240;
+        state.completedDaily = [];
+        state.dailyAnswers = {};
+        showToast("Avançou para o Dia 11 (Juventude): saques liberados e ritmo padrão (25/10 Passos).");
+        renderAll();
+      } else {
+        showToast("Você já está no Dia 11 ou adiante.");
+      }
+    }
+
+    function resetChronicleDemo() {
+      if (!window.confirm("Deseja reiniciar a crônica de teste do Dia 1?")) return;
+      state = defaultState();
+      saveState();
+      renderAll();
+    }
+
     function openTab(tabId, btn) {
       document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
       document.getElementById(tabId).classList.add("active");
       btn.classList.add("active");
+      applyAmbientBackground(tabId);
     }
 
     // Renderização Geral
@@ -1235,7 +1391,6 @@
       const prog = getProgressInfo();
       const creature = getCreatureObj(state.creatureId);
 
-      // Atualiza retrato e cabeçalho conforme a fase
       const portraitEl = document.getElementById("characterPortrait");
       portraitEl.src = resolvePortrait(creature.id, prog.phaseTier);
       portraitEl.onerror = () => { portraitEl.src = `./inf_${creature.id}.jpg`; };
@@ -1243,6 +1398,15 @@
       document.getElementById("creatureBadge").textContent = `Persona: ${creature.name} · ${creature.title} (${creature.color})`;
       document.getElementById("playerDisplayName").textContent = state.playerName;
       document.getElementById("portraitCaption").textContent = `${prog.phaseName} · ${prog.years} anos · Estilo ${state.style}`;
+
+      document.getElementById("cycleProgressFill").style.width = `${prog.progressPct}%`;
+      document.getElementById("cycleProgressLabel").textContent = prog.inRapture || prog.inEternal
+        ? `18 anos completos (${prog.progressPct}%) · ${prog.phaseName}`
+        : `Dia ${Math.min(CYCLE_REAL_DAYS, state.realDay)} de ${CYCLE_REAL_DAYS} (${prog.progressPct}%) · ${
+            prog.isInfancy
+              ? "Infância: ganho dobrado (50/20 Passos) e proteção contra saques"
+              : "Ritmo padrão (25/10 Passos) · Saques ativos"
+          }`;
 
       const editable = canEditCharacter();
       const editBtn = document.getElementById("editProfileBtn");
@@ -1266,7 +1430,7 @@
           ? `Missão Rara Liberada Hoje: ${rareAlert.title} (+${rareAlert.pts} Passos)`
           : `Aviso de Missão Rara (D-${diff}): ${rareAlert.title}`;
         document.getElementById("rareAlertBody").textContent = diff === 0
-          ? `Foco: ${rareAlert.focus}. Abra a aba "Missões Raras & Época" para registrar.`
+          ? `Foco: ${rareAlert.focus}. Abra a aba "6 Missões Raras & Época" para registrar.`
           : `Foco previsto: ${rareAlert.focus}. Prepare-se, e boa sorte!`;
       } else {
         alertBox.classList.remove("visible");
@@ -1277,41 +1441,53 @@
         <div class="stat-card">
           <div class="stat-label">Passos Acumulados</div>
           <div class="stat-value">${state.steps.toLocaleString("pt-BR")}</div>
-          <div class="stat-sub">Meta Divo/Diva: 42.000+ Passos</div>
+          <div class="stat-sub">Meta Divo/Diva: 12.500+ Passos</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Idade & Nível</div>
           <div class="stat-value">${prog.years} anos · Nv. ${prog.level}</div>
-          <div class="stat-sub">${prog.phaseName} (Dia ${state.realDay})</div>
+          <div class="stat-sub">Aniversários: ${state.celebratedBirthdays.length}/18</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Saques & Escudo</div>
-          <div class="stat-value">${prog.inRapture || prog.inEternal ? "Encerrados" : `${state.raidsToday}/3 hoje`}</div>
-          <div class="stat-sub">${prog.inRapture || prog.inEternal ? "Modo Arrebatamento ativo" : `Escudo: ${state.shieldDays}d · Auto-prot: ${state.autoProtHours}h`}</div>
+          <div class="stat-value">${
+            prog.inRapture || prog.inEternal
+              ? "Encerrados"
+              : prog.isInfancy
+                ? "Protegido"
+                : `${state.raidsToday}/3 hoje`
+          }</div>
+          <div class="stat-sub">${
+            prog.inRapture || prog.inEternal
+              ? "Modo Arrebatamento ativo"
+              : prog.isInfancy
+                ? "Saques abrem no Dia 11"
+                : `Escudo: ${state.shieldDays}d · Auto-prot: ${state.autoProtHours}h`
+          }</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Maratona & Relíquias</div>
+          <div class="stat-label">Relíquias & Combate</div>
           <div class="stat-value">${state.completedRare.length}/6 Raras</div>
-          <div class="stat-sub">Saques vencidos: ${state.raidsWon}/50</div>
+          <div class="stat-sub">Saques: ${state.raidsWon}/40 · Defesas: ${state.defensesWon}</div>
         </div>
       `;
 
-      // Aba 1: Missões Diárias OU Arrebatamento (7 Dias) OU Eterno (Revelação de Ravena)
+      // Aba 1: Missões Diárias OU Arrebatamento (7 Dias) OU Eterno (Revelação de Ravena + Divos)
       const missionsDiv = document.getElementById("missionsContent");
       if (prog.inEternal) {
-        const isDivo = state.steps >= 42000 && state.raidsWon >= 50 && state.completedRare.length >= 6 && state.honorTitles.length >= 1;
+        const isDivo = state.steps >= 12500 && state.raidsWon >= 40 && state.completedRare.length >= 4 && state.honorTitles.length >= 1;
         missionsDiv.innerHTML = `
           <div class="panel">
-            <h2>Consagração no Eterno — O Segredo de Ravena</h2>
+            <h2>Consagração no Eterno — A Revelação de Ravena</h2>
             <p class="desc" style="color: var(--text);">
-              A travessia dos 18 anos e dos 7 dias do Arrebatamento chegou ao fim. Agora, no encerramento definitivo da crônica, a verdade silenciosa se revela: <strong>Ravena</strong> sempre foi a presença oculta que guiou e observou cada passo da sua jornada.
+              A travessia dos 55 dias até os 18 anos e dos 7 dias do Arrebatamento chegou ao fim. Agora, no encerramento definitivo da crônica, a verdade silenciosa se revela: <strong>Ravena</strong> sempre foi a presença eterna que acompanhou cada passo da sua jornada — ladeada pelos <strong>Divos e Divas</strong> que alcançaram a consagração suprema.
             </p>
             <div class="info-box">
-              <strong>Classificação Final: ${isDivo ? "DIVO / DIVA DO REINO" : "ETÉREO CONSAGRADO"}</strong><br />
+              <strong>Classificação Final: ${isDivo ? "DIVO / DIVA DO REINO (Eternizado ao lado de Ravena)" : "ETÉREO CONSAGRADO"}</strong><br />
               • Crônica: <strong>${state.playerName}</strong> · Persona: <strong>${creature.name}</strong><br />
-              • Passos Totais: <strong>${state.steps.toLocaleString("pt-BR")}</strong> (requisito Divo/Diva: 42.000+)<br />
-              • Saques Vencidos: <strong>${state.raidsWon}</strong> (requisito Divo/Diva: 50+)<br />
-              • Missões Raras: <strong>${state.completedRare.length}/6</strong> · Títulos de Honra: <strong>${state.honorTitles.length}</strong>
+              • Passos Totais: <strong>${state.steps.toLocaleString("pt-BR")}</strong> (requisito Divo/Diva: 12.500+)<br />
+              • Saques Vencidos: <strong>${state.raidsWon}</strong> (requisito Divo/Diva: 40+)<br />
+              • Missões Raras: <strong>${state.completedRare.length}/6</strong> (requisito Divo/Diva: 4+) · Títulos de Honra: <strong>${state.honorTitles.length}</strong> (requisito: 1+)
             </div>
           </div>
         `;
@@ -1364,18 +1540,40 @@
           </div>
         `;
       } else {
+        const pendingBirthdays = [];
+        for (let y = 1; y <= Math.min(18, prog.years); y++) {
+          if (!state.celebratedBirthdays.includes(y)) pendingBirthdays.push(y);
+        }
+
+        const writtenPts = getDailyStepValue(true, prog.isInfancy);
+        const choicePts = getDailyStepValue(false, prog.isInfancy);
         const ordered = [...DAILY_MISSIONS].sort((a, b) => (a.style === state.style ? 0 : 1) - (b.style === state.style ? 0 : 1));
+
         missionsDiv.innerHTML = `
           <div class="panel">
             <h2>8 Missões Diárias (${creature.name} · Estilo ${state.style})</h2>
             <p class="desc">
-              A missão escrita do seu estilo principal (<strong>${state.style}</strong>) vale <strong>25 Passos</strong>. As outras <strong>7 missões de escolha</strong> valem <strong>10 Passos</strong> cada. Complete 4+ missões no dia para ganhar +15 Passos de Época.
+              ${prog.isInfancy
+                ? `<strong>Bônus da Infância (Dias 1–10):</strong> Ganho dobrado ativo! A missão escrita do seu estilo vale <strong>${writtenPts} Passos</strong> e as outras 7 de escolha valem <strong>${choicePts} Passos</strong> cada.`
+                : `A missão escrita do seu estilo principal (<strong>${state.style}</strong>) vale <strong>${writtenPts} Passos</strong>. As outras <strong>7 missões de escolha</strong> valem <strong>${choicePts} Passos</strong> cada.`}
+              Complete 4+ missões no dia para ganhar +15 Passos de Época.
             </p>
+
+            ${pendingBirthdays.length ? `
+              <div style="margin-bottom: 14px; padding: 12px; border-radius: 12px; background: rgba(255, 209, 102, 0.14); border: 1px solid var(--gold); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+                <div>
+                  <strong style="color: var(--gold);">Missão Especial de Aniversário (${pendingBirthdays.length} marco(s)):</strong>
+                  <span style="font-size: 0.85rem; color: var(--muted);"> Celebre ${pendingBirthdays.map((y) => `${y}º ano`).join(", ")} (+${pendingBirthdays.length * 25} Passos).</span>
+                </div>
+                <button onclick="celebrateAvailableBirthdays(${prog.years})">Celebrar Aniversário (+${pendingBirthdays.length * 25} Passos)</button>
+              </div>
+            ` : ""}
+
             <div class="missions-grid">
               ${ordered.map((m) => {
                 const done = state.completedDaily.includes(m.id);
                 const isWritten = m.style === state.style && m.slot === 2;
-                const pts = isWritten ? 25 : 10;
+                const pts = isWritten ? writtenPts : choicePts;
                 const styleClass = "style-" + m.style.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
                 return `
@@ -1394,7 +1592,7 @@
                            <div class="rule-note" style="margin-top: 6px;">"${state.dailyAnswers[m.id]}"</div>`
                         : isWritten
                           ? `<textarea id="input_${m.id}" placeholder="Escreva em 1 ou 2 linhas o que você cumpriu hoje..."></textarea>
-                             <button style="margin-top: 8px; width: 100%;" onclick="completeWrittenDaily('${m.id}')">Registrar (+25 Passos)</button>`
+                             <button style="margin-top: 8px; width: 100%;" onclick="completeWrittenDaily('${m.id}')">Registrar (+${pts} Passos)</button>`
                           : `<div class="choice-group">
                               ${m.choices.map((c, idx) => `
                                 <button class="choice-btn" onclick="completeChoiceDaily('${m.id}', '${m.style}', ${idx})">${c.label}</button>
@@ -1433,7 +1631,7 @@
           <div class="mission-card ${done ? "done" : ""}">
             <div>
               <div class="mission-meta">
-                <span>Dia ${r.day}</span>
+                <span>Dia ${r.day} · ${r.phase}</span>
                 <span class="pts-badge">+${r.pts} Passos</span>
               </div>
               <div class="mission-title">${r.title}</div>
@@ -1451,19 +1649,18 @@
         `;
       }).join("");
 
-      // Aba 4: Loja Clara
+      // Aba 4: Loja Oficial (Sem Escudo de 7 Dias)
       document.getElementById("shopGrid").innerHTML = `
         <div class="info-box">
           <div>
-            <strong>Escudos de Descanso</strong>
+            <strong>Escudos de Descanso (1 Dia e 3 Dias)</strong>
             <p class="stat-sub" style="margin: 6px 0;">
-              Protegem contra saques enquanto você descansa. Caem na hora se você atacar alguém e encerram aos 18 anos.
+              Protegem contra saques enquanto você descansa (renovação livre). Caem imediatamente se você atacar alguém e encerram na virada dos 18 anos.
             </p>
           </div>
           <div style="display: flex; flex-wrap: wrap; gap: 8px;">
             <button onclick="buyShield(1, 'R$ 2,90')">1 Dia (R$ 2,90)</button>
             <button onclick="buyShield(3, 'R$ 5,90')">3 Dias (R$ 5,90)</button>
-            <button onclick="buyShield(7, 'R$ 11,90')">7 Dias (R$ 11,90)</button>
           </div>
         </div>
         <div class="info-box">
@@ -1493,7 +1690,9 @@
             <div>
               ${prog.inRapture || prog.inEternal
                 ? `<button class="secondary" style="width: 100%;" onclick="showToast('Visitando ${r.name} em modo observação do Arrebatamento.')">Visitar em Observação</button>`
-                : `<button style="width: 100%;" onclick="raidRival('${r.id}')">Saquear (80–160 Passos)</button>`}
+                : prog.isInfancy
+                  ? `<button class="secondary" style="width: 100%;" disabled>Bloqueado na Infância (Abre no Dia 11)</button>`
+                  : `<button style="width: 100%;" onclick="raidRival('${r.id}')">Saquear (80–160 Passos)</button>`}
             </div>
           </div>
         `;
@@ -1503,33 +1702,85 @@
         ? state.footprints.map((fp) => `<div class="list-item"><span>${fp}</span></div>`).join("")
         : `<div class="rule-note">Nenhuma pegada registrada até agora.</div>`;
 
-      // Aba 6: Etéreos & Divos/Divas
-      const reqSteps = state.steps >= 42000;
-      const reqRaids = state.raidsWon >= 50;
-      const reqRares = state.completedRare.length >= 6;
-      const reqHonor = state.honorTitles.length >= 1;
+      // Aba 6: Etéreos
+      const etereosDisplay = [...ETEREOS_SEED];
+      if (prog.inEternal) {
+        etereosDisplay.unshift({
+          name: `${state.playerName} (Sua Crônica)`,
+          creatureId: state.creatureId,
+          style: state.style,
+          steps: state.steps,
+          raids: state.raidsWon,
+          defenses: state.defensesWon,
+          rares: state.completedRare.length,
+          potions: state.potionsTotal,
+          desc: "Crônica concluída e consagrada no encerramento do Arrebatamento."
+        });
+      }
 
-      document.getElementById("eternalStatusBox").innerHTML = `
-        <strong>Requisitos para Eternização como Divo / Diva:</strong>
+      document.getElementById("etereosList").innerHTML = etereosDisplay.map((e) => {
+        const ec = getCreatureObj(e.creatureId);
+        return `
+          <div class="info-box">
+            <div style="display: flex; gap: 12px; align-items: center;">
+              <img src="${resolvePortrait(ec.id, 4)}" onerror="this.src='./inf_${ec.id}.jpg'" style="width: 64px; height: 64px; border-radius: 12px; object-fit: cover; border: 1px solid var(--gold);" />
+              <div>
+                <div class="mission-title">${e.name}</div>
+                <div class="stat-sub">Persona: ${ec.name} · Estilo ${e.style}</div>
+                <div class="stat-sub"><strong>${e.steps.toLocaleString("pt-BR")} Passos</strong> · ${e.raids} saques · ${e.defenses} defesas · ${e.rares}/6 raras · ${e.potions} poção(ões)</div>
+              </div>
+            </div>
+            <p style="font-size: 0.82rem; color: var(--muted);">${e.desc}</p>
+          </div>
+        `;
+      }).join("");
+
+      // Aba 7: Divos / Divas (40 Saques, 12.500 Passos, 4 Raras, 1 Honra + Ranking Interno)
+      const reqSteps = state.steps >= 12500;
+      const reqRaids = state.raidsWon >= 40;
+      const reqRares = state.completedRare.length >= 4;
+      const reqHonor = state.honorTitles.length >= 1;
+      const playerIsDivo = prog.inEternal && reqSteps && reqRaids && reqRares && reqHonor;
+
+      document.getElementById("divoStatusBox").innerHTML = `
+        <strong>Progresso para Eternização como Divo / Diva:</strong>
         <div>
-          <span class="req-pill ${reqSteps ? "req-ok" : "req-no"}">42.000+ Passos (${state.steps.toLocaleString("pt-BR")})</span>
-          <span class="req-pill ${reqRaids ? "req-ok" : "req-no"}">50+ Saques (${state.raidsWon}/50)</span>
-          <span class="req-pill ${reqRares ? "req-ok" : "req-no"}">6+ Missões Raras (${state.completedRare.length}/6)</span>
+          <span class="req-pill ${reqSteps ? "req-ok" : "req-no"}">12.500+ Passos (${state.steps.toLocaleString("pt-BR")})</span>
+          <span class="req-pill ${reqRaids ? "req-ok" : "req-no"}">40+ Saques (${state.raidsWon}/40)</span>
+          <span class="req-pill ${reqRares ? "req-ok" : "req-no"}">4+ Missões Raras (${state.completedRare.length}/4)</span>
           <span class="req-pill ${reqHonor ? "req-ok" : "req-no"}">1+ Título de Honra (${state.honorTitles.length})</span>
         </div>
       `;
 
-      document.getElementById("hallOfFameGrid").innerHTML = HALL_OF_FAME.map((h) => {
+      const divosRanking = [...DIVOS_SEED];
+      if (playerIsDivo) {
+        divosRanking.push({
+          name: `${state.playerName} (Você)`,
+          creatureId: state.creatureId,
+          style: state.style,
+          steps: state.steps,
+          raids: state.raidsWon,
+          rares: state.completedRare.length,
+          potions: state.potionsTotal,
+          honor: state.honorTitles[0] || "Primeiro Passo",
+          tier: "Divo / Diva"
+        });
+      }
+
+      // Ordena por Passos totais e desempata por menor uso de poções e mais missões raras
+      divosRanking.sort((a, b) => (b.steps - a.steps) || (a.potions - b.potions) || (b.rares - a.rares));
+
+      document.getElementById("divosRankingList").innerHTML = divosRanking.map((h, idx) => {
         const hc = getCreatureObj(h.creatureId);
         return `
           <div class="info-box">
             <div style="display: flex; gap: 12px; align-items: center;">
               <img src="${resolvePortrait(hc.id, 4)}" onerror="this.src='./inf_${hc.id}.jpg'" style="width: 68px; height: 68px; border-radius: 12px; object-fit: cover; border: 2px solid var(--gold);" />
               <div>
-                <span class="badge">${h.tier}</span>
+                <span class="badge">#${idx + 1} · ${h.tier}</span>
                 <div class="mission-title" style="margin-top: 4px;">${h.name}</div>
-                <div class="stat-sub">Persona: ${hc.name} · ${h.style} · Título: ${h.honor}</div>
-                <div class="stat-sub">${h.steps.toLocaleString("pt-BR")} Passos · ${h.raids} saques · ${h.rares}/6 raras</div>
+                <div class="stat-sub">Persona: ${hc.name} · ${h.style} · Honra: ${h.honor}</div>
+                <div class="stat-sub"><strong>${h.steps.toLocaleString("pt-BR")} Passos</strong> · ${h.raids} saques · ${h.rares}/6 raras · ${h.potions} poção(ões)</div>
               </div>
             </div>
           </div>
