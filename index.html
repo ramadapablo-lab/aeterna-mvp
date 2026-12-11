@@ -2901,95 +2901,84 @@
       }
     }, 30000);
   </script>
-  <!-- AETERNA — MÓDULO DE TRILHA, ERAS, BAÚ, ARREBATAMENTO E CENA FINAL -->
-<style>
+ <style>
   .aet-audio-bar {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-    margin: 6px 0;
   }
   .aet-audio-btn, .aet-btn {
-    background: rgba(124, 58, 237, 0.25);
-    color: #fff;
-    border: 1px solid rgba(250, 204, 21, 0.45);
+    background: rgba(255, 209, 102, 0.16);
+    color: #fbf8ff;
+    border: 1px solid rgba(255, 209, 102, 0.48);
     border-radius: 10px;
-    padding: 7px 12px;
-    font-size: 0.82rem;
-    font-weight: 600;
+    padding: 7px 11px;
+    font-size: 0.8rem;
+    font-weight: 700;
     cursor: pointer;
   }
   .aet-btn.gold {
-    background: linear-gradient(135deg, #f59e0b, #d97706);
-    color: #140924;
-    border-color: #fde68a;
+    background: #ffd166;
+    color: #1c0f33;
+    border-color: #ffd166;
   }
   .aet-btn.ghost {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fbf8ff;
+    border-color: rgba(196, 162, 255, 0.34);
   }
   .aet-btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
   }
   .aet-select {
-    background: #1b0e33;
-    color: #fff;
-    border: 1px solid rgba(167, 139, 250, 0.45);
-    border-radius: 8px;
+    background: rgba(22, 11, 42, 0.92);
+    color: #fbf8ff;
+    border: 1px solid rgba(255, 209, 102, 0.48);
+    border-radius: 10px;
     padding: 6px 10px;
     font-size: 0.8rem;
+    width: auto;
   }
   .aet-name-era-highlight {
-    color: #fde047 !important;
-    text-shadow: 0 0 12px rgba(250, 204, 21, 0.75);
-    border-bottom: 1px solid rgba(250, 204, 21, 0.55);
-  }
-  .aet-panel {
-    background: rgba(22, 11, 42, 0.86);
-    border: 1px solid rgba(167, 139, 250, 0.35);
-    border-radius: 14px;
-    padding: 14px;
-    margin: 12px 0;
-    color: #f5f3ff;
-  }
-  .aet-panel h4 {
-    margin: 0 0 8px;
-    font-size: 0.98rem;
-    color: #fde047;
+    color: #ffd166 !important;
+    text-shadow: 0 0 14px rgba(255, 209, 102, 0.85);
+    border-bottom: 1px solid rgba(255, 209, 102, 0.65);
   }
   .aet-feed-item {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 10px;
-    padding: 7px 10px;
-    margin-bottom: 6px;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, 0.04);
-    font-size: 0.82rem;
+    padding: 8px 11px;
+    margin-bottom: 7px;
+    border-radius: 10px;
+    background: rgba(46, 26, 82, 0.74);
+    border: 1px solid rgba(196, 162, 255, 0.34);
+    font-size: 0.84rem;
   }
   .aet-chest-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    padding: 9px 12px;
+    padding: 10px 12px;
     margin-bottom: 8px;
-    border-radius: 10px;
-    background: rgba(124, 58, 237, 0.14);
-    border: 1px solid rgba(250, 204, 21, 0.25);
-    font-size: 0.84rem;
+    border-radius: 12px;
+    background: rgba(46, 26, 82, 0.78);
+    border: 1px solid rgba(255, 209, 102, 0.32);
+    font-size: 0.85rem;
   }
   .aet-finale-backdrop {
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: radial-gradient(circle at top, rgba(88, 28, 135, 0.95), rgba(10, 5, 20, 0.98));
+    background: radial-gradient(circle at top, rgba(67, 32, 125, 0.96), rgba(11, 5, 22, 0.98));
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 18px;
+    padding: 16px;
     overflow-y: auto;
   }
   .aet-finale-backdrop.open {
@@ -2998,20 +2987,20 @@
   .aet-finale-card {
     width: 100%;
     max-width: 720px;
-    background: rgba(23, 12, 45, 0.96);
-    border: 1px solid rgba(250, 204, 21, 0.45);
-    border-radius: 18px;
+    background: rgba(28, 15, 52, 0.97);
+    border: 1px solid rgba(255, 209, 102, 0.52);
+    border-radius: 20px;
     padding: 22px;
-    color: #fff;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    color: #fbf8ff;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
   }
   .aet-amaravati-stage {
     position: relative;
     border-radius: 14px;
     overflow: hidden;
-    border: 1px solid rgba(250, 204, 21, 0.5);
-    min-height: 290px;
-    background: #140826 url('./ravena_trono.jpg') center/cover no-repeat;
+    border: 1px solid rgba(255, 209, 102, 0.5);
+    min-height: 280px;
+    background: #1f103b url('./ravena_trono.jpg') center/cover no-repeat;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -3022,7 +3011,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(12, 5, 24, 0.35) 0%, rgba(12, 5, 24, 0.82) 100%);
+    background: linear-gradient(180deg, rgba(15, 7, 30, 0.35) 0%, rgba(15, 7, 30, 0.84) 100%);
   }
   .aet-amaravati-content {
     position: relative;
@@ -3035,19 +3024,19 @@
     margin-top: 10px;
   }
   .aet-divo-chip {
-    background: rgba(250, 204, 21, 0.16);
-    border: 1px solid rgba(250, 204, 21, 0.55);
-    color: #fef08a;
+    background: rgba(255, 209, 102, 0.18);
+    border: 1px solid rgba(255, 209, 102, 0.58);
+    color: #ffd166;
     padding: 5px 11px;
     border-radius: 999px;
     font-size: 0.82rem;
-    font-weight: 600;
+    font-weight: 700;
   }
 </style>
 
 <script>
 (function () {
-  const GAME_LAUNCH_DATE = "2026-12-11T00:00:00-03:00"; // Ajuste para a data oficial de lançamento
+  const GAME_LAUNCH_DATE = "2026-12-11T00:00:00-03:00";
   const ERA_LENGTH_DAYS = 62; // 55 dias regulares + 7 dias de Arrebatamento; Dia 63 inicia nova Era
   const REGULAR_TRACKS = ["./musica_1.mp3", "./musica_2.mp3", "./musica_3.mp3"];
   const RAPTURE_TRACKS = [
@@ -3058,7 +3047,6 @@
     { file: "./arr_musica_5.mp3", label: "Faixa 5 · Limiar da Eternidade" }
   ];
 
-  // 1. CONTROLE DE ÁUDIO (INICIA DESLIGADO ATÉ O CLIQUE DO JOGADOR)
   const audioEl = new Audio();
   audioEl.preload = "none";
   audioEl.volume = 0.35;
@@ -3069,8 +3057,17 @@
   let finaleCardIndex = 0;
   let finaleShownForCurrentRun = false;
 
+  function getGameState() {
+    try {
+      return typeof state !== "undefined" && state ? state : (window.state || null);
+    } catch (e) {
+      return window.state || null;
+    }
+  }
+
   function isInRapture() {
-    return typeof state !== "undefined" && Number(state.day) > 55;
+    const st = getGameState();
+    return Boolean(st && Number(st.day) > 55);
   }
 
   function getCurrentTrackUrl() {
@@ -3117,14 +3114,17 @@
   };
 
   function renderAudioControl() {
+    const topControls = document.querySelector("header .top-row > div:last-child") || document.querySelector("header .top-row");
+    if (!topControls) return;
+
     let host = document.getElementById("aetAudioControl");
     if (!host) {
       host = document.createElement("div");
       host.id = "aetAudioControl";
       host.className = "aet-audio-bar";
-      const header = document.querySelector("header") || document.body.firstElementChild;
-      if (header) header.appendChild(host);
+      topControls.insertBefore(host, topControls.firstChild);
     }
+
     const raptureActive = isInRapture();
     const selectorHtml = raptureActive
       ? `<select class="aet-select" aria-label="Música do Arrebatamento" onchange="selectRaptureTrack(this.value)">
@@ -3140,11 +3140,11 @@
     `;
   }
 
-  // 2. ERAS (62 DIAS = 55 + 7 · DIA 63 NOVA ERA NA ÁRVORE DAS ERAS) & BAÚ DO JOGADOR
   function ensureExtendedState() {
-    if (typeof state === "undefined" || !state) return;
-    if (!Array.isArray(state.chestItems)) {
-      state.chestItems = [
+    const st = getGameState();
+    if (!st) return null;
+    if (!Array.isArray(st.chestItems)) {
+      st.chestItems = [
         {
           id: "chest_skin_starter",
           type: "skin",
@@ -3155,12 +3155,13 @@
         }
       ];
     }
-    if (!Array.isArray(state.appliedSkins)) state.appliedSkins = [];
-    if (!Array.isArray(state.rapturePredictions)) state.rapturePredictions = [];
-    if (typeof state.raptureLegacyNote !== "string") state.raptureLegacyNote = "";
-    if (typeof state.eraHighlightUntil !== "number") state.eraHighlightUntil = 0;
-    if (!Array.isArray(state.eraTreeClaimedKeys)) state.eraTreeClaimedKeys = [];
-    if (!Array.isArray(state.eraShieldEventsClaimed)) state.eraShieldEventsClaimed = [];
+    if (!Array.isArray(st.appliedSkins)) st.appliedSkins = [];
+    if (!Array.isArray(st.rapturePredictions)) st.rapturePredictions = [];
+    if (typeof st.raptureLegacyNote !== "string") st.raptureLegacyNote = "";
+    if (typeof st.eraHighlightUntil !== "number") st.eraHighlightUntil = 0;
+    if (!Array.isArray(st.eraTreeClaimedKeys)) st.eraTreeClaimedKeys = [];
+    if (!Array.isArray(st.eraShieldEventsClaimed)) st.eraShieldEventsClaimed = [];
+    return st;
   }
 
   function getGlobalEraInfo() {
@@ -3174,19 +3175,20 @@
   }
 
   window.grantEraAllianceShieldReward = function (allianceWinnerName) {
-    ensureExtendedState();
+    const st = ensureExtendedState();
+    if (!st) return;
     if (isInRapture()) {
       if (typeof showToast === "function") showToast("Jogadores no Arrebatamento não participam de eventos de batalha.");
       return;
     }
     const eraInfo = getGlobalEraInfo();
     const eraKey = `era_${eraInfo.eraNumber}`;
-    if (state.eraShieldEventsClaimed.includes(eraKey)) {
+    if (st.eraShieldEventsClaimed.includes(eraKey)) {
       if (typeof showToast === "function") showToast("O evento de escudo desta Era já foi concedido.");
       return;
     }
-    state.eraShieldEventsClaimed.push(eraKey);
-    state.chestItems.push({
+    st.eraShieldEventsClaimed.push(eraKey);
+    st.chestItems.push({
       id: "chest_shield_" + Date.now(),
       type: "event_shield",
       name: "Escudo de 1 Dia (Prêmio de Aliança)",
@@ -3196,113 +3198,115 @@
       applied: false
     });
     if (typeof saveState === "function") saveState();
-    renderExtendedPanels();
+    renderAllExtended();
     if (typeof showToast === "function") showToast("Escudo de 1 Dia enviado ao seu Baú!");
   };
 
   window.visitTreeOfEras = function () {
-    ensureExtendedState();
+    const st = ensureExtendedState();
+    if (!st) return;
     const eraInfo = getGlobalEraInfo();
     const visitKey = `${eraInfo.eraNumber}_${eraInfo.elapsedDays}`;
-    if (state.eraTreeClaimedKeys.includes(visitKey)) {
+    if (st.eraTreeClaimedKeys.includes(visitKey)) {
       if (typeof showToast === "function") showToast("Você já celebrou na Árvore das Eras hoje!");
       return;
     }
-    state.eraTreeClaimedKeys.push(visitKey);
-    state.steps = (Number(state.steps) || 0) + 50;
-    state.eraHighlightUntil = Date.now() + 3 * 24 * 60 * 60 * 1000; // Destaque no nome por 3 dias
+    st.eraTreeClaimedKeys.push(visitKey);
+    st.steps = (Number(st.steps) || 0) + 50;
+    st.eraHighlightUntil = Date.now() + 3 * 24 * 60 * 60 * 1000;
     if (typeof saveState === "function") saveState();
     if (typeof renderAll === "function") renderAll();
-    renderExtendedPanels();
+    renderAllExtended();
     if (typeof showToast === "function") showToast("Árvore das Eras: +50 Passos e destaque no nome por 3 dias!");
   };
 
   window.applyChestItem = function (itemId) {
-    ensureExtendedState();
-    const idx = state.chestItems.findIndex(i => i.id === itemId && !i.applied);
+    const st = ensureExtendedState();
+    if (!st) return;
+    const idx = st.chestItems.findIndex(i => i.id === itemId && !i.applied);
     if (idx === -1) return;
-    const item = state.chestItems[idx];
+    const item = st.chestItems[idx];
 
     if (item.type === "event_shield") {
       if (isInRapture()) {
         if (typeof showToast === "function") showToast("Escudos não se aplicam durante o Arrebatamento.");
         return;
       }
-      state.shieldType = "Escudo de 1 Dia (Baú)";
-      state.protectionUntil = Math.max(Number(state.protectionUntil) || 0, Date.now()) + (item.hours || 24) * 3600 * 1000;
+      st.shieldType = "Escudo de 1 Dia (Baú)";
+      st.protectionUntil = Math.max(Number(st.protectionUntil) || 0, Date.now()) + (item.hours || 24) * 3600 * 1000;
     } else if (item.type === "skin") {
-      if (!state.appliedSkins.includes(item.name)) {
-        state.appliedSkins.push(item.name);
+      if (!st.appliedSkins.includes(item.name)) {
+        st.appliedSkins.push(item.name);
       }
     }
 
-    state.chestItems.splice(idx, 1); // Item some após aplicar
+    st.chestItems.splice(idx, 1);
     if (typeof saveState === "function") saveState();
     if (typeof renderAll === "function") renderAll();
-    renderExtendedPanels();
+    renderAllExtended();
     if (typeof showToast === "function") showToast(`"${item.name}" aplicado e consumido do Baú.`);
   };
 
-  // 3. PODERES NO ARREBATAMENTO (SEM SAQUES, SEM BATALHAS DE ALIANÇA)
   window.castRapturePrediction = function () {
-    ensureExtendedState();
-    if (!isInRapture()) return;
-    const rDay = Math.min(7, Number(state.day) - 55);
+    const st = ensureExtendedState();
+    if (!st || !isInRapture()) return;
+    const rDay = Math.min(7, Number(st.day) - 55);
     const key = `pred_d${rDay}`;
-    if (state.rapturePredictions.includes(key)) {
+    if (st.rapturePredictions.includes(key)) {
       if (typeof showToast === "function") showToast("Presságio de hoje já lançado.");
       return;
     }
-    state.rapturePredictions.push(key);
-    state.steps = (Number(state.steps) || 0) + 10;
-    if (Array.isArray(state.livingWall)) {
-      state.livingWall.unshift({
+    st.rapturePredictions.push(key);
+    st.steps = (Number(st.steps) || 0) + 10;
+    if (Array.isArray(st.livingWall)) {
+      st.livingWall.unshift({
         id: "w_pred_" + Date.now(),
-        author: `${state.name} (Arrebatamento)`,
+        author: `${st.name} (Arrebatamento)`,
         text: "Lançou um Presságio de Ascensão sobre o reino (+10 Passos).",
         revered: false
       });
     }
     if (typeof saveState === "function") saveState();
     if (typeof renderAll === "function") renderAll();
-    renderExtendedPanels();
+    renderAllExtended();
     if (typeof showToast === "function") showToast("Presságio lançado! +10 Passos de autoridade.");
   };
 
   window.saveRaptureLegacy = function () {
-    ensureExtendedState();
+    const st = ensureExtendedState();
+    if (!st) return;
     const input = document.getElementById("aetLegacyInput");
     const txt = (input?.value || "").trim();
     if (txt.length < 10) {
       if (typeof showToast === "function") showToast("Escreva uma sentença de legado com pelo menos 10 caracteres.");
       return;
     }
-    state.raptureLegacyNote = txt.slice(0, 140);
+    st.raptureLegacyNote = txt.slice(0, 140);
     if (typeof saveState === "function") saveState();
-    renderExtendedPanels();
+    renderAllExtended();
     if (typeof showToast === "function") showToast("Sentença de Legado gravada para o desfecho!");
   };
 
-  // 4. PAINEL DE ACONTECIMENTOS DO REINO (NO TOPO DE REINO & SAQUES, LEVE E FILTRÁVEL)
   function renderKingdomEventsPanel() {
-    const profilesTab = document.getElementById("tab-perfis") || document.getElementById("profilesTab");
-    if (!profilesTab || typeof state === "undefined") return;
+    const st = getGameState();
+    const profilesTab = document.getElementById("tab-perfis");
+    if (!profilesTab || !st) return;
 
     let panel = document.getElementById("aetKingdomEventsPanel");
     if (!panel) {
       panel = document.createElement("div");
       panel.id = "aetKingdomEventsPanel";
-      panel.className = "aet-panel";
+      panel.className = "panel";
       profilesTab.insertBefore(panel, profilesTab.firstChild);
     }
 
     const filter = panel.getAttribute("data-filter") || "all";
     const events = [];
-    if (Array.isArray(state.livingWall)) {
-      state.livingWall.slice(0, 4).forEach(w => events.push({ cat: "marco", text: `${w.author}: ${w.text}`, tag: "Reino" }));
+    if (Array.isArray(st.livingWall)) {
+      st.livingWall.slice(0, 4).forEach(w => events.push({ cat: "marco", text: `${w.author}: ${w.text}`, tag: "Reino" }));
     }
-    if (Array.isArray(state.footprints)) {
-      state.footprints.slice(0, 3).forEach(f => events.push({ cat: "saque", text: `Pegada de ${f.attacker} (${f.amount} Passos)`, tag: "Saque" }));
+    if (Array.isArray(st.footprints)) {
+      st.footprints.slice(0, 3).forEach(f => events.push({ cat: "saque", text: `Pegada de ${f.attacker} (${f.amount} Passos)`, tag: "Saque" }));
     }
     if (events.length === 0) {
       events.push({ cat: "marco", text: "O reino segue em vigília. Acompanhe alianças, procurados e pegadas.", tag: "Pulso" });
@@ -3311,7 +3315,7 @@
 
     panel.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-        <h4 style="margin:0;">Acontecimentos do Reino (Tempo Real)</h4>
+        <h2 style="margin:0;">Acontecimentos do Reino (Tempo Real)</h2>
         <div style="display:flex; gap:6px;">
           <button type="button" class="aet-btn ghost" onclick="setKingdomFilter('all')">Tudo</button>
           <button type="button" class="aet-btn ghost" onclick="setKingdomFilter('saque')">Saques</button>
@@ -3321,7 +3325,7 @@
       ${filtered.map(ev => `
         <div class="aet-feed-item">
           <span>${ev.text}</span>
-          <span style="color:#fde047; font-weight:600;">${ev.tag}</span>
+          <span style="color:#ffd166; font-weight:700;">${ev.tag}</span>
         </div>
       `).join("")}
     `;
@@ -3335,36 +3339,34 @@
     }
   };
 
-  // 5. RENDERIZAÇÃO DO BAÚ, ERAS & PODERES DO ARREBATAMENTO
   function renderExtendedPanels() {
-    if (typeof state === "undefined" || !state.initialized) return;
-    ensureExtendedState();
+    const st = ensureExtendedState();
+    const container = document.querySelector(".container");
+    if (!st || !container) return;
 
-    // Destaque visual de 3 dias no nome após visitar a Árvore das Eras no Dia 63
     const nameEl = document.getElementById("playerDisplayName");
     if (nameEl) {
-      nameEl.classList.toggle("aet-name-era-highlight", Date.now() < Number(state.eraHighlightUntil || 0));
+      nameEl.classList.toggle("aet-name-era-highlight", Date.now() < Number(st.eraHighlightUntil || 0));
     }
 
     const eraInfo = getGlobalEraInfo();
-    const isDay63Celebration = eraInfo.isNewEraDay63 || Number(state.day) === 63;
+    const isDay63Celebration = eraInfo.isNewEraDay63 || Number(st.day) === 63;
     const visitKey = `${eraInfo.eraNumber}_${eraInfo.elapsedDays}`;
-    const alreadyVisitedToday = state.eraTreeClaimedKeys.includes(visitKey);
+    const alreadyVisitedToday = st.eraTreeClaimedKeys.includes(visitKey);
 
     let host = document.getElementById("aetErasAndChestSection");
     if (!host) {
       host = document.createElement("div");
       host.id = "aetErasAndChestSection";
-      const main = document.querySelector("main") || document.body;
-      main.appendChild(host);
+      container.appendChild(host);
     }
 
-    const activeChest = state.chestItems.filter(i => !i.applied);
+    const activeChest = st.chestItems.filter(i => !i.applied);
 
     host.innerHTML = `
-      <div class="aet-panel">
-        <h4>🌿 Eras de Aeterna (Ciclo de 62 Dias = 55 + 7 · Dia 63 Nova Era)</h4>
-        <p style="margin:0 0 10px; font-size:0.84rem; color:#ddd6fe;">
+      <div class="panel">
+        <h2>🌿 Eras de Aeterna (Ciclo de 62 Dias = 55 + 7 · Dia 63 Nova Era)</h2>
+        <p class="desc">
           Era Global Atual: <strong>Era ${eraInfo.eraNumber}</strong> (Dia ${eraInfo.dayInEra}/${ERA_LENGTH_DAYS} do ciclo global · Dia corrido ${eraInfo.elapsedDays}).
           ${isDay63Celebration ? "<strong>Hoje é Dia de Virada na Árvore das Eras!</strong>" : "No Dia 63 inicia uma nova Era com encontro na Árvore das Eras (+50 Passos e destaque no nome por 3 dias)."}
         </p>
@@ -3374,20 +3376,20 @@
           </button>
           ${!isInRapture()
             ? `<button type="button" class="aet-btn ghost" onclick="grantEraAllianceShieldReward('Aliança Vencedora')">Simular Prêmio de Batalha (1x/Era)</button>`
-            : `<span style="font-size:0.8rem; color:#fde047;">Arrebatamento: impedido de participar de eventos de batalha.</span>`
+            : `<span style="font-size:0.82rem; color:#ffd166;">Arrebatamento: impedido de participar de eventos de batalha.</span>`
           }
         </div>
       </div>
 
-      <div class="aet-panel">
-        <h4>🧰 Baú do Jogador (${activeChest.length} ${activeChest.length === 1 ? "item" : "itens"})</h4>
+      <div class="panel">
+        <h2>🧰 Baú do Jogador (${activeChest.length} ${activeChest.length === 1 ? "item" : "itens"})</h2>
         ${activeChest.length === 0
-          ? `<p style="margin:0; font-size:0.84rem; color:#c4b5fd;">Seu Baú está vazio no momento. Prêmios de eventos de aliança (máx. 1 escudo/Era) e skins aparecem aqui.</p>`
+          ? `<p class="desc" style="margin:0;">Seu Baú está vazio no momento. Prêmios de eventos de aliança (máx. 1 escudo/Era) e skins aparecem aqui.</p>`
           : activeChest.map(item => `
             <div class="aet-chest-item">
               <div>
-                <strong>${item.name}</strong> <span style="color:#c4b5fd; font-size:0.78rem;">(${item.origin})</span><br/>
-                <span style="font-size:0.8rem; color:#ddd6fe;">${item.effectDesc}</span>
+                <strong>${item.name}</strong> <span style="color:#d8c8f4; font-size:0.78rem;">(${item.origin})</span><br/>
+                <span style="font-size:0.82rem; color:#d8c8f4;">${item.effectDesc}</span>
               </div>
               <button type="button" class="aet-btn gold" onclick="applyChestItem('${item.id}')">Aplicar</button>
             </div>
@@ -3396,16 +3398,16 @@
       </div>
 
       ${isInRapture() ? `
-        <div class="aet-panel">
-          <h4>⚡ Poderes da Carreira Solo no Arrebatamento (Sem Saques)</h4>
-          <p style="margin:0 0 10px; font-size:0.84rem; color:#ddd6fe;">
+        <div class="panel">
+          <h2>⚡ Poderes da Carreira Solo no Arrebatamento (Sem Saques)</h2>
+          <p class="desc">
             Seus tempos de saque terminaram. Exerça sua soberania nos 7 dias finais: lance 1 Presságio diário (+10 Passos) e prepare sua Sentença de Legado.
           </p>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
             <button type="button" class="aet-btn gold" onclick="castRapturePrediction()">Lançar Presságio do Reino (+10 Passos)</button>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input id="aetLegacyInput" type="text" maxlength="140" placeholder="Sua sentença de legado para o encerramento..." value="${(state.raptureLegacyNote || "").replace(/"/g, "&quot;")}" style="flex:1; min-width:220px; padding:7px 10px; border-radius:8px; border:1px solid rgba(167,139,250,0.4); background:#130826; color:#fff;" />
+            <input id="aetLegacyInput" type="text" maxlength="140" placeholder="Sua sentença de legado para o encerramento..." value="${(st.raptureLegacyNote || "").replace(/"/g, "&quot;")}" style="flex:1; min-width:220px;" />
             <button type="button" class="aet-btn" onclick="saveRaptureLegacy()">Salvar Legado</button>
           </div>
         </div>
@@ -3413,13 +3415,13 @@
     `;
   }
 
-  // 6. CENA FINAL EM CARDS + ATÉ 10 DIVOS/DIVAS REVEZADOS AO REDOR DE RAVENA
   function getRotatedDivosNames(limit = 10) {
-    const archive = Array.isArray(state.divosArchive) ? state.divosArchive : [];
+    const st = getGameState();
+    const archive = st && Array.isArray(st.divosArchive) ? st.divosArchive : [];
     if (archive.length === 0) return [];
     const names = archive.map(d => d.name).filter(Boolean);
     if (names.length <= limit) return names;
-    const slot = Math.floor(Date.now() / (6 * 60 * 60 * 1000)); // Revezamento periódico
+    const slot = Math.floor(Date.now() / (6 * 60 * 60 * 1000));
     const start = slot % names.length;
     const rotated = [];
     for (let i = 0; i < limit; i++) {
@@ -3429,10 +3431,11 @@
   }
 
   function buildFinaleCards() {
+    const st = getGameState() || {};
     const honorsCount = typeof getEarnedHonorsCount === "function" ? getEarnedHonorsCount() : 0;
-    const rareCount = Array.isArray(state.completedRare) ? state.completedRare.length : 0;
-    const isDivo = (Number(state.steps) || 0) >= 12500 &&
-                   (Number(state.raidsWon) || 0) >= 40 &&
+    const rareCount = Array.isArray(st.completedRare) ? st.completedRare.length : 0;
+    const isDivo = (Number(st.steps) || 0) >= 12500 &&
+                   (Number(st.raidsWon) || 0) >= 40 &&
                    rareCount >= 4 &&
                    honorsCount >= 1;
     const divosNames = getRotatedDivosNames(10);
@@ -3443,20 +3446,20 @@
         body: "A sua jornada em Aeterna chegou ao fim, veja os seus feitos. Os tempos de saque ficaram para trás e o véu do Arrebatamento se abre diante de você."
       },
       {
-        title: `A Crônica de ${state.name}`,
-        body: `Você trilhou o caminho com o estilo <strong>${state.style}</strong>, construindo uma história única desde os primeiros passos até a maturidade em Aeterna.`
+        title: `A Crônica de ${st.name || "Viajante"}`,
+        body: `Você trilhou o caminho com o estilo <strong>${st.style || "Bastião"}</strong>, construindo uma história única desde os primeiros passos até a maturidade em Aeterna.`
       },
       {
         title: "Passos & Constância",
-        body: `Você reuniu <strong>${Number(state.steps || 0).toLocaleString("pt-BR")} Passos</strong> ao longo da jornada, enfrentando dias de rotina, escolhas e superação.`
+        body: `Você reuniu <strong>${Number(st.steps || 0).toLocaleString("pt-BR")} Passos</strong> ao longo da jornada, enfrentando dias de rotina, escolhas e superação.`
       },
       {
         title: "Confrontos & Honra no Reino",
-        body: `Somou <strong>${Number(state.raidsWon || 0)} saques</strong> e <strong>${Number(state.defensesWon || 0)} defesas</strong> antes do Arrebatamento, além de <strong>${honorsCount}/7 Títulos de Honra</strong>.`
+        body: `Somou <strong>${Number(st.raidsWon || 0)} saques</strong> e <strong>${Number(st.defensesWon || 0)} defesas</strong> antes do Arrebatamento, além de <strong>${honorsCount}/7 Títulos de Honra</strong>.`
       },
       {
         title: "Missões Raras & Legado",
-        body: `Concluiu <strong>${rareCount}/6 Missões Raras</strong>${state.raptureLegacyNote ? ` e deixou gravado: <em>“${state.raptureLegacyNote}”</em>` : "."}`
+        body: `Concluiu <strong>${rareCount}/6 Missões Raras</strong>${st.raptureLegacyNote ? ` e deixou gravado: <em>“${st.raptureLegacyNote}”</em>` : "."}`
       },
       {
         isFinalVerdict: true,
@@ -3471,8 +3474,9 @@
   }
 
   window.openEndgameFinale = function (forceOpen) {
-    if (typeof state === "undefined" || !state.initialized) return;
-    if (!state.raptureCompletedAll && !forceOpen) return;
+    const st = getGameState();
+    if (!st) return;
+    if (!st.raptureCompletedAll && !forceOpen) return;
     finaleCardIndex = 0;
     let modal = document.getElementById("aetFinaleModal");
     if (!modal) {
@@ -3505,11 +3509,11 @@
     const amaravatiBlock = c.isFinalVerdict ? `
       <div class="aet-amaravati-stage">
         <div class="aet-amaravati-content">
-          <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:#fde047;">Amaravati · Eterna Ravena</div>
+          <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:#ffd166;">Amaravati · Eterna Ravena</div>
           <div style="font-size:1.1rem; font-weight:700; margin-top:4px;">${c.isDivo ? "Você agora figura ao lado de Ravena em Amaravati!" : "Divos & Divas ao lado de Ravena"}</div>
         </div>
         <div class="aet-amaravati-content">
-          <div style="font-size:0.8rem; color:#e9d5ff;">Divos & Divas em Destaque (até 10 nomes revezados):</div>
+          <div style="font-size:0.8rem; color:#d8c8f4;">Divos & Divas em Destaque (até 10 nomes revezados):</div>
           <div class="aet-divos-ring">
             ${c.divosNames.length > 0
               ? c.divosNames.map(n => `<span class="aet-divo-chip">👑 ${n}</span>`).join("")
@@ -3523,11 +3527,11 @@
     modal.innerHTML = `
       <div class="aet-finale-card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span style="font-size:0.8rem; color:#c4b5fd;">Card ${finaleCardIndex + 1} de ${cards.length}</span>
+          <span style="font-size:0.8rem; color:#d8c8f4;">Card ${finaleCardIndex + 1} de ${cards.length}</span>
           <button type="button" class="aet-btn ghost" onclick="closeEndgameFinale()">Fechar</button>
         </div>
-        <h3 style="margin:0 0 10px; color:#fde047; font-size:1.3rem;">${c.title}</h3>
-        <p style="margin:0; line-height:1.55; color:#f5f3ff; font-size:0.95rem;">${c.body}</p>
+        <h3 style="margin:0 0 10px; color:#ffd166; font-size:1.3rem;">${c.title}</h3>
+        <p style="margin:0; line-height:1.55; color:#fbf8ff; font-size:0.95rem;">${c.body}</p>
         ${amaravatiBlock}
         <div style="display:flex; justify-content:space-between; gap:10px; margin-top:18px;">
           <button type="button" class="aet-btn ghost" ${finaleCardIndex === 0 ? "disabled" : ""} onclick="stepFinaleCard(-1)">← Anterior</button>
@@ -3540,31 +3544,19 @@
     `;
   }
 
-  // HOOK NO RENDERALL EXISTENTE SEM QUEBRAR NADA
-  const prevRenderAll = typeof window.renderAll === "function" ? window.renderAll : null;
-  window.renderAll = function () {
-    if (prevRenderAll) prevRenderAll();
+  function renderAllExtended() {
     renderAudioControl();
     renderKingdomEventsPanel();
     renderExtendedPanels();
-    if (typeof state !== "undefined" && state.raptureCompletedAll && !finaleShownForCurrentRun) {
+    const st = getGameState();
+    if (st && st.raptureCompletedAll && !finaleShownForCurrentRun) {
       finaleShownForCurrentRun = true;
       window.openEndgameFinale(false);
     }
-  };
-
-  // Inicialização imediata após o DOM
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      renderAudioControl();
-      renderKingdomEventsPanel();
-      renderExtendedPanels();
-    });
-  } else {
-    renderAudioControl();
-    renderKingdomEventsPanel();
-    renderExtendedPanels();
   }
+
+  renderAllExtended();
+  setInterval(renderAllExtended, 2000);
 })();
 </script>
 </body>
