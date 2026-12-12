@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg: #160c29;
-      --panel: rgba(30, 16, 56, 0.86);
-      --panel-soft: rgba(46, 26, 82, 0.76);
+      --panel: rgba(30, 16, 56, 0.84);
+      --panel-soft: rgba(46, 26, 82, 0.74);
       --border: rgba(196, 162, 255, 0.34);
       --text: #fbf8ff;
       --muted: #d8c8f4;
@@ -27,9 +27,10 @@
     body {
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       background-color: var(--bg);
-      background-image: linear-gradient(180deg, rgba(18, 9, 36, 0.52) 0%, rgba(16, 8, 32, 0.68) 100%), var(--scene-bg, url('./bg_missoes.jpg'));
+      background-image: linear-gradient(180deg, rgba(18, 9, 36, 0.54) 0%, rgba(16, 8, 32, 0.68) 100%), var(--scene-bg, url('./bg_missoes.jpg'));
       background-size: cover;
       background-position: center center;
+      background-repeat: no-repeat;
       background-attachment: fixed;
       color: var(--text);
       line-height: 1.5;
@@ -42,7 +43,7 @@
     .entry-overlay {
       position: fixed;
       inset: 0;
-      background: linear-gradient(180deg, rgba(22, 11, 43, 0.58) 0%, rgba(15, 7, 30, 0.76) 100%), url('./bg_inicio.jpg') center/cover no-repeat, radial-gradient(circle at top, #43207d 0%, #190d30 65%, #110821 100%);
+      background: linear-gradient(180deg, rgba(22, 11, 43, 0.56) 0%, rgba(15, 7, 30, 0.74) 100%), url('./bg_inicio.jpg') center/cover no-repeat, radial-gradient(circle at top, #43207d 0%, #190d30 65%, #110821 100%);
       z-index: 95;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
@@ -63,6 +64,16 @@
       padding: 20px;
       box-shadow: 0 20px 50px rgba(8, 3, 20, 0.75);
       backdrop-filter: blur(10px);
+    }
+
+    .game-main-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold);
+      line-height: 1.15;
+      margin-bottom: 6px;
     }
 
     .entry-badge {
@@ -251,6 +262,22 @@
       box-shadow: 0 0 18px rgba(255, 209, 102, 0.55), 0 0 0 2px #ff9ef5;
     }
 
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(18, 9, 36, 0.85);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #b583ff, #ffd166);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -374,7 +401,6 @@
 
     .mission-title { font-size: 0.96rem; font-weight: 700; color: #fff; }
     .mission-objective { font-size: 0.84rem; color: var(--muted); }
-    .choice-group { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 
     button, select, input, textarea { font-family: inherit; font-size: 0.86rem; }
 
@@ -682,6 +708,7 @@
     }
 
     @media (max-width: 600px) {
+      .game-main-title { font-size: 1.45rem; }
       .entry-hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
       .entry-preview-img { width: 132px; height: 132px; }
       .portrait-frame { width: 124px; height: 124px; }
@@ -693,18 +720,19 @@
 <body>
   <div id="entryOverlay" class="entry-overlay">
     <div class="entry-card">
-      <span class="entry-badge">Crônicas de Aeterna</span>
-      <h2 id="entryModalTitle" style="font-size: 1.42rem; color: #fff; margin-bottom: 4px;">Escolha sua Persona de Aeterna</h2>
+      <div class="game-main-title">Crônicas de Aeterna</div>
+      <span class="entry-badge">Escolha sua Persona</span>
+      <h2 id="entryModalTitle" style="font-size: 1.24rem; color: #fff; margin-bottom: 4px;">Escolha sua Persona de Aeterna</h2>
       <p id="entryModalSubtitle" style="font-size: 0.86rem; color: var(--muted);">
         Selecione uma das 10 Personas inéditas, nomeie sua crônica e escolha o seu estilo. Após iniciar, você terá <strong>24 horas</strong> para ajustar sua escolha.
       </p>
 
       <div class="entry-hero">
-        <img id="entryPreviewImg" class="entry-preview-img" src="./inf_alvor.jpg" alt="Prévia da Persona" />
+        <img id="entryPreviewImg" class="entry-preview-img" src="./inf_alvor.jpg" alt="Prévia da Persona" onerror="this.src='./inf_alvor.jpg'" />
         <div>
           <div class="badge" id="entryCreatureColor">Prata Opalino</div>
           <h3 id="entryCreatureName" style="font-size: 1.22rem; margin: 6px 0 2px; color: var(--gold);">Alvor</h3>
-          <p id="entryCreatureDesc" style="font-size: 0.86rem; color: var(--muted);">Essência Primordial · Fase 1: Infância</p>
+          <p id="entryCreatureDesc" style="font-size: 0.86rem; color: var(--muted);">Essência Primordial da Alvorada · Fase 1: Infância</p>
           <p style="font-size: 0.78rem; color: var(--muted); margin-top: 8px;">
             Sua Persona evoluirá visualmente por 4 fases até alcançar os 18 anos e o Arrebatamento.
           </p>
@@ -771,20 +799,22 @@
       <div class="top-row">
         <div class="brand">
           <h1>Crônicas de Aeterna</h1>
-          <p id="chronicleSubtitle">Ciclo de 55 dias (18 anos) + 7 dias do Arrebatamento rumo a Amaravati</p>
+          <p id="chronicleSubtitle">Ciclo de 55 dias (10 + 15 + 15 + 15) até os 18 anos + 7 dias do Arrebatamento</p>
         </div>
         <div id="headerRightControls" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
           <div id="aetAudioControl" class="aet-audio-bar"></div>
-          <span id="dbSyncBadge" class="sync-pill">● Nuvem Conectada</span>
+          <span id="dbSyncBadge" class="sync-pill offline">◐ Modo Local / Nuvem</span>
           <button id="editProfileBtn" class="secondary" onclick="openEditCharacterModal()">Editar Crônica (24h)</button>
           <details style="position: relative;">
             <summary style="list-style: none; cursor: pointer; background: rgba(255,255,255,0.1); border: 1px solid var(--border); padding: 7px 11px; border-radius: 10px; font-size: 0.82rem; color: var(--muted);">
               Modo Teste ▾
             </summary>
-            <div style="position: absolute; right: 0; top: 38px; background: #231242; border: 1px solid var(--gold); border-radius: 12px; padding: 10px; z-index: 40; display: flex; flex-direction: column; gap: 6px; min-width: 220px; box-shadow: 0 10px 25px rgba(0,0,0,0.55);">
+            <div style="position: absolute; right: 0; top: 38px; background: #231242; border: 1px solid var(--gold); border-radius: 12px; padding: 10px; z-index: 40; display: flex; flex-direction: column; gap: 6px; min-width: 225px; box-shadow: 0 10px 25px rgba(0,0,0,0.55);">
               <button class="danger" onclick="openGodAccess()">Modo Deus (Admin)</button>
               <button class="secondary" onclick="syncFromCloud(true)">Sincronizar Reino Agora</button>
               <button class="secondary" onclick="simulateNextDay()">Avançar +1 Dia</button>
+              <button class="secondary" onclick="simulateJumpToPhase2()">Ir para Dia 11 (Saques)</button>
+              <button class="secondary" onclick="simulateJumpToRapture()">Ir para Dia 56 (Arrebatamento)</button>
               <button class="secondary" onclick="simulateReceiveRaid()">Simular Ataque Sofrido</button>
               <button class="secondary" onclick="simulateGroupRaidReceived()">Simular Incursão Grupo</button>
               <button class="danger" onclick="resetDemo()">Reiniciar Crônica Local</button>
@@ -794,10 +824,10 @@
       </div>
 
       <div class="portrait-banner">
-        <img id="characterPortrait" class="portrait-frame" src="./inf_alvor.jpg" alt="Persona da Crônica" />
+        <img id="characterPortrait" class="portrait-frame" src="./inf_alvor.jpg" alt="Persona da Crônica" onerror="this.src='./inf_alvor.jpg'" />
         <div style="flex: 1; min-width: 220px;">
           <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 4px;">
-            <span class="badge" id="creatureBadge">Alvor · Prata Opalino</span>
+            <span class="badge" id="creatureBadge">Alvor · Prata Opalino / Furta-Cor</span>
             <span class="badge" id="chronicleCodeBadge">Código: ---</span>
             <span class="badge" id="editWindowBadge">Edição livre nas primeiras 24h</span>
             <span class="badge" id="allianceHeaderBadge">Sem Aliança</span>
@@ -806,6 +836,10 @@
           <p id="portraitCaption" style="font-size: 0.85rem; color: var(--muted);">
             Fase 1: Infância · Estilo Bastião
           </p>
+          <div class="progress-track">
+            <div id="cycleProgressFill" class="progress-fill" style="width: 2%;"></div>
+          </div>
+          <p id="cycleProgressLabel" style="font-size: 0.76rem; color: var(--muted); margin-top: 4px;"></p>
         </div>
       </div>
 
@@ -853,7 +887,7 @@
         <div id="raptureStatusNote" class="rule-note"></div>
       </div>
 
-      <div id="birthdayPanel" class="panel" style="display: none;">
+      <div id="birthdayPanel" class="panel">
         <h2>Missão de Aniversário do Ano</h2>
         <p class="desc">A cada ano de vida completado em Aeterna (1º ao 18º ano), uma missão comemorativa vale <strong>+25 Passos</strong>.</p>
         <div id="birthdayBox" class="info-box"></div>
@@ -870,7 +904,7 @@
       <div class="panel">
         <h2>Aliança Real de Até 4 Jogadores (Juventude ao Limiar · Dias 11 a 55)</h2>
         <p class="desc">
-          Apenas <strong>1 aliança de até 4 jogadores</strong> por crônica (bloqueada na Infância Dias 1–10 e encerrada com honra no Arrebatamento). Crie sua aliança para gerar um <strong>Código de Convite</strong> real ou entre pelo código de outro jogador.
+          Apenas <strong>1 aliança de até 4 jogadores</strong> por crônica (bloqueada na Infância Dias 1–10 e encerrada com honra no Arrebatamento). Inclui Bônus de Sintonia (+5 Passos/dia), Cobertura de Retaguarda (+1h) e Mural de Sinais Prontos.
         </p>
         <div id="allianceContainer"></div>
       </div>
@@ -905,6 +939,7 @@
         <p class="desc">
           Você dispõe de <strong>3 saques solo/dia</strong> (+ 4 saques por equipe = <strong>7 saques/dia</strong>) da Juventude ao Limiar (Dias 11–55), rendendo <strong>80 a 160 Passos</strong> (6h de proteção pós-ataque, perda imediata de escudo ao atacar). Inclui <strong>Bênção de Caminho (+5 Passos)</strong>, <strong>Pacote de Vigília (+10 Passos grátis, 2x/dia)</strong> e caça aos <strong>Mais Procurados (teto de 160 Passos)</strong>.
         </p>
+        <div id="vigilPackBar" style="margin-bottom: 12px;"></div>
         <div class="two-col" id="profilesGrid"></div>
         <div id="profilesPaginationBar" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;"></div>
       </div>
@@ -957,7 +992,7 @@
           </div>
           <div>
             <label style="font-size: 0.8rem; color: var(--muted);">Nota de Apoio</label>
-            <input type="text" id="familyNote" placeholder="Mensagem curta de incentivo" />
+            <input type="text" id="familyNote" maxlength="140" placeholder="Mensagem curta de incentivo" />
           </div>
         </div>
         <button onclick="registerFamilySupport()">Registrar Apoio Familiar</button>
@@ -991,7 +1026,7 @@
       <div class="panel">
         <h2>Loja Oficial de Aeterna (Mercado Pago)</h2>
         <p class="desc">
-          Compras confirmadas automaticamente via Mercado Pago: <strong>Escudo de 1 Dia (R$ 2,90)</strong>, <strong>Escudo de 3 Dias (R$ 5,90)</strong>, <strong>Poção de Crescimento +45 dias (R$ 5,90 · Dia 5 ao 55 · máx. 2/semana)</strong> e <strong>Zerar Cronômetro / Remarcar (R$ 5,90 · 1x/dia no Arrebatamento)</strong>.
+          Itens da loja: <strong>Escudo de 1 Dia (R$ 2,90)</strong>, <strong>Escudo de 3 Dias (R$ 5,90)</strong>, <strong>Poção de Crescimento +45 dias (R$ 5,90 · Dia 5 ao 55 · máx. 2/semana)</strong> e <strong>Zerar Cronômetro / Remarcar (R$ 5,90 · 1x/dia no Arrebatamento)</strong>.
         </p>
         <div class="two-col" id="shopGrid"></div>
       </div>
@@ -1024,7 +1059,7 @@
       <div class="panel">
         <h2>Modo Deus — Painel de Comando de Aeterna (Ao Vivo)</h2>
         <p class="desc">
-          Dados reais sincronizados diretamente da tabela <strong>chronicles</strong> no <strong>Supabase</strong>: crônicas cadastradas, jogadores online agora, distribuição por fase/idade, cidades/estados de acesso, alianças ativas e chamados de suporte.
+          Dados sincronizados da tabela <strong>chronicles</strong> no <strong>Supabase</strong> e chamados de suporte recebidos no jogo.
         </p>
         <div id="godModeContent"></div>
       </div>
@@ -1052,7 +1087,7 @@
       </div>
     </div>
     <button class="guide-trigger" onclick="toggleGuideBubble()">
-      <img id="guideAvatarImg" src="./inf_alvor.jpg" alt="Guia" />
+      <img id="guideAvatarImg" src="./inf_alvor.jpg" alt="Guia" onerror="this.src='./inf_alvor.jpg'" />
       <div style="text-align: left;">
         <div style="font-size: 0.78rem; font-weight: 700; color: var(--gold);" id="guideTriggerName">Guia Alvor</div>
         <div style="font-size: 0.7rem; color: var(--muted);">Dúvidas & Meta Amaravati</div>
@@ -1063,17 +1098,14 @@
   <div id="aetFinaleModal" class="aet-finale-backdrop" role="dialog" aria-modal="true" aria-label="Encerramento de Aeterna"></div>
 
   <div class="toast" id="toast"></div>
-
   <script>
-    const STORAGE_KEY = "cronicas_aeterna_v8_mp";
+    const STORAGE_KEY = "cronicas_aeterna_v8_cloud";
     const SUPABASE_URL = "https://mwiqrcnuctndvcrhbwtf.supabase.co";
     const SUPABASE_KEY = "sb_publishable_taCd280z1CSas0LZju7axw_8CmuzJOl";
-    const MP_CHECKOUT_ENDPOINT = "/api/mp/create-preference";
     const GOD_PASS = "@Hada0311";
 
     const GAME_LAUNCH_DATE = "2026-12-11T00:00:00-03:00";
     const ERA_LENGTH_DAYS = 62;
-    const PAGE_SIZE = 15;
     const REGULAR_TRACKS = ["./musica_1.mp3", "./musica_2.mp3", "./musica_3.mp3"];
     const RAPTURE_TRACKS = [
       { file: "./arr_musica_1.mp3", label: "Faixa 1 · Aurora de Amaravati" },
@@ -1093,11 +1125,6 @@
     let finaleCardIndex = 0;
     let finaleShownForCurrentRun = false;
     let kingdomFilter = "all";
-    let profilesPage = 1;
-    let profilesRotationOffset = 0;
-    let etereosPage = 1;
-    let divosPage = 1;
-    let mpLoadingItem = null;
 
     let sb = null;
     try {
@@ -1218,354 +1245,210 @@
 
     const FAQ_DATABASE = [
       { keys: ["titulo", "títulos", "honra", "muralha", "passo oculto", "olho do horizonte", "tecelao", "andarilho", "pilar do lar", "senhor do limiar"], answer: "<strong>Os 7 Títulos de Honra:</strong><br/>• <em>Muralha Viva</em> (Bastião: 5.000+ Passos e 5+ defesas)<br/>• <em>Passo Oculto</em> (Sombra: 20+ saques)<br/>• <em>Olho do Horizonte</em> (Sentinela: 15+ dias e 10+ apoios)<br/>• <em>Tecelão do Saber</em> (Arcanista: 3+ Raras e 15+ escritas)<br/>• Gerais: <em>Andarilho das Eras</em>, <em>Pilar do Lar</em> e <em>Senhor(a) do Limiar</em>." },
-      { keys: ["pocao", "poção", "pocoes", "poções", "crescimento", "avancar", "avançar", "dia 5", "quinto dia"], answer: "<strong>Poção de Crescimento (R$ 5,90):</strong> Liberada a partir do <strong>Dia 5</strong> até o Dia 55 (máx. <strong>2 por semana</strong>, +45 dias no jogo). Menor uso ajuda no desempate dos rankings!" },
+      { keys: ["pocao", "poção", "pocoes", "poções", "crescimento", "avancar", "avançar", "dia 5", "quinto dia"], answer: "<strong>Poção de Crescimento (R$ 5,90):</strong> Liberada do <strong>Dia 5</strong> ao Dia 55 (máx. <strong>2 por semana</strong>, +45 dias no jogo). Menor uso ajuda no desempate dos rankings!" },
       { keys: ["saque", "saques", "solo", "equipe", "7 saques", "roubar", "atacar", "ataque"], answer: "<strong>7 Saques por Dia (Dias 11–55):</strong> <strong>3 saques solo/dia</strong> (80–160 Passos) + <strong>4 saques por equipe/dia</strong>. Atacar derruba na hora qualquer escudo ou proteção de 6h!" },
       { keys: ["defesa", "defender", "45 passos", "30 passos", "contra-ataque"], answer: "<strong>Fórmula Justa de Defesa:</strong> Vitória solo saca <strong>45 Passos</strong> do atacante; vitória em grupo saca <strong>30 Passos de cada atacante</strong>." },
       { keys: ["alianca", "aliança", "grupo", "membros", "sintonia", "retaguarda", "sinais", "codigo", "código"], answer: "<strong>Alianças Reais (Dias 11–55):</strong> Até <strong>4 jogadores</strong> por aliança (<code>ALI-XXXX</code>), encerrada com honra ao entrar no Arrebatamento." },
-      { keys: ["arrebatamento", "7 dias", "hora", "horario", "horário", "tolerancia", "tolerância", "remarcar"], answer: "<strong>Arrebatamento (7 Dias Finais aos 18 Anos):</strong> Sem saques; agende a <strong>Hora da missão</strong> entre <strong>06:00 e 22:00</strong> (5 min de tolerância; +45 Passos/dia). Remarcar custa <strong>R$ 5,90</strong> (1x/dia)." },
-      { keys: ["ravena", "etereo", "etéreo", "etereos", "etéreos", "divo", "diva", "divos", "divas"], answer: "<strong>Etéreos & Divos/Divas:</strong> Concluir os 7 dias entra nos <strong>Etéreos</strong>; cumprir os 4 critérios (12.500+ Passos, 40+ saques, 4+ Raras e 1+ Título de Honra) consagra em <strong>Amaravati</strong> ao lado de <strong>Ravena</strong>!" }
-    ];
-    <script>
-    const SUPABASE_URL = "https://mwiqrcnuctndvcrhbwtf.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_taCd280z1CSas0LZju7axw_8CmuzJOl";
-    const STORAGE_KEY = "aeterna_cronica_v4";
-    const GOD_PASS = "@Hada0311";
-    const GAME_LAUNCH_DATE = "2026-03-01";
-
-    const supabaseClient = (window.supabase && typeof window.supabase.createClient === "function")
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
-
-    const FALLBACK_CREATURES = [
-      { id: "alvor", name: "Alvor", title: "Essência Primordial", color: "Prata Opalino" },
-      { id: "nyxel", name: "Nyxel", title: "Voz do Crepúsculo", color: "Índigo Estelar" },
-      { id: "ametis", name: "Ametis", title: "Forja Cristal", color: "Púrpura Ametista" },
-      { id: "solis", name: "Solis", title: "Chama do Meio-Dia", color: "Amarelo-Ouro" },
-      { id: "zefiro", name: "Zéfiro", title: "Sopro das Alturas", color: "Azul-Celeste" },
-      { id: "florael", name: "Florael", title: "Raiz Luminosa", color: "Verde-Esmeralda" },
-      { id: "coralim", name: "Coralim", title: "Brasa Serena", color: "Laranja-Coral" },
-      { id: "rosalia", name: "Rosália", title: "Véspera da Aurora", color: "Rosa-Magenta" },
-      { id: "aquaris", name: "Aquaris", title: "Maré Cristal", color: "Turquesa" },
-      { id: "rubion", name: "Rubion", title: " Pedra de Fogo", color: "Vermelho-Rubi" }
+      { keys: ["arrebatamento", "7 dias", "hora", "horario", "horário", "tolerancia", "tolerância", "remarcar"], answer: "<strong>Arrebatamento (7 Dias Finais aos 18 Anos):</strong> Sem saques e sem alianças; agende a <strong>Hora da missão</strong> entre <strong>06:00 e 22:00</strong> (trava ao confirmar; 5 min de tolerância; +45 Passos/dia). Perder não zera seus Passos." },
+      { keys: ["ravena", "etereo", "etéreo", "etereos", "etéreos", "divo", "diva", "divos", "divas", "amaravati"], answer: "<strong>Etéreos & Divos/Divas:</strong> Concluir os 7 dias entra nos <strong>Etéreos</strong>; cumprir os 4 critérios (12.500+ Passos, 40+ saques, 4+ Raras e 1+ Título de Honra) entra em <strong>Amaravati</strong> ao lado de <strong>Ravena</strong>!" }
     ];
 
-    const CREATURES = Array.isArray(window.AETERNA_CREATURES) && window.AETERNA_CREATURES.length
-      ? window.AETERNA_CREATURES
-      : FALLBACK_CREATURES;
-
-    const STYLES = ["Bastião", "Sombra", "Sentinela", "Arcanista"];
-
-    const DAILY_CYCLES = [
-      [
-        { style: "Bastião", title: "Alicerce da Manhã", obj: "Registre seu propósito firme para o dia." },
-        { style: "Sombra", title: "Passo Silencioso", obj: "Observe um ponto de atenção sem alarde." },
-        { style: "Sentinela", title: "Vigia do Horizonte", obj: "Confira o ritmo e a ordem da sua jornada." },
-        { style: "Arcanista", title: "Leitura do Presságio", obj: "Anote uma descoberta ou dúvida de hoje." },
-        { style: "Bastião", title: "Guarda do Limiar", obj: "Mantenha a constância mesmo no cansaço." },
-        { style: "Sombra", title: "Fio Oculto", obj: "Ajuste uma estratégia com discrição." },
-        { style: "Sentinela", title: "Ronda do Crepúsculo", obj: "Revise suas metas antes do cair da noite." },
-        { style: "Arcanista", title: "Chave da Crônica", obj: "Conecte um fato de hoje ao seu objetivo maior." }
-      ],
-      [
-        { style: "Bastião", title: "Muralha de Calma", obj: "Responda a um imprevisto com firmeza." },
-        { style: "Sombra", title: "Sombra Entre Folhas", obj: "Aja no momento exato sem pressa." },
-        { style: "Sentinela", title: "Farol da Vigília", obj: "Mantenha atenção redobrada nas rotas." },
-        { style: "Arcanista", title: "Cifra das Estrelas", obj: "Busque um padrão oculto nas suas escolhas." },
-        { style: "Bastião", title: "Pedra Angular", obj: "Fortaleça aquilo que sustenta seu progresso." },
-        { style: "Sombra", title: "Eco Discreto", obj: "Avance um passo sem chamar atenção." },
-        { style: "Sentinela", title: "Sentinela das Muralhas", obj: "Verifique o que precisa de proteção hoje." },
-        { style: "Arcanista", title: "Pergaminho Vivo", obj: "Sintetize em uma ideia o aprendizado do dia." }
-      ],
-      [
-        { style: "Bastião", title: "Pacto de Resistência", obj: "Sustente sua postura diante de um desafio." },
-        { style: "Sombra", title: "Caminho Lateral", obj: "Encontre uma saída criativa e ágil." },
-        { style: "Sentinela", title: "Olho da Torre", obj: "Antecipe o próximo passo da sua fase." },
-        { style: "Arcanista", title: "Essência do Tomo", obj: "Reflita sobre o sentido da sua Persona." },
-        { style: "Bastião", title: "Coluna Inabalável", obj: "Cumpra seu compromisso sem adiar." },
-        { style: "Sombra", title: "Brisa Noturna", obj: "Recupere o fôlego com precisão." },
-        { style: "Sentinela", title: "Guardião do Turno", obj: "Acompanhe o andamento das suas missões." },
-        { style: "Arcanista", title: "Prisma de Ideias", obj: "Observe o problema por um ângulo novo." }
-      ],
-      [
-        { style: "Bastião", title: "Escudo da Rotina", obj: "Proteja seu tempo diário de dedicação." },
-        { style: "Sombra", title: "Rastro Sutil", obj: "Deixe apenas sinais calculados na jornada." },
-        { style: "Sentinela", title: "Posto Avançado", obj: "Mantenha-se atento às mudanças do reino." },
-        { style: "Arcanista", title: "Fagulha de Sabedoria", obj: "Registre uma lição para as próximas fases." },
-        { style: "Bastião", title: "Firmamento Próprio", obj: "Não ceda a distrações fáceis hoje." },
-        { style: "Sombra", title: "Passo de Veludo", obj: "Resolva uma pendência com leveza." },
-        { style: "Sentinela", title: "Sino da Vigília", obj: "Encerre o ciclo diário com clareza." },
-        { style: "Arcanista", title: "Mapa das Eras", obj: "Trace onde você quer chegar aos 18 anos." }
-      ],
-      [
-        { style: "Bastião", title: "Juramento do Ser", obj: "Honre a escolha feita no início da crônica." },
-        { style: "Sombra", title: "Véu da Astúcia", obj: "Transforme um obstáculo em vantagem." },
-        { style: "Sentinela", title: "Atalaia do Reino", obj: "Observe quem avança ao seu redor." },
-        { style: "Arcanista", title: "Oráculo Interior", obj: "Ouça sua intuição antes de decidir." },
-        { style: "Bastião", title: "Base de Aço", obj: "Mantenha o ritmo firme rumo à meta." },
-        { style: "Sombra", title: "Sombra Rápida", obj: "Conclua uma tarefa com foco total." },
-        { style: "Sentinela", title: "Lâmpada da Guarda", obj: "Ilumine os detalhes que costumam escapar." },
-        { style: "Arcanista", title: "Crônica em Curso", obj: "Escreva a linha mais marcante do seu dia." }
-      ]
-    ];
-
-    const RARE_MISSIONS = [
-      { id: "r1", phase: "Juventude", minDay: 11, targetDay: 15, pts: 320, title: "O Teste da Lâmina e da Calma", desc: "Prove equilíbrio sob pressão na Juventude." },
-      { id: "r2", phase: "Juventude", minDay: 16, targetDay: 22, pts: 320, title: "O Eco da Casa", desc: "Honre seus laços e avanços antes da Maioridade." },
-      { id: "r3", phase: "Maioridade", minDay: 26, targetDay: 31, pts: 400, title: "A Travessia Sem Escudo", desc: "Avance com firmeza nas provas da Maioridade." },
-      { id: "r4", phase: "Maioridade", minDay: 32, targetDay: 39, pts: 400, title: "O Peso do Relógio", desc: "Demonstre constância quando o tempo aperta." },
-      { id: "r5", phase: "Limiar dos 18 Anos", minDay: 41, targetDay: 47, pts: 500, title: "O Julgamento das Pegadas", desc: "Assuma o legado deixado pelo seu rastro no reino." },
-      { id: "r6", phase: "Limiar dos 18 Anos", minDay: 48, targetDay: 54, pts: 500, title: "A Última Vigília Antes do Véu", desc: "Prepare-se para os 7 dias finais do Arrebatamento." }
-    ];
-
-    const HONOR_TITLES = [
-      { id: "muralha", name: "Muralha Viva", kind: "Estilo Bastião", desc: "Alcance 1.500+ Passos como Bastião." },
-      { id: "sombra_oculta", name: "Passo Oculto", kind: "Estilo Sombra", desc: "Realize 10+ saques bem-sucedidos como Sombra." },
-      { id: "olho_horizonte", name: "Olho do Horizonte", kind: "Estilo Sentinela", desc: "Some 8+ defesas bem-sucedidas como Sentinela." },
-      { id: "tecelao_saber", name: "Tecelão do Saber", kind: "Estilo Arcanista", desc: "Conclua 4+ Missões Raras como Arcanista." },
-      { id: "andarilho_eras", name: "Andarilho das Eras", kind: "Trajetória", desc: "Alcance o Dia 41+ (Limiar dos 18 Anos)." },
-      { id: "pilar_lar", name: "Pilar do Lar", kind: "Trajetória", desc: "Some 5+ registros de apoio familiar." },
-      { id: "senhor_limiar", name: "Senhor / Senhora do Limiar", kind: "Trajetória", desc: "Alcance 8.000+ Passos totais na jornada." }
-    ];
-
-    function generateCode(prefix = "AET") {
+    function genChronicleCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let out = prefix + "-";
+      let out = "AET-";
       for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
       return out;
     }
 
-    function createInitialState() {
-      const now = Date.now();
+    function genAllianceCode() {
+      const num = Math.floor(1000 + Math.random() * 9000);
+      return `ALI-${num}`;
+    }
+
+    function defaultState() {
       return {
-        code: generateCode("AET"),
-        name: "Crônica de Aeterna",
-        creatureId: "alvor",
+        initialized: false,
+        chronicleCode: genChronicleCode(),
+        createdAt: Date.now(),
+        persona: "alvor",
+        name: "Aurora de Lira",
         style: "Bastião",
-        createdAt: now,
+        city: "Não identificada",
+        region: "",
         day: 1,
-        steps: 0,
-        soloRaidsUsedToday: 0,
-        teamRaidsUsedToday: 0,
+        steps: 120,
         raidsWon: 0,
         defensesWon: 0,
-        shieldUntilDay: 0,
-        lastAttackedDay: -99,
-        protectionUntilMs: 0,
-        potionsUsedThisMonth: 0,
-        potionWeeksUsed: {},
+        soloRaidsToday: 0,
+        teamRaidsToday: 0,
+        protectionUntil: 0,
+        shieldType: null,
+        potionsThisWeek: 0,
+        potionsTotalUsed: 0,
+        writtenMissionsDone: 0,
+        activeDaysCount: 1,
+        socialSupportCount: 0,
+        familyBonusDaysCount: 0,
+        completedDaily: {},
+        completedRare: [],
+        completedBirthdays: [],
+        familyLogs: [],
+        supportTickets: [],
+        footprints: [],
+        rivals: [
+          { id: "r_bot_1", code: "BOT-1", name: "Valen de Lótus", persona: "Aquaris", style: "Arcanista", stage: "Juventude", day: 15, steps: 1180, raidsWon: 2, wanted: false, hasAlliance: true, sameAlliance: false, shielded: false },
+          { id: "r_bot_2", code: "BOT-2", name: "Draven Rubro", persona: "Rubion", style: "Bastião", stage: "Maioridade", day: 30, steps: 4650, raidsWon: 10, wanted: true, hasAlliance: true, sameAlliance: false, shielded: false }
+        ],
+        allianceCode: null,
+        allianceName: null,
+        harmonyDay: 0,
+        groupRaidWindow: null,
+        allianceBattleWindow: null,
+        apprentices: [],
+        coopSeasonProgress: 18,
+        coopClaimed: false,
+        blessingsGivenToday: [],
+        vigilPacksToday: 0,
+        raptureEchoSent: false,
         raptureTime: "19:00",
         raptureTimeLocked: false,
-        raptureCompletedDays: [],
         raptureRemarquesToday: 0,
+        raptureDaysDone: [],
+        raptureDaysMissed: [],
         raptureCompletedAll: false,
-        completedDailyIds: [],
-        writtenMissionText: "",
-        completedRareIds: [],
-        completedBirthdayYears: [],
-        familyLogs: [],
-        alliance: null,
-        godUnlocked: false,
-        cloudLocation: "Brasil",
-        chestItems: [
-          { id: "chest_skin_1", name: "Manto Auréola de Aeterna", type: "skin", desc: "Brilho dourado sutil ao redor da Persona no painel." },
-          { id: "chest_era_shield", name: "Selo de Escudo da Era (1 Evento)", type: "era_shield", desc: "Concede 1 evento de escudo na Era atual (máx. 1 por Era)." }
+        isEternal: false,
+        isDivo: false,
+        livingWall: [
+          { id: "w1", author: "Aeterna", text: "Bem-vindos à jornada de Crônicas de Aeterna!", revered: false }
         ],
-        equippedSkin: "",
-        eraShieldUsedInEra: null,
-        raptureBlessingUsed: false,
+        chestItems: [
+          {
+            id: "chest_skin_starter",
+            type: "skin",
+            name: "Skin de Gala: Véu Estelar",
+            origin: "Boas-vindas de Aeterna",
+            effectDesc: "Aplica um visual festivo na moldura do seu retrato (sem alterar crescimento)."
+          }
+        ],
+        appliedSkins: [],
+        rapturePredictions: [],
         raptureLegacyNote: "",
-        footprints: []
+        eraHighlightUntil: 0,
+        eraTreeClaimedKeys: [],
+        eraShieldEventsClaimed: []
       };
     }
 
-    let state = loadLocalState();
-    let pendingCreatureId = state.creatureId || "alvor";
-    let isEditingEntry = false;
-    let activeTabName = "missoes";
-    let cloudProfiles = [];
-    let cloudOnline = false;
+    let state = loadState();
+    let selectedPersonaDraft = state.persona || "alvor";
+    let activeTab = "missoes";
+    let godSearchFilter = "";
 
-    function loadLocalState() {
+    function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createInitialState();
-        return { ...createInitialState(), ...JSON.parse(raw) };
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.chronicleCode) parsed.chronicleCode = genChronicleCode();
+        const base = defaultState();
+        return Object.assign(base, parsed, {
+          supportTickets: Array.isArray(parsed.supportTickets) ? parsed.supportTickets : [],
+          chestItems: Array.isArray(parsed.chestItems) ? parsed.chestItems : base.chestItems,
+          appliedSkins: Array.isArray(parsed.appliedSkins) ? parsed.appliedSkins : [],
+          rapturePredictions: Array.isArray(parsed.rapturePredictions) ? parsed.rapturePredictions : [],
+          eraTreeClaimedKeys: Array.isArray(parsed.eraTreeClaimedKeys) ? parsed.eraTreeClaimedKeys : [],
+          eraShieldEventsClaimed: Array.isArray(parsed.eraShieldEventsClaimed) ? parsed.eraShieldEventsClaimed : [],
+          rivals: Array.isArray(parsed.rivals) && parsed.rivals.length ? parsed.rivals : base.rivals
+        });
       } catch (e) {
-        return createInitialState();
+        return defaultState();
       }
     }
 
-    function saveLocalState() {
+    function saveState(pushCloud = true) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
-    }
-
-    function getPhaseInfo(day) {
-      if (day <= 10) return { tier: 1, prefix: "inf", name: "Fase 1: Infância", age: Math.min(7, Math.max(3, 2 + Math.ceil(day * 0.5))), level: day };
-      if (day <= 25) return { tier: 2, prefix: "juv", name: "Fase 2: Juventude", age: Math.min(13, 8 + Math.floor((day - 11) * 0.35)), level: day };
-      if (day <= 40) return { tier: 3, prefix: "mai", name: "Fase 3: Maioridade", age: Math.min(16, 14 + Math.floor((day - 26) * 0.15)), level: day };
-      if (day <= 55) return { tier: 4, prefix: "arr", name: "Fase 4: Limiar dos 18 Anos", age: 17 + Math.floor((day - 41) / 8), level: day };
-      return { tier: 4, prefix: "arr", name: "Arrebatamento (18 Anos)", age: 18, level: 55 + Math.min(7, day - 55) };
-    }
-
-    function getPortraitUrl(creatureId, day) {
-      const phase = getPhaseInfo(day);
-      if (typeof window.getCreaturePortraitPath === "function") {
-        return window.getCreaturePortraitPath({ creatureId, phaseTier: phase.tier, baseDir: "." });
-      }
-      const cleanId = String(creatureId || "alvor").toLowerCase();
-      return `./${phase.prefix}_${cleanId}.jpg`;
-    }
-
-    function getCreatureObj(id) {
-      return CREATURES.find((c) => c.id === id) || CREATURES[0];
-    }
-
-    function isWithin24Hours() {
-      return (Date.now() - (state.createdAt || Date.now())) <= 24 * 60 * 60 * 1000;
-    }
-
-    function updateSceneBackground(tabName) {
-      const map = {
-        missoes: "./bg_missoes.jpg",
-        alianca: "./bg_alianca.jpg",
-        perfis: "./bg_reino.jpg",
-        raras: "./bg_missoes.jpg",
-        familia: "./bg_familia.jpg",
-        loja: "./bg_reino.jpg",
-        etereos: "./bg_eterno.jpg",
-        divos: "./bg_eterno.jpg",
-        mododeus: "./bg_inicio.jpg"
-      };
-      const imgPath = state.day > 55 ? "./bg_eterno.jpg" : (map[tabName] || "./bg_missoes.jpg");
-      document.body.style.setProperty("--scene-bg", `url('${imgPath}')`);
-    }
-
-    function openTab(tabName, btnEl) {
-      activeTabName = tabName;
-      document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
-      const target = document.getElementById("tab-" + tabName);
-      if (target) target.classList.add("active");
-
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
-
-      updateSceneBackground(tabName);
-      if (tabName === "mododeus") {
-        syncFromCloud(false);
+      if (pushCloud && state.initialized) {
+        pushChronicleToCloud();
       }
     }
 
-    /* TELA INICIAL & RAVENA */
-    function renderCreatureSelector() {
-      const grid = document.getElementById("creatureSelectorGrid");
-      if (!grid) return;
-      grid.innerHTML = CREATURES.map((c) => {
-        const active = c.id === pendingCreatureId ? "active" : "";
-        return `
-          <button type="button" class="creature-chip ${active}" onclick="selectPendingCreature('${c.id}')">
-            <strong>${c.name}</strong>
-            <span>${c.color || "Aeterna"}</span>
-          </button>
-        `;
-      }).join("");
-      updateEntryPreview();
+    function isInRapture() {
+      return Number(state.day) > 55;
     }
 
-    function selectPendingCreature(id) {
-      pendingCreatureId = id;
-      renderCreatureSelector();
-    }
-
-    function updateEntryPreview() {
-      const c = getCreatureObj(pendingCreatureId);
-      const img = document.getElementById("entryPreviewImg");
-      const colorBadge = document.getElementById("entryCreatureColor");
-      const nameEl = document.getElementById("entryCreatureName");
-      const descEl = document.getElementById("entryCreatureDesc");
-      if (img) {
-        img.src = getPortraitUrl(c.id, 1);
-        img.onerror = function () { this.src = "./inf_alvor.jpg"; };
+    function getCurrentTrackUrl() {
+      if (isInRapture()) {
+        return RAPTURE_TRACKS[selectedRaptureIdx]?.file || RAPTURE_TRACKS[0].file;
       }
-      if (colorBadge) colorBadge.textContent = c.color || "Essência de Aeterna";
-      if (nameEl) nameEl.textContent = c.name;
-      if (descEl) descEl.textContent = `${c.title || "Persona de Aeterna"} · Fase 1: Infância`;
+      return REGULAR_TRACKS[regularTrackIdx % REGULAR_TRACKS.length];
     }
 
-    function openEditCharacterModal() {
-      if (!isWithin24Hours() && !state.godUnlocked) {
-        showToast("A janela de 24 horas para editar a Persona/Crônica já encerrou.");
-        return;
+    function playCurrentAudio() {
+      if (!soundEnabled) return;
+      const nextSrc = getCurrentTrackUrl();
+      if (audioEl.getAttribute("data-track") !== nextSrc) {
+        audioEl.src = nextSrc;
+        audioEl.setAttribute("data-track", nextSrc);
       }
-      isEditingEntry = true;
-      pendingCreatureId = state.creatureId || "alvor";
-      document.getElementById("entryModalTitle").textContent = "Ajustar Crônica (Janela de 24h)";
-      document.getElementById("entryNameInput").value = state.name || "";
-      document.getElementById("entryStyleSelect").value = state.style || "Bastião";
-      document.getElementById("cancelEditBtn").style.display = "inline-block";
-      document.getElementById("entryOverlay").classList.remove("hidden");
-      renderCreatureSelector();
+      audioEl.play().catch(() => {});
     }
 
-    function closeEntryModal() {
-      document.getElementById("entryOverlay").classList.add("hidden");
-    }
+    audioEl.addEventListener("ended", () => {
+      if (!soundEnabled) return;
+      if (!isInRapture()) {
+        regularTrackIdx = (regularTrackIdx + 1) % REGULAR_TRACKS.length;
+      }
+      playCurrentAudio();
+    });
 
-    function confirmCharacterCreation() {
-      const rawName = (document.getElementById("entryNameInput").value || "").trim();
-      const chosenStyle = document.getElementById("entryStyleSelect").value || "Bastião";
-      const c = getCreatureObj(pendingCreatureId);
-
-      state.creatureId = c.id;
-      state.style = chosenStyle;
-      state.name = rawName || `Crônica de ${c.name}`;
-      if (!state.code) state.code = generateCode("AET");
-
-      saveLocalState();
-      syncToCloud();
-
-      document.getElementById("entryOverlay").classList.add("hidden");
-
-      if (!isEditingEntry) {
-        const welcomeEl = document.getElementById("ravenaWelcomeText");
-        if (welcomeEl) {
-          welcomeEl.textContent = `Olá, ${c.name}! Eu sou Ravena, a Eterna. O véu de Amaravati observa cada passo da sua crônica "${state.name}" no caminho de ${state.style}. Trilhando os 55 dias e o Arrebatamento com honra, talvez o seu nome ecoe entre os Divos e Divas.`;
-        }
-        document.getElementById("ravenaOverlay").classList.remove("hidden");
+    function toggleAeternaSound() {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) {
+        playCurrentAudio();
       } else {
-        isEditingEntry = false;
-        renderAll();
-        showToast("Crônica atualizada!");
+        audioEl.pause();
       }
+      renderAudioControl();
     }
 
-    function enterAeternaFromRavena() {
-      document.getElementById("ravenaOverlay").classList.add("hidden");
-      renderAll();
+    function selectRaptureTrack(idx) {
+      selectedRaptureIdx = Number(idx) || 0;
+      if (soundEnabled && isInRapture()) {
+        playCurrentAudio();
+      }
+      renderAudioControl();
     }
 
-    /* MODO DEUS */
+    function renderAudioControl() {
+      const host = document.getElementById("aetAudioControl");
+      if (!host) return;
+      const raptureActive = isInRapture();
+      const selectorHtml = raptureActive
+        ? `<select class="aet-select" aria-label="Música do Arrebatamento" onchange="selectRaptureTrack(this.value)">
+            ${RAPTURE_TRACKS.map((t, i) => `<option value="${i}" ${i === selectedRaptureIdx ? "selected" : ""}>${t.label}</option>`).join("")}
+           </select>`
+        : "";
+
+      host.innerHTML = `
+        <button type="button" class="aet-audio-btn" onclick="toggleAeternaSound()">
+          ${soundEnabled ? "🔊 Som: Ligado" : "🔇 Som: Desligado"}
+        </button>
+        ${selectorHtml}
+      `;
+    }
+
     function openGodAccess() {
-      if (state.godUnlocked) {
-        const godBtn = document.getElementById("godTabBtn");
-        if (godBtn) {
-          godBtn.classList.add("unlocked");
-          openTab("mododeus", godBtn);
-        }
+      if (godUnlocked) {
+        const btn = document.getElementById("godTabBtn");
+        btn.classList.add("unlocked");
+        openTab("mododeus", btn);
         return;
       }
       document.getElementById("godPasswordInput").value = "";
       document.getElementById("godModalOverlay").classList.remove("hidden");
+      setTimeout(() => document.getElementById("godPasswordInput").focus(), 60);
     }
 
     function closeGodModal() {
@@ -1573,539 +1456,2086 @@
     }
 
     function verifyGodPassword() {
-      const val = (document.getElementById("godPasswordInput").value || "").trim();
-      if (val !== GOD_PASS) {
-        showToast("Senha mestra incorreta.");
-        return;
-      }
-      state.godUnlocked = true;
-      saveLocalState();
-      closeGodModal();
-      const godBtn = document.getElementById("godTabBtn");
-      if (godBtn) {
-        godBtn.classList.add("unlocked");
-        openTab("mododeus", godBtn);
-      }
-      showToast("Modo Deus liberado!");
-    }
-
-    /* SUPABASE SYNC */
-    async function detectLocationIfNeeded() {
-      if (state.cloudLocation && state.cloudLocation !== "Brasil") return;
-      try {
-        const res = await fetch("https://ipapi.co/json/", { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          const parts = [data.city, data.region, data.country_name].filter(Boolean);
-          if (parts.length) state.cloudLocation = parts.join(" · ");
-        }
-      } catch (e) {}
-    }
-
-    async function syncToCloud() {
-      if (!supabaseClient) return;
-      await detectLocationIfNeeded();
-      const phase = getPhaseInfo(state.day);
-      const payload = {
-        code: state.code,
-        name: state.name,
-        creature_id: state.creatureId,
-        style: state.style,
-        day: state.day,
-        phase: phase.name,
-        steps: state.steps,
-        raids_won: state.raidsWon,
-        defenses_won: state.defensesWon,
-        rare_done: state.completedRareIds.length,
-        honors_count: getEarnedHonorsCount(),
-        alliance_code: state.alliance ? state.alliance.code : null,
-        alliance_name: state.alliance ? state.alliance.name : null,
-        location_label: state.cloudLocation || "Brasil",
-        rapture_done: !!state.raptureCompletedAll,
-        online_at: new Date().toISOString(),
-        dados_json: state
-      };
-
-      try {
-        const { error } = await supabaseClient
-          .from("chronicles")
-          .upsert(payload, { onConflict: "code" });
-        cloudOnline = !error;
-      } catch (e) {
-        cloudOnline = false;
-      }
-      updateCloudBadge();
-    }
-
-    async function syncFromCloud(showMsg = false) {
-      if (!supabaseClient) {
-        cloudOnline = false;
-        updateCloudBadge();
-        renderGodMode();
-        return;
-      }
-      try {
-        const { data, error } = await supabaseClient
-          .from("chronicles")
-          .select("*")
-          .order("steps", { ascending: false })
-          .limit(100);
-        if (!error && Array.isArray(data)) {
-          cloudProfiles = data;
-          cloudOnline = true;
-          if (showMsg) showToast(`Nuvem sincronizada (${data.length} crônicas).`);
-        } else {
-          cloudOnline = false;
-        }
-      } catch (e) {
-        cloudOnline = false;
-      }
-      updateCloudBadge();
-      renderProfilesAndKingdom();
-      renderEtereosAndDivos();
-      renderGodMode();
-    }
-
-    function updateCloudBadge() {
-      const badge = document.getElementById("dbSyncBadge");
-      if (!badge) return;
-      if (cloudOnline) {
-        badge.textContent = "● Nuvem Conectada";
-        badge.classList.remove("offline");
+      const typed = document.getElementById("godPasswordInput").value;
+      if (typed === GOD_PASS) {
+        godUnlocked = true;
+        sessionStorage.setItem("aeterna_god_ok", "1");
+        closeGodModal();
+        const btn = document.getElementById("godTabBtn");
+        btn.classList.add("unlocked");
+        openTab("mododeus", btn);
+        showToast("Modo Deus desbloqueado!");
       } else {
-        badge.textContent = "◐ Modo Local / Nuvem";
-        badge.classList.add("offline");
+        showToast("Chave mestra incorreta.");
       }
     }
 
-    /* REGRAS DE PONTUAÇÃO, HONRA & AMARAVATI */
-    function getEarnedHonorsCount() {
-      let count = 0;
-      if (state.style === "Bastião" && state.steps >= 1500) count++;
-      if (state.style === "Sombra" && state.raidsWon >= 10) count++;
-      if (state.style === "Sentinela" && state.defensesWon >= 8) count++;
-      if (state.style === "Arcanista" && state.completedRareIds.length >= 4) count++;
-      if (state.day >= 41) count++;
-      if (state.familyLogs.length >= 5) count++;
-      if (state.steps >= 8000) count++;
-      return count;
+    function lockGodMode() {
+      godUnlocked = false;
+      sessionStorage.removeItem("aeterna_god_ok");
+      document.getElementById("godTabBtn").classList.remove("unlocked");
+      openTab("missoes", document.querySelector(".tab-btn"));
+      showToast("Modo Deus bloqueado.");
     }
 
-    function isHonorEarned(id) {
-      if (id === "muralha") return state.style === "Bastião" && state.steps >= 1500;
-      if (id === "sombra_oculta") return state.style === "Sombra" && state.raidsWon >= 10;
-      if (id === "olho_horizonte") return state.style === "Sentinela" && state.defensesWon >= 8;
-      if (id === "tecelao_saber") return state.style === "Arcanista" && state.completedRareIds.length >= 4;
-      if (id === "andarilho_eras") return state.day >= 41;
-      if (id === "pilar_lar") return state.familyLogs.length >= 5;
-      if (id === "senhor_limiar") return state.steps >= 8000;
-      return false;
-    }
-
-    function qualifiesForDivo(p) {
-      return (
-        Number(p.steps || 0) >= 12500 &&
-        Number(p.raids_won || 0) >= 40 &&
-        Number(p.rare_done || 0) >= 4 &&
-        Number(p.honors_count || 0) >= 1
-      );
-    }
-
-    function hasActiveShield() {
-      return state.day <= 55 && state.shieldUntilDay >= state.day;
-    }
-
-    function breakShieldOnAttack(reasonText) {
-      if (state.shieldUntilDay >= state.day) {
-        state.shieldUntilDay = 0;
-        showToast(reasonText || "Seu escudo caiu porque você realizou um ataque!");
+    async function detectLocationOnce() {
+      if (state.city && state.city !== "Não identificada" && state.city !== "Detectando...") return;
+      try {
+        const res = await fetch("https://ipapi.co/json/");
+        if (res.ok) {
+          const geo = await res.json();
+          if (geo.city) {
+            state.city = geo.city;
+            state.region = geo.region_code || geo.region || "";
+            saveState(true);
+          }
+        }
+      } catch (e) {
+        if (!state.city || state.city === "Detectando...") state.city = "Brasil";
       }
     }
 
-    /* MISSÕES DIÁRIAS, RARAS, ANIVERSÁRIOS & ARREBATAMENTO */
-    function getDailyCycleMissions() {
-      const cycleIdx = (state.day - 1) % DAILY_CYCLES.length;
-      const baseList = DAILY_CYCLES[cycleIdx];
-      const isInfancy = state.day <= 10;
-      const writePts = isInfancy ? 50 : 25;
-      const choicePts = isInfancy ? 20 : 10;
+    function updateSyncBadge(ok) {
+      const el = document.getElementById("dbSyncBadge");
+      if (!el) return;
+      if (ok) {
+        el.className = "sync-pill";
+        el.textContent = "● Nuvem Conectada";
+      } else {
+        el.className = "sync-pill offline";
+        el.textContent = "● Modo Local";
+      }
+    }
 
-      return baseList.map((m, idx) => {
-        const isWrite = idx === 0;
-        const pts = m.style === state.style ? writePts : choicePts;
-        return {
-          id: `d${state.day}_m${idx}`,
-          isWrite,
-          style: m.style,
-          title: m.title,
-          obj: m.obj,
-          pts
+    async function pushChronicleToCloud() {
+      if (!sb || !state.initialized) return;
+      try {
+        const phase = getPhaseInfo(state.day);
+        const honors = getEarnedHonorsCount();
+        const shieldDays = state.protectionUntil > Date.now()
+          ? Math.max(1, Math.ceil((state.protectionUntil - Date.now()) / (24 * 3600 * 1000)))
+          : 0;
+        const nowIso = new Date().toISOString();
+        const aliDisplay = state.day > 55
+          ? "Sem Aliança"
+          : (state.allianceCode ? `${state.allianceName || state.allianceCode} (${state.allianceCode})` : "Sem Aliança");
+
+        const fullSnapshot = {
+          ...state,
+          honorsCount: honors
         };
-      });
+
+        const payload = {
+          chronicle_code: state.chronicleCode,
+          player_name: state.name,
+          creature_id: state.persona,
+          style: state.style,
+          real_day: state.day,
+          years: phase.age,
+          level: Math.max(1, Math.floor(state.steps / 250) + 1),
+          steps: state.steps,
+          raids_won: state.raidsWon,
+          defenses_won: state.defensesWon,
+          rares_completed: state.completedRare.length,
+          potions_total: state.potionsTotalUsed,
+          shield_days: shieldDays,
+          rapture_day: state.day > 55 ? Math.min(7, state.day - 55) : 0,
+          is_eternal: state.isEternal,
+          is_divo: state.isDivo,
+          alliance_code: state.day > 55 ? null : state.allianceCode,
+          city: state.city || "Não identificada",
+          region: state.region || "",
+          last_seen: nowIso,
+          state_json: fullSnapshot,
+          cidade: state.city || "Não identificada",
+          estado: state.region || "",
+          fase: phase.name,
+          alianca: aliDisplay,
+          online_em: nowIso,
+          dados_json: fullSnapshot
+        };
+
+        const { error } = await sb
+          .from("chronicles")
+          .upsert(payload, { onConflict: "chronicle_code" });
+
+        cloudData.connected = !error;
+        updateSyncBadge(!error);
+      } catch (e) {
+        cloudData.connected = false;
+        updateSyncBadge(false);
+      }
     }
 
-    function completeChoiceMission(missionId, pts) {
-      if (state.completedDailyIds.includes(missionId)) return;
-      state.completedDailyIds.push(missionId);
-      state.steps += pts;
-      saveLocalState();
-      syncToCloud();
-      renderAll();
-      showToast(`Missão concluída: +${pts} Passos!`);
-    }
-
-    function completeWrittenMission(missionId, pts) {
-      const inputEl = document.getElementById("writtenMissionInput");
-      const txt = (inputEl ? inputEl.value : state.writtenMissionText || "").trim();
-      if (txt.length < 4) {
-        showToast("Escreva ao menos 4 caracteres na missão escrita do seu estilo.");
+    async function syncFromCloud(manualToast = false) {
+      if (!sb) {
+        updateSyncBadge(false);
         return;
       }
-      if (state.completedDailyIds.includes(missionId)) return;
-      state.writtenMissionText = txt;
-      state.completedDailyIds.push(missionId);
-      state.steps += pts;
-      saveLocalState();
-      syncToCloud();
-      renderAll();
-      showToast(`Missão escrita registrada: +${pts} Passos!`);
+      try {
+        const [chrRes, aliRes, evRes, logRes] = await Promise.all([
+          sb.from("chronicles").select("*").order("steps", { ascending: false }).limit(250),
+          sb.from("alliances").select("*").order("created_at", { ascending: false }).limit(100),
+          sb.from("alliance_events").select("*").order("created_at", { ascending: false }).limit(40),
+          sb.from("reino_logs").select("*").order("created_at", { ascending: false }).limit(40)
+        ]);
+
+        if (!chrRes.error) {
+          cloudData.chronicles = chrRes.data || [];
+          cloudData.alliances = aliRes.data || [];
+          cloudData.allianceEvents = evRes.data || [];
+          cloudData.reinoLogs = logRes.data || [];
+          cloudData.connected = true;
+          cloudData.lastSyncAt = new Date();
+          updateSyncBadge(true);
+
+          const incomingLogs = cloudData.reinoLogs.filter(
+            l => l.target_code === state.chronicleCode && l.action_type === "raid_win"
+          );
+          if (incomingLogs.length > 0) {
+            const latest = incomingLogs[0];
+            const alreadySeen = state.footprints.some(f => f.cloudId === latest.id);
+            if (!alreadySeen) {
+              const loss = Math.min(state.steps, Math.abs(latest.steps_delta || 90));
+              state.steps -= loss;
+              const protUntil = Date.now() + 6 * 3600 * 1000;
+              state.protectionUntil = protUntil;
+              state.shieldType = "Proteção Pós-Ataque (6h)";
+              state.footprints.unshift({
+                cloudId: latest.id,
+                attacker: latest.actor_name,
+                attackerCode: latest.actor_code,
+                style: "Reino",
+                amount: loss,
+                time: "Recente",
+                protectionExpiresAt: protUntil,
+                revenged: false
+              });
+              saveState(true);
+              showToast(`Você sofreu um saque real de ${latest.actor_name} (-${loss} Passos)! Proteção 6h ativa.`);
+            }
+          }
+
+          renderAll();
+          if (manualToast) showToast("Reino sincronizado com o Supabase!");
+        } else {
+          updateSyncBadge(false);
+        }
+      } catch (e) {
+        updateSyncBadge(false);
+      }
     }
 
-    function completeRareMission(rareId, pts) {
-      if (state.completedRareIds.includes(rareId)) return;
-      state.completedRareIds.push(rareId);
-      state.steps += pts;
-      saveLocalState();
-      syncToCloud();
-      renderAll();
-      showToast(`Missão Rara concluída! +${pts} Passos!`);
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
     }
 
-    function completeBirthdayMission(yearNum) {
-      if (state.completedBirthdayYears.includes(yearNum)) return;
-      state.completedBirthdayYears.push(yearNum);
+    function getPhaseInfo(day) {
+      if (day <= 10) return { code: "inf", name: "Infância", short: "Fase 1: Infância", age: Math.max(1, Math.ceil(day * 0.5)) };
+      if (day <= 25) return { code: "juv", name: "Juventude", short: "Fase 2: Juventude", age: 5 + Math.ceil((day - 10) * 0.4) };
+      if (day <= 40) return { code: "mai", name: "Maioridade", short: "Fase 3: Maioridade", age: 11 + Math.ceil((day - 25) * 0.4) };
+      if (day <= 55) return { code: "arr", name: "Limiar dos 18 Anos", short: "Fase 4: Limiar dos 18 Anos", age: Math.min(18, 17 + (day >= 50 ? 1 : 0)) };
+      return { code: "arr", name: "Arrebatamento", short: "Arrebatamento (18 Anos)", age: 18 };
+    }
+
+    function getPortraitSrc(personaId, phaseCode) {
+      if (typeof window.getCreaturePortraitPath === "function") {
+        const tierMap = { inf: 1, juv: 2, mai: 3, arr: 4 };
+        return window.getCreaturePortraitPath({ creatureId: personaId, phaseTier: tierMap[phaseCode] || 1, baseDir: "." });
+      }
+      if (typeof window.getPortraitPath === "function") {
+        return window.getPortraitPath(personaId, phaseCode);
+      }
+      if (typeof window.PORTRAITS === "object" && window.PORTRAITS[personaId] && window.PORTRAITS[personaId][phaseCode]) {
+        return window.PORTRAITS[personaId][phaseCode];
+      }
+      return `./${phaseCode}_${personaId}.jpg`;
+    }
+
+    function getAllHonorsStatus() {
+      return [
+        {
+          id: "muralha_viva",
+          name: "Muralha Viva",
+          category: "Exclusivo · Bastião",
+          rule: "5.000+ Passos e 5+ defesas vencidas",
+          unlocked: state.style === "Bastião" && state.steps >= 5000 && state.defensesWon >= 5
+        },
+        {
+          id: "passo_oculto",
+          name: "Passo Oculto",
+          category: "Exclusivo · Sombra",
+          rule: "20+ saques bem-sucedidos",
+          unlocked: state.style === "Sombra" && state.raidsWon >= 20
+        },
+        {
+          id: "olho_horizonte",
+          name: "Olho do Horizonte",
+          category: "Exclusivo · Sentinela",
+          rule: "15+ dias ativos e 10+ apoios sociais",
+          unlocked: state.style === "Sentinela" && state.activeDaysCount >= 15 && state.socialSupportCount >= 10
+        },
+        {
+          id: "tecelao_saber",
+          name: "Tecelão do Saber",
+          category: "Exclusivo · Arcanista",
+          rule: "3+ Missões Raras e 15+ missões escritas",
+          unlocked: state.style === "Arcanista" && state.completedRare.length >= 3 && state.writtenMissionsDone >= 15
+        },
+        {
+          id: "andarilho_eras",
+          name: "Andarilho das Eras",
+          category: "Geral · Trajetória",
+          rule: "Alcançar Maioridade (Dia 26+) com 6.000+ Passos",
+          unlocked: state.day >= 26 && state.steps >= 6000
+        },
+        {
+          id: "pilar_lar",
+          name: "Pilar do Lar",
+          category: "Geral · Família",
+          rule: "Ativar bônus familiar (2+ PINs) em 5+ dias",
+          unlocked: state.familyBonusDaysCount >= 5
+        },
+        {
+          id: "senhor_limiar",
+          name: "Senhor / Senhora do Limiar",
+          category: "Geral · Limiar",
+          rule: "Chegar ao Dia 41+ com 2+ Missões Raras",
+          unlocked: state.day >= 41 && state.completedRare.length >= 2
+        }
+      ];
+    }
+
+    function getEarnedHonorsCount() {
+      return getAllHonorsStatus().filter(h => h.unlocked).length;
+    }
+
+    function canEditCharacter() {
+      return (Date.now() - state.createdAt) <= 24 * 60 * 60 * 1000;
+    }
+
+    function renderPersonaSelector() {
+      const grid = document.getElementById("creatureSelectorGrid");
+      if (!grid) return;
+      grid.innerHTML = PERSONAS.map(p => `
+        <button type="button" class="creature-chip ${p.id === selectedPersonaDraft ? "active" : ""}" onclick="selectDraftPersona('${p.id}')">
+          <strong>${p.name}</strong>
+          <span>${p.color}</span>
+        </button>
+      `).join("");
+
+      const chosen = PERSONAS.find(p => p.id === selectedPersonaDraft) || PERSONAS[0];
+      const previewImg = document.getElementById("entryPreviewImg");
+      if (previewImg) previewImg.src = getPortraitSrc(chosen.id, "inf");
+      document.getElementById("entryCreatureColor").textContent = chosen.color;
+      document.getElementById("entryCreatureName").textContent = chosen.name;
+      document.getElementById("entryCreatureDesc").textContent = `${chosen.desc} · Fase 1: Infância`;
+    }
+
+    function selectDraftPersona(id) {
+      selectedPersonaDraft = id;
+      renderPersonaSelector();
+    }
+
+    function openEditCharacterModal() {
+      if (!canEditCharacter()) {
+        showToast("O prazo de 24 horas para editar a Persona e o estilo já encerrou.");
+        return;
+      }
+      selectedPersonaDraft = state.persona;
+      document.getElementById("entryNameInput").value = state.name;
+      document.getElementById("entryStyleSelect").value = state.style;
+      document.getElementById("cancelEditBtn").style.display = "inline-block";
+      document.getElementById("entryOverlay").classList.remove("hidden");
+      renderPersonaSelector();
+    }
+
+    function closeEntryModal() {
+      document.getElementById("entryOverlay").classList.add("hidden");
+    }
+
+    async function confirmCharacterCreation() {
+      const rawName = document.getElementById("entryNameInput").value.trim();
+      const style = document.getElementById("entryStyleSelect").value;
+      if (rawName.length < 3) {
+        showToast("Digite um nome com pelo menos 3 letras para sua crônica.");
+        return;
+      }
+      const isFirstTime = !state.initialized;
+      state.persona = selectedPersonaDraft;
+      state.name = rawName;
+      state.style = style;
+      if (isFirstTime) {
+        state.initialized = true;
+        state.createdAt = Date.now();
+        if (!state.chronicleCode) state.chronicleCode = genChronicleCode();
+      }
+      saveState(true);
+      document.getElementById("entryOverlay").classList.add("hidden");
+
+      if (isFirstTime) {
+        detectLocationOnce();
+        const pObj = PERSONAS.find(p => p.id === state.persona) || PERSONAS[0];
+        document.getElementById("ravenaWelcomeText").innerHTML =
+          `Olá, <strong>${state.name}</strong> (${pObj.name})! Eu sou <strong>Ravena, a Eterna</strong>. A partir de agora você inicia sua travessia de <strong>55 dias</strong> até os <strong>18 anos</strong> em Aeterna, seguidos pelos <strong>7 dias do Arrebatamento</strong>. Apenas os <strong>Divos e Divas</strong> que provarem mérito, coragem e constância cruzarão os portões de <strong>Amaravati</strong> ao meu lado. Boa sorte!`;
+        document.getElementById("ravenaOverlay").classList.remove("hidden");
+      } else {
+        showToast("Crônica atualizada!");
+        renderAll();
+      }
+    }
+
+    function enterAeternaFromRavena() {
+      document.getElementById("ravenaOverlay").classList.add("hidden");
+      syncFromCloud(false);
+      renderAll();
+      toggleGuideBubble(true);
+    }
+
+    function openTab(tabId, btnEl) {
+      if (tabId === "mododeus" && !godUnlocked) {
+        openGodAccess();
+        return;
+      }
+      activeTab = tabId;
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      const target = document.getElementById("tab-" + tabId);
+      if (target) target.classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
+
+      const bgUrl = TAB_BACKGROUNDS[tabId] || "./bg_missoes.jpg";
+      document.body.style.setProperty("--scene-bg", `url('${bgUrl}')`);
+
+      if (["alianca", "perfis", "etereos", "divos", "mododeus"].includes(tabId)) {
+        syncFromCloud(false);
+      }
+    }
+
+    function getGlobalEraInfo() {
+      const launchMs = new Date(GAME_LAUNCH_DATE).getTime();
+      const nowMs = Date.now();
+      const elapsedDays = Math.max(1, Math.floor((nowMs - launchMs) / (24 * 60 * 60 * 1000)) + 1);
+      const eraNumber = Math.floor((elapsedDays - 1) / ERA_LENGTH_DAYS) + 1;
+      const dayInEra = ((elapsedDays - 1) % ERA_LENGTH_DAYS) + 1;
+      const isNewEraDay63 = elapsedDays > 1 && ((elapsedDays - 1) % ERA_LENGTH_DAYS === 0);
+      return { elapsedDays, eraNumber, dayInEra, isNewEraDay63 };
+    }
+
+    function renderAll() {
+      if (godUnlocked) {
+        document.getElementById("godTabBtn").classList.add("unlocked");
+      }
+      renderAudioControl();
+
+      const phase = getPhaseInfo(state.day);
+      const pObj = PERSONAS.find(p => p.id === state.persona) || PERSONAS[0];
+      const portraitUrl = getPortraitSrc(state.persona, phase.code);
+
+      const portraitEl = document.getElementById("characterPortrait");
+      portraitEl.src = portraitUrl;
+      portraitEl.style.boxShadow = state.appliedSkins.length > 0
+        ? "0 0 18px rgba(255, 209, 102, 0.72)"
+        : "none";
+
+      const nameEl = document.getElementById("playerDisplayName");
+      nameEl.textContent = state.name;
+      nameEl.classList.toggle("aet-name-era-highlight", Date.now() < Number(state.eraHighlightUntil || 0));
+
+      document.getElementById("guideAvatarImg").src = portraitUrl;
+      document.getElementById("guideTriggerName").textContent = `Guia ${pObj.name}`;
+      document.getElementById("creatureBadge").textContent = `${pObj.name} · ${pObj.color}`;
+      document.getElementById("chronicleCodeBadge").textContent = `Crônica: ${state.chronicleCode}`;
+      const skinSuffix = state.appliedSkins.length > 0 ? ` · ${state.appliedSkins[state.appliedSkins.length - 1]}` : "";
+      document.getElementById("portraitCaption").textContent = `${phase.short} (${phase.age} anos) · Estilo ${state.style}${skinSuffix}`;
+
+      const pct = Math.min(100, Math.max(2, Math.round((Math.min(62, state.day) / 62) * 100)));
+      const progFill = document.getElementById("cycleProgressFill");
+      const progLabel = document.getElementById("cycleProgressLabel");
+      if (progFill) progFill.style.width = `${pct}%`;
+      if (progLabel) {
+        progLabel.textContent = state.day <= 55
+          ? `Progresso até o Arrebatamento: Dia ${state.day}/55 (${pct}% do ciclo de 62 dias)`
+          : `Arrebatamento em curso: Dia ${Math.min(7, state.day - 55)}/7 rumo a Amaravati`;
+      }
+
+      const editable = canEditCharacter();
+      document.getElementById("editProfileBtn").style.display = editable ? "inline-block" : "none";
+      document.getElementById("editWindowBadge").textContent = editable ? "Edição livre nas primeiras 24h" : "Identidade consolidada";
+
+      const myAllianceObj = cloudData.alliances.find(a => a.code === state.allianceCode);
+      const myAllianceMembers = state.allianceCode
+        ? cloudData.chronicles.filter(c => c.alliance_code === state.allianceCode)
+        : [];
+      const allianceLabel = state.allianceCode
+        ? `Aliança: ${(myAllianceObj && myAllianceObj.name) || state.allianceName || state.allianceCode} (${Math.max(1, myAllianceMembers.length)}/4)`
+        : "Sem Aliança";
+      document.getElementById("allianceHeaderBadge").textContent = allianceLabel;
+
+      const isRapture = isInRapture();
+      document.getElementById("raptureBanner").style.display = isRapture ? "block" : "none";
+      if (isRapture && soundEnabled) {
+        playCurrentAudio();
+      }
+
+      const rareAlert = document.getElementById("rareAlert");
+      const upcomingRare = RARE_MISSIONS.find(r => !state.completedRare.includes(r.id) && (r.unlockDay - state.day === 3 || r.unlockDay - state.day === 1 || r.unlockDay === state.day));
+      if (upcomingRare) {
+        const diff = upcomingRare.unlockDay - state.day;
+        rareAlert.classList.add("visible");
+        document.getElementById("rareAlertTitle").textContent = diff === 0
+          ? `Missão Rara Liberada Hoje: ${upcomingRare.title} (+${upcomingRare.reward} Passos)`
+          : `Aviso de Missão Rara (D-${diff}): ${upcomingRare.title}`;
+        document.getElementById("rareAlertBody").textContent = diff === 0
+          ? "Conclua agora na aba '6 Raras & Honra'!"
+          : "Prepare-se, e boa sorte!";
+      } else {
+        rareAlert.classList.remove("visible");
+      }
+
+      const shieldActive = state.protectionUntil > Date.now();
+      const shieldText = isRapture
+        ? "Encerrados aos 18 anos"
+        : shieldActive
+          ? `${state.shieldType || "Proteção 6h"} ativa`
+          : state.day <= 10 ? "Proteção da Infância" : "Desprotegido";
+
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Dia & Fase</div>
+          <div class="stat-value">${isRapture ? `Arrebatamento ${Math.min(7, state.day - 55)}/7` : `Dia ${state.day} / 55`}</div>
+          <div class="stat-sub">${phase.name} · ${phase.age} anos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Saldo de Passos</div>
+          <div class="stat-value" style="color: var(--gold);">${state.steps.toLocaleString("pt-BR")}</div>
+          <div class="stat-sub">Meta Amaravati: 12.500+</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Saques (7/Dia) & Defesas</div>
+          <div class="stat-value">${state.raidsWon}S · ${state.defensesWon}D</div>
+          <div class="stat-sub">Solo: ${state.soloRaidsToday}/3 · Equipe: ${state.teamRaidsToday}/4</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Escudo & Honra</div>
+          <div class="stat-value" style="font-size: 0.94rem;">${shieldText}</div>
+          <div class="stat-sub">Raras: ${state.completedRare.length}/6 · Títulos: ${getEarnedHonorsCount()}/7</div>
+        </div>
+      `;
+
+      renderDailyMissions();
+      renderAllianceAndSocial();
+      renderKingdomEventsPanel();
+      renderProfilesAndFootprints();
+      renderRaresAndSeason();
+      renderFamily();
+      renderSupportTickets();
+      renderShop();
+      renderEndgameTabs();
+      renderErasAndChest();
+      if (godUnlocked) renderGodMode();
+      updateGuideAnswer();
+
+      if (state.raptureCompletedAll && !finaleShownForCurrentRun) {
+        finaleShownForCurrentRun = true;
+        openEndgameFinale(false);
+      }
+    }
+
+    function renderDailyMissions() {
+      const isInfancy = state.day <= 10;
+      const isRapture = isInRapture();
+      const writtenPts = isInfancy ? 50 : 25;
+      const choicePts = isInfancy ? 20 : 10;
+      const cycleIndex = (state.day - 1) % DAILY_CYCLES.length;
+      const todaysMissions = DAILY_CYCLES[cycleIndex];
+
+      document.getElementById("rapturePanel").style.display = isRapture ? "block" : "none";
+      if (isRapture) {
+        const rDay = Math.min(7, state.day - 55);
+        const timeInput = document.getElementById("raptureTimeInput");
+        const lockBtn = document.getElementById("lockRaptureTimeBtn");
+        if (document.activeElement !== timeInput) {
+          timeInput.value = state.raptureTime;
+        }
+        timeInput.disabled = state.raptureTimeLocked;
+        lockBtn.disabled = state.raptureTimeLocked;
+        document.getElementById("raptureStatusNote").innerHTML =
+          `<strong>Vigília Dia ${rDay}/7:</strong> Horário ${state.raptureTimeLocked ? `travado às <strong>${state.raptureTime}</strong> (tolerância de 5 min)` : "aguardando confirmação"} · Dias concluídos: <strong>${state.raptureDaysDone.length}/7</strong>.`;
+      }
+
+      const currentAge = getPhaseInfo(state.day).age;
+      const bdayPanel = document.getElementById("birthdayPanel");
+      if (!isRapture && currentAge >= 1 && !state.completedBirthdays.includes(currentAge)) {
+        bdayPanel.style.display = "block";
+        document.getElementById("birthdayBox").innerHTML = `
+          <div><strong>Celebração do ${currentAge}º Ano de Vida!</strong> Registre este marco comemorativo para somar <strong>+25 Passos</strong>.</div>
+          <button onclick="completeBirthday(${currentAge})">Celebrar ${currentAge}º Ano (+25 Passos)</button>
+        `;
+      } else {
+        bdayPanel.style.display = "none";
+      }
+
+      document.getElementById("dailyMissionsHeading").textContent = isInfancy
+        ? `8 Missões Diárias · Ciclo ${cycleIndex + 1}/5 (Ganho Dobrado: 50 / 20 Passos)`
+        : `8 Missões Diárias · Ciclo ${cycleIndex + 1}/5 (25 Passos Escrita / 10 Passos Escolha)`;
+      document.getElementById("dailyMissionsDesc").textContent =
+        `Rotação automática de 40 missões em 5 ciclos. Sua 1ª missão de ${state.style} exige escrita (+${writtenPts} Passos); as outras 7 são escolha rápida (+${choicePts} Passos).`;
+
+      const doneToday = state.completedDaily[state.day] || [];
+      let assignedWritten = false;
+
+      document.getElementById("dailyMissionsGrid").innerHTML = todaysMissions.map(m => {
+        const isDone = doneToday.includes(m.id);
+        let isWritten = false;
+        if (!assignedWritten && m.style === state.style) {
+          isWritten = true;
+          assignedWritten = true;
+        }
+        const pts = isWritten ? writtenPts : choicePts;
+
+        return `
+          <div class="mission-card ${isDone ? "done" : ""} ${isWritten ? "written-card" : ""}">
+            <div>
+              <div class="mission-meta">
+                <span class="style-tag style-${m.style.normalize("NFD").replace(/[\u0300-\u036f]/g, "")}">${m.style} ${isWritten ? "· Escrita" : ""}</span>
+                <span class="pts-badge">+${pts} Passos</span>
+              </div>
+              <div class="mission-title" style="margin-top: 6px;">${m.title}</div>
+              <div class="mission-objective" style="margin-top: 4px;">${m.objective}</div>
+            </div>
+            ${isDone
+              ? `<div style="color: var(--ok); font-weight: 700; font-size: 0.84rem;">✓ Concluída hoje</div>`
+              : isWritten
+                ? `<div>
+                    <textarea id="txt_${m.id}" placeholder="Escreva sua reflexão sincera (mín. 20 caracteres)..."></textarea>
+                    <button style="margin-top: 8px; width: 100%;" onclick="completeWrittenMission('${m.id}', ${pts})">Enviar Resposta (+${pts} Passos)</button>
+                  </div>`
+                : `<div class="choice-group">
+                    ${m.choices.map((c, idx) => `<button class="choice-btn" onclick="completeChoiceMission('${m.id}', ${pts})">${idx + 1}. ${c}</button>`).join("")}
+                  </div>`
+            }
+          </div>
+        `;
+      }).join("");
+    }
+
+    function completeWrittenMission(id, pts) {
+      const val = (document.getElementById("txt_" + id)?.value || "").trim();
+      if (val.length < 20) {
+        showToast("Escreva pelo menos 20 caracteres com sentido real.");
+        return;
+      }
+      const lower = val.toLowerCase();
+      if (BANNED_WORDS.some(w => lower.includes(w))) {
+        showToast("Texto bloqueado pelo filtro de linguagem de Aeterna.");
+        return;
+      }
+      state.writtenMissionsDone++;
+      markDailyDone(id, pts);
+    }
+
+    function completeChoiceMission(id, pts) {
+      markDailyDone(id, pts);
+    }
+
+    function markDailyDone(id, pts) {
+      if (!state.completedDaily[state.day]) state.completedDaily[state.day] = [];
+      if (state.completedDaily[state.day].includes(id)) return;
+      state.completedDaily[state.day].push(id);
+      state.steps += pts;
+      state.coopSeasonProgress = Math.min(100, state.coopSeasonProgress + 2);
+      saveState(true);
+      showToast(`Missão concluída! +${pts} Passos somados.`);
+      renderAll();
+    }
+
+    function completeBirthday(age) {
+      if (state.completedBirthdays.includes(age)) return;
+      state.completedBirthdays.push(age);
       state.steps += 25;
-      saveLocalState();
-      syncToCloud();
+      saveState(true);
+      showToast(`Aniversário de ${age} anos celebrado! +25 Passos.`);
       renderAll();
-      showToast(`Aniversário do ${yearNum}º ano celebrado: +25 Passos!`);
     }
 
     function lockRaptureTime() {
-      const val = document.getElementById("raptureTimeInput").value || "19:00";
-      if (val < "06:00" || val > "22:00") {
-        showToast("A Hora da missão no Arrebatamento deve ficar entre 06:00 e 22:00.");
+      const val = document.getElementById("raptureTimeInput").value;
+      if (!val || val < "06:00" || val > "22:00") {
+        showToast("Escolha um horário válido entre 06:00 e 22:00.");
         return;
       }
       state.raptureTime = val;
       state.raptureTimeLocked = true;
-      saveLocalState();
+      saveState(true);
+      showToast(`Hora da missão travada às ${val} (tolerância de 5 minutos).`);
       renderAll();
-      showToast(`Hora da missão travada em ${val} (tolerância de 5 min).`);
     }
 
     function completeRaptureMission() {
-      const rDay = Math.max(1, state.day - 55);
-      if (state.raptureCompletedDays.includes(rDay)) {
-        showToast("A missão deste dia do Arrebatamento já foi concluída.");
+      if (!state.raptureTimeLocked) {
+        showToast("Confirme e trave a Hora da missão primeiro.");
         return;
       }
-      state.raptureCompletedDays.push(rDay);
-      state.steps += 45;
-      if (rDay >= 7 || state.raptureCompletedDays.length >= 7) {
-        state.raptureCompletedAll = true;
+      const rDay = Math.min(7, state.day - 55);
+      if (state.raptureDaysDone.includes(rDay)) {
+        showToast("A vigília de hoje no Arrebatamento já foi concluída.");
+        return;
       }
-      saveLocalState();
-      syncToCloud();
+      state.raptureDaysDone.push(rDay);
+      state.steps += 45;
+      if (rDay === 7) {
+        state.raptureCompletedAll = true;
+        const honors = getEarnedHonorsCount();
+        const isDivo = state.steps >= 12500 && state.raidsWon >= 40 && state.completedRare.length >= 4 && honors >= 1;
+        state.isEternal = true;
+        state.isDivo = isDivo;
+      }
+      saveState(true);
+      showToast(`Vigília do Arrebatamento Dia ${rDay}/7 concluída! +45 Passos.`);
       renderAll();
-      showToast(`Vigília do Arrebatamento (Dia ${rDay}/7) concluída: +45 Passos!`);
     }
 
     function missRaptureMission() {
-      showToast("Missão do dia perdida: seus Passos não foram zerados.");
+      const rDay = Math.min(7, state.day - 55);
+      if (!state.raptureDaysMissed.includes(rDay)) state.raptureDaysMissed.push(rDay);
+      saveState(true);
+      showToast("Vigília de hoje perdida. Seus Passos acumulados permanecem intactos.");
+      renderAll();
     }
 
-    function simulateNextDay() {
-      state.day += 1;
-      state.soloRaidsUsedToday = 0;
-      state.teamRaidsUsedToday = 0;
-      state.completedDailyIds = [];
-      state.raptureRemarquesToday = 0;
+    function renderAllianceAndSocial() {
+      const inWindow = state.day >= 11 && state.day <= 55;
+      const container = document.getElementById("allianceContainer");
 
-      if (state.day > 55 && state.shieldUntilDay > 0) {
-        state.shieldUntilDay = 0;
-      }
-      if (state.day > 55 && state.alliance) {
-        state.alliance = null;
-        showToast("Arrebatamento iniciado: alianças encerradas com honra e sem saques.");
+      if (!inWindow) {
+        container.innerHTML = `<div class="rule-note">${state.day <= 10
+          ? "<strong>Infância (Dias 1–10):</strong> As alianças abrem na <strong>Juventude (Dia 11)</strong>."
+          : "<strong>Arrebatamento:</strong> As alianças foram encerradas com honra na chegada aos 18 anos."}</div>`;
+      } else if (!state.allianceCode) {
+        const openAlliances = cloudData.alliances.map(a => {
+          const membersCount = cloudData.chronicles.filter(c => c.alliance_code === a.code).length;
+          return { ...a, membersCount };
+        }).filter(a => a.membersCount < 4);
+
+        container.innerHTML = `
+          <div class="two-col">
+            <div class="info-box">
+              <div>
+                <strong>Fundar Nova Aliança Real (Até 4 Jogadores)</strong>
+                <p style="font-size: 0.82rem; color: var(--muted); margin-top: 4px;">Gera um código exclusivo (<code>ALI-XXXX</code>) para convidar até 3 aliados.</p>
+              </div>
+              <input id="newAllianceName" type="text" maxlength="24" placeholder="Nome da Aliança (ex.: Guarda Estelar)" />
+              <button onclick="createAllianceCloud()">Criar Aliança e Gerar Código</button>
+            </div>
+            <div class="info-box">
+              <div>
+                <strong>Entrar em Aliança por Código</strong>
+                <p style="font-size: 0.82rem; color: var(--muted); margin-top: 4px;">Cole o código enviado pelo fundador (ex.: <code>ALI-4821</code>):</p>
+              </div>
+              <input id="joinAllianceCodeInput" type="text" maxlength="12" placeholder="Ex.: ALI-4821" />
+              <button class="secondary" onclick="joinAllianceByCode()">Entrar na Aliança</button>
+              ${openAlliances.length > 0 ? `
+                <div style="margin-top: 6px;">
+                  <span style="font-size: 0.76rem; color: var(--gold);">Alianças com vagas no reino:</span>
+                  ${openAlliances.slice(0, 3).map(a => `
+                    <div class="list-item" style="margin-top: 4px;">
+                      <span>🛡️ <strong>${a.name}</strong> (<code>${a.code}</code> · ${a.membersCount}/4)</span>
+                      <button class="secondary" style="padding: 4px 8px; font-size: 0.75rem;" onclick="joinAllianceDirect('${a.code}', '${a.name}')">Entrar</button>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      } else {
+        const aliObj = cloudData.alliances.find(a => a.code === state.allianceCode);
+        const aliName = (aliObj && aliObj.name) || state.allianceName || state.allianceCode;
+        const membersList = cloudData.chronicles.filter(c => c.alliance_code === state.allianceCode);
+        const memberNames = membersList.length > 0
+          ? membersList.map(m => `${m.player_name} (${m.style})`)
+          : [state.name];
+
+        const signals = cloudData.allianceEvents.filter(ev => ev.alliance_code === state.allianceCode);
+
+        container.innerHTML = `
+          <div class="info-box" style="margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <span class="badge">Código: ${state.allianceCode} · ${memberNames.length}/4 Membros</span>
+                <h3 style="font-size: 1.12rem; color: #fff; margin-top: 4px;">${aliName}</h3>
+                <p style="font-size: 0.83rem; color: var(--muted);">Aliados: ${memberNames.join(" · ")}</p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button onclick="claimHarmonyBonus()">Bônus de Sintonia (+5 Passos/dia)</button>
+                <button class="secondary" onclick="activateRearguardCover()">Cobertura de Retaguarda (+1h)</button>
+                <button class="danger" onclick="leaveAllianceCloud()">Deixar Aliança</button>
+              </div>
+            </div>
+            <div style="margin-top: 10px;">
+              <strong style="font-size: 0.84rem; color: var(--gold);">Mural de Sinais Prontos:</strong>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;">
+                ${SIGNALS_LIST.map((sig, i) => `<button class="secondary" style="font-size: 0.76rem; padding: 5px 9px;" onclick="sendAllianceSignalCloud(${i})">${sig}</button>`).join("")}
+              </div>
+              <div style="margin-top: 8px;">
+                ${signals.slice(0, 4).map(s => `<div class="list-item"><span>📣 <strong>${s.sender_name}:</strong> ${(s.payload && s.payload.text) || ""}</span><span style="font-size: 0.74rem; color: var(--muted);">${new Date(s.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span></div>`).join("")}
+              </div>
+            </div>
+          </div>
+        `;
       }
 
-      saveLocalState();
-      syncToCloud();
-      renderAll();
-      showToast(`Avançou para o Dia ${state.day}!`);
+      const opsGrid = document.getElementById("allianceOpsGrid");
+      opsGrid.innerHTML = `
+        <div class="info-box">
+          <div>
+            <span class="badge">Saques Equipe: ${state.teamRaidsToday}/4 Hoje · 5 Min</span>
+            <h3 style="font-size: 1rem; color: #fff; margin-top: 6px;">Incursão Coordenada em Grupo (2–4 Atacantes)</h3>
+            <p style="font-size: 0.82rem; color: var(--muted); margin-top: 4px;">
+              Exclusiva contra alvos com aliança. Se a defesa vencer, saca <strong>30 Passos de cada atacante</strong>.
+            </p>
+          </div>
+          ${state.groupRaidWindow
+            ? `<div class="rule-note">Chamado ativo contra <strong>${state.groupRaidWindow.target}</strong> (${state.groupRaidWindow.attackers.length}/4 confirmados · 5 min).
+                <div style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap;">
+                  <button onclick="resolveGroupRaid(true)">Vitória na Incursão (+110)</button>
+                  <button class="danger" onclick="resolveGroupRaid(false)">Defesa Rival Venceu (-${30 * state.groupRaidWindow.attackers.length})</button>
+                  <button class="secondary" onclick="cancelGroupRaid()">Cancelar</button>
+                </div>
+              </div>`
+            : `<button ${!inWindow || !state.allianceCode || state.teamRaidsToday >= 4 ? "disabled" : ""} onclick="startGroupRaidWindow()">Abrir Chamado de 5 Minutos</button>`
+          }
+        </div>
+        <div class="info-box">
+          <div>
+            <span class="badge">Saques Equipe: ${state.teamRaidsToday}/4 Hoje · 5 Min</span>
+            <h3 style="font-size: 1rem; color: #fff; margin-top: 6px;">Batalha Marcada Entre Alianças</h3>
+            <p style="font-size: 0.82rem; color: var(--muted); margin-top: 4px;">
+              Disputa de Marco do Reino contra aliança rival (janela de 5 minutos, mínimo 2 combatentes de cada lado).
+            </p>
+          </div>
+          ${state.allianceBattleWindow
+            ? `<div class="rule-note">Marco disputado: <strong>${state.allianceBattleWindow.marco}</strong> (2 aliados vs 2 rivais confirmados).
+                <div style="margin-top: 8px;">
+                  <button onclick="resolveAllianceBattle()">Executar Batalha do Marco (+40 Passos)</button>
+                </div>
+              </div>`
+            : `<button ${!inWindow || !state.allianceCode || state.teamRaidsToday >= 4 ? "disabled" : ""} onclick="startAllianceBattle()">Desafiar Marco do Reino (5 min)</button>`
+          }
+        </div>
+      `;
+
+      const isThreshold = state.day >= 41 && state.day <= 55;
+      const isRapture = isInRapture();
+      document.getElementById("socialHubGrid").innerHTML = `
+        <div class="info-box">
+          <div>
+            <span class="badge">Dias 41–55 · Até 2 Afilhados</span>
+            <h3 style="font-size: 1rem; color: #fff; margin-top: 6px;">Apadrinhamento no Limiar (${state.apprentices.length}/2)</h3>
+            <p style="font-size: 0.82rem; color: var(--muted); margin-top: 4px;">
+              Apadrinhe até <strong>2 jogadores da Infância de alianças diferentes</strong> antes do Arrebatamento.
+            </p>
+            <div style="margin-top: 6px;">
+              ${state.apprentices.map(ap => `<div class="list-item"><span>🌱 <strong>${ap.name}</strong> (${ap.allianceLabel})</span><button class="secondary" style="padding: 4px 8px; font-size: 0.76rem;" onclick="mentorApprentice('${ap.name}')">Orientar (+15 Passos)</button></div>`).join("")}
+            </div>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button ${!isThreshold || state.apprentices.length >= 2 ? "disabled" : ""} onclick="adoptApprentice()">Apadrinhar Novo Iniciante</button>
+          </div>
+        </div>
+        <div class="info-box">
+          <div>
+            <span class="badge">Reino Cooperativo & Arrebatamento</span>
+            <h3 style="font-size: 1rem; color: #fff; margin-top: 6px;">Desafio de Época (${state.coopSeasonProgress}/100) & Eco</h3>
+            <p style="font-size: 0.82rem; color: var(--muted); margin-top: 4px;">
+              Meta coletiva do reino (+35 Passos) e Eco de Incentivo enviado nos 7 dias do Arrebatamento.
+            </p>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button onclick="contributeCoopSeason()">Contribuir (+15% e +10 Passos)</button>
+            <button class="secondary" ${!isRapture || state.raptureEchoSent ? "disabled" : ""} onclick="sendRaptureEcho()">Enviar Eco do Arrebatamento</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("livingWallList").innerHTML = state.livingWall.map(item => `
+        <div class="list-item">
+          <span>✨ <strong>${item.author}:</strong> ${item.text}</span>
+          <button class="secondary" ${item.revered ? "disabled" : ""} onclick="revereWallPost('${item.id}')">
+            ${item.revered ? "Reverenciado (+3)" : "Reverenciar (+3 Passos)"}
+          </button>
+        </div>
+      `).join("");
     }
 
-    /* ALIANÇAS & SOCIAIS */
-    function createAlliance() {
-      if (state.day <= 10 || state.day > 55) {
-        showToast("Alianças são permitidas da Juventude ao Limiar (Dias 11 a 55).");
+    async function createAllianceCloud() {
+      const name = (document.getElementById("newAllianceName")?.value || "").trim();
+      if (name.length < 3) {
+        showToast("Escolha um nome com pelo menos 3 letras para a aliança.");
         return;
       }
-      if (state.alliance) {
-        showToast("Você já faz parte de 1 aliança.");
-        return;
+      const code = genAllianceCode();
+      state.allianceCode = code;
+      state.allianceName = name;
+      saveState(true);
+
+      if (sb) {
+        await sb.from("alliances").insert({ code, name, creator_code: state.chronicleCode });
+        await syncFromCloud(false);
       }
-      const nameInput = (document.getElementById("newAllianceName").value || "").trim();
-      const name = nameInput || `Aliança de ${state.name}`;
-      state.alliance = {
-        code: generateCode("ALI"),
-        name,
-        members: [{ code: state.code, name: state.name, style: state.style, ready: true }]
-      };
-      saveLocalState();
-      syncToCloud();
+      showToast(`Aliança "${name}" criada! Código de convite: ${code}`);
       renderAll();
-      showToast(`Aliança "${name}" criada!`);
     }
 
-    function joinAllianceByCode() {
-      if (state.day <= 10 || state.day > 55) {
-        showToast("Alianças são permitidas da Juventude ao Limiar (Dias 11 a 55).");
+    async function joinAllianceByCode() {
+      const code = (document.getElementById("joinAllianceCodeInput")?.value || "").trim().toUpperCase();
+      if (!code) {
+        showToast("Digite o código da aliança (ex.: ALI-4821).");
         return;
       }
-      if (state.alliance) {
-        showToast("Você já está em uma aliança.");
-        return;
-      }
-      const codeInput = (document.getElementById("joinAllianceCode").value || "").trim().toUpperCase();
-      if (!codeInput) {
-        showToast("Informe o código da aliança.");
-        return;
-      }
-      state.alliance = {
-        code: codeInput,
-        name: `Aliança ${codeInput}`,
-        members: [
-          { code: "AET-LIDER", name: "Guardião do Código", style: "Sentinela", ready: true },
-          { code: state.code, name: state.name, style: state.style, ready: true }
-        ]
-      };
-      saveLocalState();
-      syncToCloud();
-      renderAll();
-      showToast(`Você entrou na aliança ${codeInput}!`);
+      await joinAllianceDirect(code, code);
     }
 
-    function leaveAlliance() {
-      state.alliance = null;
-      saveLocalState();
-      syncToCloud();
+    async function joinAllianceDirect(code, fallbackName) {
+      if (sb) {
+        const { data: ali } = await sb.from("alliances").select("*").eq("code", code).maybeSingle();
+        if (!ali) {
+          showToast("Código de aliança não encontrado no reino.");
+          return;
+        }
+        const { data: members } = await sb.from("chronicles").select("chronicle_code").eq("alliance_code", code);
+        if (members && members.length >= 4) {
+          showToast("Esta aliança já atingiu o limite máximo de 4 jogadores.");
+          return;
+        }
+        state.allianceCode = ali.code;
+        state.allianceName = ali.name;
+      } else {
+        state.allianceCode = code;
+        state.allianceName = fallbackName;
+      }
+      saveState(true);
+      await syncFromCloud(false);
+      showToast(`Você entrou na aliança "${state.allianceName}"!`);
       renderAll();
+    }
+
+    async function leaveAllianceCloud() {
+      state.allianceCode = null;
+      state.allianceName = null;
+      state.groupRaidWindow = null;
+      state.allianceBattleWindow = null;
+      saveState(true);
+      await syncFromCloud(false);
       showToast("Você deixou a aliança.");
-    }
-
-    function triggerTeamRaid(modeLabel) {
-      if (state.day <= 10 || state.day > 55) {
-        showToast("Saques por equipe só ocorrem entre os Dias 11 e 55.");
-        return;
-      }
-      if (!state.alliance) {
-        showToast("Entre ou crie uma aliança de até 4 jogadores para usar saques por equipe.");
-        return;
-      }
-      if (state.teamRaidsUsedToday >= 4) {
-        showToast("Limite diário de 4 saques por equipe atingido.");
-        return;
-      }
-      breakShieldOnAttack("Seu escudo caiu ao iniciar um saque por equipe!");
-      state.teamRaidsUsedToday += 1;
-      state.raidsWon += 1;
-      const gain = modeLabel === "batalha" ? 130 : 115;
-      state.steps += gain;
-      state.footprints.unshift({
-        text: `${modeLabel === "batalha" ? "Batalha Entre Alianças (5 min)" : "Incursão em Grupo (5 min)"} por ${state.name} (+${gain} Passos)`,
-        canRevenge: false
-      });
-      saveLocalState();
-      syncToCloud();
       renderAll();
-      showToast(`Vitória em equipe! +${gain} Passos.`);
     }
 
-    /* REINO & SAQUES SOLO */
-    function performSoloRaid(targetName, targetHasAlliance) {
-      if (state.day <= 10 || state.day > 55) {
-        showToast("Saques solo são permitidos da Juventude ao Limiar (Dias 11 a 55).");
+    function claimHarmonyBonus() {
+      if (!state.allianceCode) return;
+      if (state.harmonyDay === state.day) {
+        showToast("Bônus de Sintonia de hoje já resgatado.");
         return;
       }
-      if (state.soloRaidsUsedToday >= 3) {
-        showToast("Você já usou seus 3 saques solo de hoje.");
-        return;
-      }
-      breakShieldOnAttack("Seu escudo caiu porque você realizou um saque!");
-      const loot = 80 + Math.floor(Math.random() * 81);
-      state.soloRaidsUsedToday += 1;
-      state.raidsWon += 1;
-      state.steps += loot;
-      state.footprints.unshift({
-        text: `Saque solo de ${state.name} contra ${targetName}${targetHasAlliance ? " (com aliança)" : ""} (+${loot} Passos)`,
-        canRevenge: false
-      });
-      saveLocalState();
-      syncToCloud();
-      renderAll();
-      showToast(`Saque bem-sucedido em ${targetName}: +${loot} Passos!`);
-    }
-
-    function sendBlessing(targetName) {
+      state.harmonyDay = state.day;
       state.steps += 5;
-      saveLocalState();
-      syncToCloud();
+      state.socialSupportCount++;
+      saveState(true);
+      showToast("Bônus de Sintonia da Aliança! +5 Passos.");
       renderAll();
-      showToast(`Bênção de Caminho enviada a ${targetName}: +5 Passos!`);
     }
 
-    function simulateReceiveRaid() {
-      const loss = 95;
-      state.steps = Math.max(0, state.steps - loss);
-      state.lastAttackedDay = state.day;
-      state.protectionUntilMs = Date.now() + 6 * 60 * 60 * 1000;
-      state.footprints.unshift({
-        text: `Pegada hostil contra ${state.name} (-${loss} Passos · 6h de proteção ativada)`,
-        canRevenge: true
+    function activateRearguardCover() {
+      if (!state.allianceCode) return;
+      state.protectionUntil = Math.max(state.protectionUntil, Date.now()) + 60 * 60 * 1000;
+      state.shieldType = "Cobertura de Retaguarda (+1h)";
+      state.socialSupportCount++;
+      saveState(true);
+      showToast("Cobertura de Retaguarda ativada (+1 hora de proteção)!");
+      renderAll();
+    }
+
+    async function sendAllianceSignalCloud(idx) {
+      if (!state.allianceCode) return;
+      const text = SIGNALS_LIST[idx];
+      if (sb) {
+        await sb.from("alliance_events").insert({
+          alliance_code: state.allianceCode,
+          sender_name: state.name,
+          event_type: "signal",
+          payload: { text }
+        });
+        await syncFromCloud(false);
+      }
+      showToast("Sinal enviado ao mural da aliança!");
+    }
+
+    function startGroupRaidWindow() {
+      if (state.teamRaidsToday >= 4) {
+        showToast("Você já usou seus 4 saques por equipe hoje.");
+        return;
+      }
+      state.groupRaidWindow = {
+        target: "Aliança Rival do Reino",
+        attackers: [state.name, "Aliado"],
+        expiresAt: Date.now() + 5 * 60 * 1000
+      };
+      saveState(false);
+      showToast("Janela de 5 minutos aberta para Incursão em Grupo!");
+      renderAll();
+    }
+
+    function cancelGroupRaid() {
+      state.groupRaidWindow = null;
+      saveState(false);
+      renderAll();
+    }
+
+    async function resolveGroupRaid(win) {
+      if (!state.groupRaidWindow || state.teamRaidsToday >= 4) return;
+      const attackersCount = state.groupRaidWindow.attackers.length;
+      state.groupRaidWindow = null;
+      state.teamRaidsToday++;
+      if (state.protectionUntil > Date.now()) {
+        state.protectionUntil = 0;
+        state.shieldType = null;
+      }
+      if (win) {
+        const gain = 110;
+        state.steps += gain;
+        state.raidsWon++;
+        if (sb) {
+          await sb.from("reino_logs").insert({
+            actor_code: state.chronicleCode,
+            actor_name: state.name,
+            action_type: "group_raid_win",
+            steps_delta: gain,
+            message: `${state.name} liderou uma Incursão em Grupo (+${gain} Passos)`
+          });
+        }
+        showToast(`Incursão em Grupo (${attackersCount} atacantes) bem-sucedida! +${gain} Passos (${state.teamRaidsToday}/4 equipe).`);
+      } else {
+        const penalty = Math.min(state.steps, 30 * attackersCount);
+        state.steps -= penalty;
+        showToast(`A defesa venceu! Cada um dos ${attackersCount} atacantes perdeu 30 Passos (-${penalty} no seu saldo).`);
+      }
+      saveState(true);
+      renderAll();
+    }
+
+    function startAllianceBattle() {
+      if (state.teamRaidsToday >= 4) {
+        showToast("Você já usou seus 4 saques por equipe hoje.");
+        return;
+      }
+      state.allianceBattleWindow = { marco: "Ponte de Ametista", expiresAt: Date.now() + 5 * 60 * 1000 };
+      saveState(false);
+      showToast("Batalha Entre Alianças marcada (janela de 5 minutos)!");
+      renderAll();
+    }
+
+    async function resolveAllianceBattle() {
+      if (state.teamRaidsToday >= 4) return;
+      state.allianceBattleWindow = null;
+      state.teamRaidsToday++;
+      if (state.protectionUntil > Date.now()) {
+        state.protectionUntil = 0;
+        state.shieldType = null;
+      }
+      state.steps += 40;
+      state.raidsWon++;
+      if (sb) {
+        await sb.from("reino_logs").insert({
+          actor_code: state.chronicleCode,
+          actor_name: state.name,
+          action_type: "alliance_battle_win",
+          steps_delta: 40,
+          message: `${state.name} venceu uma Batalha de Marco Entre Alianças (+40 Passos)`
+        });
+      }
+      saveState(true);
+      showToast(`Vitória no Marco do Reino! +40 Passos (${state.teamRaidsToday}/4 saques por equipe hoje).`);
+      renderAll();
+    }
+
+    function adoptApprentice() {
+      if (state.apprentices.length >= 2) return;
+      const candidates = [
+        { name: "Nilo (Coralim)", allianceLabel: "Aliança Aurora" },
+        { name: "Íris (Rosália)", allianceLabel: "Ordem Solar" }
+      ];
+      const next = candidates[state.apprentices.length];
+      state.apprentices.push(next);
+      saveState(true);
+      showToast(`Você apadrinhou ${next.name}!`);
+      renderAll();
+    }
+
+    function mentorApprentice(name) {
+      state.steps += 15;
+      state.socialSupportCount++;
+      saveState(true);
+      showToast(`Orientação enviada para ${name}! +15 Passos.`);
+      renderAll();
+    }
+
+    function contributeCoopSeason() {
+      state.coopSeasonProgress = Math.min(100, state.coopSeasonProgress + 15);
+      state.steps += 10;
+      if (state.coopSeasonProgress === 100 && !state.coopClaimed) {
+        state.coopClaimed = true;
+        state.steps += 35;
+        showToast("Meta cooperativa de época concluída! +45 Passos totais!");
+      } else {
+        showToast("Contribuição registrada no Desafio Cooperativo! +10 Passos.");
+      }
+      saveState(true);
+      renderAll();
+    }
+
+    function sendRaptureEcho() {
+      state.raptureEchoSent = true;
+      state.steps += 15;
+      state.socialSupportCount++;
+      state.livingWall.unshift({ id: "w_" + Date.now(), author: state.name, text: "Enviou um Eco de Incentivo do Arrebatamento ao reino!", revered: false });
+      saveState(true);
+      showToast("Eco de Incentivo enviado ao reino! +15 Passos.");
+      renderAll();
+    }
+
+    function revereWallPost(id) {
+      const post = state.livingWall.find(w => w.id === id);
+      if (!post || post.revered) return;
+      post.revered = true;
+      state.steps += 3;
+      state.socialSupportCount++;
+      saveState(true);
+      showToast("Reverência registrada! +3 Passos.");
+      renderAll();
+    }
+
+    function setKingdomFilter(cat) {
+      kingdomFilter = cat;
+      renderKingdomEventsPanel();
+    }
+
+    function renderKingdomEventsPanel() {
+      const panel = document.getElementById("aetKingdomEventsPanel");
+      if (!panel) return;
+      const events = [];
+      state.livingWall.slice(0, 4).forEach(w => events.push({ cat: "marco", text: `${w.author}: ${w.text}`, tag: "Reino" }));
+      state.footprints.slice(0, 3).forEach(f => events.push({ cat: "saque", text: `Pegada de ${f.attacker} (${f.amount} Passos)`, tag: "Saque" }));
+      cloudData.reinoLogs.slice(0, 4).forEach(l => {
+        const isRaid = String(l.action_type || "").includes("raid");
+        events.push({ cat: isRaid ? "saque" : "marco", text: l.message || "", tag: isRaid ? "Saque" : "Nuvem" });
       });
-      saveLocalState();
-      syncToCloud();
-      renderAll();
-      showToast(`Você sofreu um saque (-${loss} Passos). Proteção de 6h ativada!`);
+      if (events.length === 0) {
+        events.push({ cat: "marco", text: "O reino segue em vigília. Acompanhe alianças, procurados e pegadas.", tag: "Pulso" });
+      }
+      const filtered = (kingdomFilter === "all" ? events : events.filter(e => e.cat === kingdomFilter)).slice(0, 6);
+
+      panel.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h2 style="margin:0;">Acontecimentos do Reino (Tempo Real)</h2>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="aet-btn ghost" onclick="setKingdomFilter('all')">Tudo</button>
+            <button type="button" class="aet-btn ghost" onclick="setKingdomFilter('saque')">Saques</button>
+            <button type="button" class="aet-btn ghost" onclick="setKingdomFilter('marco')">Marcos</button>
+          </div>
+        </div>
+        ${filtered.map(ev => `
+          <div class="aet-feed-item">
+            <span>${ev.text}</span>
+            <span style="color:#ffd166; font-weight:700;">${ev.tag}</span>
+          </div>
+        `).join("")}
+      `;
     }
 
-    function simulateGroupRaidReceived() {
-      const defenders = state.alliance && state.alliance.members ? state.alliance.members.length : 1;
-      const totalStealFromAttackers = 30 * 2;
-      const share = Math.round(totalStealFromAttackers / Math.max(1, defenders));
-      state.defensesWon += 1;
-      state.steps += share;
-      saveLocalState();
-      syncToCloud();
-      renderAll();
-      showToast(`Defesa em grupo venceu! +${share} Passos (30 por atacante).`);
+    function renderProfilesAndFootprints() {
+      const canRaid = state.day >= 11 && state.day <= 55;
+      const vigilBar = document.getElementById("vigilPackBar");
+      if (vigilBar) {
+        vigilBar.innerHTML = `<div class="rule-note"><strong>Pacotes de Vigília enviados hoje:</strong> ${state.vigilPacksToday}/2 (+10 Passos por envio gratuito) · <strong>Saques solo hoje:</strong> ${state.soloRaidsToday}/3.</div>`;
+      }
+
+      const realOthers = cloudData.chronicles
+        .filter(c => c.chronicle_code !== state.chronicleCode)
+        .map(c => {
+          const pInfo = PERSONAS.find(p => p.id === c.creature_id) || PERSONAS[0];
+          const phase = getPhaseInfo(c.real_day || 1);
+          const isWanted = (c.raids_won || 0) >= 8 || (c.steps || 0) >= 4000;
+          const loot = isWanted ? 160 : Math.min(145, Math.max(80, Math.floor((c.steps || 200) * 0.08)));
+          const sameAlliance = state.allianceCode && c.alliance_code === state.allianceCode;
+          return {
+            id: c.chronicle_code,
+            code: c.chronicle_code,
+            name: c.player_name,
+            persona: pInfo.name,
+            style: c.style,
+            stage: phase.name,
+            day: c.real_day || 1,
+            loot,
+            wanted: isWanted,
+            hasAlliance: Boolean(c.alliance_code),
+            sameAlliance,
+            shielded: (c.shield_days || 0) > 0,
+            isReal: true
+          };
+        });
+
+      const localRivals = state.rivals.map(r => {
+        const isWanted = (r.raidsWon || 0) >= 8 || (r.steps || 0) >= 4000;
+        const loot = isWanted ? 160 : Math.min(145, Math.max(80, Math.floor((r.steps || 200) * 0.08)));
+        return {
+          id: r.id,
+          code: r.code,
+          name: `${r.name} (Treino)`,
+          persona: r.persona,
+          style: r.style,
+          stage: r.stage,
+          day: r.day,
+          loot,
+          wanted: isWanted,
+          hasAlliance: Boolean(r.hasAlliance),
+          sameAlliance: false,
+          shielded: Boolean(r.shielded),
+          isReal: false
+        };
+      });
+
+      const targets = realOthers.length > 0 ? realOthers : localRivals;
+
+      document.getElementById("profilesGrid").innerHTML = targets.map(t => {
+        const blessed = state.blessingsGivenToday.includes(t.id);
+        const targetAttackable = canRaid && t.day >= 11 && t.day <= 55 && !t.sameAlliance && !t.shielded && state.soloRaidsToday < 3;
+        return `
+          <div class="info-box">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <strong>${t.name} (${t.persona})</strong>
+                ${t.sameAlliance
+                  ? `<span class="badge" style="color: var(--ok); border-color: var(--ok);">Seu Aliado (Imune)</span>`
+                  : t.wanted
+                    ? `<span class="badge" style="background: rgba(255,107,139,0.22); color: var(--danger); border-color: var(--danger);">Mais Procurado · 160</span>`
+                    : `<span class="badge">${t.stage} · Dia ${t.day}</span>`
+                }
+              </div>
+              <p style="font-size: 0.82rem; color: var(--muted); margin-top: 4px;">
+                Estilo ${t.style} · ${t.shielded ? "🛡️ Escudo ativo" : t.day <= 10 ? "Infância protegida" : `Saque solo: <strong>${t.loot} Passos</strong>`}
+              </p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              <button ${!targetAttackable ? "disabled" : ""} onclick="performSoloRaidCloud('${t.id}', '${t.code}', '${t.name}', ${t.loot}, ${t.isReal})">Saque Solo (${state.soloRaidsToday}/3)</button>
+              <button class="secondary" ${blessed ? "disabled" : ""} onclick="blessTravelerCloud('${t.id}', '${t.name}')">Bênção (+5)</button>
+              <button class="secondary" ${state.vigilPacksToday >= 2 ? "disabled" : ""} onclick="sendVigilPack('${t.name}')">Pacote Vigília (+10)</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const cloudFeed = cloudData.reinoLogs.slice(0, 6);
+      const nowMs = Date.now();
+      document.getElementById("footprintsList").innerHTML = `
+        ${state.footprints.map((f, idx) => {
+          const protExp = Number(f.protectionExpiresAt || 0);
+          const protExpired = protExp <= nowMs;
+          const canRevenge = canRaid && !f.revenged && protExpired && state.soloRaidsToday < 3;
+          const statusLabel = f.revenged
+            ? "Revanche Concluída"
+            : !protExpired
+              ? "Proteção de 6h Ativa"
+              : "Revanche Marcada";
+          return `
+            <div class="list-item">
+              <span>👣 <strong>${f.attacker}</strong> saqueou ${f.amount} Passos de você · <em>${f.time}</em></span>
+              <button class="secondary" ${!canRevenge ? "disabled" : ""} onclick="triggerRevenge(${idx})">
+                ${statusLabel}
+              </button>
+            </div>
+          `;
+        }).join("")}
+        ${cloudFeed.length === 0 && state.footprints.length === 0
+          ? `<div class="rule-note">Nenhuma pegada registrada no reino ainda. Assim que jogadores realizarem saques ou bênçãos, os rastros aparecerão aqui ao vivo.</div>`
+          : cloudFeed.map(log => `
+              <div class="list-item">
+                <span>📜 ${log.message}</span>
+                <span style="font-size: 0.74rem; color: var(--muted);">${new Date(log.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>
+              </div>
+            `).join("")
+        }
+      `;
     }
 
-    function triggerRevenge(idx) {
-      const item = state.footprints[idx];
-      if (!item || !item.canRevenge) return;
-      item.canRevenge = false;
-      state.raidsWon += 1;
-      state.steps += 100;
-      saveLocalState();
-      syncToCloud();
+    async function performSoloRaidCloud(targetId, targetCode, targetName, loot, isReal) {
+      if (state.day <= 10 || state.day > 55) {
+        showToast("Saques são permitidos apenas da Juventude ao Limiar (Dias 11 a 55).");
+        return;
+      }
+      if (state.soloRaidsToday >= 3) {
+        showToast("Você já atingiu o limite de 3 saques solo hoje.");
+        return;
+      }
+      if (state.protectionUntil > Date.now()) {
+        state.protectionUntil = 0;
+        state.shieldType = null;
+        showToast("Aviso: seu escudo/proteção caiu imediatamente ao iniciar um ataque!");
+      }
+      state.soloRaidsToday++;
+      const victory = Math.random() >= 0.25;
+
+      if (victory) {
+        state.steps += loot;
+        state.raidsWon++;
+        if (!isReal) {
+          const bot = state.rivals.find(r => r.id === targetId);
+          if (bot) bot.steps = Math.max(0, (bot.steps || 0) - loot);
+        }
+        if (sb) {
+          await sb.from("reino_logs").insert({
+            actor_code: state.chronicleCode,
+            actor_name: state.name,
+            target_code: isReal ? targetCode : null,
+            target_name: targetName,
+            action_type: "raid_win",
+            steps_delta: loot,
+            message: `${state.name} saqueou ${loot} Passos de ${targetName}`
+          });
+        }
+        showToast(`Saque solo contra ${targetName} bem-sucedido! +${loot} Passos (${state.soloRaidsToday}/3 solo).`);
+      } else {
+        const penalty = Math.min(state.steps, 45);
+        state.steps -= penalty;
+        if (!isReal) {
+          const bot = state.rivals.find(r => r.id === targetId);
+          if (bot) bot.steps = (bot.steps || 0) + penalty;
+        }
+        if (sb) {
+          await sb.from("reino_logs").insert({
+            actor_code: state.chronicleCode,
+            actor_name: state.name,
+            target_code: isReal ? targetCode : null,
+            target_name: targetName,
+            action_type: "raid_loss",
+            steps_delta: -penalty,
+            message: `A defesa de ${targetName} venceu o ataque de ${state.name} (+45 Passos para a defesa)`
+          });
+        }
+        showToast(`A defesa de ${targetName} venceu! ${penalty} Passos foram sacados do seu saldo.`);
+      }
+      saveState(true);
+      await syncFromCloud(false);
       renderAll();
-      showToast("Revanche Marcada concluída! +100 Passos.");
     }
 
-    /* FAMÍLIA & PINs */
+    async function blessTravelerCloud(id, name) {
+      if (state.blessingsGivenToday.includes(id)) return;
+      state.blessingsGivenToday.push(id);
+      state.steps += 5;
+      state.socialSupportCount++;
+      if (sb) {
+        await sb.from("reino_logs").insert({
+          actor_code: state.chronicleCode,
+          actor_name: state.name,
+          target_name: name,
+          action_type: "blessing",
+          steps_delta: 5,
+          message: `${state.name} enviou uma Bênção de Caminho para ${name}`
+        });
+      }
+      saveState(true);
+      showToast(`Bênção de Caminho enviada a ${name}! +5 Passos.`);
+      renderAll();
+    }
+
+    function sendVigilPack(name) {
+      if (state.vigilPacksToday >= 2) return;
+      state.vigilPacksToday++;
+      state.steps += 10;
+      state.socialSupportCount++;
+      saveState(true);
+      showToast(`Pacote de Vigília gratuito enviado para ${name}! +10 Passos.`);
+      renderAll();
+    }
+
+    async function triggerRevenge(idx) {
+      const f = state.footprints[idx];
+      if (!f || f.revenged || state.soloRaidsToday >= 3) return;
+      if (Number(f.protectionExpiresAt || 0) > Date.now()) {
+        showToast("A proteção de 6h do atacante ainda está ativa.");
+        return;
+      }
+      f.revenged = true;
+      state.soloRaidsToday++;
+      state.raidsWon++;
+      const gain = 110;
+      state.steps += gain;
+      if (sb && f.attackerCode) {
+        await sb.from("reino_logs").insert({
+          actor_code: state.chronicleCode,
+          actor_name: state.name,
+          target_code: f.attackerCode,
+          target_name: f.attacker,
+          action_type: "revenge_win",
+          steps_delta: gain,
+          message: `${state.name} aplicou uma Revanche Marcada contra ${f.attacker} (+${gain} Passos)`
+        });
+      }
+      saveState(true);
+      showToast(`Revanche Marcada contra ${f.attacker} concluída! +${gain} Passos.`);
+      renderAll();
+    }
+
+    function renderRaresAndSeason() {
+      document.getElementById("rareMissionsGrid").innerHTML = RARE_MISSIONS.map(r => {
+        const done = state.completedRare.includes(r.id);
+        const unlocked = state.day >= r.unlockDay;
+        return `
+          <div class="mission-card ${done ? "done" : ""}">
+            <div>
+              <div class="mission-meta">
+                <span class="badge">${r.phase} · Dia ${r.unlockDay}</span>
+                <span class="pts-badge">+${r.reward} Passos</span>
+              </div>
+              <div class="mission-title" style="margin-top: 6px;">${r.title}</div>
+              <div class="mission-objective" style="margin-top: 4px;">${r.desc}</div>
+            </div>
+            ${done
+              ? `<div style="color: var(--ok); font-weight: 700;">✓ Missão Rara Consagrada</div>`
+              : `<button ${!unlocked ? "disabled" : ""} onclick="completeRareMission('${r.id}', ${r.reward})">
+                  ${unlocked ? `Concluir Missão Rara (+${r.reward})` : `Libera no Dia ${r.unlockDay}`}
+                </button>`
+            }
+          </div>
+        `;
+      }).join("");
+
+      const allHonors = getAllHonorsStatus();
+      const earnedCount = allHonors.filter(h => h.unlocked).length;
+
+      document.getElementById("seasonAndAchievementsGrid").innerHTML = `
+        <div class="info-box">
+          <strong>Os 7 Títulos de Honra Oficiais (${earnedCount}/7 Conquistados)</strong>
+          <p style="font-size: 0.81rem; color: var(--muted);">Conquiste ao menos 1 Título de Honra para cumprir o requisito de Amaravati.</p>
+          <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px;">
+            ${allHonors.map(h => `
+              <div class="list-item" style="margin-bottom: 0; border-color: ${h.unlocked ? "rgba(56, 228, 174, 0.55)" : "var(--border)"};">
+                <div>
+                  <strong>${h.unlocked ? "🏅" : "🔒"} ${h.name}</strong> <span style="font-size: 0.74rem; color: var(--gold);">(${h.category})</span><br/>
+                  <span style="font-size: 0.78rem; color: var(--muted);">${h.rule}</span>
+                </div>
+                <span class="badge" style="${h.unlocked ? "background: rgba(56,228,174,0.18); color: var(--ok); border-color: var(--ok);" : ""}">
+                  ${h.unlocked ? "Conquistado" : "Em progresso"}
+                </span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+        <div class="info-box">
+          <strong>Conquistas Ocultas do Reino</strong>
+          <p style="font-size: 0.82rem; color: var(--muted);">Permanecem seladas em mistério até você atingir os marcos secretos da jornada.</p>
+          <div>
+            <span class="req-pill ${state.steps >= 5000 ? "req-ok" : "req-no"}">${state.steps >= 5000 ? "✓ Segredo dos 5.000 Passos" : "??? Segredo de Passos"}</span>
+            <span class="req-pill ${state.raidsWon >= 20 ? "req-ok" : "req-no"}">${state.raidsWon >= 20 ? "✓ Segredo dos 20 Saques" : "??? Segredo de Saque"}</span>
+            <span class="req-pill ${state.defensesWon >= 5 ? "req-ok" : "req-no"}">${state.defensesWon >= 5 ? "✓ Segredo das 5 Defesas" : "??? Segredo de Defesa"}</span>
+            <span class="req-pill ${state.completedRare.length >= 3 ? "req-ok" : "req-no"}">${state.completedRare.length >= 3 ? "✓ Segredo das 3 Raras" : "??? Segredo Ancestral"}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function completeRareMission(id, reward) {
+      if (state.completedRare.includes(id)) return;
+      state.completedRare.push(id);
+      state.steps += reward;
+      saveState(true);
+      showToast(`Missão Rara concluída! +${reward} Passos.`);
+      renderAll();
+    }
+
+    function renderFamily() {
+      const todayLogs = state.familyLogs.filter(l => l.day === state.day);
+      document.getElementById("familyLogList").innerHTML = `
+        <div class="rule-note" style="margin-bottom: 10px;">
+          Registros hoje: <strong>${todayLogs.length}</strong> · Dias com bônus familiar ativo: <strong>${state.familyBonusDaysCount}</strong> · ${todayLogs.length >= 2 ? "Bônus diário de +15 Passos ativo hoje!" : "Registre 2 identidades distintas hoje para ganhar +15 Passos."}
+        </div>
+        ${todayLogs.map(l => `<div class="list-item"><span>🏡 <strong>${l.role}:</strong> ${l.note || "Apoio registrado"}</span><span class="badge">PIN validado</span></div>`).join("")}
+      `;
+    }
+
     function registerFamilySupport() {
       const role = document.getElementById("familyRole").value;
-      const pin = (document.getElementById("familyPin").value || "").trim();
-      const note = (document.getElementById("familyNote").value || "").trim() || "Apoio registrado na crônica.";
-
-      if (pin.length < 4) {
+      const pin = document.getElementById("familyPin").value.trim();
+      const note = document.getElementById("familyNote").value.trim();
+      if (pin.length !== 4 || !/^\d{4}$/.test(pin)) {
         showToast("Digite um PIN individual de 4 dígitos.");
         return;
       }
-
-      const alreadyToday = state.familyLogs.some((f) => f.day === state.day && f.role === role);
-      if (alreadyToday) {
-        showToast(`Já existe 1 registro de "${role}" no Dia ${state.day}.`);
+      const todayLogs = state.familyLogs.filter(l => l.day === state.day);
+      if (todayLogs.some(l => l.role === role)) {
+        showToast(`O papel "${role}" já registrou apoio hoje (limite 1/dia).`);
         return;
       }
-
-      state.familyLogs.push({ day: state.day, role, pin, note });
-      const distinctRolesToday = new Set(state.familyLogs.filter((f) => f.day === state.day).map((f) => f.role));
-      if (distinctRolesToday.size >= 2) {
+      state.familyLogs.push({ day: state.day, role, note });
+      document.getElementById("familyPin").value = "";
+      document.getElementById("familyNote").value = "";
+      if (todayLogs.length + 1 === 2) {
         state.steps += 15;
-        showToast(`Apoio de ${role} registrado + Bônus Familiar de +15 Passos!`);
+        state.familyBonusDaysCount++;
+        showToast("2ª identidade familiar confirmada hoje! +15 Passos de bônus.");
       } else {
         showToast(`Apoio de ${role} registrado!`);
       }
-
-      document.getElementById("familyNote").value = "";
-      saveLocalState();
-      syncToCloud();
+      saveState(true);
       renderAll();
     }
 
-    /* LOJA OFICIAL */
-    function buyShield(days) {
-      if (state.day > 55) {
-        showToast("Escudos não se aplicam durante o Arrebatamento.");
+    function submitSupportTicket() {
+      const category = document.getElementById("supportCategory")?.value || "Outro problema no jogo";
+      const msg = (document.getElementById("supportMessageInput")?.value || "").trim();
+      if (msg.length < 5) {
+        showToast("Descreva o assunto com pelo menos 5 caracteres.");
         return;
       }
-      state.shieldUntilDay = Math.max(state.shieldUntilDay, state.day + days - 1);
-      saveLocalState();
-      syncToCloud();
+      state.supportTickets.unshift({
+        id: "SUP-" + Math.floor(1000 + Math.random() * 9000),
+        code: state.chronicleCode,
+        player: state.name,
+        day: state.day,
+        category,
+        message: msg,
+        status: "Aberto",
+        createdAt: new Date().toLocaleString("pt-BR")
+      });
+      document.getElementById("supportMessageInput").value = "";
+      saveState(true);
       renderAll();
-      showToast(`Escudo de ${days} dia(s) ativado!`);
+      showToast("Chamado registrado! Acompanhe aqui e no Modo Deus.");
+    }
+
+    function renderSupportTickets() {
+      const el = document.getElementById("playerSupportTicketsList");
+      if (!el) return;
+      if (!state.supportTickets.length) {
+        el.innerHTML = `<div class="rule-note">Nenhum chamado enviado nesta crônica ainda.</div>`;
+        return;
+      }
+      el.innerHTML = state.supportTickets.slice(0, 5).map(t => `
+        <div class="list-item">
+          <div>
+            <strong>${t.id} · ${t.category}</strong> (Dia ${t.day} · ${t.createdAt})<br/>
+            <span style="font-size: 0.82rem; color: var(--muted);">${t.message}</span>
+          </div>
+          <span class="badge">${t.status}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderShop() {
+      const isRapture = isInRapture();
+      const potionLockedByDay = state.day < 5;
+      const potionBlocked = isRapture || potionLockedByDay || state.potionsThisWeek >= 2;
+
+      document.getElementById("shopGrid").innerHTML = `
+        <div class="info-box">
+          <div>
+            <span class="badge">R$ 2,90</span>
+            <h3 style="font-size: 1rem; color: #fff; margin-top: 6px;">Escudo de 1 Dia</h3>
+            <p style="font-size: 0.82rem; color: var(--muted);">Protege contra saques por 24h. Cai imediatamente se você atacar ou ao chegar aos 18 anos.</p>
+          </div>
+          <button ${isRapture ? "disabled" : ""} onclick="buyShield('Escudo de 1 Dia', 24)">Ativar Escudo 1 Dia</button>
+        </div>
+        <div class="info-box">
+          <div>
+            <span class="badge">R$ 5,90</span>
+            <h3 style="font-size: 1rem; color: #fff; margin-top: 6px;">Escudo de 3 Dias</h3>
+            <p style="font-size: 0.82rem; color: var(--muted);">Protege contra saques por 72h. Cai imediatamente se você atacar ou ao chegar aos 18 anos.</p>
+          </div>
+          <button ${isRapture ? "disabled" : ""} onclick="buyShield('Escudo de 3 Dias', 72)">Ativar Escudo 3 Dias</button>
+        </div>
+        <div class="info-box">
+          <div>
+            <span class="badge">R$ 5,90 · Máx. 2/semana (${state.potionsThisWeek}/2)</span>
+            <h3 style="font-size: 1rem; color: #fff; margin-top: 6px;">Poção de Crescimento (+45 dias no jogo)</h3>
+            <p style="font-size: 0.82rem; color: var(--muted);">
+              ${potionLockedByDay
+                ? "Libera a partir do <strong>Dia 5 da Infância</strong> para garantir seu saldo base de Passos."
+                : "Avança +3 dias de jornada (+45 dias no jogo). Menor uso desempata nos rankings."}
+            </p>
+          </div>
+          <button ${potionBlocked ? "disabled" : ""} onclick="buyGrowthPotion()">
+            ${potionLockedByDay ? "Libera no Dia 5" : "Usar Poção (+45 dias)"}
+          </button>
+        </div>
+        <div class="info-box">
+          <div>
+            <span class="badge">R$ 5,90 · Exclusivo Arrebatamento (1x/dia)</span>
+            <h3 style="font-size: 1rem; color: #fff; margin-top: 6px;">Zerar Cronômetro / Remarcar Missão</h3>
+            <p style="font-size: 0.82rem; color: var(--muted);">Destrava uma nova escolha de horário (06:00–22:00) no Arrebatamento.</p>
+          </div>
+          <button ${!isRapture || state.raptureRemarquesToday >= 1 ? "disabled" : ""} onclick="buyRaptureReset()">Remarcar Horário</button>
+        </div>
+      `;
+    }
+
+    function buyShield(label, hours) {
+      if (state.day > 55) return;
+      state.shieldType = label;
+      state.protectionUntil = Date.now() + hours * 3600 * 1000;
+      saveState(true);
+      showToast(`${label} ativado!`);
+      renderAll();
     }
 
     function buyGrowthPotion() {
-      if (state.day < 5) {
-        showToast("Poções de Crescimento só são liberadas a partir do Dia 5.");
-        return;
-      }
-      if (state.day > 55) {
-        showToast("Poções de Crescimento não se aplicam no Arrebatamento.");
-        return;
-      }
-      if (state.potionsUsedThisMonth >= 3) {
-        showToast("Limite mensal de 3 Poções de Crescimento atingido.");
-        return;
-      }
-      const weekKey = "w" + Math.ceil(state.day / 7);
-      const usedInWeek = state.potionWeeksUsed[weekKey] || 0;
-      if (usedInWeek >= 2) {
-        showToast("Limite semanal de 2 Poções de Crescimento atingido.");
-        return;
-      }
-
-      state.potionWeeksUsed[weekKey] = usedInWeek + 1;
-      state.potionsUsedThisMonth += 1;
-      state.day = Math.min(55, state.day + 45);
-      saveLocalState();
-      syncToCloud();
+      if (state.day < 5 || state.day > 55 || state.potionsThisWeek >= 2) return;
+      state.potionsThisWeek++;
+      state.potionsTotalUsed++;
+      state.day = Math.min(55, state.day + 3);
+      saveState(true);
+      showToast("Poção de Crescimento aplicada (+45 dias no jogo)!");
       renderAll();
-      showToast("Poção de Crescimento aplicada (+45 dias no jogo, até o Dia 55)!");
     }
 
-    function buyRaptureRemarque() {
-      if (state.day <= 55) {
-        showToast("Zerar Cronômetro / Remarcar é exclusivo dos 7 dias do Arrebatamento.");
-        return;
-      }
-      if (state.raptureRemarquesToday >= 1) {
-        showToast("Limite de 1 remarcação por dia no Arrebatamento já usado.");
-        return;
-      }
-      state.raptureRemarquesToday += 1;
+    function buyRaptureReset() {
+      if (state.day <= 55 || state.raptureRemarquesToday >= 1) return;
+      state.raptureRemarquesToday++;
       state.raptureTimeLocked = false;
-      saveLocalState();
+      saveState(true);
+      showToast("Cronômetro zerado! Escolha o novo horário da missão.");
       renderAll();
-      showToast("Cronômetro liberado para remarcar a Hora da missão hoje!");
     }
 
-    /* AVATAR GUIA INTERATIVO (68 PERGUNTAS MAPEADAS) */
-    const FAQ_BANK = [
-      { keys: ["amaravati", "divo", "diva", "requisito", "meta", "ravena"], ans: "Para alcançar Amaravati ao lado de Ravena após o 7º dia do Arrebatamento, são exigidos 4 critérios: 12.500+ Passos, 40+ saques bem-sucedidos, 4+ Missões Raras concluídas e 1+ Título de Honra." },
-      { keys: ["titulo", "honra", "muralha", "sombra", "sentinela", "arcanista"], ans: "Existem 7 Títulos de Honra oficiais: 4 ligados aos estilos (Muralha Viva, Passo Oculto, Olho do Horizonte, Tecelão do Saber) e 3 de trajetória (Andarilho das Eras, Pilar do Lar, Senhor / Senhora do Limiar). Conquistar 1+ já atende à meta." },
-      { keys: ["saque", "solo", "equipe", "defesa", "escudo", "revanche"], ans: "Você tem 7 saques/dia (3 solo + 4 por equipe) entre os Dias 11 e 55. Atacar derruba seu escudo ativo e deixa pegadas; defender com sucesso rende 45 Passos (solo) ou 30 Passos por atacante (em grupo)." },
-      { keys: ["pocao", "poção", "crescer", "idade", "dia 5", "loja"], ans: "As Poções de Crescimento (+45 dias no jogo) são liberadas a partir do Dia 5 até o Dia 55, com limite de até 2 por semana e 3 por mês. Os escudos disponíveis na loja são de 1 dia e de 3 dias." },
-      { keys: ["arrebatamento", "hora", "55", "62", "7 dias"], ans: "Após os 55 dias até os 18 anos, vêm os 7 dias do Arrebatamento (sem saques e sem alianças). Agende a Hora da missão entre 06h00 e 22h00 (trava ao confirmar, 5 min de tolerância, +45 Passos/dia)." },
-      { keys: ["alianca", "aliança", "apadrinh", "limiar", "4 jogadores"], ans: "Alianças têm até 4 jogadores (Dias 11 a 55). No Limiar (Dias 41 a 55), você pode apadrinhar até 2 jogadores da Infância de alianças diferentes." },
-      { keys: ["familia", "pin", "pai", "mae", "mãe"], ans: "Cada papel familiar tem seu PIN e pode registrar 1 apoio por dia. Com 2 ou mais identidades distintas no mesmo dia, o bônus familiar concede +15 Passos." },
-      { keys: ["persona", "editar", "24h", "zefiro", "zéfiro"], ans: "São 10 Personas exclusivas em 4 fases (Infância, Juventude, Maioridade e Limiar/Arrebatamento). Você tem 24 horas após criar a crônica para editar Persona, nome ou estilo." }
-    ];
+    function renderEndgameTabs() {
+      const honors = getEarnedHonorsCount();
+      const meetsSteps = state.steps >= 12500;
+      const meetsRaids = state.raidsWon >= 40;
+      const meetsRares = state.completedRare.length >= 4;
+      const meetsHonors = honors >= 1;
+      const isDivoQualified = meetsSteps && meetsRaids && meetsRares && meetsHonors;
+
+      const etereosCloud = cloudData.chronicles.filter(c => c.is_eternal && !c.is_divo);
+      const divosCloud = cloudData.chronicles
+        .filter(c => c.is_divo)
+        .sort((a, b) => (b.steps - a.steps) || ((a.potions_total || 0) - (b.potions_total || 0)));
+
+      const etereosEl = document.getElementById("etereosList");
+      if (etereosCloud.length === 0) {
+        etereosEl.innerHTML = `
+          <div class="empty-pioneer-box">
+            ✨ <strong>Os portões do Eterno aguardam o primeiro Etéreo.</strong><br/>
+            Conclua os 55 dias e os 7 dias do Arrebatamento para gravar o primeiro nome nesta galeria!
+          </div>
+        `;
+      } else {
+        etereosEl.innerHTML = etereosCloud.map((e, i) => {
+          const pInfo = PERSONAS.find(p => p.id === e.creature_id) || PERSONAS[0];
+          return `
+            <div class="list-item">
+              <div>
+                <strong>#${i + 1} ${e.player_name}</strong> (${pInfo.name} · ${e.style})<br/>
+                <span style="font-size: 0.8rem; color: var(--muted);">Concluiu a travessia de 55 dias e os 7 dias do Arrebatamento.</span>
+              </div>
+              <div style="text-align: right;">
+                <div style="color: var(--gold); font-weight: 700;">${(e.steps || 0).toLocaleString("pt-BR")} Passos</div>
+                <div style="font-size: 0.76rem; color: var(--muted);">${e.raids_won || 0} saques · ${e.defenses_won || 0} defesas · ${e.potions_total || 0} poções</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("divosCriteriaBox").innerHTML = `
+        <div>
+          <strong>Seu Progresso Rumo a Amaravati (ao lado de Ravena):</strong>
+          <div style="margin-top: 6px;">
+            <span class="req-pill ${meetsSteps ? "req-ok" : "req-no"}">${state.steps.toLocaleString("pt-BR")} / 12.500 Passos</span>
+            <span class="req-pill ${meetsRaids ? "req-ok" : "req-no"}">${state.raidsWon} / 40 Saques</span>
+            <span class="req-pill ${meetsRares ? "req-ok" : "req-no"}">${state.completedRare.length} / 4 Missões Raras</span>
+            <span class="req-pill ${meetsHonors ? "req-ok" : "req-no"}">${honors} / 1 Título de Honra</span>
+          </div>
+        </div>
+        ${state.raptureCompletedAll
+          ? `<div class="rule-note" style="border-color: var(--gold); color: #fff;">
+              ${isDivoQualified
+                ? "👑 <strong>Consagração Suprema:</strong> Você cruzou o 7º dia do Arrebatamento e entrou em <strong>Amaravati</strong> ao lado de <strong>Ravena</strong> como Divo / Diva!"
+                : "✨ <strong>Travessia Concluída:</strong> Você finalizou o Arrebatamento e ingressou no ranqueamento dos <strong>Etéreos</strong>!"}
+            </div>`
+          : ""
+        }
+      `;
+
+      const divosEl = document.getElementById("divosRankingList");
+      if (divosCloud.length === 0) {
+        divosEl.innerHTML = `
+          <div class="empty-pioneer-box">
+            👑 <strong>Os tronos de Amaravati, o Reino da Eterna Ravena, aguardam o primeiro Divo ou Diva.</strong><br/>
+            Cumpra os 4 critérios da eternidade e seja o primeiro a sentar-se ao lado de Ravena!
+          </div>
+        `;
+      } else {
+        divosEl.innerHTML = divosCloud.map((d, i) => {
+          const pInfo = PERSONAS.find(p => p.id === d.creature_id) || PERSONAS[0];
+          return `
+            <div class="list-item">
+              <div>
+                <strong>👑 #${i + 1} ${d.player_name}</strong> (${pInfo.name} · ${d.style})
+              </div>
+              <div style="text-align: right;">
+                <div style="color: var(--gold); font-weight: 700;">${(d.steps || 0).toLocaleString("pt-BR")} Passos</div>
+                <div style="font-size: 0.76rem; color: var(--muted);">${d.raids_won || 0} saques · ${d.defenses_won || 0} defesas · ${d.potions_total || 0} poções</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function grantEraAllianceShieldReward(allianceWinnerName) {
+      if (isInRapture()) {
+        showToast("Jogadores no Arrebatamento não participam de eventos de batalha.");
+        return;
+      }
+      const eraInfo = getGlobalEraInfo();
+      const eraKey = `era_${eraInfo.eraNumber}`;
+      if (state.eraShieldEventsClaimed.includes(eraKey)) {
+        showToast("O evento de escudo desta Era já foi concedido.");
+        return;
+      }
+      state.eraShieldEventsClaimed.push(eraKey);
+      state.chestItems.push({
+        id: "chest_shield_" + Date.now(),
+        type: "event_shield",
+        name: "Escudo de 1 Dia (Prêmio de Aliança)",
+        origin: `Batalha Entre Alianças · ${allianceWinnerName || "Aliança Vencedora"}`,
+        effectDesc: "Ativa 24h de proteção contra saques ao clicar em Aplicar (máx. 1 evento por Era).",
+        hours: 24
+      });
+      saveState(true);
+      renderAll();
+      showToast("Escudo de 1 Dia enviado ao seu Baú!");
+    }
+
+    function visitTreeOfEras() {
+      const eraInfo = getGlobalEraInfo();
+      const visitKey = `${eraInfo.eraNumber}_${eraInfo.elapsedDays}`;
+      if (state.eraTreeClaimedKeys.includes(visitKey)) {
+        showToast("Você já celebrou na Árvore das Eras hoje!");
+        return;
+      }
+      state.eraTreeClaimedKeys.push(visitKey);
+      state.steps += 50;
+      state.eraHighlightUntil = Date.now() + 3 * 24 * 60 * 60 * 1000;
+      saveState(true);
+      renderAll();
+      showToast("Árvore das Eras: +50 Passos e destaque no nome por 3 dias!");
+    }
+
+    function applyChestItem(itemId) {
+      const idx = state.chestItems.findIndex(i => i.id === itemId);
+      if (idx === -1) return;
+      const item = state.chestItems[idx];
+
+      if (item.type === "event_shield") {
+        if (isInRapture()) {
+          showToast("Escudos não se aplicam durante o Arrebatamento.");
+          return;
+        }
+        state.shieldType = "Escudo de 1 Dia (Baú)";
+        state.protectionUntil = Math.max(Number(state.protectionUntil) || 0, Date.now()) + (item.hours || 24) * 3600 * 1000;
+      } else if (item.type === "skin") {
+        if (!state.appliedSkins.includes(item.name)) {
+          state.appliedSkins.push(item.name);
+        }
+      }
+
+      state.chestItems.splice(idx, 1);
+      saveState(true);
+      renderAll();
+      showToast(`"${item.name}" aplicado e consumido do Baú.`);
+    }
+
+    function castRapturePrediction() {
+      if (!isInRapture()) return;
+      const rDay = Math.min(7, Number(state.day) - 55);
+      const key = `pred_d${rDay}`;
+      if (state.rapturePredictions.includes(key)) {
+        showToast("Presságio de hoje já lançado.");
+        return;
+      }
+      state.rapturePredictions.push(key);
+      state.steps += 10;
+      state.livingWall.unshift({
+        id: "w_pred_" + Date.now(),
+        author: `${state.name} (Arrebatamento)`,
+        text: "Lançou um Presságio de Ascensão sobre o reino (+10 Passos).",
+        revered: false
+      });
+      saveState(true);
+      renderAll();
+      showToast("Presságio lançado! +10 Passos de autoridade.");
+    }
+
+    function saveRaptureLegacy() {
+      const input = document.getElementById("aetLegacyInput");
+      const txt = (input?.value || "").trim();
+      if (txt.length < 10) {
+        showToast("Escreva uma sentença de legado com pelo menos 10 caracteres.");
+        return;
+      }
+      state.raptureLegacyNote = txt.slice(0, 140);
+      saveState(true);
+      renderErasAndChest();
+      showToast("Sentença de Legado gravada para o desfecho!");
+    }
+
+    function renderErasAndChest() {
+      const host = document.getElementById("aetErasAndChestSection");
+      if (!host) return;
+
+      const eraInfo = getGlobalEraInfo();
+      const isDay63Celebration = eraInfo.isNewEraDay63 || Number(state.day) === 63;
+      const visitKey = `${eraInfo.eraNumber}_${eraInfo.elapsedDays}`;
+      const alreadyVisitedToday = state.eraTreeClaimedKeys.includes(visitKey);
+      const activeChest = state.chestItems;
+      const legacyInputEl = document.getElementById("aetLegacyInput");
+      const currentDraftLegacy = legacyInputEl && document.activeElement === legacyInputEl
+        ? legacyInputEl.value
+        : (state.raptureLegacyNote || "");
+
+      host.innerHTML = `
+        <div class="panel">
+          <h2>🌿 Eras de Aeterna (Ciclo de 62 Dias = 55 + 7 · Dia 63 Nova Era)</h2>
+          <p class="desc">
+            Era Global Atual: <strong>Era ${eraInfo.eraNumber}</strong> (Dia ${eraInfo.dayInEra}/${ERA_LENGTH_DAYS} do ciclo global · Dia corrido ${eraInfo.elapsedDays}).
+            ${isDay63Celebration ? "<strong>Hoje é Dia de Virada na Árvore das Eras!</strong>" : "No Dia 63 inicia uma nova Era com encontro na Árvore das Eras (+50 Passos e destaque no nome por 3 dias)."}
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="aet-btn gold" ${(!isDay63Celebration || alreadyVisitedToday) ? "disabled" : ""} onclick="visitTreeOfEras()">
+              ${alreadyVisitedToday ? "Árvore das Eras Visitada Hoje (+50 Passos)" : "Visitar Árvore das Eras (+50 Passos)"}
+            </button>
+            ${!isInRapture()
+              ? `<button type="button" class="aet-btn ghost" onclick="grantEraAllianceShieldReward('Aliança Vencedora')">Simular Prêmio de Batalha (1x/Era)</button>`
+              : `<span style="font-size:0.82rem; color:#ffd166;">Arrebatamento: impedido de participar de eventos de batalha.</span>`
+            }
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>🧰 Baú do Jogador (${activeChest.length} ${activeChest.length === 1 ? "item" : "itens"})</h2>
+          ${activeChest.length === 0
+            ? `<p class="desc" style="margin:0;">Seu Baú está vazio no momento. Prêmios de eventos de aliança (máx. 1 escudo/Era) e skins aparecem aqui.</p>`
+            : activeChest.map(item => `
+              <div class="aet-chest-item">
+                <div>
+                  <strong>${item.name}</strong> <span style="color:#d8c8f4; font-size:0.78rem;">(${item.origin})</span><br/>
+                  <span style="font-size:0.82rem; color:#d8c8f4;">${item.effectDesc}</span>
+                </div>
+                <button type="button" class="aet-btn gold" onclick="applyChestItem('${item.id}')">Aplicar</button>
+              </div>
+            `).join("")
+          }
+        </div>
+
+        ${isInRapture() ? `
+          <div class="panel">
+            <h2>⚡ Poderes da Carreira Solo no Arrebatamento (Sem Saques)</h2>
+            <p class="desc">
+              Seus tempos de saque terminaram. Exerça sua soberania nos 7 dias finais: lance 1 Presságio diário (+10 Passos) e prepare sua Sentença de Legado.
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button type="button" class="aet-btn gold" onclick="castRapturePrediction()">Lançar Presságio do Reino (+10 Passos)</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="aetLegacyInput" type="text" maxlength="140" placeholder="Sua sentença de legado para o encerramento..." value="${currentDraftLegacy.replace(/"/g, "&quot;")}" style="flex:1; min-width:220px;" />
+              <button type="button" class="aet-btn" onclick="saveRaptureLegacy()">Salvar Legado</button>
+            </div>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    function getRotatedDivosNames(limit = 10) {
+      const divos = cloudData.chronicles.filter(c => c.is_divo);
+      if (divos.length === 0) return [];
+      const names = divos.map(d => d.player_name).filter(Boolean);
+      if (names.length <= limit) return names;
+      const slot = Math.floor(Date.now() / (6 * 60 * 60 * 1000));
+      const start = slot % names.length;
+      const rotated = [];
+      for (let i = 0; i < limit; i++) {
+        rotated.push(names[(start + i) % names.length]);
+      }
+      return rotated;
+    }
+
+    function buildFinaleCards() {
+      const honorsCount = getEarnedHonorsCount();
+      const rareCount = state.completedRare.length;
+      const isDivo = state.steps >= 12500 && state.raidsWon >= 40 && rareCount >= 4 && honorsCount >= 1;
+      const divosNames = getRotatedDivosNames(10);
+
+      return [
+        {
+          title: "O Encerramento da Travessia",
+          body: "A sua jornada em Aeterna chegou ao fim, veja os seus feitos. Os tempos de saque ficaram para trás e o véu do Arrebatamento se abre diante de você."
+        },
+        {
+          title: `A Crônica de ${state.name}`,
+          body: `Você trilhou o caminho com o estilo <strong>${state.style}</strong>, construindo uma história única desde os primeiros passos até a maturidade em Aeterna.`
+        },
+        {
+          title: "Passos & Constância",
+          body: `Você reuniu <strong>${state.steps.toLocaleString("pt-BR")} Passos</strong> ao longo da jornada, enfrentando dias de rotina, escolhas e superação.`
+        },
+        {
+          title: "Confrontos & Honra no Reino",
+          body: `Somou <strong>${state.raidsWon} saques</strong> e <strong>${state.defensesWon} defesas</strong> antes do Arrebatamento, além de <strong>${honorsCount}/7 Títulos de Honra</strong>.`
+        },
+        {
+          title: "Missões Raras & Legado",
+          body: `Concluiu <strong>${rareCount}/6 Missões Raras</strong>${state.raptureLegacyNote ? ` e deixou gravado: <em>“${state.raptureLegacyNote}”</em>` : "."}`
+        },
+        {
+          isFinalVerdict: true,
+          isDivo,
+          divosNames,
+          title: isDivo ? "Consagração em Amaravati — Divo / Diva" : "Eternidade nos Etéreos",
+          body: isDivo
+            ? `Você cumpriu os 4 critérios da eternidade e entrou em <strong>Amaravati</strong>, o Reino da Eterna <strong>Ravena</strong>!`
+            : `Você concluiu os 7 dias do Arrebatamento e ingressou na eternidade dos <strong>Etéreos</strong>. Os portões de <strong>Amaravati</strong> seguem abertos para novas crônicas!`
+        }
+      ];
+    }
+
+    function openEndgameFinale(forceOpen) {
+      if (!state.raptureCompletedAll && !forceOpen) return;
+      finaleCardIndex = 0;
+      const modal = document.getElementById("aetFinaleModal");
+      if (!modal) return;
+      modal.classList.add("open");
+      renderFinaleModal();
+    }
+
+    function stepFinaleCard(delta) {
+      const cards = buildFinaleCards();
+      finaleCardIndex = Math.max(0, Math.min(cards.length - 1, finaleCardIndex + delta));
+      renderFinaleModal();
+    }
+
+    function closeEndgameFinale() {
+      const modal = document.getElementById("aetFinaleModal");
+      if (modal) modal.classList.remove("open");
+    }
+
+    function renderFinaleModal() {
+      const modal = document.getElementById("aetFinaleModal");
+      if (!modal) return;
+      const cards = buildFinaleCards();
+      const c = cards[finaleCardIndex];
+
+      const amaravatiBlock = c.isFinalVerdict ? `
+        <div class="aet-amaravati-stage">
+          <div class="aet-amaravati-content">
+            <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:#ffd166;">Amaravati · Eterna Ravena</div>
+            <div style="font-size:1.1rem; font-weight:700; margin-top:4px;">${c.isDivo ? "Você agora figura ao lado de Ravena em Amaravati!" : "Divos & Divas ao lado de Ravena"}</div>
+          </div>
+          <div class="aet-amaravati-content">
+            <div style="font-size:0.8rem; color:#d8c8f4;">Divos & Divas em Destaque (até 10 nomes revezados):</div>
+            <div class="aet-divos-ring">
+              ${c.divosNames.length > 0
+                ? c.divosNames.map(n => `<span class="aet-divo-chip">👑 ${n}</span>`).join("")
+                : `<span class="aet-divo-chip">Nenhum Divo/Diva consagrado ainda — seja o primeiro!</span>`
+              }
+            </div>
+          </div>
+        </div>
+      ` : "";
+
+      modal.innerHTML = `
+        <div class="aet-finale-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="font-size:0.8rem; color:#d8c8f4;">Card ${finaleCardIndex + 1} de ${cards.length}</span>
+            <button type="button" class="aet-btn ghost" onclick="closeEndgameFinale()">Fechar</button>
+          </div>
+          <h3 style="margin:0 0 10px; color:#ffd166; font-size:1.3rem;">${c.title}</h3>
+          <p style="margin:0; line-height:1.55; color:#fbf8ff; font-size:0.95rem;">${c.body}</p>
+          ${amaravatiBlock}
+          <div style="display:flex; justify-content:space-between; gap:10px; margin-top:18px;">
+            <button type="button" class="aet-btn ghost" ${finaleCardIndex === 0 ? "disabled" : ""} onclick="stepFinaleCard(-1)">← Anterior</button>
+            ${finaleCardIndex < cards.length - 1
+              ? `<button type="button" class="aet-btn gold" onclick="stepFinaleCard(1)">Próximo Card →</button>`
+              : `<button type="button" class="aet-btn gold" onclick="closeEndgameFinale()">Concluir Jornada</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function setGodFilter(val) {
+      godSearchFilter = val.toLowerCase();
+      renderGodMode();
+    }
+
+    function resolveSupportTicketLocal(ticketId) {
+      const tk = state.supportTickets.find(t => t.id === ticketId);
+      if (!tk) return;
+      tk.status = tk.status === "Resolvido" ? "Aberto" : "Resolvido";
+      saveState(true);
+      renderAll();
+    }
+
+    function renderGodMode() {
+      const el = document.getElementById("godModeContent");
+      if (!el) return;
+
+      const all = cloudData.chronicles;
+      const now = Date.now();
+      const onlineList = all.filter(c => {
+        const ts = c.online_em || c.last_seen;
+        return ts && (now - new Date(ts).getTime()) <= 5 * 60 * 1000;
+      });
+
+      let infCount = 0, juvCount = 0, maiCount = 0, limCount = 0, arrCount = 0;
+      const citiesMap = {};
+
+      all.forEach(c => {
+        const d = c.real_day || 1;
+        if (d <= 10) infCount++;
+        else if (d <= 25) juvCount++;
+        else if (d <= 40) maiCount++;
+        else if (d <= 55) limCount++;
+        else arrCount++;
+
+        const cName = c.cidade || c.city || "Não identificada";
+        const cState = c.estado || c.region || "";
+        const cityLabel = cState ? `${cName}, ${cState}` : cName;
+        citiesMap[cityLabel] = (citiesMap[cityLabel] || 0) + 1;
+      });
+
+      const totalPotions = all.reduce((acc, c) => acc + (c.potions_total || 0), 0);
+      const totalShields = all.filter(c => (c.shield_days || 0) > 0).length;
+      const citiesSorted = Object.entries(citiesMap).sort((a, b) => b[1] - a[1]);
+
+      const filteredChronicles = all.filter(c => {
+        if (!godSearchFilter) return true;
+        const txt = `${c.player_name} ${c.chronicle_code} ${c.style} ${c.cidade || c.city || ""} ${c.alianca || c.alliance_code || ""}`.toLowerCase();
+        return txt.includes(godSearchFilter);
+      });
+
+      const ticketsHtml = state.supportTickets.length
+        ? state.supportTickets.map(tk => `
+            <div class="list-item">
+              <div>
+                <strong>${tk.id} · ${tk.category}</strong> — ${tk.player} (<code>${tk.code}</code> · Dia ${tk.day})<br/>
+                <span style="font-size: 0.8rem; color: var(--muted);">${tk.message}</span>
+              </div>
+              <button type="button" class="secondary" onclick="resolveSupportTicketLocal('${tk.id}')">${tk.status === "Resolvido" ? "Reabrir" : "Marcar Resolvido"}</button>
+            </div>
+          `).join("")
+        : `<div class="rule-note">Nenhum chamado de suporte registrado no momento.</div>`;
+
+      el.innerHTML = `
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;">
+          <span class="badge" style="border-color: var(--danger); color: #ffb3c4;">Sessão Admin Ativa · Sincronizado: ${cloudData.lastSyncAt ? cloudData.lastSyncAt.toLocaleTimeString("pt-BR") : "Agora"}</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="secondary" onclick="syncFromCloud(true)">Atualizar Dados Agora</button>
+            <button class="danger" onclick="lockGodMode()">Trancar Modo Deus</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="margin-bottom: 14px;">
+          <div class="stat-card">
+            <div class="stat-label">Jogadores Totais (Nuvem)</div>
+            <div class="stat-value">${all.length} Crônicas</div>
+            <div class="stat-sub">Online agora (5 min): <strong style="color: var(--ok);">${onlineList.length}</strong></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pirâmide por Fase / Idade</div>
+            <div class="stat-value" style="font-size: 0.88rem;">Inf:${infCount} · Juv:${juvCount} · Mai:${maiCount}</div>
+            <div class="stat-sub">Limiar: ${limCount} · Arrebatamento: ${arrCount}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Alianças & Escudos</div>
+            <div class="stat-value">${cloudData.alliances.length} Alianças</div>
+            <div class="stat-sub">Escudos ativos agora: ${totalShields}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Economia & Consagração</div>
+            <div class="stat-value">${totalPotions} Poções</div>
+            <div class="stat-sub">Etéreos: ${all.filter(c => c.is_eternal).length} · Divos: ${all.filter(c => c.is_divo).length}</div>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-bottom: 14px;">
+          <div class="info-box">
+            <strong>Cidades & Estados de Acesso (Tempo Real)</strong>
+            ${citiesSorted.length === 0
+              ? `<div class="rule-note">Aguardando conexões sincronizadas...</div>`
+              : citiesSorted.map(([city, qty]) => `<div class="list-item"><span>📍 <strong>${city}</strong></span><span class="badge">${qty} jogador(es)</span></div>`).join("")
+            }
+          </div>
+          <div class="info-box">
+            <strong>Alianças Registradas no Reino</strong>
+            ${cloudData.alliances.length === 0
+              ? `<div class="rule-note">Nenhuma aliança fundada ainda (liberado a partir do Dia 11).</div>`
+              : cloudData.alliances.map(a => {
+                  const mList = all.filter(c => c.alliance_code === a.code);
+                  return `<div class="list-item"><span>🛡️ <strong>${a.name}</strong> (<code>${a.code}</code>) · ${mList.map(m => m.player_name).join(", ") || "Sem membros"}</span><span class="badge">${mList.length}/4</span></div>`;
+                }).join("")
+            }
+          </div>
+        </div>
+
+        <div class="info-box" style="margin-bottom: 14px;">
+          <strong>Chamados de Suporte</strong>
+          ${ticketsHtml}
+        </div>
+
+        <div class="info-box">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+            <strong>Raio-X Completo de Todas as Crônicas (${filteredChronicles.length})</strong>
+            <input type="text" style="max-width: 280px;" value="${godSearchFilter}" placeholder="Buscar por nome, código, estilo ou cidade..." oninput="setGodFilter(this.value)" />
+          </div>
+          ${filteredChronicles.length === 0
+            ? `<div class="rule-note">Nenhuma crônica encontrada para esse filtro.</div>`
+            : filteredChronicles.map(c => {
+                const pInfo = PERSONAS.find(p => p.id === c.creature_id) || PERSONAS[0];
+                const ts = c.online_em || c.last_seen;
+                const isOnline = ts && (now - new Date(ts).getTime()) <= 5 * 60 * 1000;
+                const cCity = c.cidade || c.city || "Não identificada";
+                const cState = c.estado || c.region || "";
+                const fullGeo = cState ? `${cCity}/${cState}` : cCity;
+                const snap = c.dados_json || c.state_json || {};
+                const familyCount = Array.isArray(snap.familyLogs) ? snap.familyLogs.length : 0;
+                return `
+                  <div class="list-item">
+                    <div>
+                      ${isOnline ? "🟢" : "⚪"} <strong>${c.player_name}</strong> (<code>${c.chronicle_code}</code>) · ${pInfo.name} · ${c.style}<br/>
+                      <span style="font-size: 0.78rem; color: var(--muted);">
+                        ${c.fase || getPhaseInfo(c.real_day || 1).name} · Dia ${c.real_day}/55 (${c.years} anos) · 📍 ${fullGeo} · ${c.alianca || (c.alliance_code || "Sem Aliança")}
+                      </span><br/>
+                      <span style="font-size: 0.75rem; color: var(--muted);">
+                        Família: ${familyCount} reg. · Horário Arrebatamento: ${snap.raptureTime || "19:00"} ${snap.raptureTimeLocked ? "(Travado)" : ""}
+                      </span>
+                    </div>
+                    <div style="text-align: right;">
+                      <strong style="color: var(--gold);">${(c.steps || 0).toLocaleString("pt-BR")} Passos</strong><br/>
+                      <span style="font-size: 0.75rem; color: var(--muted);">${c.raids_won || 0}S · ${c.defenses_won || 0}D · ${c.rares_completed || 0}/6 Raras · ${c.potions_total || 0} Poções</span>
+                    </div>
+                  </div>
+                `;
+              }).join("")
+          }
+        </div>
+      `;
+    }
 
     function toggleGuideBubble(forceState) {
       const bubble = document.getElementById("guideBubble");
@@ -2115,520 +3545,177 @@
       } else {
         bubble.classList.toggle("hidden");
       }
+      updateGuideAnswer();
     }
 
-    function answerGuideQuery(text) {
-      const q = (text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      const ansEl = document.getElementById("guideAnswer");
-      if (!ansEl) return;
-
-      const missingSteps = Math.max(0, 12500 - state.steps);
-      const missingRaids = Math.max(0, 40 - state.raidsWon);
-      const missingRare = Math.max(0, 4 - state.completedRareIds.length);
-      const honors = getEarnedHonorsCount();
-
-      for (const item of FAQ_BANK) {
-        if (item.keys.some((k) => q.includes(k.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))) {
-          ansEl.innerHTML = `${item.ans}<br/><br/><strong>Seu progresso p/ Amaravati:</strong> faltam <strong>${missingSteps}</strong> Passos, <strong>${missingRaids}</strong> saques, <strong>${missingRare}</strong> raras e você tem <strong>${honors}</strong> título(s).`;
-          return;
-        }
+    function updateGuideAnswer(customText) {
+      const el = document.getElementById("guideAnswer");
+      if (!el) return;
+      if (customText) {
+        el.innerHTML = customText;
+        return;
       }
+      const remSteps = Math.max(0, 12500 - state.steps);
+      const remRaids = Math.max(0, 40 - state.raidsWon);
+      const remRares = Math.max(0, 4 - state.completedRare.length);
+      const remHonors = Math.max(0, 1 - getEarnedHonorsCount());
 
-      ansEl.innerHTML = `Seu progresso rumo a <strong>Amaravati</strong>: faltam <strong>${missingSteps}</strong> Passos, <strong>${missingRaids}</strong> saques, <strong>${missingRare}</strong> missões raras e você possui <strong>${honors}</strong> Título(s) de Honra.<br/><br/>Use os botões rápidos abaixo ou pergunte sobre <em>Amaravati, Títulos, Saques, Poções, Alianças, Família ou Arrebatamento</em>.`;
+      if (remSteps === 0 && remRaids === 0 && remRares === 0 && remHonors === 0) {
+        el.innerHTML = `✨ Você já cumpriu todos os 4 requisitos de mérito! Basta concluir os <strong>7 dias do Arrebatamento</strong> para entrar em <strong>Amaravati</strong> ao lado de Ravena.`;
+      } else {
+        el.innerHTML = `Para alcançar <strong>Amaravati</strong> faltam:<br/>• <strong>${remSteps.toLocaleString("pt-BR")}</strong> Passos<br/>• <strong>${remRaids}</strong> saques<br/>• <strong>${remRares}</strong> missões raras<br/>• <strong>${remHonors}</strong> Título de Honra`;
+      }
     }
 
     function askGuidePreset(topic) {
-      toggleGuideBubble(true);
-      answerGuideQuery(topic);
+      if (topic === "amaravati") {
+        updateGuideAnswer();
+        return;
+      }
+      const map = { titulos: "titulo", saques: "saque", pocoes: "pocao" };
+      const entry = FAQ_DATABASE.find(f => f.keys.includes(map[topic] || topic));
+      if (entry) updateGuideAnswer(entry.answer);
     }
 
     function askGuideFree() {
-      const input = document.getElementById("guideQuestionInput");
-      const val = (input ? input.value : "").trim();
-      if (!val) return;
-      toggleGuideBubble(true);
-      answerGuideQuery(val);
-      if (input) input.value = "";
-    }
+      const inputEl = document.getElementById("guideQuestionInput");
+      const q = (inputEl ? inputEl.value : "").trim().toLowerCase();
+      if (!q) return;
+      inputEl.value = "";
 
-    /* RENDERIZAÇÃO GERAL */
-    function renderAll() {
-      const c = getCreatureObj(state.creatureId);
-      const phase = getPhaseInfo(state.day);
-      const portraitUrl = getPortraitUrl(c.id, state.day);
-
-      const portraitEl = document.getElementById("characterPortrait");
-      const guideImgEl = document.getElementById("guideAvatarImg");
-      const guideNameEl = document.getElementById("guideTriggerName");
-      if (portraitEl) {
-        portraitEl.src = portraitUrl;
-        portraitEl.onerror = function () { this.src = "./inf_alvor.jpg"; };
+      if (q.includes("amaravati") || q.includes("falta") || q.includes("criterio") || q.includes("critério")) {
+        updateGuideAnswer();
+        return;
       }
-      if (guideImgEl) {
-        guideImgEl.src = portraitUrl;
-        guideImgEl.onerror = function () { this.src = "./inf_alvor.jpg"; };
-      }
-      if (guideNameEl) guideNameEl.textContent = `Guia ${c.name}`;
 
-      document.getElementById("creatureBadge").textContent = `${c.name} · ${c.color || "Aeterna"}`;
-      document.getElementById("chronicleCodeBadge").textContent = `Código: ${state.code}`;
-      document.getElementById("editWindowBadge").textContent = isWithin24Hours() ? "Edição livre (24h)" : "Edição encerrada";
-      document.getElementById("allianceHeaderBadge").textContent = state.alliance ? `Aliança: ${state.alliance.name}` : "Sem Aliança";
-      document.getElementById("playerDisplayName").textContent = state.name;
-      document.getElementById("portraitCaption").textContent = `${phase.name} · Estilo ${state.style}`;
-
-      const isRapture = state.day > 55;
-      document.getElementById("raptureBanner").style.display = isRapture ? "block" : "none";
-      document.getElementById("rapturePanel").style.display = isRapture ? "block" : "none";
-
-      // Avisos de Missões Raras em D-3 e D-1
-      const alertBox = document.getElementById("rareAlert");
-      const upcomingRare = RARE_MISSIONS.find((r) => !state.completedRareIds.includes(r.id) && (r.targetDay - state.day === 3 || r.targetDay - state.day === 1));
-      if (upcomingRare && !isRapture) {
-        const diff = upcomingRare.targetDay - state.day;
-        alertBox.classList.add("visible");
-        document.getElementById("rareAlertTitle").textContent = `Alerta de Missão Rara (D-${diff}): ${upcomingRare.title}`;
-        document.getElementById("rareAlertBody").textContent = `${upcomingRare.desc} (${upcomingRare.pts} Passos) — Prepare-se, e boa sorte!`;
+      const match = FAQ_DATABASE.find(item => item.keys.some(k => q.includes(k)));
+      if (match) {
+        updateGuideAnswer(match.answer);
       } else {
-        alertBox.classList.remove("visible");
+        updateGuideAnswer("Posso responder sobre <strong>Títulos de Honra</strong>, <strong>Poções (a partir do Dia 5)</strong>, <strong>7 Saques/dia</strong>, <strong>Defesa (+45 / 30)</strong>, <strong>Alianças</strong>, <strong>Apadrinhamento</strong>, <strong>Família/PIN</strong>, <strong>Arrebatamento</strong> ou <strong>Amaravati</strong>!");
       }
-
-      const honorsCount = getEarnedHonorsCount();
-      const totalRaidsToday = state.soloRaidsUsedToday + state.teamRaidsUsedToday;
-      const shieldText = hasActiveShield() ? `Escudo ativo até Dia ${state.shieldUntilDay}` : "Sem escudo ativo";
-
-      document.getElementById("statsGrid").innerHTML = `
-        <div class="stat-card">
-          <div class="stat-label">Passos Totais</div>
-          <div class="stat-value">${state.steps.toLocaleString("pt-BR")}</div>
-          <div class="stat-sub">Meta Amaravati: 12.500+ Passos</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Dia & Fase Etária</div>
-          <div class="stat-value">Dia ${state.day} · ${phase.age} anos</div>
-          <div class="stat-sub">${phase.name}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Saques Hoje (7/Dia)</div>
-          <div class="stat-value">${totalRaidsToday} / 7 usados</div>
-          <div class="stat-sub">Solo: ${state.soloRaidsUsedToday}/3 · Equipe: ${state.teamRaidsUsedToday}/4</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Vitórias, Raras & Honra</div>
-          <div class="stat-value">${state.raidsWon} saques · ${honorsCount} título(s)</div>
-          <div class="stat-sub">Raras: ${state.completedRareIds.length}/6 · ${shieldText}</div>
-        </div>
-      `;
-
-      // Arrebatamento painel
-      if (isRapture) {
-        const rDay = Math.max(1, state.day - 55);
-        const doneToday = state.raptureCompletedDays.includes(rDay);
-        document.getElementById("raptureTimeInput").value = state.raptureTime || "19:00";
-        document.getElementById("raptureTimeInput").disabled = !!state.raptureTimeLocked;
-        document.getElementById("lockRaptureTimeBtn").disabled = !!state.raptureTimeLocked;
-        document.getElementById("completeRaptureDayBtn").disabled = doneToday;
-        document.getElementById("raptureStatusNote").innerHTML =
-          `Dia do Arrebatamento: <strong>${rDay}/7</strong> · Hora da missão: <strong>${state.raptureTime}</strong> (${state.raptureTimeLocked ? "Travada · 5 min tolerância" : "Não travada"}) · Dias concluídos: <strong>${state.raptureCompletedDays.length}/7</strong>.`;
-      }
-
-      // Aniversário do ano atual (1 a 18)
-      const bdayPanel = document.getElementById("birthdayPanel");
-      const bdayYear = Math.min(18, Math.max(1, Math.ceil((state.day / 55) * 18)));
-      bdayPanel.style.display = "block";
-      const bdayDone = state.completedBirthdayYears.includes(bdayYear);
-      document.getElementById("birthdayBox").innerHTML = `
-        <div>
-          <strong>Celebração do ${bdayYear}º Ano de Vida em Aeterna</strong>
-          <div class="stat-sub">Recompensa única de +25 Passos para este ano.</div>
-        </div>
-        <div>
-          <button ${bdayDone ? "disabled" : ""} onclick="completeBirthdayMission(${bdayYear})">
-            ${bdayDone ? "Aniversário Celebrado (+25)" : `Celebrar ${bdayYear}º Ano (+25 Passos)`}
-          </button>
-        </div>
-      `;
-
-      // 8 Missões Diárias Rotativas
-      const cycleNum = ((state.day - 1) % DAILY_CYCLES.length) + 1;
-      document.getElementById("dailyMissionsHeading").textContent = `8 Missões Diárias · Ciclo ${cycleNum}/${DAILY_CYCLES.length}`;
-      document.getElementById("dailyMissionsDesc").textContent =
-        state.day <= 10
-          ? "Infância (Dias 1–10): bônus inicial ativo (50 Passos na missão escrita do seu estilo e 20 Passos nas 7 missões de escolha)."
-          : "Ritmo regular: 25 Passos na missão escrita do seu estilo e 10 Passos nas demais missões de escolha.";
-
-      const dailyList = getDailyCycleMissions();
-      document.getElementById("dailyMissionsGrid").innerHTML = dailyList.map((m) => {
-        const done = state.completedDailyIds.includes(m.id);
-        const styleClass = "style-" + m.style.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        if (m.isWrite && m.style === state.style) {
-          return `
-            <div class="mission-card written-card ${done ? "done" : ""}">
-              <div>
-                <div class="mission-meta">
-                  <span class="style-tag ${styleClass}">${m.style} · Escrita</span>
-                  <span class="pts-badge">+${m.pts} Passos</span>
-                </div>
-                <div class="mission-title" style="margin-top:6px;">${m.title}</div>
-                <div class="mission-objective">${m.obj}</div>
-                <input id="writtenMissionInput" type="text" style="margin-top:8px;" value="${state.writtenMissionText || ""}" placeholder="Escreva sua missão do dia..." ${done ? "disabled" : ""} />
-              </div>
-              <button ${done ? "disabled" : ""} onclick="completeWrittenMission('${m.id}', ${m.pts})">
-                ${done ? "Concluída Hoje" : `Registrar (+${m.pts} Passos)`}
-              </button>
-            </div>
-          `;
-        }
-        return `
-          <div class="mission-card ${done ? "done" : ""}">
-            <div>
-              <div class="mission-meta">
-                <span class="style-tag ${styleClass}">${m.style}</span>
-                <span class="pts-badge">+${m.pts} Passos</span>
-              </div>
-              <div class="mission-title" style="margin-top:6px;">${m.title}</div>
-              <div class="mission-objective">${m.obj}</div>
-            </div>
-            <button class="choice-btn" ${done ? "disabled" : ""} onclick="completeChoiceMission('${m.id}', ${m.pts})">
-              ${done ? "Concluída Hoje" : `Concluir Missão (+${m.pts} Passos)`}
-            </button>
-          </div>
-        `;
-      }).join("");
-
-      renderAllianceAndSocial();
-      renderProfilesAndKingdom();
-      renderRareAndHonors();
-      renderFamily();
-      renderShop();
-      renderEtereosAndDivos();
-      renderGodMode();
     }
 
-    function renderAllianceAndSocial() {
-      const container = document.getElementById("allianceContainer");
+    function simulateNextDay() {
+      state.day++;
+      state.activeDaysCount++;
+      state.soloRaidsToday = 0;
+      state.teamRaidsToday = 0;
+      state.blessingsGivenToday = [];
+      state.vigilPacksToday = 0;
+      state.raptureRemarquesToday = 0;
+      if (state.day % 7 === 1) state.potionsThisWeek = 0;
+      if (state.day > 55) {
+        state.protectionUntil = 0;
+        state.shieldType = null;
+        state.allianceCode = null;
+        state.allianceName = null;
+        state.apprentices = [];
+      }
+      saveState(true);
+      showToast(`Avançou para o Dia ${state.day}!`);
+      renderAll();
+    }
+
+    function simulateJumpToPhase2() {
+      state.day = Math.max(11, state.day);
+      if (state.day > 55) state.day = 11;
+      saveState(true);
+      showToast(`Dia ajustado para ${state.day} (Saques e Alianças liberados).`);
+      renderAll();
+    }
+
+    function simulateJumpToRapture() {
+      state.day = 56;
+      state.protectionUntil = 0;
+      state.shieldType = null;
+      state.allianceCode = null;
+      state.allianceName = null;
+      saveState(true);
+      showToast("Entrou no Dia 56 (Arrebatamento 1/7)!");
+      renderAll();
+    }
+
+    function simulateReceiveRaid() {
       if (state.day <= 10 || state.day > 55) {
-        container.innerHTML = `<div class="rule-note">Alianças de até 4 jogadores ficam disponíveis da <strong>Juventude ao Limiar (Dias 11 a 55)</strong>.</div>`;
-      } else if (!state.alliance) {
-        container.innerHTML = `
-          <div class="form-row">
-            <div>
-              <label style="font-size:0.8rem; color:var(--muted);">Criar Nova Aliança (até 4 jogadores)</label>
-              <input id="newAllianceName" type="text" maxlength="26" placeholder="Ex.: Ordem da Aurora" />
-            </div>
-            <div style="display:flex; align-items:flex-end;">
-              <button onclick="createAlliance()">Criar Aliança</button>
-            </div>
-            <div>
-              <label style="font-size:0.8rem; color:var(--muted);">Entrar por Código</label>
-              <input id="joinAllianceCode" type="text" maxlength="10" placeholder="Ex.: ALI-8K4P" />
-            </div>
-            <div style="display:flex; align-items:flex-end;">
-              <button class="secondary" onclick="joinAllianceByCode()">Entrar na Aliança</button>
-            </div>
-          </div>
-        `;
-      } else {
-        const membersHtml = (state.alliance.members || []).map((m) =>
-          `<div class="list-item"><span><strong>${m.name}</strong> (${m.style} · ${m.code})</span><span class="badge">Pronto</span></div>`
-        ).join("");
-        container.innerHTML = `
-          <div class="info-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div>
-                <strong style="color:var(--gold); font-size:1.02rem;">${state.alliance.name}</strong>
-                <div class="stat-sub">Código: <strong>${state.alliance.code}</strong> · Membros: ${(state.alliance.members || []).length}/4</div>
-              </div>
-              <button class="secondary" onclick="leaveAlliance()">Sair da Aliança</button>
-            </div>
-            <div style="margin-top:8px;">${membersHtml}</div>
-          </div>
-        `;
-      }
-
-      document.getElementById("allianceOpsGrid").innerHTML = `
-        <div class="info-box">
-          <div>
-            <strong style="color:var(--gold);">Incursão Coordenada em Grupo (Janela de 5 Min)</strong>
-            <p class="stat-sub">2 a 4 atacantes, apenas contra alvos que possuem aliança. Consome 1 saque por equipe (${state.teamRaidsUsedToday}/4 hoje).</p>
-          </div>
-          <button onclick="triggerTeamRaid('grupo')">Iniciar Incursão em Grupo (+115)</button>
-        </div>
-        <div class="info-box">
-          <div>
-            <strong style="color:var(--gold);">Batalha Marcada Entre Alianças (Janela de 5 Min)</strong>
-            <p class="stat-sub">Disputa em Marcos do Reino com mínimo de 2 combatentes de cada lado. Consome 1 saque por equipe.</p>
-          </div>
-          <button onclick="triggerTeamRaid('batalha')">Iniciar Batalha Entre Alianças (+130)</button>
-        </div>
-      `;
-
-      const canMentor = state.day >= 41 && state.day <= 55;
-      document.getElementById("socialHubGrid").innerHTML = `
-        <div class="info-box">
-          <div>
-            <strong style="color:var(--gold);">Apadrinhamento no Limiar (Dias 41–55)</strong>
-            <p class="stat-sub">${canMentor ? "Você está no Limiar: pode apadrinhar até 2 afilhados da Infância de alianças diferentes." : "Disponível para veteranos entre os Dias 41 e 55 (até 2 afilhados de alianças diferentes)."}</p>
-          </div>
-          <span class="badge">${canMentor ? "Elegível no Limiar (Máx. 2 afilhados)" : "Aguardando Dia 41"}</span>
-        </div>
-        <div class="info-box">
-          <div>
-            <strong style="color:var(--gold);">Eco de Incentivo & Desafios de Época</strong>
-            <p class="stat-sub">Envie energia simbólica aos aliados e acompanhe os marcos coletivos do reino.</p>
-          </div>
-          <button class="secondary" onclick="sendBlessing('Companheiros do Reino')">Enviar Eco de Incentivo (+5)</button>
-        </div>
-      `;
-
-      const wallItems = [
-        "Crônica de Lira ergueu o estandarte da manhã no reino.",
-        "Novos passos ecoam entre as muralhas rumo aos 18 anos.",
-        "A vigilância de Amaravati segue atenta às escolhas de cada crônica."
-      ];
-      document.getElementById("livingWallList").innerHTML = wallItems.map((txt) => `
-        <div class="list-item">
-          <span>${txt}</span>
-          <button class="secondary" onclick="sendBlessing('Reverência do Mural')">Reverenciar (+3)</button>
-        </div>
-      `).join("");
-    }
-
-    function renderProfilesAndKingdom() {
-      const rivals = [
-        { name: "Crônica Valen", style: "Bastião", steps: 4200, hasAlliance: true },
-        { name: "Crônica Seraph", style: "Sombra", steps: 5890, hasAlliance: true },
-        { name: "Crônica Kaelen", style: "Sentinela", steps: 3150, hasAlliance: false },
-        { name: "Crônica Lyra", style: "Arcanista", steps: 6420, hasAlliance: true }
-      ];
-
-      document.getElementById("profilesGrid").innerHTML = rivals.map((r) => `
-        <div class="info-box">
-          <div>
-            <strong style="color:#fff;">${r.name}</strong>
-            <div class="stat-sub">Estilo ${r.style} · ${r.steps.toLocaleString("pt-BR")} Passos · ${r.hasAlliance ? "Em Aliança" : "Solo"}</div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button onclick="performSoloRaid('${r.name}', ${r.hasAlliance})">Saquear Solo (80–160)</button>
-            <button class="secondary" onclick="sendBlessing('${r.name}')">Bênção (+5)</button>
-          </div>
-        </div>
-      `).join("");
-
-      const fpEl = document.getElementById("footprintsList");
-      if (!state.footprints.length) {
-        fpEl.innerHTML = `<div class="rule-note">Nenhuma pegada registrada ainda nesta crônica.</div>`;
-      } else {
-        fpEl.innerHTML = state.footprints.map((fp, idx) => `
-          <div class="list-item">
-            <span>${fp.text}</span>
-            ${fp.canRevenge ? `<button onclick="triggerRevenge(${idx})">Revanche Marcada (+100)</button>` : ""}
-          </div>
-        `).join("");
-      }
-    }
-
-    function renderRareAndHonors() {
-      document.getElementById("rareMissionsGrid").innerHTML = RARE_MISSIONS.map((r) => {
-        const done = state.completedRareIds.includes(r.id);
-        const unlocked = state.day >= r.minDay;
-        return `
-          <div class="mission-card ${done ? "done" : ""}">
-            <div>
-              <div class="mission-meta">
-                <span class="style-tag">${r.phase} · Dia ${r.targetDay}</span>
-                <span class="pts-badge">+${r.pts} Passos</span>
-              </div>
-              <div class="mission-title" style="margin-top:6px;">${r.title}</div>
-              <div class="mission-objective">${r.desc}</div>
-            </div>
-            <button ${done || !unlocked ? "disabled" : ""} onclick="completeRareMission('${r.id}', ${r.pts})">
-              ${done ? "Concluída" : (!unlocked ? `Libera no Dia ${r.minDay}` : `Concluir Rara (+${r.pts})`)}
-            </button>
-          </div>
-        `;
-      }).join("");
-
-      const honorsHtml = HONOR_TITLES.map((h) => {
-        const earned = isHonorEarned(h.id);
-        return `
-          <div class="list-item">
-            <div>
-              <strong>${h.name}</strong> <span class="badge">${h.kind}</span>
-              <div class="stat-sub">${h.desc}</div>
-            </div>
-            <span class="req-pill ${earned ? "req-ok" : "req-no"}">${earned ? "Conquistado" : "Pendente"}</span>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("seasonAndAchievementsGrid").innerHTML = `
-        <div class="info-box">
-          <strong style="color:var(--gold); margin-bottom:6px;">Os 7 Títulos de Honra Oficiais</strong>
-          ${honorsHtml}
-        </div>
-        <div class="info-box">
-          <strong style="color:var(--gold);">Conquistas Ocultas & Legado</strong>
-          <p class="stat-sub">Conquistas ocultas são reveladas no momento em que o jogador cumpre o feito durante a jornada, somando prestígio para o desfecho.</p>
-          <div class="rule-note">
-            <strong>Critério de Título para Amaravati:</strong> basta conquistar <strong>1 ou mais</strong> dos 7 Títulos de Honra.
-          </div>
-        </div>
-      `;
-    }
-
-    function renderFamily() {
-      const listEl = document.getElementById("familyLogList");
-      if (!state.familyLogs.length) {
-        listEl.innerHTML = `<div class="rule-note">Nenhum registro familiar lançado ainda.</div>`;
+        showToast("Ataques só ocorrem entre os Dias 11 e 55.");
         return;
       }
-      listEl.innerHTML = state.familyLogs.slice().reverse().map((f) => `
-        <div class="list-item">
-          <span><strong>${f.role}</strong> (Dia ${f.day}) — "${f.note}"</span>
-          <span class="badge">PIN ****</span>
-        </div>
-      `).join("");
-    }
-
-    function renderShop() {
-      const weekKey = "w" + Math.ceil(state.day / 7);
-      const usedWeek = state.potionWeeksUsed[weekKey] || 0;
-      document.getElementById("shopGrid").innerHTML = `
-        <div class="info-box">
-          <div>
-            <strong style="color:var(--gold);">Escudo de 1 Dia</strong>
-            <div class="stat-sub">Protege contra saques por 1 dia (cai ao atacar e encerra na virada dos 18 anos).</div>
-          </div>
-          <button onclick="buyShield(1)">Ativar Escudo 1 Dia</button>
-        </div>
-        <div class="info-box">
-          <div>
-            <strong style="color:var(--gold);">Escudo de 3 Dias</strong>
-            <div class="stat-sub">Protege contra saques por 3 dias (cai ao atacar e encerra na virada dos 18 anos).</div>
-          </div>
-          <button onclick="buyShield(3)">Ativar Escudo 3 Dias</button>
-        </div>
-        <div class="info-box">
-          <div>
-            <strong style="color:var(--gold);">Poção de Crescimento (+45 Dias no Jogo)</strong>
-            <div class="stat-sub">Disponível do Dia 5 ao Dia 55 · Semana: ${usedWeek}/2 · Mês: ${state.potionsUsedThisMonth}/3.</div>
-          </div>
-          <button onclick="buyGrowthPotion()">Usar Poção (+45 Dias)</button>
-        </div>
-        <div class="info-box">
-          <div>
-            <strong style="color:var(--gold);">Zerar Cronômetro / Remarcar (Arrebatamento · 1x/Dia)</strong>
-            <div class="stat-sub">Permite ajustar novamente a Hora da missão durante os 7 dias do Arrebatamento (${state.raptureRemarquesToday}/1 hoje).</div>
-          </div>
-          <button onclick="buyRaptureRemarque()">Remarcar Horário</button>
-        </div>
-      `;
-    }
-
-    function renderEtereosAndDivos() {
-      const honorsCount = getEarnedHonorsCount();
-      const c1 = state.steps >= 12500;
-      const c2 = state.raidsWon >= 40;
-      const c3 = state.completedRareIds.length >= 4;
-      const c4 = honorsCount >= 1;
-
-      document.getElementById("divosCriteriaBox").innerHTML = `
-        <strong style="color:var(--gold);">Seu Status Atual Rumo a Amaravati</strong>
-        <div>
-          <span class="req-pill ${c1 ? "req-ok" : "req-no"}">12.500+ Passos (${state.steps})</span>
-          <span class="req-pill ${c2 ? "req-ok" : "req-no"}">40+ Saques (${state.raidsWon})</span>
-          <span class="req-pill ${c3 ? "req-ok" : "req-no"}">4+ Missões Raras (${state.completedRareIds.length})</span>
-          <span class="req-pill ${c4 ? "req-ok" : "req-no"}">1+ Título de Honra (${honorsCount})</span>
-        </div>
-      `;
-
-      const sourceList = cloudProfiles.length ? cloudProfiles : [];
-      const etereos = sourceList.filter((p) => p.rapture_done);
-      const divos = sourceList.filter((p) => p.rapture_done && qualifiesForDivo(p));
-
-      document.getElementById("etereosList").innerHTML = etereos.length
-        ? etereos.map((p, i) => `
-            <div class="list-item">
-              <span><strong>#${i + 1} ${p.name}</strong> · ${p.style} · ${Number(p.steps || 0).toLocaleString("pt-BR")} Passos</span>
-              <span class="badge">Etéreo Consagrado</span>
-            </div>
-          `).join("")
-        : `<div class="empty-pioneer-box">Nenhum Etéreo consagrado ainda. Conclua os 7 dias do Arrebatamento para inaugurar o registro dos Etéreos em <strong>Crônicas de Aeterna</strong>.</div>`;
-
-      document.getElementById("divosRankingList").innerHTML = divos.length
-        ? divos.map((p, i) => `
-            <div class="list-item">
-              <span><strong>#${i + 1} ${p.name}</strong> · ${p.style} · ${Number(p.steps || 0).toLocaleString("pt-BR")} Passos · ${p.raids_won || 0} saques</span>
-              <span class="badge">Amaravati · Ao Lado de Ravena</span>
-            </div>
-          `).join("")
-        : `<div class="empty-pioneer-box">O trono de <strong>Amaravati</strong> aguarda os primeiros <strong>Divos e Divas</strong> ao lado de <strong>Ravena</strong>.</div>`;
-    }
-
-    function renderGodMode() {
-      const el = document.getElementById("godModeContent");
-      if (!el) return;
-      if (!state.godUnlocked) {
-        el.innerHTML = `<div class="rule-note">Acesso restrito ao Modo Deus.</div>`;
+      if (state.protectionUntil > Date.now()) {
+        showToast("Seu escudo/proteção bloqueou o ataque!");
         return;
       }
+      const defenseWon = Math.random() >= 0.45;
+      if (defenseWon) {
+        state.defensesWon++;
+        state.steps += 45;
+        const rival = state.rivals[0];
+        if (rival) rival.steps = Math.max(0, (rival.steps || 0) - 45);
+        showToast("Vitória da sua Defesa Solo! +45 Passos sacados direto do atacante!");
+      } else {
+        const lost = Math.min(state.steps, 90);
+        state.steps -= lost;
+        const protUntil = Date.now() + 6 * 3600 * 1000;
+        state.protectionUntil = protUntil;
+        state.shieldType = "Proteção Pós-Ataque (6h)";
+        const rival = state.rivals[0];
+        if (rival) rival.steps = (rival.steps || 0) + lost;
+        state.footprints.unshift({
+          attacker: rival ? rival.name : "Sombra Errante",
+          attackerCode: rival ? rival.code : null,
+          style: "Sombra",
+          amount: lost,
+          time: "Agora",
+          protectionExpiresAt: protUntil,
+          revenged: false
+        });
+        showToast(`Você sofreu um saque de ${lost} Passos! Proteção de 6h ativada.`);
+      }
+      saveState(true);
+      renderAll();
+    }
 
-      const list = cloudProfiles.length ? cloudProfiles : [{
-        code: state.code,
-        name: state.name,
-        style: state.style,
-        day: state.day,
-        steps: state.steps,
-        location_label: state.cloudLocation || "Brasil",
-        alliance_name: state.alliance ? state.alliance.name : "—"
-      }];
-
-      const rows = list.map((p) => `
-        <div class="list-item">
-          <div>
-            <strong>${p.name}</strong> <span class="badge">${p.code || "LOCAL"}</span>
-            <div class="stat-sub">Dia ${p.day || 1} · Estilo ${p.style || "Bastião"} · Local: ${p.location_label || "Brasil"} · Aliança: ${p.alliance_name || "—"}</div>
-          </div>
-          <strong>${Number(p.steps || 0).toLocaleString("pt-BR")} Passos</strong>
-        </div>
-      `).join("");
-
-      el.innerHTML = `
-        <div class="stats-grid" style="margin-bottom:14px;">
-          <div class="stat-card">
-            <div class="stat-label">Crônicas Registradas</div>
-            <div class="stat-value">${list.length}</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Lançamento Oficial</div>
-            <div class="stat-value">${GAME_LAUNCH_DATE}</div>
-          </div>
-        </div>
-        ${rows}
-      `;
+    function simulateGroupRaidReceived() {
+      if (state.day <= 10 || state.day > 55) {
+        showToast("Incursões só ocorrem entre os Dias 11 e 55.");
+        return;
+      }
+      const attackers = 3;
+      const totalPenalty = 30 * attackers;
+      const alliesDefending = state.allianceCode ? 2 : 1;
+      const yourShare = Math.floor(totalPenalty / alliesDefending);
+      state.defensesWon++;
+      state.steps += yourShare;
+      state.rivals.slice(0, attackers).forEach(r => {
+        r.steps = Math.max(0, (r.steps || 0) - 30);
+      });
+      showToast(`Vitória contra Incursão de ${attackers} atacantes! ${totalPenalty} Passos sacados (${yourShare} para você).`);
+      saveState(true);
+      renderAll();
     }
 
     function resetDemo() {
       localStorage.removeItem(STORAGE_KEY);
-      state = createInitialState();
-      pendingCreatureId = state.creatureId;
-      isEditingEntry = false;
-      saveLocalState();
+      finaleShownForCurrentRun = false;
+      state = defaultState();
+      selectedPersonaDraft = "alvor";
       document.getElementById("entryOverlay").classList.remove("hidden");
-      renderCreatureSelector();
+      renderPersonaSelector();
       renderAll();
-      showToast("Crônica local reiniciada.");
     }
 
-    // Inicialização
-    renderCreatureSelector();
+    renderPersonaSelector();
+    if (state.initialized) {
+      document.getElementById("entryOverlay").classList.add("hidden");
+      detectLocationOnce();
+      pushChronicleToCloud();
+    }
+    openTab("missoes");
     renderAll();
-    answerGuideQuery("amaravati");
-    syncToCloud().then(() => syncFromCloud(false));
+    syncFromCloud(false);
     setInterval(() => {
-      syncToCloud();
-      if (activeTabName === "mododeus" || activeTabName === "etereos" || activeTabName === "divos") {
+      if (state.initialized) {
+        pushChronicleToCloud();
         syncFromCloud(false);
       }
     }, 30000);
