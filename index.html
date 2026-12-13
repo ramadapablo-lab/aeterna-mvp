@@ -3256,5 +3256,118 @@ if (isAdminRoute()) {
       topBar.appendChild(btn);
     })();
   </script>
+  <!-- INTEGRAÇÃO MERCADO PAGO — LOJA OFICIAL DE AETERNA -->
+<script>
+(function () {
+  const MP_CATALOG = {
+    shield_1d: {
+      id: "shield_1d",
+      title: "Escudo de 1 Dia — Crônicas de Aeterna",
+      price: 2.90,
+      validate: (s) => (Number(s.day || 1) > 55 ? "Os tempos de saque terminaram no Arrebatamento." : null)
+    },
+    shield_3d: {
+      id: "shield_3d",
+      title: "Escudo de 3 Dias — Crônicas de Aeterna",
+      price: 5.90,
+      validate: (s) => (Number(s.day || 1) > 55 ? "Os tempos de saque terminaram no Arrebatamento." : null)
+    },
+    potion_45d: {
+      id: "potion_45d",
+      title: "Poção de Crescimento (+45 dias no jogo) — Crônicas de Aeterna",
+      price: 5.90,
+      validate: (s) => {
+        const d = Number(s.day || 1);
+        if (d < 5) return "A Poção de Crescimento libera a partir do Dia 5 da Infância.";
+        if (d > 55) return "Poções não são utilizadas nos 7 dias do Arrebatamento.";
+        if (Number(s.potionsThisWeek || 0) >= 2) return "Limite semanal atingido (máximo de 2 poções por semana).";
+        return null;
+      }
+    },
+    rapture_reset: {
+      id: "rapture_reset",
+      title: "Zerar Cronômetro / Remarcar Missão — Crônicas de Aeterna",
+      price: 5.90,
+      validate: (s) => {
+        if (Number(s.day || 1) <= 55) return "Item exclusivo dos 7 dias do Arrebatamento.";
+        if (Number(s.raptureRemarquesToday || 0) >= 1) return "Limite de 1 remarcação por dia atingido.";
+        return null;
+      }
+    }
+  };
+
+  async function iniciarCheckoutMP(rawItemId) {
+    const itemId = rawItemId === "growth_potion" ? "potion_45d" : rawItemId;
+    const item = MP_CATALOG[itemId];
+    if (!item) return;
+
+    if (typeof state === "undefined" || !state || !state.initialized || !state.chronicleCode) {
+      showToast("Crie ou carregue sua crônica antes de comprar.");
+      return;
+    }
+
+    const blockReason = item.validate(state);
+    if (blockReason) {
+      showToast(blockReason);
+      return;
+    }
+
+    if (typeof pushChronicleToCloud === "function") {
+      try { await pushChronicleToCloud(); } catch (_) {}
+    }
+
+    showToast("Abrindo checkout seguro do Mercado Pago...");
+
+    try {
+      const resp = await fetch("/api/mp/create-preference", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          item_id: item.id,
+          title: item.title,
+          unit_price: item.price,
+          chronicle_code: state.chronicleCode,
+          player_name: state.name || "Viajante"
+        })
+      });
+
+      const data = await resp.json();
+      const checkoutUrl = data?.init_point || data?.sandbox_init_point;
+
+      if (!resp.ok || !checkoutUrl) {
+        throw new Error(data?.error || "Não foi possível gerar o link de pagamento.");
+      }
+
+      window.location.href = checkoutUrl;
+    } catch (err) {
+      showToast("Erro ao iniciar pagamento: " + (err?.message || "tente novamente."));
+    }
+  }
+
+  window.startMercadoPagoCheckout = iniciarCheckoutMP;
+  window.buyShield = (label, hours) => iniciarCheckoutMP(Number(hours) >= 72 ? "shield_3d" : "shield_1d");
+  window.buyGrowthPotion = () => iniciarCheckoutMP("potion_45d");
+  window.buyRaptureReset = () => iniciarCheckoutMP("rapture_reset");
+
+  window.addEventListener("load", function () {
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get("mp_status") || params.get("status") || params.get("collection_status");
+    if (!status) return;
+
+    if (status === "approved") {
+      showToast("Pagamento aprovado! Liberando seu item na crônica...");
+    } else if (status === "pending" || status === "in_process") {
+      showToast("Pagamento em processamento. Assim que confirmar, o item entra automático!");
+    }
+
+    if (typeof syncFromCloud === "function") {
+      setTimeout(() => syncFromCloud(true), 1200);
+      setTimeout(() => syncFromCloud(true), 4000);
+    }
+
+    window.history.replaceState({}, document.title, window.location.pathname);
+  });
+})();
+</script>
 </body>
 </html>
