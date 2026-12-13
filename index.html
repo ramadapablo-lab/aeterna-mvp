@@ -1415,11 +1415,17 @@
           badge.textContent = "● Nuvem Ativa";
         }
 if (isAdminRoute()) {
-          const countEl = document.getElementById("godChroniclesCount");
-          if (countEl) countEl.textContent = String(data.length);
-          const listEl = document.getElementById("godChroniclesList");
-          if (listEl) {
-            listEl.innerHTML = data.length === 0
+          const allCards = Array.from(document.querySelectorAll(".stat-card"));
+          allCards.forEach(c => {
+            if (c.textContent.includes("Crônicas na Nuvem")) {
+              const val = c.querySelector(".stat-value");
+              if (val) val.textContent = String(data.length);
+            }
+          });
+          const headings = Array.from(document.querySelectorAll("h3, h4, strong, div"));
+          const targetHeader = headings.find(el => el.children.length === 0 && el.textContent.trim() === "Crônicas Conectadas no Reino (Nuvem)");
+          if (targetHeader && targetHeader.nextElementSibling) {
+            targetHeader.nextElementSibling.innerHTML = data.length === 0
               ? `<div class="rule-note">Nenhuma crônica carregada da nuvem ainda.</div>`
               : data.map(row => `
                   <div class="list-item">
