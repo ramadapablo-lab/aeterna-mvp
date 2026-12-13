@@ -2446,10 +2446,31 @@
         document.getElementById("gameMainWrapper").style.display = "block";
         document.querySelector(".hero-card").style.display = "none";
         document.getElementById("statsGrid").style.display = "none";
-        document.getElementById("mainNavTabs").style.display = "none";
         document.getElementById("guideWidget").style.display = "none";
-        document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
-        document.getElementById("tab-mododeus").classList.add("active");
+
+        // Esconde botões de áudio e edição de crônica no topo
+        document.querySelectorAll(".top-actions button").forEach((b) => {
+          if (!b.id || b.id !== "godModeTopBtn") b.style.display = "none";
+        });
+
+        // Mostra APENAS as 3 abas circuladas: Etéreos, Divos / Divas e Modo Deus
+        const allowedAdminTabs = ["etereos", "divos", "mododeus"];
+        document.querySelectorAll("#mainNavTabs .tab-btn").forEach((btn) => {
+          const onclickStr = btn.getAttribute("onclick") || "";
+          const isAllowed = allowedAdminTabs.some((t) => onclickStr.includes(`'${t}'`) || onclickStr.includes(`"${t}"`));
+          btn.style.display = isAllowed ? "inline-flex" : "none";
+        });
+
+        // Se nenhuma das 3 abas estiver ativa ainda, abre Modo Deus por padrão
+        const currentActive = document.querySelector(".section.active");
+        if (!currentActive || !allowedAdminTabs.includes(currentActive.id.replace("tab-", ""))) {
+          document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+          document.getElementById("tab-mododeus").classList.add("active");
+          document.querySelectorAll("#mainNavTabs .tab-btn").forEach((b) => {
+            b.classList.toggle("active", (b.getAttribute("onclick") || "").includes("mododeus"));
+          });
+        }
+      }
       } else {
         if (!state.initialized) {
           renderEntryModal(false);
