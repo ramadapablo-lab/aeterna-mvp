@@ -1,6 +1,31 @@
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://mwiqrcnuctndvcrhbwtf.supabase.co";
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY;
 
+const CHEST_ITEMS_META = {
+  shield_1d: {
+    type: "shield_1d",
+    name: "Escudo de 1 Dia (Loja Oficial)",
+    effectDesc: "Protege seus Passos contra saques por 24 horas ao aplicar.",
+    hours: 24
+  },
+  shield_3d: {
+    type: "shield_3d",
+    name: "Escudo de 3 Dias (Loja Oficial)",
+    effectDesc: "Protege seus Passos contra saques por 72 horas ao aplicar.",
+    hours: 72
+  },
+  potion_45d: {
+    type: "potion_45d",
+    name: "Poção de Crescimento (+45 dias no jogo)",
+    effectDesc: "Avança +3 dias de jornada (+45 dias no jogo). Libera do Dia 5 ao 55."
+  },
+  rapture_reset: {
+    type: "rapture_reset",
+    name: "Zerar Cronômetro / Remarcar Missão",
+    effectDesc: "Destrava o horário da prova no Arrebatamento (1x por dia)."
+  }
+};
+
 async function sbFetch(path, options = {}) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     ...options,
@@ -13,12 +38,18 @@ async function sbFetch(path, options = {}) {
     }
   });
   const text = await res.text();
-  return { ok: res.ok, status: res.status, data: text ? JSON.parse(text) : null };
+  let parsed = null;
+  try {
+    parsed = text ? JSON.parse(text) : null;
+  } catch (_) {
+    parsed = text;
+  }
+  return { ok: res.ok, status: res.status, data: parsed };
 }
 
 export default async function handler(req, res) {
   if (req.method === "GET") {
-    return res.status(200).json({ status: "Webhook Mercado Pago Aeterna ativo" });
+    return res.status(200).json({ status: "Webhook Mercado Pago Aeterna ativo (Modo Baú)" });
   }
 
   const mpToken = process.env.MP_ACCESS_TOKEN;
@@ -39,7 +70,7 @@ export default async function handler(req, res) {
     }
 
     // 1. Consulta o pagamento real direto na API do Mercado Pago
-    const payResp = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
+    const payResp = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(String(paymentId))}`, {
       headers: { Authorization: `Bearer ${mpToken}` }
     });
     if (!payResp.ok) {
@@ -53,13 +84,14 @@ export default async function handler(req, res) {
 
     const extRef = String(payment.external_reference || "");
     const [chronicleCode, itemId] = extRef.split("|");
-    if (!chronicleCode || !itemId) {
-      return res.status(200).json({ ignored: true, reason: "external_reference inválida" });
+    const meta = CHEST_ITEMS_META[itemId];
+    if (!chronicleCode || !meta) {
+      return res.status(200).json({ ignored: true, reason: "external_reference ou item inválido" });
     }
 
     // 2. Evita processar o mesmo pagamento duas vezes
     const existing = await sbFetch(`mp_payments?payment_id=eq.${encodeURIComponent(String(payment.id))}`);
-    if (existing.ok && Array.isArray(existing.data) && existing.data.length > 0 && existing.data[0].applied) {
+    if (existing.ok && Array.isArray(existing.data) && existing.data.length > 0) {
       return res.status(200).json({ already_applied: true });
     }
 
@@ -71,55 +103,41 @@ export default async function handler(req, res) {
     }
 
     const snap = chronicle.dados_json || chronicle.state_json || {};
-    let realDay = Number(chronicle.real_day || snap.day || 1);
-    let potionsTotal = Number(chronicle.potions_total || snap.potionsTotalUsed || 0);
-    let potionsWeek = Number(snap.potionsThisWeek || 0);
-    let shieldDays = Number(chronicle.shield_days || 0);
-    let protectionUntil = Number(snap.protectionUntil || 0);
-    let shieldType = snap.shieldType || null;
-    let raptureTimeLocked = Boolean(snap.raptureTimeLocked);
-    let raptureRemarquesToday = Number(snap.raptureRemarquesToday || 0);
+    const currentChest = Array.isArray(snap.chestItems) ? [...snap.chestItems] : [];
 
-    // 4. Aplica as regras exatas de cada item
-    if (itemId === "shield_1d" && realDay <= 55) {
-      shieldDays = 1;
-      shieldType = "Escudo de 1 Dia";
-      protectionUntil = Math.max(protectionUntil, Date.now()) + 24 * 3600 * 1000;
-    } else if (itemId === "shield_3d" && realDay <= 55) {
-      shieldDays = 3;
-      shieldType = "Escudo de 3 Dias";
-      protectionUntil = Math.max(protectionUntil, Date.now()) + 72 * 3600 * 1000;
-    } else if (itemId === "potion_45d" && realDay >= 5 && realDay <= 55 && potionsWeek < 2) {
-      realDay = Math.min(55, realDay + 3);
-      potionsTotal += 1;
-      potionsWeek += 1;
-    } else if (itemId === "rapture_reset" && realDay > 55 && raptureRemarquesToday < 1) {
-      raptureTimeLocked = false;
-      raptureRemarquesToday += 1;
+    // 4. Adiciona o item comprado ao Baú com os campos exatos que o index.html exibe
+    const uniqueEntryId = `mp_${payment.id}`;
+    if (!currentChest.some((it) => it && it.id === uniqueEntryId)) {
+      currentChest.push({
+        id: uniqueEntryId,
+        type: meta.type,
+        name: meta.name,
+        title: meta.name,
+        effectDesc: meta.effectDesc,
+        desc: meta.effectDesc,
+        origin: "Loja Oficial (Mercado Pago)",
+        source: "Loja Oficial (Mercado Pago)",
+        hours: meta.hours || 0,
+        purchasedAt: new Date().toISOString()
+      });
     }
 
     const updatedSnap = {
       ...snap,
-      day: realDay,
-      potionsTotalUsed: potionsTotal,
-      potionsThisWeek: potionsWeek,
-      protectionUntil,
-      shieldType,
-      raptureTimeLocked,
-      raptureRemarquesToday
+      chestItems: currentChest
     };
 
     // 5. Atualiza a crônica no Supabase e grava o recibo do pagamento
-    await sbFetch(`chronicles?chronicle_code=eq.${encodeURIComponent(chronicleCode)}`, {
+    const patchResp = await sbFetch(`chronicles?chronicle_code=eq.${encodeURIComponent(chronicleCode)}`, {
       method: "PATCH",
       body: JSON.stringify({
-        real_day: realDay,
-        potions_total: potionsTotal,
-        shield_days: shieldDays,
-        state_json: updatedSnap,
         dados_json: updatedSnap
       })
     });
+
+    if (!patchResp.ok) {
+      return res.status(500).json({ error: "Falha ao atualizar Baú no Supabase", details: patchResp.data });
+    }
 
     await sbFetch("mp_payments", {
       method: "POST",
@@ -129,12 +147,11 @@ export default async function handler(req, res) {
         chronicle_code: chronicleCode,
         item_id: itemId,
         amount: Number(payment.transaction_amount || 0),
-        status: payment.status,
-        applied: true
+        status: payment.status
       })
     });
 
-    return res.status(200).json({ ok: true, applied: itemId, chronicleCode });
+    return res.status(200).json({ ok: true, delivered_to_chest: itemId, chronicleCode });
   } catch (err) {
     return res.status(500).json({ error: err.message || "Erro no webhook" });
   }
