@@ -1416,23 +1416,25 @@
         }
 if (isAdminRoute()) {
           const allCards = Array.from(document.querySelectorAll(".stat-card"));
-          allCards.forEach(c => {
+          allCards.forEach((c) => {
             if (c.textContent.includes("Crônicas na Nuvem")) {
               const val = c.querySelector(".stat-value");
               if (val) val.textContent = String(data.length);
             }
           });
-         listEl.innerHTML = data.length === 0
-            ? `<div class="rule-note">Nenhuma crônica carregada da nuvem ainda.</div>`
-            : data.map((row) => `
-                <div class="list-item">
-                  <div>
-                    <strong>${row.player_name || "Viajante"}</strong> (<code>${row.chronicle_code}</code>) · ${row.creature_id || "alvor"} · ${row.style || "Bastião"}<br/>
-                    <span style="font-size: 0.78rem; color: var(--muted);">Dia ${row.real_day || 1}/55 · ${row.years || 0} anos</span>
+          const listEl = document.getElementById("adminCloudChroniclesList");
+          if (listEl) {
+            listEl.innerHTML = data.length === 0
+              ? `<div class="rule-note">Nenhuma crônica carregada da nuvem ainda.</div>`
+              : data.map((row) => `
+                  <div class="list-item">
+                    <div>
+                      <strong>${row.player_name || "Viajante"}</strong> (<code>${row.chronicle_code}</code>) · ${row.creature_id || "alvor"} · ${row.style || "Bastião"}<br/>
+                      <span style="font-size: 0.78rem; color: var(--muted);">Dia ${row.real_day || 1}/55 · ${row.years || 0} anos</span>
+                    </div>
+                    <strong style="color: var(--gold);">${(row.steps || 0).toLocaleString("pt-BR")} Passos</strong>
                   </div>
-                  <strong style="color: var(--gold);">${(row.steps || 0).toLocaleString("pt-BR")} Passos</strong>
-                </div>
-              `).join("");
+                `).join("");
           }
         }
         cloudChronicles = data;
@@ -1456,6 +1458,7 @@ if (isAdminRoute()) {
               allianceName: row.alliance_code || ""
             };
           });
+        }
 
           state.etereos = others
             .filter((row) => row.dados_json && row.dados_json.raptureDay >= 8)
