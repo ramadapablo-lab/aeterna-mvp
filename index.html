@@ -1062,7 +1062,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_taCd280z1CSas0LZju7axw_8CmuzJOl";
     const STORAGE_KEY = "cronicas_aeterna_final_v1";
     const ADMIN_AUTH_KEY = "aeterna_admin_unlocked_v1";
-    const GAME_LAUNCH_DATE = "2026-04-01T00:00:00Z";
+    const GAME_LAUNCH_DATE = "2026-12-13T00:00:00Z";
     const CYCLE_REAL_DAYS = 55;
     const TOTAL_GAME_DAYS = 18 * 365;
     const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -1422,19 +1422,17 @@ if (isAdminRoute()) {
               if (val) val.textContent = String(data.length);
             }
           });
-          const listEl = document.getElementById("adminCloudChroniclesList");
-          if (listEl) {
-            listEl.innerHTML = data.length === 0
-              ? `<div class="rule-note">Nenhuma crônica carregada da nuvem ainda.</div>`
-              : data.map(row => `
-                  <div class="list-item">
-                    <div>
-                      <strong>${row.player_name || "Viajante"}</strong> (<code>${row.chronicle_code}</code>) · ${row.creature_id || "alvor"} · ${row.style || "Bastião"}<br/>
-                      <span style="font-size: 0.78rem; color: var(--muted);">Dia ${row.real_day || 1}/55 · ${row.years || 0} anos</span>
-                    </div>
-                    <strong style="color: var(--gold);">${(row.steps || 0).toLocaleString("pt-BR")} Passos</strong>
+         listEl.innerHTML = data.length === 0
+            ? `<div class="rule-note">Nenhuma crônica carregada da nuvem ainda.</div>`
+            : data.map((row) => `
+                <div class="list-item">
+                  <div>
+                    <strong>${row.player_name || "Viajante"}</strong> (<code>${row.chronicle_code}</code>) · ${row.creature_id || "alvor"} · ${row.style || "Bastião"}<br/>
+                    <span style="font-size: 0.78rem; color: var(--muted);">Dia ${row.real_day || 1}/55 · ${row.years || 0} anos</span>
                   </div>
-                `).join("");
+                  <strong style="color: var(--gold);">${(row.steps || 0).toLocaleString("pt-BR")} Passos</strong>
+                </div>
+              `).join("");
           }
         }
         cloudChronicles = data;
