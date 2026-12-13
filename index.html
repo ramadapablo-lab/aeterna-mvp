@@ -1410,7 +1410,7 @@
           return;
         }
 
-        if (badge && !isAdminRoute()) {
+       if (badge) {
           badge.className = "sync-pill";
           badge.textContent = "● Nuvem Ativa";
         }
@@ -1422,10 +1422,9 @@ if (isAdminRoute()) {
               if (val) val.textContent = String(data.length);
             }
           });
-          const headings = Array.from(document.querySelectorAll("h3, h4, strong, div"));
-          const targetHeader = headings.find(el => el.children.length === 0 && el.textContent.trim() === "Crônicas Conectadas no Reino (Nuvem)");
-          if (targetHeader && targetHeader.nextElementSibling) {
-            targetHeader.nextElementSibling.innerHTML = data.length === 0
+          const listEl = document.getElementById("adminCloudChroniclesList");
+          if (listEl) {
+            listEl.innerHTML = data.length === 0
               ? `<div class="rule-note">Nenhuma crônica carregada da nuvem ainda.</div>`
               : data.map(row => `
                   <div class="list-item">
