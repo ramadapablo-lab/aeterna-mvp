@@ -1414,7 +1414,24 @@
           badge.className = "sync-pill";
           badge.textContent = "● Nuvem Ativa";
         }
-
+if (isAdminRoute()) {
+          const countEl = document.getElementById("godChroniclesCount");
+          if (countEl) countEl.textContent = String(data.length);
+          const listEl = document.getElementById("godChroniclesList");
+          if (listEl) {
+            listEl.innerHTML = data.length === 0
+              ? `<div class="rule-note">Nenhuma crônica carregada da nuvem ainda.</div>`
+              : data.map(row => `
+                  <div class="list-item">
+                    <div>
+                      <strong>${row.player_name || "Viajante"}</strong> (<code>${row.chronicle_code}</code>) · ${row.creature_id || "alvor"} · ${row.style || "Bastião"}<br/>
+                      <span style="font-size: 0.78rem; color: var(--muted);">Dia ${row.real_day || 1}/55 · ${row.years || 0} anos</span>
+                    </div>
+                    <strong style="color: var(--gold);">${(row.steps || 0).toLocaleString("pt-BR")} Passos</strong>
+                  </div>
+                `).join("");
+          }
+        }
         cloudChronicles = data;
         const others = data.filter((row) => row.chronicle_code !== state.chronicleCode);
         if (others.length) {
