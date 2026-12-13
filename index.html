@@ -3876,5 +3876,172 @@
       }
     }, 30000);
   </script>
+  <!-- AETERNA: INTEGRAÇÃO OFICIAL DA LOJA COM MERCADO PAGO -->
+<script>
+(function () {
+  const MP_CATALOG = {
+    shield_1d: {
+      id: "shield_1d",
+      title: "Escudo de 1 Dia — Crônicas de Aeterna",
+      price: 2.90,
+      validate: (s) => {
+        if ((s.day || 1) > 55) return "Os tempos de saque terminaram no Arrebatamento.";
+        return null;
+      }
+    },
+    shield_3d: {
+      id: "shield_3d",
+      title: "Escudo de 3 Dias — Crônicas de Aeterna",
+      price: 5.90,
+      validate: (s) => {
+        if ((s.day || 1) > 55) return "Os tempos de saque terminaram no Arrebatamento.";
+        return null;
+      }
+    },
+    potion_45d: {
+      id: "potion_45d",
+      title: "Poção de Crescimento (+45 dias no jogo) — Crônicas de Aeterna",
+      price: 5.90,
+      validate: (s) => {
+        const d = Number(s.day || 1);
+        if (d < 5) return "A Poção de Crescimento libera a partir do Dia 5 da Infância.";
+        if (d > 55) return "Poções não são utilizadas nos 7 dias do Arrebatamento.";
+        const usedWeek = Number(s.potionsThisWeek ?? s.potionsBoughtWeek ?? 0);
+        if (usedWeek >= 2) return "Limite semanal atingido (máximo de 2 poções por semana).";
+        return null;
+      }
+    },
+    rapture_reset: {
+      id: "rapture_reset",
+      title: "Zerar Cronômetro / Remarcar Missão — Crônicas de Aeterna",
+      price: 5.90,
+      validate: (s) => {
+        const d = Number(s.day || 1);
+        if (d <= 55) return "Item exclusivo dos 7 dias do Arrebatamento.";
+        const usedToday = Number(s.raptureRemarquesToday ?? s.rapture?.remarquesUsedToday ?? 0);
+        if (usedToday >= 1) return "Limite de 1 remarcação por dia atingido.";
+        return null;
+      }
+    }
+  };
+
+  function getActiveState() {
+    if (typeof state !== "undefined" && state) return state;
+    if (typeof prog !== "undefined" && prog) return prog;
+    return null;
+  }
+
+  function getChronicleCode(s) {
+    return String(
+      s?.chronicleCode || s?.code || localStorage.getItem("aeterna_chronicle_code") || localStorage.getItem("aeterna_last_code") || ""
+    ).trim();
+  }
+
+  async function iniciarCheckoutMP(itemId) {
+    const s = getActiveState();
+    const chronicleCode = getChronicleCode(s);
+    const item = MP_CATALOG[itemId];
+
+    if (!item) return;
+    if (!chronicleCode) {
+      if (typeof showToast === "function") showToast("Crie ou carregue sua crônica antes de comprar.");
+      else alert("Crie ou carregue sua crônica antes de comprar.");
+      return;
+    }
+
+    const blockReason = s ? item.validate(s) : null;
+    if (blockReason) {
+      if (typeof showToast === "function") showToast(blockReason);
+      else alert(blockReason);
+      return;
+    }
+
+    // Garante que a crônica já exista no Supabase antes de o webhook creditar o item
+    if (typeof pushChronicleToCloud === "function") {
+      try { await pushChronicleToCloud(); } catch (_) {}
+    } else if (typeof saveLocalAndCloud === "function") {
+      try { await saveLocalAndCloud(); } catch (_) {}
+    }
+
+    if (typeof showToast === "function") {
+      showToast("Abrindo checkout seguro do Mercado Pago...");
+    }
+
+    try {
+      const resp = await fetch("/api/mp/create-preference", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          item_id: item.id,
+          title: item.title,
+          unit_price: item.price,
+          chronicle_code: chronicleCode,
+          player_name: s?.playerName || s?.name || "Viajante"
+        })
+      });
+
+      const data = await resp.json();
+      const checkoutUrl = data?.init_point || data?.sandbox_init_point;
+
+      if (!resp.ok || !checkoutUrl) {
+        throw new Error(data?.error || "Não foi possível gerar o link de pagamento.");
+      }
+
+      window.location.href = checkoutUrl;
+    } catch (err) {
+      const msg = "Erro ao iniciar pagamento: " + (err?.message || "tente novamente.");
+      if (typeof showToast === "function") showToast(msg);
+      else alert(msg);
+    }
+  }
+
+  // Conecta todos os nomes de função usados nos botões da Loja ao checkout real
+  window.startMercadoPagoCheckout = iniciarCheckoutMP;
+
+  window.buyShield = function (labelOrDays, maybeHours) {
+    const val = Number(maybeHours || labelOrDays || 1);
+    const itemId = val >= 3 || val >= 72 ? "shield_3d" : "shield_1d";
+    iniciarCheckoutMP(itemId);
+  };
+  window.buyShieldItem = function (days) {
+    iniciarCheckoutMP(Number(days) >= 3 ? "shield_3d" : "shield_1d");
+  };
+
+  window.buyGrowthPotion = function () {
+    iniciarCheckoutMP("potion_45d");
+  };
+
+  window.buyRaptureReset = function () {
+    iniciarCheckoutMP("rapture_reset");
+  };
+  window.buyRaptureRemarque = function () {
+    iniciarCheckoutMP("rapture_reset");
+  };
+
+  // Sincroniza automaticamente quando o jogador volta do Mercado Pago
+  window.addEventListener("load", function () {
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get("mp_status") || params.get("status") || params.get("collection_status");
+    if (!status) return;
+
+    if (status === "approved") {
+      if (typeof showToast === "function") {
+        showToast("Pagamento aprovado! Liberando seu item na crônica...");
+      }
+    } else if (status === "pending" || status === "in_process") {
+      if (typeof showToast === "function") {
+        showToast("Pagamento em processamento. Assim que confirmar, o item entra automático!");
+      }
+    }
+
+    if (typeof syncFromCloud === "function") {
+      setTimeout(() => syncFromCloud(true), 1200);
+      setTimeout(() => syncFromCloud(true), 4000);
+    }
+
+    window.history.replaceState({}, document.title, window.location.pathname);
+  });
+})();
+</script>
 </body>
 </html>
