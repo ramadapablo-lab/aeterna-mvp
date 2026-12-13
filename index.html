@@ -2430,18 +2430,36 @@
     }
 
     function renderAll(shouldSyncCloud = false) {
-   evaluateHonorTitles();
-   saveState(shouldSyncCloud);
-   renderAdminVisibility();
+      evaluateHonorTitles();
+      if (!isAdminRoute()) {
+        saveState(shouldSyncCloud);
+      }
+      renderAdminVisibility();
 
-   if (!state.initialized) {
-     renderEntryModal(false);
-     return;
-   }
-   if (!state.ravenaSeen) {
-     openRavenaWelcomeModal();
-     return;
-   }
+      if (isAdminRoute()) {
+        document.getElementById("entryOverlay").classList.add("hidden");
+        document.getElementById("ravenaOverlay").classList.add("hidden");
+        if (!adminUnlocked) {
+          document.getElementById("gameMainWrapper").style.display = "none";
+          return;
+        }
+        document.getElementById("gameMainWrapper").style.display = "block";
+        document.querySelector(".hero-card").style.display = "none";
+        document.getElementById("statsGrid").style.display = "none";
+        document.getElementById("mainNavTabs").style.display = "none";
+        document.getElementById("guideWidget").style.display = "none";
+        document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+        document.getElementById("tab-mododeus").classList.add("active");
+      } else {
+        if (!state.initialized) {
+          renderEntryModal(false);
+          return;
+        }
+        if (!state.ravenaSeen) {
+          openRavenaWelcomeModal();
+          return;
+        }
+      }
 
       const prog = getProgressInfo();
       const creature = getCreatureObj(state.creatureId);
