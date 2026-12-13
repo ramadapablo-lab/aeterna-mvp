@@ -3323,11 +3323,8 @@ if (isAdminRoute()) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          item_id: item.id,
-          title: item.title,
-          unit_price: item.price,
-          chronicle_code: state.chronicleCode,
-          player_name: state.name || "Viajante"
+          chronicleCode: state.chronicleCode,
+          itemId: item.id
         })
       });
 
