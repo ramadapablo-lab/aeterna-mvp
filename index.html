@@ -3420,6 +3420,65 @@ if (isAdminRoute()) {
     else if (typeof pushChronicleToCloud === "function") await pushChronicleToCloud();
     if (typeof renderAll === "function") renderAll(false);
   };
+    // ALERTA DE ITEM NOVO NO BAÚ + ABA "BAÚ & ERAS" ACESA
+  (function setupChestNotifier() {
+    const styleEl = document.createElement("style");
+    styleEl.textContent = `
+      .tab-btn.chest-has-items {
+        border-color: #f5c451 !important;
+        box-shadow: 0 0 14px rgba(245, 196, 81, 0.55) !important;
+        background: linear-gradient(135deg, rgba(245, 196, 81, 0.25), rgba(180, 120, 20, 0.35)) !important;
+        color: #fff6d6 !important;
+        animation: chestPulse 1.8s infinite ease-in-out;
+      }
+      @keyframes chestPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.03); }
+      }
+    `;
+    document.head.appendChild(styleEl);
+
+    let lastKnownChestIds = null;
+
+    function updateChestHighlight() {
+      if (typeof state === "undefined" || !state) return;
+      const items = Array.isArray(state.chestItems) ? state.chestItems : [];
+      const currentIds = items.map((it) => it && (it.id || it.uid || it.name)).filter(Boolean);
+
+      const chestBtn = Array.from(document.querySelectorAll(".tab-btn")).find((b) =>
+        (b.textContent || "").includes("Baú")
+      );
+      if (chestBtn) {
+        if (items.length > 0) {
+          chestBtn.classList.add("chest-has-items");
+          chestBtn.textContent = `Baú & Eras (${items.length})`;
+        } else {
+          chestBtn.classList.remove("chest-has-items");
+          chestBtn.textContent = "Baú & Eras";
+        }
+      }
+
+      if (lastKnownChestIds !== null) {
+        const arrived = items.filter((it) => {
+          const key = it && (it.id || it.uid || it.name);
+          return key && !lastKnownChestIds.includes(key);
+        });
+        if (arrived.length > 0) {
+          const itemName = arrived[arrived.length - 1].name || "Novo item";
+          if (typeof showToast === "function") {
+            showToast(`Chegou no Baú: ${itemName}! Abra a aba Baú & Eras para aplicar.`);
+          }
+        }
+      }
+      lastKnownChestIds = currentIds;
+    }
+
+    window.addEventListener("load", () => setTimeout(updateChestHighlight, 800));
+    setInterval(updateChestHighlight, 1500);
+    setInterval(() => {
+      if (typeof syncFromCloud === "function") syncFromCloud(false);
+    }, 6000);
+  })();
 })();
 </script>
 </body>
