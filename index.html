@@ -2448,10 +2448,26 @@
         document.getElementById("statsGrid").style.display = "none";
         document.getElementById("guideWidget").style.display = "none";
 
-        var topBtns = document.querySelectorAll(".top-actions button");
-        for (var i = 0; i < topBtns.length; i++) {
-          if (topBtns[i].id !== "godModeTopBtn") {
-            topBtns[i].style.display = "none";
+        var topBar = document.querySelector(".top-actions");
+        if (topBar) {
+          var topBtns = topBar.querySelectorAll("button");
+          for (var i = 0; i < topBtns.length; i++) {
+            if (topBtns[i].id !== "adminLogoutBtn") {
+              topBtns[i].style.display = "none";
+            }
+          }
+          if (!document.getElementById("adminLogoutBtn")) {
+            var logoutBtn = document.createElement("button");
+            logoutBtn.id = "adminLogoutBtn";
+            logoutBtn.className = "danger";
+            logoutBtn.textContent = "Sair (Modo Deus)";
+            logoutBtn.onclick = function () {
+              sessionStorage.removeItem("aeterna_admin_unlocked_v1");
+              localStorage.removeItem("aeterna_admin_unlocked_v1");
+              adminUnlocked = false;
+              location.reload();
+            };
+            topBar.appendChild(logoutBtn);
           }
         }
 
