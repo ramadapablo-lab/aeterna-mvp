@@ -3212,6 +3212,27 @@
         openAdminAuthModal();
       }
     });
+    // Botão de Logout / Trocar Crônica no topo do jogador
+    (function injectPlayerLogoutButton() {
+      if (isAdminRoute()) return;
+      const topBar = document.querySelector(".top-actions");
+      if (!topBar || document.getElementById("playerLogoutBtn")) return;
+      const btn = document.createElement("button");
+      btn.id = "playerLogoutBtn";
+      btn.type = "button";
+      btn.className = "secondary";
+      btn.textContent = "Sair / Trocar Crônica";
+      btn.onclick = function () {
+        const code = state.chronicleCode || "não gerado";
+        const ok = window.confirm(
+          `Deseja sair desta crônica neste aparelho?\n\nAnote seu Código Único antes de sair para poder voltar depois:\n${code}`
+        );
+        if (!ok) return;
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      };
+      topBar.appendChild(btn);
+    })();
   </script>
 </body>
 </html>
