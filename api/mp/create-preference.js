@@ -28,11 +28,16 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { chronicleCode, itemId } = req.body || {};
+    const body = req.body || {};
+    const chronicleCode = String(body.chronicleCode || body.chronicle_code || "").trim();
+    const itemId = String(body.itemId || body.item_id || "").trim();
     const item = CATALOG[itemId];
 
-    if (!chronicleCode || !item) {
-      return res.status(400).json({ error: "Crônica ou item inválido." });
+    if (!chronicleCode) {
+      return res.status(400).json({ error: "Código da crônica ausente. Recarregue sua crônica antes de comprar." });
+    }
+    if (!item) {
+      return res.status(400).json({ error: `Item inválido (${itemId || "vazio"}).` });
     }
 
     const host = req.headers["x-forwarded-host"] || req.headers.host;
