@@ -1393,47 +1393,60 @@
       }
     }
 
-    async function syncFromCloud() {
+  async function syncFromCloud() {
+      const badge = document.getElementById("dbSyncBadge");
       if (!sbClient) return;
       try {
         const { data, error } = await sbClient
           .from("chronicles")
           .select("*")
-          .order("passos", { ascending: false })
+          .order("steps", { ascending: false })
           .limit(120);
-        if (error || !Array.isArray(data)) return;
+        if (error || !Array.isArray(data)) {
+          if (badge) {
+            badge.className = "sync-pill offline";
+            badge.textContent = "◐ Sincronização Local";
+          }
+          return;
+        }
+
+        if (badge && !isAdminRoute()) {
+          badge.className = "sync-pill";
+          badge.textContent = "● Nuvem Ativa";
+        }
 
         cloudChronicles = data;
-        const others = data.filter((row) => row.codigo !== state.chronicleCode);
+        const others = data.filter((row) => row.chronicle_code !== state.chronicleCode);
         if (others.length) {
           state.rivals = others.map((row) => {
             const d = row.dados_json || {};
-            const tier = (row.dia || 1) <= 10 ? 1 : (row.dia || 1) <= 25 ? 2 : (row.dia || 1) <= 40 ? 3 : 4;
+            const dayVal = row.real_day || 1;
+            const tier = dayVal <= 10 ? 1 : dayVal <= 25 ? 2 : dayVal <= 40 ? 3 : 4;
             return {
-              id: row.codigo,
-              name: row.nome || "Viajante",
-              creatureId: row.criatura || "alvor",
-              style: row.estilo || "Bastião",
-              years: row.idade || 1,
-              level: Math.max(1, (row.idade || 1) + Math.floor((row.passos || 120) / 800)),
-              steps: row.passos || 120,
+              id: row.chronicle_code,
+              name: row.player_name || "Viajante",
+              creatureId: row.creature_id || "alvor",
+              style: row.style || "Bastião",
+              years: row.years || 1,
+              level: Math.max(1, (row.years || 1) + Math.floor((row.steps || 120) / 800)),
+              steps: row.steps || 120,
               phaseTier: tier,
               shieldDays: d.shieldDays || 0,
               lastRaidHour: -99,
-              allianceName: row.alianca || ""
+              allianceName: row.alliance_code || ""
             };
           });
 
           state.etereos = others
             .filter((row) => row.dados_json && row.dados_json.raptureDay >= 8)
             .map((row) => ({
-              name: row.nome,
-              creatureId: row.criatura || "alvor",
-              style: row.estilo || "Bastião",
-              steps: row.passos || 0,
-              raids: row.saques || 0,
+              name: row.player_name,
+              creatureId: row.creature_id || "alvor",
+              style: row.style || "Bastião",
+              steps: row.steps || 0,
+              raids: row.raids_won || 0,
               defenses: (row.dados_json && row.dados_json.defensesWon) || 0,
-              rares: row.raras || 0,
+              rares: row.rares_completed || 0,
               potions: (row.dados_json && row.dados_json.potionsTotal) || 0,
               desc: "Consagrado no Eterno."
             }));
@@ -1441,15 +1454,15 @@
           state.divos = others
             .filter((row) => {
               const d = row.dados_json || {};
-              return d.raptureDay >= 8 && (row.passos || 0) >= 12500 && (row.saques || 0) >= 40 && (row.raras || 0) >= 4 && Array.isArray(d.unlockedTitles) && d.unlockedTitles.length >= 1;
+              return d.raptureDay >= 8 && (row.steps || 0) >= 12500 && (row.raids_won || 0) >= 40 && (row.rares_completed || 0) >= 4 && Array.isArray(d.unlockedTitles) && d.unlockedTitles.length >= 1;
             })
             .map((row) => ({
-              name: row.nome,
-              creatureId: row.criatura || "alvor",
-              style: row.estilo || "Bastião",
-              steps: row.passos || 0,
-              raids: row.saques || 0,
-              rares: row.raras || 0,
+              name: row.player_name,
+              creatureId: row.creature_id || "alvor",
+              style: row.style || "Bastião",
+              steps: row.steps || 0,
+              raids: row.raids_won || 0,
+              rares: row.rares_completed || 0,
               potions: (row.dados_json && row.dados_json.potionsTotal) || 0,
               honor: (row.dados_json && row.dados_json.activeTitle) || "Divo de Amaravati"
             }));
@@ -1457,7 +1470,6 @@
         renderAll(false);
       } catch (e) {}
     }
-
     async function recoverChronicleByCode() {
       const input = document.getElementById("recoverCodeInput");
       const code = String(input ? input.value : "").trim().toUpperCase();
