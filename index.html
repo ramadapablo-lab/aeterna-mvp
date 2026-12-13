@@ -3181,11 +3181,11 @@ if (isAdminRoute()) {
             `).join("")
           : `<div class="rule-note">Nenhum chamado na fila.</div>`;
 
-        document.getElementById("adminCloudChroniclesList").innerHTML = cloudChronicles.length
+       document.getElementById("adminCloudChroniclesList").innerHTML = cloudChronicles.length
           ? cloudChronicles.slice(0, 20).map((c) => `
               <div class="list-item">
-                <span><strong>${c.nome}</strong> (${c.codigo}) · ${c.criatura} · ${c.fase}</span>
-                <span class="badge">${(c.passos || 0).toLocaleString("pt-BR")} Passos</span>
+                <span><strong>${c.player_name || "Viajante"}</strong> (<code>${c.chronicle_code}</code>) · ${c.creature_id || "alvor"} · Dia ${c.real_day || 1}/55 (${c.years || 0} anos)</span>
+                <span class="badge">${(c.steps || 0).toLocaleString("pt-BR")} Passos</span>
               </div>
             `).join("")
           : `<div class="rule-note">Nenhuma crônica carregada da nuvem ainda.</div>`;
