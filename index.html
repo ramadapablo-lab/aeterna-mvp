@@ -1188,7 +1188,7 @@
         realDay: 1,
         hoursElapsed: 0,
         bonusGameDays: 0,
-        steps: 120,
+        steps: 0,
         totalMissionsDone: 0,
         completedDaily: [],
         dailyAnswers: {},
@@ -1364,22 +1364,22 @@
       }
       try {
         const prog = getProgressInfo();
-        const payload = {
-          codigo: state.chronicleCode,
-          nome: state.playerName,
-          criatura: state.creatureId,
-          estilo: state.style,
-          dia: state.realDay,
-          idade: prog.years,
-          fase: prog.phaseName,
-          passos: state.steps,
-          saques: state.raidsWon,
-          raras: state.completedRare.length,
-          alianca: state.alliance ? state.alliance.name : null,
-          online_em: new Date().toISOString(),
+      const payload = {
+          chronicle_code: state.chronicleCode,
+          player_name: state.playerName,
+          creature_id: state.creatureId,
+          style: state.style,
+          real_day: state.realDay,
+          years: prog.years,
+          steps: state.steps,
+          raids_won: state.raidsWon,
+          defenses_won: state.defensesWon,
+          rares_completed: state.completedRare.length,
+          alliance_code: state.alliance ? state.alliance.code : null,
+          last_seen: new Date().toISOString(),
           dados_json: state
         };
-        const { error } = await sbClient.from("chronicles").upsert(payload, { onConflict: "codigo" });
+        const { error } = await sbClient.from("chronicles").upsert(payload, { onConflict: "chronicle_code" });
         if (error) throw error;
         if (badge) {
           badge.className = "sync-pill";
@@ -1473,7 +1473,7 @@
         const { data, error } = await sbClient
           .from("chronicles")
           .select("*")
-          .eq("codigo", code)
+          .eq("chronicle_code", code)
           .single();
         if (error || !data || !data.dados_json) {
           showToast("Código da Crônica não encontrado na nuvem.");
@@ -1623,7 +1623,7 @@
       document.getElementById("entryCreatureDesc").textContent = `${c.title} · Fase 1: Infância`;
     }
 
-    function confirmCharacterCreation() {
+    async function confirmCharacterCreation() {
       const rawName = document.getElementById("entryNameInput").value.trim();
       const chosenStyle = document.getElementById("entryStyleSelect").value;
       const checkName = validateText(rawName, 2);
@@ -1644,6 +1644,16 @@
 
       if (firstTime) {
         state.initialized = true;
+        state.steps = 0;
+   if (sbClient) {
+     try {
+       const { count } = await sbClient.from("chronicles").select("*", { count: "exact", head: true });
+       if (typeof count === "number" && count < 60) {
+         state.steps = 120;
+         showToast("Bônus de Pioneiro: você está entre os 60 primeiros de Aeterna! +120 Passos!");
+       }
+     } catch (e) {}
+   }
         state.createdAt = Date.now();
         if (!state.chronicleCode) state.chronicleCode = generateChronicleCode();
       }
