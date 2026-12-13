@@ -2448,27 +2448,28 @@
         document.getElementById("statsGrid").style.display = "none";
         document.getElementById("guideWidget").style.display = "none";
 
-        // Esconde botões de áudio e edição de crônica no topo
-        document.querySelectorAll(".top-actions button").forEach((b) => {
-          if (!b.id || b.id !== "godModeTopBtn") b.style.display = "none";
-        });
+        var topBtns = document.querySelectorAll(".top-actions button");
+        for (var i = 0; i < topBtns.length; i++) {
+          if (topBtns[i].id !== "godModeTopBtn") {
+            topBtns[i].style.display = "none";
+          }
+        }
 
-        // Mostra APENAS as 3 abas circuladas: Etéreos, Divos / Divas e Modo Deus
-        const allowedAdminTabs = ["etereos", "divos", "mododeus"];
-        document.querySelectorAll("#mainNavTabs .tab-btn").forEach((btn) => {
-          const onclickStr = btn.getAttribute("onclick") || "";
-          const isAllowed = allowedAdminTabs.some((t) => onclickStr.includes(`'${t}'`) || onclickStr.includes(`"${t}"`));
-          btn.style.display = isAllowed ? "inline-flex" : "none";
-        });
+        var tabBtns = document.querySelectorAll("#mainNavTabs .tab-btn");
+        for (var j = 0; j < tabBtns.length; j++) {
+          var txt = tabBtns[j].textContent || "";
+          var manter = txt.indexOf("Etéreos") !== -1 || txt.indexOf("Divos") !== -1 || txt.indexOf("Modo Deus") !== -1;
+          tabBtns[j].style.display = manter ? "inline-flex" : "none";
+        }
 
-        // Se nenhuma das 3 abas estiver ativa ainda, abre Modo Deus por padrão
-        const currentActive = document.querySelector(".section.active");
-        if (!currentActive || !allowedAdminTabs.includes(currentActive.id.replace("tab-", ""))) {
-          document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+        var activeSec = document.querySelector(".section.active");
+        var activeId = activeSec ? activeSec.id : "";
+        if (activeId !== "tab-etereos" && activeId !== "tab-divos" && activeId !== "tab-mododeus") {
+          var secs = document.querySelectorAll(".section");
+          for (var k = 0; k < secs.length; k++) {
+            secs[k].classList.remove("active");
+          }
           document.getElementById("tab-mododeus").classList.add("active");
-          document.querySelectorAll("#mainNavTabs .tab-btn").forEach((b) => {
-            b.classList.toggle("active", (b.getAttribute("onclick") || "").includes("mododeus"));
-          });
         }
       }
       } else {
