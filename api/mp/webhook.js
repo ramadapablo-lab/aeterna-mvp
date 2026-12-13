@@ -47,30 +47,128 @@ async function sbFetch(path, options = {}) {
   return { ok: res.ok, status: res.status, data: parsed };
 }
 
-export default async function handler(req, res) {
-  if (req.method === "GET") {
-    return res.status(200).json({ status: "Webhook Mercado Pago Aeterna ativo (Modo Baú)" });
+async function deliverApprovedPaymentToChest(payment) {
+  if (!payment || payment.status !== "approved") {
+    return { status: payment?.status || "not_approved" };
   }
 
+  const extRef = String(payment.external_reference || "");
+  const [chronicleCode, itemId] = extRef.split("|");
+  const meta = CHEST_ITEMS_META[itemId];
+  if (!chronicleCode || !meta) {
+    return { ignored: true, reason: "external_reference ou item inválido", extRef };
+  }
+
+  // Evita processar o mesmo pagamento duas vezes
+  const existing = await sbFetch(`mp_payments?payment_id=eq.${encodeURIComponent(String(payment.id))}`);
+  if (existing.ok && Array.isArray(existing.data) && existing.data.length > 0) {
+    return { already_applied: true, paymentId: payment.id };
+  }
+
+  // Busca a crônica no Supabase
+  const chrResp = await sbFetch(`chronicles?chronicle_code=eq.${encodeURIComponent(chronicleCode)}`);
+  const chronicle = chrResp.ok && Array.isArray(chrResp.data) ? chrResp.data[0] : null;
+  if (!chronicle) {
+    return { error: "Crônica não encontrada", chronicleCode };
+  }
+
+  const snap = chronicle.dados_json || chronicle.state_json || {};
+  const currentChest = Array.isArray(snap.chestItems) ? [...snap.chestItems] : [];
+
+  const uniqueEntryId = `mp_${payment.id}`;
+  if (!currentChest.some((it) => it && it.id === uniqueEntryId)) {
+    currentChest.push({
+      id: uniqueEntryId,
+      type: meta.type,
+      name: meta.name,
+      title: meta.name,
+      effectDesc: meta.effectDesc,
+      desc: meta.effectDesc,
+      origin: "Loja Oficial (Mercado Pago)",
+      source: "Loja Oficial (Mercado Pago)",
+      hours: meta.hours || 0,
+      purchasedAt: new Date().toISOString()
+    });
+  }
+
+  const updatedSnap = {
+    ...snap,
+    chestItems: currentChest
+  };
+
+  const patchResp = await sbFetch(`chronicles?chronicle_code=eq.${encodeURIComponent(chronicleCode)}`, {
+    method: "PATCH",
+    body: JSON.stringify({
+      dados_json: updatedSnap
+    })
+  });
+
+  if (!patchResp.ok) {
+    return { error: "Falha ao atualizar Baú no Supabase", details: patchResp.data };
+  }
+
+  await sbFetch("mp_payments", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates" },
+    body: JSON.stringify({
+      payment_id: String(payment.id),
+      chronicle_code: chronicleCode,
+      item_id: itemId,
+      amount: Number(payment.transaction_amount || 0),
+      status: payment.status
+    })
+  });
+
+  return { ok: true, delivered_to_chest: itemId, chronicleCode, paymentId: payment.id };
+}
+
+export default async function handler(req, res) {
   const mpToken = process.env.MP_ACCESS_TOKEN;
   if (!mpToken || !SUPABASE_SERVICE_KEY) {
     return res.status(500).json({ error: "Variáveis de ambiente ausentes na Vercel." });
   }
 
   try {
-    const topic = req.query?.topic || req.query?.type || req.body?.type || req.body?.topic;
-    const paymentId =
+    const topic = String(req.query?.topic || req.query?.type || req.body?.type || req.body?.topic || "");
+    const resourceId =
       req.query?.["data.id"] ||
       req.query?.id ||
       req.body?.data?.id ||
-      (topic === "payment" ? req.body?.id : null);
+      req.body?.id ||
+      null;
 
-    if (!paymentId || (topic && topic !== "payment")) {
-      return res.status(200).json({ ignored: true });
+    // 1. Caso chegue como merchant_order (como o ID 46967256401 do seu log!)
+    if (topic === "merchant_order" && resourceId) {
+      const moResp = await fetch(`https://api.mercadopago.com/merchant_orders/${encodeURIComponent(String(resourceId))}`, {
+        headers: { Authorization: `Bearer ${mpToken}` }
+      });
+      if (!moResp.ok) {
+        return res.status(200).json({ ignored: true, reason: "merchant_order não encontrada" });
+      }
+      const mo = await moResp.json();
+      const approvedPayments = Array.isArray(mo.payments)
+        ? mo.payments.filter((p) => p.status === "approved")
+        : [];
+
+      const results = [];
+      for (const p of approvedPayments) {
+        const payResp = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(String(p.id))}`, {
+          headers: { Authorization: `Bearer ${mpToken}` }
+        });
+        if (payResp.ok) {
+          const fullPayment = await payResp.json();
+          results.push(await deliverApprovedPaymentToChest(fullPayment));
+        }
+      }
+      return res.status(200).json({ ok: true, topic: "merchant_order", results });
     }
 
-    // 1. Consulta o pagamento real direto na API do Mercado Pago
-    const payResp = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(String(paymentId))}`, {
+    // 2. Caso chegue diretamente como payment
+    if (!resourceId || (topic && topic !== "payment")) {
+      return res.status(200).json({ ignored: true, topic });
+    }
+
+    const payResp = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(String(resourceId))}`, {
       headers: { Authorization: `Bearer ${mpToken}` }
     });
     if (!payResp.ok) {
@@ -78,80 +176,8 @@ export default async function handler(req, res) {
     }
 
     const payment = await payResp.json();
-    if (payment.status !== "approved") {
-      return res.status(200).json({ status: payment.status });
-    }
-
-    const extRef = String(payment.external_reference || "");
-    const [chronicleCode, itemId] = extRef.split("|");
-    const meta = CHEST_ITEMS_META[itemId];
-    if (!chronicleCode || !meta) {
-      return res.status(200).json({ ignored: true, reason: "external_reference ou item inválido" });
-    }
-
-    // 2. Evita processar o mesmo pagamento duas vezes
-    const existing = await sbFetch(`mp_payments?payment_id=eq.${encodeURIComponent(String(payment.id))}`);
-    if (existing.ok && Array.isArray(existing.data) && existing.data.length > 0) {
-      return res.status(200).json({ already_applied: true });
-    }
-
-    // 3. Busca a crônica no Supabase
-    const chrResp = await sbFetch(`chronicles?chronicle_code=eq.${encodeURIComponent(chronicleCode)}`);
-    const chronicle = chrResp.ok && Array.isArray(chrResp.data) ? chrResp.data[0] : null;
-    if (!chronicle) {
-      return res.status(404).json({ error: "Crônica não encontrada" });
-    }
-
-    const snap = chronicle.dados_json || chronicle.state_json || {};
-    const currentChest = Array.isArray(snap.chestItems) ? [...snap.chestItems] : [];
-
-    // 4. Adiciona o item comprado ao Baú com os campos exatos que o index.html exibe
-    const uniqueEntryId = `mp_${payment.id}`;
-    if (!currentChest.some((it) => it && it.id === uniqueEntryId)) {
-      currentChest.push({
-        id: uniqueEntryId,
-        type: meta.type,
-        name: meta.name,
-        title: meta.name,
-        effectDesc: meta.effectDesc,
-        desc: meta.effectDesc,
-        origin: "Loja Oficial (Mercado Pago)",
-        source: "Loja Oficial (Mercado Pago)",
-        hours: meta.hours || 0,
-        purchasedAt: new Date().toISOString()
-      });
-    }
-
-    const updatedSnap = {
-      ...snap,
-      chestItems: currentChest
-    };
-
-    // 5. Atualiza a crônica no Supabase e grava o recibo do pagamento
-    const patchResp = await sbFetch(`chronicles?chronicle_code=eq.${encodeURIComponent(chronicleCode)}`, {
-      method: "PATCH",
-      body: JSON.stringify({
-        dados_json: updatedSnap
-      })
-    });
-
-    if (!patchResp.ok) {
-      return res.status(500).json({ error: "Falha ao atualizar Baú no Supabase", details: patchResp.data });
-    }
-
-    await sbFetch("mp_payments", {
-      method: "POST",
-      headers: { Prefer: "resolution=merge-duplicates" },
-      body: JSON.stringify({
-        payment_id: String(payment.id),
-        chronicle_code: chronicleCode,
-        item_id: itemId,
-        amount: Number(payment.transaction_amount || 0),
-        status: payment.status
-      })
-    });
-
-    return res.status(200).json({ ok: true, delivered_to_chest: itemId, chronicleCode });
+    const result = await deliverApprovedPaymentToChest(payment);
+    return res.status(200).json(result);
   } catch (err) {
     return res.status(500).json({ error: err.message || "Erro no webhook" });
   }
