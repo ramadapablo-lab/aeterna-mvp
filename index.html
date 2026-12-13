@@ -2430,18 +2430,18 @@
     }
 
     function renderAll(shouldSyncCloud = false) {
-      evaluateHonorTitles();
-      saveState(shouldSyncCloud);
-      renderAdminVisibility();
+   evaluateHonorTitles();
+   saveState(shouldSyncCloud);
+   renderAdminVisibility();
 
-      if (!state.initialized) {
-        renderEntryModal(false);
-        return;
-      }
-      if (!state.ravenaSeen) {
-        openRavenaWelcomeModal();
-        return;
-      }
+   if (!state.initialized) {
+     renderEntryModal(false);
+     return;
+   }
+   if (!state.ravenaSeen) {
+     openRavenaWelcomeModal();
+     return;
+   }
 
       const prog = getProgressInfo();
       const creature = getCreatureObj(state.creatureId);
