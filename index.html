@@ -3363,7 +3363,63 @@ if (isAdminRoute()) {
     }
 
     window.history.replaceState({}, document.title, window.location.pathname);
-  });
+    const originalApplyChest = window.applyChestItem;
+  window.applyChestItem = async function (entryId) {
+    if (typeof state === "undefined" || !state) return;
+    const list = Array.isArray(state.chestItems) ? state.chestItems : [];
+    const idx = list.findIndex((it) => it && it.id === entryId);
+    const item = idx >= 0 ? list[idx] : null;
+
+    if (!item || !["shield_1d", "shield_3d", "potion_45d", "rapture_reset"].includes(item.type)) {
+      if (typeof originalApplyChest === "function") return originalApplyChest(entryId);
+      return;
+    }
+
+    const d = Number(state.day || 1);
+
+    if (item.type === "shield_1d" || item.type === "shield_3d") {
+      if (d > 55) {
+        showToast("Os tempos de saque terminaram no Arrebatamento.");
+        return;
+      }
+      const addHours = item.type === "shield_3d" ? 72 : 24;
+      state.protectionUntil = Math.max(Number(state.protectionUntil || 0), Date.now()) + addHours * 3600 * 1000;
+      state.shieldType = item.type === "shield_3d" ? "3D" : "1D";
+      showToast(`Escudo de ${item.type === "shield_3d" ? "3 Dias" : "1 Dia"} ativado!`);
+    } else if (item.type === "potion_45d") {
+      if (d < 5 || d > 55) {
+        showToast("A Poção de Crescimento só pode ser aplicada entre o Dia 5 e o Dia 55.");
+        return;
+      }
+      if (Number(state.potionsThisWeek || 0) >= 2) {
+        showToast("Limite semanal atingido (máximo de 2 poções por semana).");
+        return;
+      }
+      state.day = Math.min(55, d + 3);
+      state.potionsThisWeek = Number(state.potionsThisWeek || 0) + 1;
+      state.potionsTotalUsed = Number(state.potionsTotalUsed || 0) + 1;
+      showToast("Poção aplicada! +45 dias no jogo (+3 dias de jornada).");
+    } else if (item.type === "rapture_reset") {
+      if (d <= 55) {
+        showToast("Item exclusivo dos 7 dias do Arrebatamento.");
+        return;
+      }
+      if (Number(state.raptureRemarquesToday || 0) >= 1) {
+        showToast("Limite de 1 remarcação por dia atingido.");
+        return;
+      }
+      state.raptureTimeLocked = false;
+      state.raptureRemarquesToday = Number(state.raptureRemarquesToday || 0) + 1;
+      showToast("Cronômetro zerado! Você já pode remarcar o horário de hoje.");
+    }
+
+    list.splice(idx, 1);
+    state.chestItems = list;
+
+    if (typeof saveState === "function") saveState(true);
+    else if (typeof pushChronicleToCloud === "function") await pushChronicleToCloud();
+    if (typeof renderAll === "function") renderAll(false);
+  };
 })();
 </script>
 </body>
