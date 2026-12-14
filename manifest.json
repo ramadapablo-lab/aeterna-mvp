@@ -1,0 +1,19 @@
+{
+  "name": "Crônicas de Aeterna",
+  "short_name": "Aeterna",
+  "description": "Jornada épica rumo a Amaravati",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#120924",
+  "theme_color": "#1c0e36",
+  "icons": [
+    {
+      "src": "/inf_alvor.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
