@@ -3646,6 +3646,323 @@ if (isAdminRoute()) {
 
     document.body.appendChild(btn);
   })();
+    <script>
+// === CAIXA DE AVISOS & MENSAGENS NA ABA SUPORTE + SUPORTE EM NUVEM (reino_logs) ===
+(function setupMessagesAndSupportCloud() {
+  const SB_URL = "https://mwiqrcnuctndvcrhbwtf.supabase.co";
+  const SB_KEY = "sb_publishable_taCd280z1CSas0LZju7axw_8CmuzJOl";
+  const sb = (typeof sbClient !== "undefined" && sbClient)
+    ? sbClient
+    : (typeof supabaseClient !== "undefined" && supabaseClient)
+      ? supabaseClient
+      : (window.supabase && window.supabase.createClient ? window.supabase.createClient(SB_URL, SB_KEY) : null);
+
+  const READ_KEY = "aeterna_read_admin_msgs_v1";
+  let cachedLogs = [];
+
+  const st = document.createElement("style");
+  st.textContent = `
+    .tab-btn.support-has-unread {
+      border-color: #f5c451 !important;
+      box-shadow: 0 0 14px rgba(245, 196, 81, 0.55) !important;
+      background: linear-gradient(135deg, rgba(245, 196, 81, 0.25), rgba(180, 120, 20, 0.35)) !important;
+      color: #fff6d6 !important;
+      animation: supportPulse 1.8s infinite ease-in-out;
+    }
+    @keyframes supportPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+  `;
+  document.head.appendChild(st);
+
+  function byIds(...ids) {
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el) return el;
+    }
+    return null;
+  }
+
+  function getMyCode() {
+    if (typeof state !== "undefined" && state) {
+      return String(state.chronicleCode || state.code || "").trim().toUpperCase();
+    }
+    return "";
+  }
+
+  function getMyName() {
+    if (typeof state !== "undefined" && state) {
+      return String(state.playerName || state.name || "Viajante").trim();
+    }
+    return "Viajante";
+  }
+
+  function getReadIds() {
+    try { return JSON.parse(localStorage.getItem(READ_KEY) || "[]"); } catch (e) { return []; }
+  }
+
+  function markAllAsRead(ids) {
+    try {
+      const merged = Array.from(new Set([...getReadIds(), ...ids]));
+      localStorage.setItem(READ_KEY, JSON.stringify(merged));
+    } catch (e) {}
+  }
+
+  function findSupportTabElement() {
+    return byIds("supportTab", "tab-suporte");
+  }
+
+  function findSupportNavButton() {
+    return Array.from(document.querySelectorAll(".tab-btn")).find((b) =>
+      (b.textContent || "").toLowerCase().includes("suporte")
+    );
+  }
+
+  function ensureMessagesInboxPanel() {
+    const tabEl = findSupportTabElement();
+    if (!tabEl || document.getElementById("adminMessagesInboxPanel")) return;
+
+    const panel = document.createElement("div");
+    panel.id = "adminMessagesInboxPanel";
+    panel.className = "panel";
+    panel.style.display = "block";
+    panel.innerHTML = `
+      <h2>📜 Caixa de Avisos & Mensagens</h2>
+      <p class="desc">Comunicados gerais do Reino e mensagens enviadas diretamente para a sua crônica.</p>
+      <div id="adminMessagesInboxList"><div class="rule-note">Carregando avisos e mensagens...</div></div>
+    `;
+    tabEl.insertBefore(panel, tabEl.firstChild);
+  }
+
+  function isMessageForMe(row) {
+    if (row.action_type !== "admin_broadcast" && row.action_type !== "support_reply") return false;
+    const target = String(row.target_code || "").trim().toUpperCase();
+    if (!target || target === "ALL" || target === "TODOS") return true;
+    const myCode = getMyCode();
+    const myName = getMyName().toUpperCase();
+    return (myCode && target === myCode) || (myName && target === myName);
+  }
+
+  function renderPlayerMessagesInbox() {
+    ensureMessagesInboxPanel();
+    const listEl = document.getElementById("adminMessagesInboxList");
+    const navBtn = findSupportNavButton();
+    const tabEl = findSupportTabElement();
+
+    const myMessages = cachedLogs.filter(isMessageForMe);
+    const isTabOpen = tabEl && tabEl.classList.contains("active");
+
+    if (isTabOpen && myMessages.length > 0) {
+      markAllAsRead(myMessages.map((m) => String(m.id)));
+    }
+
+    const updatedReadIds = getReadIds();
+    const unread = myMessages.filter((m) => !updatedReadIds.includes(String(m.id)));
+
+    if (navBtn) {
+      if (unread.length > 0 && !isTabOpen) {
+        navBtn.classList.add("support-has-unread");
+        navBtn.textContent = `Suporte (${unread.length})`;
+      } else {
+        navBtn.classList.remove("support-has-unread");
+        navBtn.textContent = "Suporte";
+      }
+    }
+
+    if (!listEl) return;
+    if (myMessages.length === 0) {
+      listEl.innerHTML = `<div class="rule-note">Nenhum aviso ou mensagem no momento.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = myMessages.map((m) => {
+      const target = String(m.target_code || "").trim().toUpperCase();
+      const isGlobal = !target || target === "ALL" || target === "TODOS";
+      const badgeLabel = m.action_type === "support_reply"
+        ? "Resposta do Suporte"
+        : (isGlobal ? "Comunicado Geral" : "Mensagem para sua Crônica");
+      const when = m.created_at ? new Date(m.created_at).toLocaleString("pt-BR") : "";
+      return `
+        <div class="list-item" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+          <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+            <span class="badge">${badgeLabel}</span>
+            <span style="font-size:0.75rem; color:var(--muted);">${when}</span>
+          </div>
+          <div style="margin-top:4px; color:#fff;">${m.message || ""}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderAdminSupportQueue() {
+    const queueEl = byIds("adminSupportQueue", "adminSupportList");
+    if (!queueEl) return;
+
+    const tickets = cachedLogs.filter((r) => r.action_type === "support_ticket");
+    const openCountEl = Array.from(document.querySelectorAll(".stat-card")).find((c) =>
+      c.textContent.includes("Chamados Abertos")
+    );
+    const openTickets = tickets.filter((t) => (t.target_name || "Aberto") !== "Resolvido");
+    if (openCountEl) {
+      const val = openCountEl.querySelector(".stat-value");
+      if (val) val.textContent = String(openTickets.length);
+    }
+
+    if (tickets.length === 0) {
+      queueEl.innerHTML = `<div class="rule-note">Nenhum chamado recebido na nuvem até o momento.</div>`;
+      return;
+    }
+
+    queueEl.innerHTML = tickets.map((t) => {
+      const status = t.target_name || "Aberto";
+      const isClosed = status === "Resolvido";
+      const when = t.created_at ? new Date(t.created_at).toLocaleString("pt-BR") : "";
+      return `
+        <div class="list-item" style="flex-direction:column; align-items:flex-start; gap:6px;">
+          <div style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:6px;">
+            <strong>${t.actor_name || "Viajante"} (<code>${t.actor_code || "—"}</code>)</strong>
+            <span class="badge">${status} · ${when}</span>
+          </div>
+          <div style="color:#fff;">${t.message || ""}</div>
+          ${!isClosed ? `
+            <div style="display:flex; gap:8px; width:100%; margin-top:4px;">
+              <input id="replyInput_${t.id}" type="text" placeholder="Escreva a resposta para a Caixa de Avisos do jogador..." style="flex:1;" />
+              <button class="small-btn" onclick="window.__replyAndCloseTicket('${t.id}', '${(t.actor_code || "").replace(/'/g, "")}')">Responder & Resolver</button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  window.__replyAndCloseTicket = async function (ticketId, playerCode) {
+    if (!sb) return;
+    const inp = document.getElementById("replyInput_" + ticketId);
+    const replyText = (inp ? inp.value : "").trim();
+    if (replyText) {
+      await sb.from("reino_logs").insert({
+        actor_code: "ADMIN",
+        actor_name: "Administração",
+        target_code: playerCode || "ALL",
+        target_name: "Resposta",
+        action_type: "support_reply",
+        steps_delta: 0,
+        message: replyText
+      });
+    }
+    await sb.from("reino_logs").update({ target_name: "Resolvido" }).eq("id", ticketId);
+    if (typeof showToast === "function") showToast("Chamado respondido e marcado como Resolvido!");
+    await refreshReinoLogs();
+  };
+
+  window.submitSupportTicket = async function () {
+    const cat = (byIds("supportCategory", "supportCategorySelect")?.value || "Outro problema").trim();
+    const subj = (byIds("supportSubject")?.value || "").trim();
+    const msg = (byIds("supportMessage", "supportMessageInput")?.value || "").trim();
+    const combinedRaw = `${subj ? subj + " — " : ""}${msg}`.trim();
+
+    if (typeof validateFreeText === "function") {
+      const check = validateFreeText(combinedRaw, { minLen: 5, label: "chamado de suporte", requireMeaning: true });
+      if (!check.ok) {
+        if (typeof showToast === "function") showToast(check.reason);
+        return;
+      }
+    } else if (!combinedRaw) {
+      if (typeof showToast === "function") showToast("Descreva o chamado antes de enviar.");
+      return;
+    }
+
+    const dayVal = (typeof state !== "undefined" && state) ? (state.realDay || state.day || 1) : 1;
+    const fullText = `[${cat}] ${combinedRaw} (Dia ${dayVal})`;
+
+    if (sb) {
+      const { error } = await sb.from("reino_logs").insert({
+        actor_code: getMyCode() || "LOCAL",
+        actor_name: getMyName(),
+        target_code: "ADMIN",
+        target_name: "Aberto",
+        action_type: "support_ticket",
+        steps_delta: 0,
+        message: fullText
+      });
+      if (!error) {
+        const sEl = byIds("supportSubject");
+        const mEl = byIds("supportMessage", "supportMessageInput");
+        if (sEl) sEl.value = "";
+        if (mEl) mEl.value = "";
+        if (typeof showToast === "function") showToast("Chamado enviado com sucesso!");
+        await refreshReinoLogs();
+        return;
+      }
+    }
+    if (typeof showToast === "function") showToast("Não foi possível enviar para a nuvem agora.");
+  };
+
+  window.sendAdminBroadcast = async function () {
+    const mode = byIds("adminMsgTargetMode")?.value || "all";
+    const rawTarget = (byIds("adminMsgTargetName")?.value || "").trim().toUpperCase();
+    const text = (byIds("adminMsgText")?.value || "").trim();
+
+    if (!text) {
+      if (typeof showToast === "function") showToast("Escreva a mensagem antes de enviar.");
+      return;
+    }
+    if (mode === "single" && !rawTarget) {
+      if (typeof showToast === "function") showToast("Informe o código (ex.: AET-XXXX) ou nome da crônica.");
+      return;
+    }
+
+    const targetCode = mode === "all" ? "ALL" : rawTarget;
+    if (sb) {
+      const { error } = await sb.from("reino_logs").insert({
+        actor_code: "ADMIN",
+        actor_name: "Administração",
+        target_code: targetCode,
+        target_name: mode === "all" ? "Global" : rawTarget,
+        action_type: "admin_broadcast",
+        steps_delta: 0,
+        message: text
+      });
+      if (!error) {
+        const tEl = byIds("adminMsgText");
+        if (tEl) tEl.value = "";
+        if (typeof showToast === "function") {
+          showToast(mode === "all" ? "Comunicado geral enviado a todos!" : `Mensagem enviada para ${rawTarget}!`);
+        }
+        await refreshReinoLogs();
+        return;
+      }
+    }
+    if (typeof showToast === "function") showToast("Erro ao gravar mensagem no Supabase.");
+  };
+
+  async function refreshReinoLogs() {
+    if (!sb) return;
+    try {
+      const { data, error } = await sb
+        .from("reino_logs")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(80);
+      if (!error && Array.isArray(data)) {
+        cachedLogs = data;
+        renderPlayerMessagesInbox();
+        renderAdminSupportQueue();
+      }
+    } catch (e) {}
+  }
+
+  window.addEventListener("load", () => {
+    ensureMessagesInboxPanel();
+    refreshReinoLogs();
+  });
+  document.addEventListener("click", (ev) => {
+    if (ev.target && (ev.target.textContent || "").toLowerCase().includes("suporte")) {
+      setTimeout(renderPlayerMessagesInbox, 120);
+    }
+  });
+  setInterval(refreshReinoLogs, 8000);
 })();
 </script>
 </body>
