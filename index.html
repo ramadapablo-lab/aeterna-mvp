@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crônicas de Aeterna</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#1c0e36" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="/inf_alvor.jpg" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./portraits.js"></script>
   <style>
@@ -3570,6 +3575,76 @@ if (isAdminRoute()) {
         if (typeof renderAll === "function") renderAll(false);
       }, 80);
     });
+  })();
+    // BOTÃO DE INSTALAÇÃO PWA (ATALHO EM TELA CHEIA NO CELULAR)
+  (function setupInstallAppButton() {
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+    if (isStandalone) return; // Já está aberto como app, não precisa mostrar o botão
+
+    let deferredPrompt = null;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "installAppFloatingBtn";
+    btn.innerHTML = "📲 Criar Atalho (App)";
+    Object.assign(btn.style, {
+      position: "fixed",
+      bottom: "14px",
+      left: "14px",
+      zIndex: "9998",
+      padding: "9px 14px",
+      borderRadius: "999px",
+      border: "1px solid rgba(245, 196, 81, 0.55)",
+      background: "rgba(24, 12, 48, 0.92)",
+      color: "#ffe39f",
+      fontSize: "0.78rem",
+      fontWeight: "600",
+      cursor: "pointer",
+      boxShadow: "0 6px 18px rgba(0, 0, 0, 0.45)",
+      backdropFilter: "blur(6px)"
+    });
+
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btn.style.display = "inline-flex";
+    });
+
+    btn.addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          btn.remove();
+        }
+        deferredPrompt = null;
+        return;
+      }
+
+      if (isIos) {
+        if (typeof showToast === "function") {
+          showToast("No iPhone: toque em Compartilhar (⬆) na barra do Safari e escolha 'Adicionar à Tela de Início'.");
+        } else {
+          alert("No iPhone: toque em Compartilhar (ícone com seta para cima) no Safari e escolha 'Adicionar à Tela de Início'.");
+        }
+      } else {
+        if (typeof showToast === "function") {
+          showToast("Abra o menu (⋮) do navegador e toque em 'Instalar aplicativo' ou 'Adicionar à tela inicial'.");
+        } else {
+          alert("Abra o menu (⋮) do navegador e toque em 'Instalar aplicativo' ou 'Adicionar à tela inicial'.");
+        }
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      btn.remove();
+    });
+
+    document.body.appendChild(btn);
   })();
 })();
 </script>
