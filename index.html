@@ -3479,6 +3479,98 @@ if (isAdminRoute()) {
       if (typeof syncFromCloud === "function") syncFromCloud(false);
     }, 6000);
   })();
+    // DESTRAVA A SELEÇÃO DE PERSONA NO MODAL "AJUSTAR CRÔNICA & PERSONA (JANELA DE 24H)"
+  (function enableEditModalPersonaPicker() {
+    const PERSONA_INFO = {
+      alvor:   { name: "Alvor",   color: "Prata Opalino",    desc: "Essência Primordial da Alvorada" },
+      nyxel:   { name: "Nyxel",   color: "Índigo Estelar",   desc: "Centelha das Constelações Profundas" },
+      ametis:  { name: "Ametis",  color: "Púrpura Ametista", desc: "Núcleo Cristalino de Aeterna" },
+      solis:   { name: "Solis",   color: "Amarelo-Ouro",     desc: "Chama Dourada do Horizonte" },
+      zefiro:  { name: "Zéfiro",  color: "Azul-Celeste",     desc: "Sopro Límpido dos Altos Ventos" },
+      florael: { name: "Florael", color: "Verde-Esmeralda",  desc: "Pulso Vivo dos Bosques Eternos" },
+      coralim: { name: "Coralim", color: "Laranja-Coral",    desc: "Salamandra das Chamas Serenas" },
+      rosalia: { name: "Rosália", color: "Rosa-Magenta",     desc: "Flor Etérea do Crepúsculo" },
+      aquaris: { name: "Aquaris", color: "Turquesa",         desc: "Reflexo Cristalino das Águas" },
+      rubion:  { name: "Rubion",  color: "Vermelho-Rubi",    desc: "Coração Ardente da Vigília" }
+    };
+
+    let selectedEditKey = null;
+
+    function getPhaseCode() {
+      const d = typeof state !== "undefined" && state ? Number(state.day || 1) : 1;
+      if (d > 40) return "arr";
+      if (d > 25) return "mai";
+      if (d > 10) return "juv";
+      return "inf";
+    }
+
+    document.addEventListener("click", function (ev) {
+      const overlay = document.getElementById("entryOverlay");
+      if (!overlay || overlay.classList.contains("hidden")) return;
+
+      // Só atua quando o modal está no modo "Ajustar Crônica & Persona"
+      if (!(overlay.textContent || "").includes("Ajustar Crônica & Persona")) return;
+
+      const btn = ev.target.closest("button, .creature-chip, [data-persona], [data-id]");
+      if (!btn || !overlay.contains(btn)) return;
+
+      const btnText = (btn.textContent || "").trim();
+      if (btnText === "Cancelar" || btnText === "Salvar Alterações") return;
+
+      const raw = (btn.dataset.persona || btn.dataset.id || btnText)
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+      const foundKey = Object.keys(PERSONA_INFO).find((k) => raw.includes(k));
+      if (!foundKey) return;
+
+      ev.preventDefault();
+      ev.stopPropagation();
+      selectedEditKey = foundKey;
+
+      // Marca visualmente apenas a Persona clicada
+      overlay.querySelectorAll("button, .creature-chip, [data-persona], [data-id]").forEach((el) => {
+        const t = (el.textContent || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        if (Object.keys(PERSONA_INFO).some((k) => t.includes(k)) && !t.includes("fase")) {
+          const isThis = el === btn;
+          el.classList.toggle("active", isThis);
+          el.style.borderColor = isThis ? "#ffd166" : "";
+          el.style.background = isThis ? "rgba(255, 209, 102, 0.22)" : "";
+        }
+      });
+
+      // Atualiza imagem, cor, nome e descrição na prévia do topo do modal
+      const info = PERSONA_INFO[foundKey];
+      const imgEl = document.getElementById("entryPreviewImg");
+      const colorEl = document.getElementById("entryCreatureColor");
+      const nameEl = document.getElementById("entryCreatureName");
+      const descEl = document.getElementById("entryCreatureDesc");
+
+      if (imgEl) imgEl.src = `./${getPhaseCode()}_${foundKey}.jpg`;
+      if (colorEl) colorEl.textContent = info.color;
+      if (nameEl) nameEl.textContent = info.name;
+      if (descEl) descEl.textContent = `${info.desc} · Fase Atual`;
+    }, true);
+
+    // Ao clicar em "Salvar Alterações", grava a nova Persona no state e na nuvem
+    document.addEventListener("click", function (ev) {
+      const saveBtn = ev.target.closest("button");
+      if (!saveBtn || (saveBtn.textContent || "").trim() !== "Salvar Alterações") return;
+      if (!selectedEditKey || typeof state === "undefined" || !state) return;
+
+      const chosen = selectedEditKey;
+      selectedEditKey = null;
+
+      setTimeout(async () => {
+        state.persona = chosen;
+        state.creature = chosen;
+        if (typeof saveState === "function") saveState(true);
+        else if (typeof pushChronicleToCloud === "function") await pushChronicleToCloud();
+        if (typeof renderAll === "function") renderAll(false);
+      }, 80);
+    });
+  })();
 })();
 </script>
 </body>
