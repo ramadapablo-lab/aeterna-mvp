@@ -3647,6 +3647,7 @@ if (isAdminRoute()) {
     document.body.appendChild(btn);
   })();
     <script>
+<script>
 // === CAIXA DE AVISOS & MENSAGENS NA ABA SUPORTE + SUPORTE EM NUVEM (reino_logs) ===
 (function setupMessagesAndSupportCloud() {
   const SB_URL = "https://mwiqrcnuctndvcrhbwtf.supabase.co";
@@ -3676,14 +3677,6 @@ if (isAdminRoute()) {
   `;
   document.head.appendChild(st);
 
-  function byIds(...ids) {
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el) return el;
-    }
-    return null;
-  }
-
   function getMyCode() {
     if (typeof state !== "undefined" && state) {
       return String(state.chronicleCode || state.code || "").trim().toUpperCase();
@@ -3709,8 +3702,10 @@ if (isAdminRoute()) {
     } catch (e) {}
   }
 
-  function findSupportTabElement() {
-    return byIds("supportTab", "tab-suporte");
+  function findPanelByTitle(textMatch) {
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4"));
+    const titleEl = headings.find((h) => (h.textContent || "").includes(textMatch));
+    return titleEl ? (titleEl.closest(".panel") || titleEl.parentElement) : null;
   }
 
   function findSupportNavButton() {
@@ -3719,20 +3714,23 @@ if (isAdminRoute()) {
     );
   }
 
+  // 1. Insere a Caixa de Avisos & Mensagens logo acima de "Suporte Direto da Crônica"
   function ensureMessagesInboxPanel() {
-    const tabEl = findSupportTabElement();
-    if (!tabEl || document.getElementById("adminMessagesInboxPanel")) return;
+    if (document.getElementById("adminMessagesInboxPanel")) return;
+    const directPanel = findPanelByTitle("Suporte Direto da Crônica");
+    if (!directPanel || !directPanel.parentElement) return;
 
     const panel = document.createElement("div");
     panel.id = "adminMessagesInboxPanel";
     panel.className = "panel";
     panel.style.display = "block";
+    panel.style.marginBottom = "16px";
     panel.innerHTML = `
       <h2>📜 Caixa de Avisos & Mensagens</h2>
       <p class="desc">Comunicados gerais do Reino e mensagens enviadas diretamente para a sua crônica.</p>
       <div id="adminMessagesInboxList"><div class="rule-note">Carregando avisos e mensagens...</div></div>
     `;
-    tabEl.insertBefore(panel, tabEl.firstChild);
+    directPanel.parentElement.insertBefore(panel, directPanel);
   }
 
   function isMessageForMe(row) {
@@ -3744,14 +3742,16 @@ if (isAdminRoute()) {
     return (myCode && target === myCode) || (myName && target === myName);
   }
 
+  // 2. Renderiza a Caixa de Avisos e acende o botão "Suporte (N)"
   function renderPlayerMessagesInbox() {
     ensureMessagesInboxPanel();
     const listEl = document.getElementById("adminMessagesInboxList");
     const navBtn = findSupportNavButton();
-    const tabEl = findSupportTabElement();
+    const directPanel = findPanelByTitle("Suporte Direto da Crônica");
+    const sectionEl = directPanel ? directPanel.closest(".section") : null;
+    const isTabOpen = sectionEl ? sectionEl.classList.contains("active") : (directPanel && directPanel.offsetParent !== null);
 
     const myMessages = cachedLogs.filter(isMessageForMe);
-    const isTabOpen = tabEl && tabEl.classList.contains("active");
 
     if (isTabOpen && myMessages.length > 0) {
       markAllAsRead(myMessages.map((m) => String(m.id)));
@@ -3795,8 +3795,11 @@ if (isAdminRoute()) {
     }).join("");
   }
 
+  // 3. Renderiza a Fila de Suporte no Modo Deus (/admin)
   function renderAdminSupportQueue() {
-    const queueEl = byIds("adminSupportQueue", "adminSupportList");
+    const queueEl = document.getElementById("adminSupportQueue")
+      || document.getElementById("adminSupportList")
+      || (findPanelByTitle("Suporte & Chamados")?.querySelector(".list, div[id]") || null);
     if (!queueEl) return;
 
     const tickets = cachedLogs.filter((r) => r.action_type === "support_ticket");
@@ -3856,28 +3859,24 @@ if (isAdminRoute()) {
     await refreshReinoLogs();
   };
 
-  window.submitSupportTicket = async function () {
-    const cat = (byIds("supportCategory", "supportCategorySelect")?.value || "Outro problema").trim();
-    const subj = (byIds("supportSubject")?.value || "").trim();
-    const msg = (byIds("supportMessage", "supportMessageInput")?.value || "").trim();
-    const combinedRaw = `${subj ? subj + " — " : ""}${msg}`.trim();
+  // 4. Captura no instante exato do clique (antes de qualquer limpeza de campo)
+  document.addEventListener("click", async (ev) => {
+    const btn = ev.target && ev.target.closest("button");
+    if (!btn) return;
+    const label = (btn.textContent || "").trim();
 
-    if (typeof validateFreeText === "function") {
-      const check = validateFreeText(combinedRaw, { minLen: 5, label: "chamado de suporte", requireMeaning: true });
-      if (!check.ok) {
-        if (typeof showToast === "function") showToast(check.reason);
-        return;
-      }
-    } else if (!combinedRaw) {
-      if (typeof showToast === "function") showToast("Descreva o chamado antes de enviar.");
-      return;
-    }
+    if (label === "Enviar Chamado") {
+      const directPanel = findPanelByTitle("Suporte Direto da Crônica");
+      const cat = (directPanel?.querySelector("select")?.value || "Outro problema").trim();
+      const subj = (directPanel?.querySelector("input")?.value || "").trim();
+      const msg = (directPanel?.querySelector("textarea")?.value || "").trim();
+      const combinedRaw = `${subj ? subj + " — " : ""}${msg}`.trim();
+      if (!combinedRaw || !sb) return;
 
-    const dayVal = (typeof state !== "undefined" && state) ? (state.realDay || state.day || 1) : 1;
-    const fullText = `[${cat}] ${combinedRaw} (Dia ${dayVal})`;
+      const dayVal = (typeof state !== "undefined" && state) ? (state.realDay || state.day || 1) : 1;
+      const fullText = `[${cat}] ${combinedRaw} (Dia ${dayVal})`;
 
-    if (sb) {
-      const { error } = await sb.from("reino_logs").insert({
+      await sb.from("reino_logs").insert({
         actor_code: getMyCode() || "LOCAL",
         actor_name: getMyName(),
         target_code: "ADMIN",
@@ -3886,56 +3885,34 @@ if (isAdminRoute()) {
         steps_delta: 0,
         message: fullText
       });
-      if (!error) {
-        const sEl = byIds("supportSubject");
-        const mEl = byIds("supportMessage", "supportMessageInput");
-        if (sEl) sEl.value = "";
-        if (mEl) mEl.value = "";
-        if (typeof showToast === "function") showToast("Chamado enviado com sucesso!");
-        await refreshReinoLogs();
-        return;
-      }
-    }
-    if (typeof showToast === "function") showToast("Não foi possível enviar para a nuvem agora.");
-  };
+      setTimeout(refreshReinoLogs, 250);
 
-  window.sendAdminBroadcast = async function () {
-    const mode = byIds("adminMsgTargetMode")?.value || "all";
-    const rawTarget = (byIds("adminMsgTargetName")?.value || "").trim().toUpperCase();
-    const text = (byIds("adminMsgText")?.value || "").trim();
+    } else if (label === "Enviar Mensagem") {
+      const msgPanel = findPanelByTitle("Enviar Mensagem");
+      const selVal = (msgPanel?.querySelector("select")?.value || "all").toLowerCase();
+      const isAll = selVal.includes("all") || selVal.includes("todos") || selVal.includes("global");
+      const rawTarget = (msgPanel?.querySelector("input")?.value || "").trim().toUpperCase();
+      const text = (msgPanel?.querySelector("textarea")?.value || "").trim();
+      if (!text || (!isAll && !rawTarget) || !sb) return;
 
-    if (!text) {
-      if (typeof showToast === "function") showToast("Escreva a mensagem antes de enviar.");
-      return;
-    }
-    if (mode === "single" && !rawTarget) {
-      if (typeof showToast === "function") showToast("Informe o código (ex.: AET-XXXX) ou nome da crônica.");
-      return;
-    }
-
-    const targetCode = mode === "all" ? "ALL" : rawTarget;
-    if (sb) {
-      const { error } = await sb.from("reino_logs").insert({
+      await sb.from("reino_logs").insert({
         actor_code: "ADMIN",
         actor_name: "Administração",
-        target_code: targetCode,
-        target_name: mode === "all" ? "Global" : rawTarget,
+        target_code: isAll ? "ALL" : rawTarget,
+        target_name: isAll ? "Global" : rawTarget,
         action_type: "admin_broadcast",
         steps_delta: 0,
         message: text
       });
-      if (!error) {
-        const tEl = byIds("adminMsgText");
-        if (tEl) tEl.value = "";
-        if (typeof showToast === "function") {
-          showToast(mode === "all" ? "Comunicado geral enviado a todos!" : `Mensagem enviada para ${rawTarget}!`);
-        }
-        await refreshReinoLogs();
-        return;
+      if (typeof showToast === "function") {
+        showToast(isAll ? "Comunicado geral enviado!" : `Mensagem enviada para ${rawTarget}!`);
       }
+      setTimeout(refreshReinoLogs, 250);
+
+    } else if (label.toLowerCase().includes("suporte")) {
+      setTimeout(renderPlayerMessagesInbox, 100);
     }
-    if (typeof showToast === "function") showToast("Erro ao gravar mensagem no Supabase.");
-  };
+  }, true);
 
   async function refreshReinoLogs() {
     if (!sb) return;
@@ -3953,15 +3930,8 @@ if (isAdminRoute()) {
     } catch (e) {}
   }
 
-  window.addEventListener("load", () => {
-    ensureMessagesInboxPanel();
-    refreshReinoLogs();
-  });
-  document.addEventListener("click", (ev) => {
-    if (ev.target && (ev.target.textContent || "").toLowerCase().includes("suporte")) {
-      setTimeout(renderPlayerMessagesInbox, 120);
-    }
-  });
+  ensureMessagesInboxPanel();
+  refreshReinoLogs();
   setInterval(refreshReinoLogs, 8000);
 })();
 </script>
