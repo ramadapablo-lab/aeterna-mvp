@@ -2005,10 +2005,10 @@ if (isAdminRoute()) {
         state.footprints.unshift(`Dia ${state.realDay}: ${modeLabel} vencida em 5 min (+${gain} Passos).`);
         showToast(`${modeLabel} vencida! +${gain} Passos.`);
       } else {
-        const penalty = Math.min(30, Math.max(0, state.steps - 100));
+        const penalty = Math.min(30 - (window.aeternaPart1?.bonus("Guardião") || 0), Math.max(0, state.steps - 100));
         state.steps -= penalty;
-        state.footprints.unshift(`Dia ${state.realDay}: Defesa inimiga repeliu a ${modeLabel} (-30 Passos por atacante).`);
-        showToast(`A defesa inimiga venceu! Você perdeu 30 Passos para os defensores.`);
+        state.footprints.unshift(`Dia ${state.realDay}: Defesa inimiga repeliu a ${modeLabel} (-${penalty} Passos por atacante).`);
+        showToast(`A defesa inimiga venceu! Você perdeu ${penalty} Passos para os defensores.`);
       }
       renderAll(true);
     }
@@ -2224,7 +2224,7 @@ if (isAdminRoute()) {
         state.autoProtHours = 0;
       }
 
-      const stolen = Math.floor(80 + Math.random() * 81);
+      const stolen = Math.floor(80 + Math.random() * 81) + (window.aeternaPart1?.bonus("Fúria") || 0);
       rival.steps = Math.max(120, rival.steps - stolen);
       rival.lastRaidHour = state.hoursElapsed;
       state.steps += stolen;
