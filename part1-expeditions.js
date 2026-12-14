@@ -149,7 +149,7 @@
     const today = brasiliaDayKey();
     const delta = dayDiff(state.dailyResetKey || today, today);
     if (!delta) return false;
-    state.realDay = Math.min(56, Math.max(1, Number(state.realDay || 1)) + delta);
+    state.realDay = Math.min(63, Math.max(1, Number(state.realDay || 1)) + delta);
     state.hoursElapsed = Number(state.hoursElapsed || 0) + delta * 24;
     state.soloRaidsToday = 0; state.teamRaidsToday = 0;
     state.autoProtHours = Math.max(0, Number(state.autoProtHours || 0) - delta * 24);
@@ -160,7 +160,7 @@
     // Uma sessão iniciada antes das 07h pode terminar normalmente depois da virada.
     state.farmSessionsToday = state.farmActive ? 1 : 0; state.farmStepsToday = 0;
     if (state.realDay >= 55) { state.shieldDays = 0; state.shieldExpiresAt = 0; }
-    if (state.realDay >= 56 && state.raptureDay === 0) state.raptureDay = 1;
+    if (state.realDay >= 56) { state.raptureDay = Math.min(8,state.realDay-55); state.raptureHourLocked=false; state.raptureRescheduledToday=false; state.raptureRemarquesToday=0; state.raptureSoloPowerUsedToday=false; state.raptureScheduleAt=0; state.raptureTrial=null; state.abyssActive=null; state.abyssToday=0; state.expeditionActive=null; state.farmActive=null; state.alliance=null; state.apprentices=[]; }
     state.dailyResetKey = today;
     if (typeof saveState === 'function') saveState(true);
     return true;
@@ -324,7 +324,7 @@
   }
   function renderRunesBlock() {
     const items=safeArray(state.runeInventory), equipped=safeArray(state.equippedRunes), power=powerOf(state);
-    const descriptions={Fúria:'Bônus em saques solo',Guardião:'Reduz perdas em saques de equipe',Fortuna:'Aumenta chance de runas',Sabedoria:'Até +3 Passos por expedição',Vitalidade:'Reduz recarga em até 3 min',Abissal:'Reservada ao Abismo da Parte 2',Divindade:'Combina bônus ativos'};
+    const descriptions={Fúria:'Bônus em saques solo',Guardião:'Reduz perdas em saques de equipe',Fortuna:'Aumenta chance de runas',Sabedoria:'Até +3 Passos por expedição',Vitalidade:'Reduz recarga em até 3 min',Abissal:'Aumenta a chance de cargas no Abismo',Divindade:'Combina bônus ativos'};
     const rows=(typeof cloudChronicles!=='undefined'?safeArray(cloudChronicles):[]).filter(r=>r.chronicle_code!==state.chronicleCode).map(r=>({name:r.player_name||'Viajante',power:powerOf(r.dados_json||{})})); rows.push({name:state.playerName||'Você',power}); rows.sort((a,b)=>b.power-a.power);
     return `<section class="panel p1-panel"><div class="p1-kicker">O DESPERTAR DO PODER</div><h2>Poder de Aeterna · ${power.toLocaleString('pt-BR')}</h2><p class="desc">500 natural · ${Math.min(62,Math.max(1,Number(state.realDay)||1))*20} evolução · ${safeArray(state.unlockedTitles).length*60} títulos · ${equippedOf(state).reduce((n,r)=>n+r.power,0)} runas</p><h3>Runas equipadas: ${equipped.length}/2</h3><div class="p1-runes">${items.map(r=>{const q=runeInfo(r);return `<div class="p1-rune" style="border-color:${q.color}"><div><strong style="color:${q.color}">✧ ${esc(r.name)} · ${q.rarity}</strong><p>+${q.power} Poder · ${descriptions[q.type]||''}</p></div><button class="secondary small-btn" onclick="window.aeternaPart1.toggleRune('${esc(r.instanceId)}')">${equipped.includes(r.instanceId)?'Desequipar':'Equipar'}</button></div>`}).join('')||'Nenhuma runa encontrada.'}</div><h3>Ranking de Poder</h3>${rows.map((r,i)=>`<div class="p1-rune"><span>${i+1}. ${esc(r.name)}</span><strong>${r.power.toLocaleString('pt-BR')}</strong></div>`).join('')}</section>`;
   }
