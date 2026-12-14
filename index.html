@@ -3650,29 +3650,15 @@ if (isAdminRoute()) {
 (function setupMessagesAndSupportCloud() {
   const SB_URL = "https://mwiqrcnuctndvcrhbwtf.supabase.co";
   const SB_KEY = "sb_publishable_taCd280z1CSas0LZju7axw_8CmuzJOl";
-  const sb = (typeof sbClient !== "undefined" && sbClient)
-    ? sbClient
-    : (typeof supabaseClient !== "undefined" && supabaseClient)
-      ? supabaseClient
-      : (window.supabase && window.supabase.createClient ? window.supabase.createClient(SB_URL, SB_KEY) : null);
+  const sbLocal = (typeof sb !== "undefined" && sb)
+    ? sb
+    : (window.supabase && window.supabase.createClient ? window.supabase.createClient(SB_URL, SB_KEY) : null);
 
   const READ_KEY = "aeterna_read_admin_msgs_v1";
   let cachedLogs = [];
 
   const st = document.createElement("style");
-  st.textContent = `
-    .tab-btn.support-has-unread {
-      border-color: #f5c451 !important;
-      box-shadow: 0 0 14px rgba(245, 196, 81, 0.55) !important;
-      background: linear-gradient(135deg, rgba(245, 196, 81, 0.25), rgba(180, 120, 20, 0.35)) !important;
-      color: #fff6d6 !important;
-      animation: supportPulse 1.8s infinite ease-in-out;
-    }
-    @keyframes supportPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.03); }
-    }
-  `;
+  st.textContent = ".tab-btn.support-has-unread { border-color: #f5c451 !important; box-shadow: 0 0 14px rgba(245, 196, 81, 0.55) !important; background: linear-gradient(135deg, rgba(245, 196, 81, 0.25), rgba(180, 120, 20, 0.35)) !important; color: #fff6d6 !important; }";
   document.head.appendChild(st);
 
   function getMyCode() {
@@ -3712,7 +3698,6 @@ if (isAdminRoute()) {
     );
   }
 
-  // 1. Insere a Caixa de Avisos & Mensagens logo acima de "Suporte Direto da Crônica"
   function ensureMessagesInboxPanel() {
     if (document.getElementById("adminMessagesInboxPanel")) return;
     const directPanel = findPanelByTitle("Suporte Direto da Crônica");
@@ -3723,11 +3708,7 @@ if (isAdminRoute()) {
     panel.className = "panel";
     panel.style.display = "block";
     panel.style.marginBottom = "16px";
-    panel.innerHTML = `
-      <h2>📜 Caixa de Avisos & Mensagens</h2>
-      <p class="desc">Comunicados gerais do Reino e mensagens enviadas diretamente para a sua crônica.</p>
-      <div id="adminMessagesInboxList"><div class="rule-note">Carregando avisos e mensagens...</div></div>
-    `;
+    panel.innerHTML = '<h2>📜 Caixa de Avisos & Mensagens</h2><p class="desc">Comunicados gerais do Reino e mensagens enviadas diretamente para a sua crônica.</p><div id="adminMessagesInboxList"><div class="rule-note">Carregando avisos e mensagens...</div></div>';
     directPanel.parentElement.insertBefore(panel, directPanel);
   }
 
@@ -3740,7 +3721,6 @@ if (isAdminRoute()) {
     return (myCode && target === myCode) || (myName && target === myName);
   }
 
-  // 2. Renderiza a Caixa de Avisos e acende o botão "Suporte (N)"
   function renderPlayerMessagesInbox() {
     ensureMessagesInboxPanel();
     const listEl = document.getElementById("adminMessagesInboxList");
@@ -3761,7 +3741,7 @@ if (isAdminRoute()) {
     if (navBtn) {
       if (unread.length > 0 && !isTabOpen) {
         navBtn.classList.add("support-has-unread");
-        navBtn.textContent = `Suporte (${unread.length})`;
+        navBtn.textContent = "Suporte (" + unread.length + ")";
       } else {
         navBtn.classList.remove("support-has-unread");
         navBtn.textContent = "Suporte";
@@ -3770,7 +3750,7 @@ if (isAdminRoute()) {
 
     if (!listEl) return;
     if (myMessages.length === 0) {
-      listEl.innerHTML = `<div class="rule-note">Nenhum aviso ou mensagem no momento.</div>`;
+      listEl.innerHTML = '<div class="rule-note">Nenhum aviso ou mensagem no momento.</div>';
       return;
     }
 
@@ -3781,23 +3761,14 @@ if (isAdminRoute()) {
         ? "Resposta do Suporte"
         : (isGlobal ? "Comunicado Geral" : "Mensagem para sua Crônica");
       const when = m.created_at ? new Date(m.created_at).toLocaleString("pt-BR") : "";
-      return `
-        <div class="list-item" style="flex-direction: column; align-items: flex-start; gap: 4px;">
-          <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
-            <span class="badge">${badgeLabel}</span>
-            <span style="font-size:0.75rem; color:var(--muted);">${when}</span>
-          </div>
-          <div style="margin-top:4px; color:#fff;">${m.message || ""}</div>
-        </div>
-      `;
+      return '<div class="list-item" style="flex-direction:column;align-items:flex-start;gap:4px;"><div style="display:flex;justify-content:space-between;width:100%;align-items:center;"><span class="badge">' + badgeLabel + '</span><span style="font-size:0.75rem;color:var(--muted);">' + when + '</span></div><div style="margin-top:4px;color:#fff;">' + (m.message || "") + '</div></div>';
     }).join("");
   }
 
-  // 3. Renderiza a Fila de Suporte no Modo Deus (/admin)
   function renderAdminSupportQueue() {
     const queueEl = document.getElementById("adminSupportQueue")
       || document.getElementById("adminSupportList")
-      || (findPanelByTitle("Suporte & Chamados")?.querySelector(".list, div[id]") || null);
+      || (findPanelByTitle("Suporte & Chamados") ? findPanelByTitle("Suporte & Chamados").querySelector(".list, div[id]") : null);
     if (!queueEl) return;
 
     const tickets = cachedLogs.filter((r) => r.action_type === "support_ticket");
@@ -3811,7 +3782,7 @@ if (isAdminRoute()) {
     }
 
     if (tickets.length === 0) {
-      queueEl.innerHTML = `<div class="rule-note">Nenhum chamado recebido na nuvem até o momento.</div>`;
+      queueEl.innerHTML = '<div class="rule-note">Nenhum chamado recebido na nuvem até o momento.</div>';
       return;
     }
 
@@ -3819,30 +3790,21 @@ if (isAdminRoute()) {
       const status = t.target_name || "Aberto";
       const isClosed = status === "Resolvido";
       const when = t.created_at ? new Date(t.created_at).toLocaleString("pt-BR") : "";
-      return `
-        <div class="list-item" style="flex-direction:column; align-items:flex-start; gap:6px;">
-          <div style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:6px;">
-            <strong>${t.actor_name || "Viajante"} (<code>${t.actor_code || "—"}</code>)</strong>
-            <span class="badge">${status} · ${when}</span>
-          </div>
-          <div style="color:#fff;">${t.message || ""}</div>
-          ${!isClosed ? `
-            <div style="display:flex; gap:8px; width:100%; margin-top:4px;">
-              <input id="replyInput_${t.id}" type="text" placeholder="Escreva a resposta para a Caixa de Avisos do jogador..." style="flex:1;" />
-              <button class="small-btn" onclick="window.__replyAndCloseTicket('${t.id}', '${(t.actor_code || "").replace(/'/g, "")}')">Responder & Resolver</button>
-            </div>
-          ` : ""}
-        </div>
-      `;
+      const safeCode = (t.actor_code || "").replace(/'/g, "");
+      let actionHtml = "";
+      if (!isClosed) {
+        actionHtml = '<div style="display:flex;gap:8px;width:100%;margin-top:4px;"><input id="replyInput_' + t.id + '" type="text" placeholder="Escreva a resposta para a Caixa de Avisos do jogador..." style="flex:1;" /><button class="small-btn" onclick="window.__replyAndCloseTicket(\'' + t.id + '\', \'' + safeCode + '\')">Responder & Resolver</button></div>';
+      }
+      return '<div class="list-item" style="flex-direction:column;align-items:flex-start;gap:6px;"><div style="display:flex;justify-content:space-between;width:100%;flex-wrap:wrap;gap:6px;"><strong>' + (t.actor_name || "Viajante") + ' (<code>' + (t.actor_code || "—") + '</code>)</strong><span class="badge">' + status + ' · ' + when + '</span></div><div style="color:#fff;">' + (t.message || "") + '</div>' + actionHtml + '</div>';
     }).join("");
   }
 
   window.__replyAndCloseTicket = async function (ticketId, playerCode) {
-    if (!sb) return;
+    if (!sbLocal) return;
     const inp = document.getElementById("replyInput_" + ticketId);
     const replyText = (inp ? inp.value : "").trim();
     if (replyText) {
-      await sb.from("reino_logs").insert({
+      await sbLocal.from("reino_logs").insert({
         actor_code: "ADMIN",
         actor_name: "Administração",
         target_code: playerCode || "ALL",
@@ -3852,12 +3814,11 @@ if (isAdminRoute()) {
         message: replyText
       });
     }
-    await sb.from("reino_logs").update({ target_name: "Resolvido" }).eq("id", ticketId);
+    await sbLocal.from("reino_logs").update({ target_name: "Resolvido" }).eq("id", ticketId);
     if (typeof showToast === "function") showToast("Chamado respondido e marcado como Resolvido!");
     await refreshReinoLogs();
   };
 
-  // 4. Captura no instante exato do clique (antes de qualquer limpeza de campo)
   document.addEventListener("click", async (ev) => {
     const btn = ev.target && ev.target.closest("button");
     if (!btn) return;
@@ -3865,16 +3826,19 @@ if (isAdminRoute()) {
 
     if (label === "Enviar Chamado") {
       const directPanel = findPanelByTitle("Suporte Direto da Crônica");
-      const cat = (directPanel?.querySelector("select")?.value || "Outro problema").trim();
-      const subj = (directPanel?.querySelector("input")?.value || "").trim();
-      const msg = (directPanel?.querySelector("textarea")?.value || "").trim();
-      const combinedRaw = `${subj ? subj + " — " : ""}${msg}`.trim();
-      if (!combinedRaw || !sb) return;
+      const sel = directPanel ? directPanel.querySelector("select") : null;
+      const inp = directPanel ? directPanel.querySelector("input") : null;
+      const txt = directPanel ? directPanel.querySelector("textarea") : null;
+      const cat = (sel ? sel.value : "Outro problema").trim();
+      const subj = (inp ? inp.value : "").trim();
+      const msg = (txt ? txt.value : "").trim();
+      const combinedRaw = (subj ? subj + " — " : "") + msg;
+      if (!combinedRaw.trim() || !sbLocal) return;
 
       const dayVal = (typeof state !== "undefined" && state) ? (state.realDay || state.day || 1) : 1;
-      const fullText = `[${cat}] ${combinedRaw} (Dia ${dayVal})`;
+      const fullText = "[" + cat + "] " + combinedRaw.trim() + " (Dia " + dayVal + ")";
 
-      await sb.from("reino_logs").insert({
+      await sbLocal.from("reino_logs").insert({
         actor_code: getMyCode() || "LOCAL",
         actor_name: getMyName(),
         target_code: "ADMIN",
@@ -3887,13 +3851,16 @@ if (isAdminRoute()) {
 
     } else if (label === "Enviar Mensagem") {
       const msgPanel = findPanelByTitle("Enviar Mensagem");
-      const selVal = (msgPanel?.querySelector("select")?.value || "all").toLowerCase();
+      const sel = msgPanel ? msgPanel.querySelector("select") : null;
+      const inp = msgPanel ? msgPanel.querySelector("input") : null;
+      const txt = msgPanel ? msgPanel.querySelector("textarea") : null;
+      const selVal = (sel ? sel.value : "all").toLowerCase();
       const isAll = selVal.includes("all") || selVal.includes("todos") || selVal.includes("global");
-      const rawTarget = (msgPanel?.querySelector("input")?.value || "").trim().toUpperCase();
-      const text = (msgPanel?.querySelector("textarea")?.value || "").trim();
-      if (!text || (!isAll && !rawTarget) || !sb) return;
+      const rawTarget = (inp ? inp.value : "").trim().toUpperCase();
+      const text = (txt ? txt.value : "").trim();
+      if (!text || (!isAll && !rawTarget) || !sbLocal) return;
 
-      await sb.from("reino_logs").insert({
+      await sbLocal.from("reino_logs").insert({
         actor_code: "ADMIN",
         actor_name: "Administração",
         target_code: isAll ? "ALL" : rawTarget,
@@ -3903,7 +3870,7 @@ if (isAdminRoute()) {
         message: text
       });
       if (typeof showToast === "function") {
-        showToast(isAll ? "Comunicado geral enviado!" : `Mensagem enviada para ${rawTarget}!`);
+        showToast(isAll ? "Comunicado geral enviado!" : "Mensagem enviada para " + rawTarget + "!");
       }
       setTimeout(refreshReinoLogs, 250);
 
@@ -3913,9 +3880,9 @@ if (isAdminRoute()) {
   }, true);
 
   async function refreshReinoLogs() {
-    if (!sb) return;
+    if (!sbLocal) return;
     try {
-      const { data, error } = await sb
+      const { data, error } = await sbLocal
         .from("reino_logs")
         .select("*")
         .order("created_at", { ascending: false })
