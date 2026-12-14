@@ -1,0 +1,408 @@
+/* Crônicas de Aeterna — Parte 1: Expedições, Farm, Runas e calendário diário.
+   Integração aditiva: preserva o HTML/CSS e os sistemas existentes. */
+(function () {
+  'use strict';
+
+  const PART1 = {
+    dailyCap: 7,
+    initialCharges: 3,
+    maxCharges: 3,
+    rechargeMs: 15 * 60 * 1000,
+    farmCap: 4,
+    farmDurationMs: 150 * 1000,
+    goalSteps: 19500,
+    goalExpeditions: 280,
+    rarityDrop: 0.15,
+    points: { floor: 12, standard: 18, ceiling: 24 },
+    styleScenes: {
+      'Bastião': {
+        title: 'Patrulha da Muralha', place: 'Muralha de Âmbar', enemy: 'Batedor da Fenda',
+        ability: 'Escudo de Ferro', intro: 'Sinais de impacto surgem nas pedras da muralha. Algo se aproxima pela névoa.',
+        rounds: [
+          { prompt: 'Uma criatura tenta romper o portão lateral. Como você reage?', choices: [
+            { label: 'Firmar o escudo e proteger a passagem', quality: 2, text: 'Você absorve o impacto e mantém a formação.' },
+            { label: 'Avançar sem observar o terreno', quality: 0, text: 'O avanço precipitado abre uma brecha na defesa.' },
+            { label: 'Recuar e reorganizar a patrulha', quality: 1, text: 'A equipe se recompõe, mas perde terreno.' }
+          ]},
+          { prompt: 'O batedor deixa a guarda aberta por um instante. Qual é sua decisão?', choices: [
+            { label: 'Contra-atacar no momento certo', quality: 2, text: 'O contra-golpe encerra a ameaça.' },
+            { label: 'Perseguir sem cobertura', quality: 0, text: 'A perseguição custa energia e vantagem.' },
+            { label: 'Manter a posição e observar', quality: 1, text: 'Você evita o pior e conclui a patrulha com cautela.' }
+          ]}
+        ]
+      },
+      'Sombra': {
+        title: 'Infiltração nas Ruínas', place: 'Ruínas Veladas', enemy: 'Vigia Espectral',
+        ability: 'Emboscada', intro: 'Passagens estreitas cortam as ruínas. Há movimento atrás das colunas partidas.',
+        rounds: [
+          { prompt: 'O vigia patrulha a entrada principal. Como atravessar?', choices: [
+            { label: 'Usar a passagem lateral e ocultar os passos', quality: 2, text: 'Você cruza sem revelar sua presença.' },
+            { label: 'Correr diretamente pela entrada', quality: 0, text: 'O ruído alerta os vigias.' },
+            { label: 'Criar uma distração distante', quality: 1, text: 'A distração funciona, mas consome tempo.' }
+          ]},
+          { prompt: 'Você encontra o ponto de observação do inimigo. O que fazer?', choices: [
+            { label: 'Neutralizar a ameaça com precisão', quality: 2, text: 'A emboscada é executada sem alarde.' },
+            { label: 'Atacar antes de avaliar a saída', quality: 0, text: 'Você fica exposto no corredor.' },
+            { label: 'Marcar a posição e contornar', quality: 1, text: 'A rota fica segura, embora mais longa.' }
+          ]}
+        ]
+      },
+      'Sentinela': {
+        title: 'Vigília da Torre', place: 'Torre do Horizonte', enemy: 'Rastreador da Fenda',
+        ability: 'Disparo Preciso', intro: 'Do alto da torre, você identifica rastros recentes e uma silhueta em movimento.',
+        rounds: [
+          { prompt: 'O alvo cruza uma área aberta. Qual é a melhor leitura?', choices: [
+            { label: 'Aguardar a linha de visão limpa', quality: 2, text: 'Você identifica o alvo sem desperdiçar recursos.' },
+            { label: 'Disparar às cegas', quality: 0, text: 'O disparo não encontra o alvo.' },
+            { label: 'Reposicionar para ampliar o campo visual', quality: 1, text: 'A nova posição ajuda, mas atrasa a ação.' }
+          ]},
+          { prompt: 'O rastreador percebe sua presença. Como concluir a vigília?', choices: [
+            { label: 'Fazer um disparo preciso e encerrar', quality: 2, text: 'A ameaça é afastada com precisão.' },
+            { label: 'Abandonar a torre sem cobertura', quality: 0, text: 'A retirada desorganizada compromete a missão.' },
+            { label: 'Sinalizar a equipe e manter distância', quality: 1, text: 'A equipe controla a situação com segurança.' }
+          ]}
+        ]
+      },
+      'Arcanista': {
+        title: 'Coleta de Éter', place: 'Santuário das Centelhas', enemy: 'Eco Instável',
+        ability: 'Rajada Arcana', intro: 'Fragmentos de éter vibram no ar. A energia ao redor do santuário está instável.',
+        rounds: [
+          { prompt: 'A primeira centelha oscila e ameaça se dissipar. Como agir?', choices: [
+            { label: 'Estabilizar o fluxo antes de coletar', quality: 2, text: 'A centelha é preservada em sua forma íntegra.' },
+            { label: 'Absorver toda a energia de uma vez', quality: 0, text: 'O excesso dispersa parte da energia.' },
+            { label: 'Isolar a área e coletar aos poucos', quality: 1, text: 'A coleta é segura, mas incompleta.' }
+          ]},
+          { prompt: 'Um eco instável bloqueia o último fragmento. Qual técnica usar?', choices: [
+            { label: 'Concentrar uma Rajada Arcana controlada', quality: 2, text: 'O eco se dissipa e o fragmento é recuperado.' },
+            { label: 'Liberar energia sem direcionamento', quality: 0, text: 'A descarga consome energia sem resolver o bloqueio.' },
+            { label: 'Desviar o fluxo e contornar o eco', quality: 1, text: 'Você conclui a coleta com rendimento parcial.' }
+          ]}
+        ]
+      }
+    },
+    runes: [
+      { id: 'runa_contragolpe', name: 'Runa do Contra-Golpe', desc: 'Marca a disciplina de quem transforma defesa em oportunidade.' },
+      { id: 'runa_colheita', name: 'Runa da Colheita Rápida', desc: 'Símbolo dos exploradores que encontram valor nos pequenos sinais.' },
+      { id: 'runa_muralha', name: 'Runa da Muralha', desc: 'Relíquia de perseverança e proteção.' },
+      { id: 'runa_centelha', name: 'Runa da Centelha', desc: 'Fragmento raro da energia antiga de Aeterna.' }
+    ]
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const now = () => Date.now();
+  const safeArray = (v) => Array.isArray(v) ? v : [];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function brasiliaDayKey(ts = now()) {
+    const shifted = new Date(ts - 7 * 60 * 60 * 1000);
+    const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(shifted);
+    const get = (k) => p.find(x => x.type === k)?.value || '00';
+    return `${get('year')}-${get('month')}-${get('day')}`;
+  }
+  function nextResetAt(ts = now()) {
+    const [y,m,d] = brasiliaDayKey(ts).split('-').map(Number);
+    return Date.UTC(y, m - 1, d + 1, 10, 0, 0);
+  }
+  function dayDiff(a, b) {
+    const [ay,am,ad] = a.split('-').map(Number), [by,bm,bd] = b.split('-').map(Number);
+    return Math.max(0, Math.floor((Date.UTC(by,bm-1,bd) - Date.UTC(ay,am-1,ad)) / 86400000));
+  }
+  function initPart1State() {
+    const defaults = {
+      dailyResetKey: null, expeditionCharges: 3, expeditionChargeRegenAt: 0,
+      expeditionsToday: 0, expeditionsTotal: 0, expeditionActive: null,
+      expeditionHistory: [], farmSessionsToday: 0, farmActive: null,
+      farmStepsToday: 0, runeInventory: [], equippedRunes: [],
+      part1Version: 1, shieldExpiresAt: 0
+    };
+    Object.keys(defaults).forEach(k => { if (state[k] === undefined || state[k] === null) state[k] = defaults[k]; });
+    state.expeditionHistory = safeArray(state.expeditionHistory);
+    state.runeInventory = safeArray(state.runeInventory);
+    state.equippedRunes = safeArray(state.equippedRunes).slice(0,2);
+    if (!state.dailyResetKey) state.dailyResetKey = brasiliaDayKey();
+    if (!state.expeditionChargeRegenAt) state.expeditionChargeRegenAt = 0;
+    // Compatibilidade: converte escudos antigos em prazo real, sem apagar saldo já adquirido.
+    if (!state.shieldExpiresAt && Number(state.shieldDays) > 0) {
+      state.shieldExpiresAt = now() + Number(state.shieldDays) * 86400000;
+    }
+    updateShieldRemaining();
+    applyDailyReset();
+    applyChargeRegen();
+  }
+  function activateShield(days) {
+    if (Number(state.realDay || 1) >= 55) { showToast('Escudos encerram ao chegar ao Dia 55.'); return false; }
+    const start = Math.max(now(), Number(state.shieldExpiresAt || 0));
+    const cutoff = nextResetAt() + Math.max(0, 54 - Number(state.realDay || 1)) * 86400000;
+    state.shieldExpiresAt = Math.min(start + Number(days) * 86400000, cutoff);
+    updateShieldRemaining(); saveState(true);
+    showToast(`Escudo ativado por ${Math.max(0, Math.ceil((state.shieldExpiresAt-now())/86400000))} dia(s), limitado à chegada do Dia 55.`);
+    return true;
+  }
+  function updateShieldRemaining() {
+    const remaining = Math.max(0, Number(state.shieldExpiresAt || 0) - now());
+    state.shieldDays = remaining > 0 ? Math.ceil(remaining / 86400000) : 0;
+    if (state.realDay >= 55 && state.shieldDays > 0) {
+      state.shieldDays = 0; state.shieldExpiresAt = 0;
+    }
+  }
+  function applyDailyReset() {
+    const today = brasiliaDayKey();
+    const delta = dayDiff(state.dailyResetKey || today, today);
+    if (!delta) return false;
+    state.realDay = Math.min(56, Math.max(1, Number(state.realDay || 1)) + delta);
+    state.hoursElapsed = Number(state.hoursElapsed || 0) + delta * 24;
+    state.soloRaidsToday = 0; state.teamRaidsToday = 0;
+    state.autoProtHours = Math.max(0, Number(state.autoProtHours || 0) - delta * 24);
+    state.completedDaily = []; state.dailyAnswers = {};
+    state.familyBonusToday = false;
+    if (state.alliance) state.alliance.synergyClaimedToday = false;
+    state.expeditionsToday = 0; state.expeditionCharges = 3; state.expeditionChargeRegenAt = 0;
+    // Uma sessão iniciada antes das 07h pode terminar normalmente depois da virada.
+    state.farmSessionsToday = state.farmActive ? 1 : 0; state.farmStepsToday = 0;
+    if (state.realDay >= 55) { state.shieldDays = 0; state.shieldExpiresAt = 0; }
+    if (state.realDay >= 56 && state.raptureDay === 0) state.raptureDay = 1;
+    state.dailyResetKey = today;
+    if (typeof saveState === 'function') saveState(true);
+    return true;
+  }
+  function applyChargeRegen() {
+    const charges = Math.max(0, Math.min(3, Number(state.expeditionCharges ?? 3)));
+    state.expeditionCharges = charges;
+    let at = Number(state.expeditionChargeRegenAt || 0);
+    if (!at || charges >= 3) { if (charges >= 3) state.expeditionChargeRegenAt = 0; return; }
+    const t = now();
+    if (t >= at) {
+      const gained = 1 + Math.floor((t - at) / PART1.rechargeMs);
+      state.expeditionCharges = Math.min(3, charges + gained);
+      state.expeditionChargeRegenAt = state.expeditionCharges >= 3 ? 0 : at + gained * PART1.rechargeMs;
+    }
+  }
+  function startRegenIfNeeded() {
+    if (state.expeditionCharges < 3 && !Number(state.expeditionChargeRegenAt || 0)) {
+      state.expeditionChargeRegenAt = now() + PART1.rechargeMs;
+    }
+  }
+  function phaseDurationMinutes() {
+    const day = Number(state.realDay || 1);
+    return day <= 10 ? 5 : day <= 25 ? 6 : day <= 40 ? 6.5 : 7;
+  }
+  function sceneForPlayer() { const style = state.expeditionActive?.style || state.style; return PART1.styleScenes[style] || PART1.styleScenes['Bastião']; }
+  function pointsForOutcome(score) {
+    const tier = score <= 1 ? 'floor' : score <= 3 ? 'standard' : 'ceiling';
+    const base = PART1.points[tier];
+    return { tier, points: Number(state.realDay || 1) <= 10 ? base * 2 : base };
+  }
+  function addRune() {
+    const r = PART1.runes[Math.floor(Math.random() * PART1.runes.length)];
+    const item = { ...r, instanceId: `r-${now()}-${Math.random().toString(36).slice(2,7)}`, obtainedAt: now() };
+    state.runeInventory.push(item);
+    return item;
+  }
+  function beginExpedition() {
+    applyDailyReset(); applyChargeRegen();
+    if (state.realDay > 55 || state.raptureDay > 0) return showToast('As expedições da infância ao Limiar encerram no Dia 55.');
+    if (state.expeditionActive) return showToast('Você já tem uma expedição em andamento.');
+    if (state.expeditionsToday >= PART1.dailyCap) return showToast('Limite de 7 expedições atingido. As próximas surgem às 7h de Brasília.');
+    if (state.expeditionCharges < 1) return showToast('Sem cargas disponíveis. Aguarde a recarga de 15 minutos.');
+    const scene = sceneForPlayer();
+    const durationMs = phaseDurationMinutes() * 60000;
+    state.expeditionCharges -= 1;
+    state.expeditionActive = { id: `exp-${now()}`, startedAt: now(), endsAt: now() + durationMs, durationMs, round: 0, score: 0, answers: [], title: scene.title, place: scene.place, style: state.style, day: state.realDay };
+    saveState(true); renderPart1Panel();
+  }
+  function chooseExpeditionOption(index) {
+    const active = state.expeditionActive; if (!active) return;
+    const scene = sceneForPlayer(); const round = scene.rounds[active.round];
+    const choice = round?.choices?.[index]; if (!choice) return;
+    active.score += Number(choice.quality || 0);
+    active.answers.push({ prompt: round.prompt, choice: choice.label, quality: choice.quality, result: choice.text });
+    active.round += 1; saveState(true); renderPart1Panel();
+  }
+  function finishExpedition() {
+    const a = state.expeditionActive; if (!a) return;
+    if (now() < a.endsAt) return showToast('A expedição ainda está em andamento. Aguarde a conclusão da travessia.');
+    const outcome = pointsForOutcome(a.score);
+    state.steps = Number(state.steps || 0) + outcome.points;
+    state.totalMissionsDone = Number(state.totalMissionsDone || 0) + 1;
+    state.expeditionsToday = Number(state.expeditionsToday || 0) + 1;
+    state.expeditionsTotal = Number(state.expeditionsTotal || 0) + 1;
+    let rune = null;
+    if (Math.random() < PART1.rarityDrop) rune = addRune();
+    state.expeditionHistory.unshift({ id:a.id, day:a.day, style:a.style, title:a.title, outcome:outcome.tier, points:outcome.points, completedAt:now(), rune:rune?.name || null });
+    state.expeditionHistory = state.expeditionHistory.slice(0, 80);
+    state.expeditionActive = null;
+    if (state.expeditionCharges < 3 && !state.expeditionChargeRegenAt) startRegenIfNeeded();
+    const label = outcome.tier === 'ceiling' ? 'TETO' : outcome.tier === 'standard' ? 'PADRÃO' : 'PISO';
+    showToast(`Expedição concluída: ${label}! +${outcome.points} Passos.${rune ? ` Runa encontrada: ${rune.name}.` : ''}`);
+    if (typeof evaluateHonorTitles === 'function') evaluateHonorTitles();
+    saveState(true); renderAll(true);
+  }
+  function startFarm() {
+    applyDailyReset();
+    if (state.realDay > 55 || state.raptureDay > 0) return showToast('O Campo de Coleta encerra no Dia 55.');
+    if (state.farmActive) return showToast('Você já está em uma sessão de coleta.');
+    if (state.farmSessionsToday >= PART1.farmCap) return showToast('Limite de 4 sessões de farm atingido. Retorne após as 7h.');
+    state.farmSessionsToday += 1;
+    state.farmActive = { startedAt:now(), endsAt:now()+PART1.farmDurationMs };
+    saveState(true); renderPart1Panel();
+  }
+  function finishFarm() {
+    if (!state.farmActive) return;
+    if (now() < state.farmActive.endsAt) return showToast('A patrulha de coleta ainda está em andamento.');
+    const gain = 8;
+    state.steps = Number(state.steps || 0) + gain;
+    state.farmStepsToday = Number(state.farmStepsToday || 0) + gain;
+    let rune = null;
+    if (Math.random() < 0.08) rune = addRune();
+    state.farmActive = null;
+    showToast(`Coleta concluída: +${gain} Passos.${rune ? ` Você encontrou ${rune.name}.` : ''}`);
+    saveState(true); renderAll(true);
+  }
+  function completePart1Written() {
+    const m = (typeof getTodayDailyMissions === 'function' ? getTodayDailyMissions() : []).find(x => x.style === state.style && x.slot === 2);
+    if (!m || safeArray(state.completedDaily).includes(m.id)) return showToast('A missão escrita de hoje já foi concluída ou não está disponível.');
+    const input = $('part1WrittenInput');
+    const check = validateText(input ? input.value : '', 12);
+    if (!check.ok) return showToast(check.reason);
+    const pts = Number(state.realDay || 1) <= 10 ? 50 : 25;
+    state.completedDaily.push(m.id); state.dailyAnswers[m.id] = check.text;
+    state.steps = Number(state.steps || 0) + pts; state.totalMissionsDone = Number(state.totalMissionsDone || 0) + 1;
+    showToast(`Missão escrita concluída! +${pts} Passos.`);
+    if (typeof evaluateHonorTitles === 'function') evaluateHonorTitles();
+    saveState(true); renderAll(true);
+  }
+  function toggleRune(instanceId) {
+    const equipped = safeArray(state.equippedRunes);
+    if (equipped.includes(instanceId)) state.equippedRunes = equipped.filter(x => x !== instanceId);
+    else if (equipped.length >= 2) return showToast('Você só pode equipar 2 runas. Desequipe uma antes.');
+    else if (state.runeInventory.some(r => r.instanceId === instanceId)) state.equippedRunes = [...equipped, instanceId];
+    saveState(true); renderPart1Panel();
+  }
+  function fmt(ms) { const s = Math.max(0, Math.ceil(ms/1000)); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+  function progressMarkup(start, end, id) {
+    const total = Math.max(1, end-start), pct = Math.max(0,Math.min(100,((now()-start)/total)*100));
+    return `<div class="p1-progress"><span id="${id}" style="width:${pct}%"></span></div>`;
+  }
+  function renderExpeditionBlock() {
+    applyChargeRegen();
+    const a = state.expeditionActive, scene = sceneForPlayer();
+    const next = state.expeditionChargeRegenAt ? Math.max(0,state.expeditionChargeRegenAt-now()) : 0;
+    const remaining = a ? Math.max(0,a.endsAt-now()) : 0;
+    let activeHtml = '';
+    if (a) {
+      const round = scene.rounds[a.round];
+      activeHtml = `<div class="p1-active"><div class="p1-meta">EXPEDIÇÃO EM CURSO · ${esc(a.place)}</div><h3>${esc(a.title)}</h3><p>${esc(scene.intro)}</p>
+        ${round ? `<div class="p1-decision"><strong>Decisão ${a.round+1}/2</strong><p>${esc(round.prompt)}</p><div class="p1-choices">${round.choices.map((c,i)=>`<button class="choice-btn" onclick="window.aeternaPart1.choose(${i})">${esc(c.label)}</button>`).join('')}</div></div>` : `<p class="p1-done">Decisões concluídas. Aguarde o encerramento da expedição.</p>`}
+        <div class="p1-time"><span>Tempo de travessia</span><strong id="p1ExpTimer">${fmt(remaining)}</strong></div>${progressMarkup(a.startedAt,a.endsAt,'p1ExpProgress')}
+        <button class="gold-btn" id="p1FinishExp" onclick="window.aeternaPart1.finishExpedition()" ${remaining>0||a.round<2?'disabled':''}>Concluir expedição</button></div>`;
+    } else {
+      activeHtml = `<div class="p1-launch"><div><div class="p1-meta">${esc(scene.title)} · ${esc(scene.ability)}</div><h3>Uma nova trilha aguarda sua Persona</h3><p>${esc(scene.intro)}</p><p class="stat-sub">Duração prevista: ${phaseDurationMinutes()} minutos · 2 decisões narrativas · resultado por escolhas.</p></div><button onclick="window.aeternaPart1.start()" ${state.expeditionCharges<1||state.expeditionsToday>=7?'disabled':''}>Iniciar expedição</button></div>`;
+    }
+    return `<section class="panel p1-panel"><div class="p1-heading"><div><div class="p1-kicker">JORNADA ATIVA · DIAS 1–55</div><h2>Expedições de Aeterna</h2><p class="desc">Escolhas táticas, narrativa por estilo e resultados de piso, padrão ou teto. Sem cliques de reflexo.</p></div><div class="p1-count">${state.expeditionsToday||0}<small>/7 hoje</small></div></div>
+      <div class="p1-resource-row"><div class="p1-resource"><span>Cargas</span><strong>${state.expeditionCharges||0}/3</strong><small>${state.expeditionCharges<3?`Próxima em ${fmt(next)}`:'Cargas completas'}</small></div><div class="p1-resource"><span>Expedições totais</span><strong>${state.expeditionsTotal||0}</strong><small>Meta Divo/Diva: 280</small></div><div class="p1-resource"><span>Próxima renovação</span><strong id="p1ResetTimer">${fmt(nextResetAt()-now())}</strong><small>07h · horário de Brasília</small></div></div>
+      ${activeHtml}</section>`;
+  }
+  function renderFarmBlock() {
+    const active = state.farmActive, left = active ? Math.max(0,active.endsAt-now()) : 0;
+    return `<section class="panel p1-panel"><div class="p1-heading"><div><div class="p1-kicker">ATIVIDADE COMPLEMENTAR</div><h2>Campo de Coleta / Patrulha Rápida</h2><p class="desc">Sessões de 2min30s, sem consumir cargas de expedição. Até 4 por dia.</p></div><div class="p1-count">${state.farmSessionsToday||0}<small>/4 hoje</small></div></div>
+      ${active ? `<div class="p1-active"><div class="p1-time"><span>Patrulha em andamento</span><strong id="p1FarmTimer">${fmt(left)}</strong></div>${progressMarkup(active.startedAt,active.endsAt,'p1FarmProgress')}<button class="gold-btn" id="p1FinishFarm" onclick="window.aeternaPart1.finishFarm()" ${left>0?'disabled':''}>Recolher achados</button></div>` : `<div class="p1-launch"><div><h3>Explore enquanto as cargas se recompõem</h3><p>Recompensa-base: +8 Passos por sessão. Há uma pequena chance de encontrar uma Runa.</p></div><button onclick="window.aeternaPart1.farm()" ${state.farmSessionsToday>=4?'disabled':''}>Iniciar coleta</button></div>`}
+      <p class="stat-sub">Passos obtidos no farm hoje: ${state.farmStepsToday||0}</p></section>`;
+  }
+  function renderWrittenBlock() {
+    const m = (typeof getTodayDailyMissions === 'function' ? getTodayDailyMissions() : []).find(x => x.style === state.style && x.slot === 2);
+    if (!m) return '';
+    const done = safeArray(state.completedDaily).includes(m.id), pts = Number(state.realDay||1)<=10?50:25;
+    return `<section class="panel p1-panel"><div class="p1-kicker">COMPROMISSO DIÁRIO</div><h2>Registro do ${esc(state.style)}</h2><p class="desc">${esc(m.writePrompt || m.title)} · +${pts} Passos</p>${done?`<p class="p1-done">Registro concluído hoje.</p><div class="rule-note">“${esc(state.dailyAnswers[m.id]||'')}”</div>`:`<textarea id="part1WrittenInput" placeholder="Registre em 1 ou 2 linhas o que você cumpriu hoje..."></textarea><button style="margin-top:8px" onclick="window.aeternaPart1.written()">Registrar missão escrita</button>`}</section>`;
+  }
+  function renderRunesBlock() {
+    const items = safeArray(state.runeInventory), equipped = safeArray(state.equippedRunes);
+    return `<section class="panel p1-panel"><div class="p1-heading"><div><div class="p1-kicker">COLEÇÃO</div><h2>Runas de Estilo</h2><p class="desc">Relíquias simbólicas nesta primeira entrega. Equipe até duas; elas ainda não alteram os cálculos.</p></div><div class="p1-count">${items.length}<small>runas</small></div></div>${items.length?`<div class="p1-runes">${items.map(r=>`<div class="p1-rune"><div><strong>${esc(r.name)}</strong><p>${esc(r.desc)}</p></div><button class="secondary small-btn" onclick="window.aeternaPart1.toggleRune('${esc(r.instanceId)}')">${equipped.includes(r.instanceId)?'Desequipar':'Equipar'}</button></div>`).join('')}</div>`:`<p class="stat-sub">Nenhuma runa encontrada. Explore as expedições e patrulhas.</p>`}<p class="stat-sub">Equipadas: ${equipped.length}/2 · Efeito matemático: desativado nesta versão.</p></section>`;
+  }
+  function renderGoalBlock() {
+    const exp = Number(state.expeditionsTotal||0), steps = Number(state.steps||0);
+    return `<section class="panel p1-panel"><div class="p1-kicker">CAMINHO DE AMARAVATI</div><h2>Requisitos de Divo / Diva</h2><p class="desc">Os dois marcos abaixo são obrigatórios. Quem concluir a crônica sem alcançá-los será consagrado como Etéreo e seguirá no ranking normal, fora da Sala do Trono.</p>
+      <div class="p1-goal"><div><span>Passos</span><strong>${steps.toLocaleString('pt-BR')} / 19.500</strong></div><div class="p1-progress"><span style="width:${Math.min(100,steps/19500*100)}%"></span></div></div>
+      <div class="p1-goal"><div><span>Expedições concluídas</span><strong>${exp} / 280</strong></div><div class="p1-progress"><span style="width:${Math.min(100,exp/280*100)}%"></span></div></div>
+      <p class="stat-sub">Média de referência: 314 Passos por dia ao longo dos 62 dias. Saques continuam importantes para alcançar a meta.</p></section>`;
+  }
+  function renderPart1Panel() {
+    if (!state || !state.initialized || typeof getProgressInfo !== 'function') return;
+    const prog = getProgressInfo();
+    if (prog.inRapture || prog.inEternal || state.realDay > 55) return;
+    const target = $('missionsContent'); if (!target) return;
+    target.innerHTML = `${renderExpeditionBlock()}${renderFarmBlock()}${renderWrittenBlock()}${renderRunesBlock()}${renderGoalBlock()}`;
+    tickTimers();
+  }
+  function tickTimers() {
+    if (!state?.initialized) return;
+    applyDailyReset(); applyChargeRegen(); updateShieldRemaining();
+    const a = state.expeditionActive;
+    if (a) {
+      const left = Math.max(0,a.endsAt-now()), el = $('p1ExpTimer'), btn = $('p1FinishExp');
+      if (el) el.textContent = fmt(left);
+      if (btn) btn.disabled = left>0 || a.round<2;
+    }
+    const f = state.farmActive;
+    if (f) {
+      const left = Math.max(0,f.endsAt-now()), el = $('p1FarmTimer'), btn = $('p1FinishFarm');
+      if (el) el.textContent = fmt(left);
+      if (btn) btn.disabled = left>0;
+    }
+    const reset = $('p1ResetTimer'); if (reset) reset.textContent = fmt(nextResetAt()-now());
+    const expProgress = $('p1ExpProgress'), farmProgress = $('p1FarmProgress');
+    if (a && expProgress) expProgress.style.width = `${Math.min(100,Math.max(0,(now()-a.startedAt)/a.durationMs*100))}%`;
+    if (f && farmProgress) farmProgress.style.width = `${Math.min(100,Math.max(0,(now()-f.startedAt)/PART1.farmDurationMs*100))}%`;
+  }
+
+  function installStyles() {
+    const style = document.createElement('style');
+    style.textContent = `
+      .p1-panel{margin-bottom:14px;border:1px solid rgba(255,209,102,.24)}
+      .p1-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+      .p1-kicker,.p1-meta{font-size:.68rem;letter-spacing:.12em;color:var(--gold);font-weight:800;text-transform:uppercase}
+      .p1-count{min-width:62px;text-align:center;font-size:1.45rem;font-weight:900;color:var(--gold);border:1px solid var(--border);border-radius:12px;padding:7px 10px;line-height:1.1}
+      .p1-count small{display:block;font-size:.62rem;color:var(--muted);font-weight:600}
+      .p1-resource-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+      .p1-resource{background:rgba(10,5,25,.45);border:1px solid var(--border);border-radius:10px;padding:10px}
+      .p1-resource span,.p1-resource small{display:block;color:var(--muted);font-size:.72rem}
+      .p1-resource strong{display:block;color:var(--gold);font-size:1.25rem}
+      .p1-active,.p1-launch{background:rgba(10,5,25,.42);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px}
+      .p1-active h3,.p1-launch h3{color:var(--gold);margin:4px 0}
+      .p1-decision{margin:14px 0;padding:12px;border-radius:10px;background:rgba(168,85,247,.09)}
+      .p1-choices{display:grid;gap:7px;margin-top:10px}
+      .p1-time{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;color:var(--muted);font-size:.8rem}
+      .p1-time strong{color:var(--gold);font-size:1.2rem;font-variant-numeric:tabular-nums}
+      .p1-progress{height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin:8px 0 12px}
+      .p1-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#a855f7,#ffd166);transition:width .4s linear}
+      .p1-done{color:var(--ok);font-weight:800;margin:8px 0}
+      .p1-runes{display:grid;gap:8px;margin:10px 0}
+      .p1-rune{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;border:1px solid var(--border);border-radius:10px}
+      .p1-rune p{font-size:.78rem;color:var(--muted)}
+      .p1-goal{margin:12px 0}.p1-goal>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:.82rem}.p1-goal strong{color:var(--gold)}
+      @media(max-width:620px){.p1-resource-row{grid-template-columns:1fr}.p1-heading{align-items:center}.p1-rune{align-items:flex-start;flex-direction:column}}
+    `;
+    document.head.appendChild(style);
+  }
+
+  const originalRenderAll = renderAll;
+  renderAll = function (shouldSyncCloud = false) {
+    applyDailyReset(); applyChargeRegen(); updateShieldRemaining();
+    originalRenderAll(shouldSyncCloud);
+    renderPart1Panel();
+  };
+
+  window.aeternaPart1 = {
+    start: beginExpedition, choose: chooseExpeditionOption, finishExpedition,
+    farm: startFarm, finishFarm, written: completePart1Written, toggleRune, activateShield
+  };
+
+  // Atualiza timers e renova as missões automaticamente às 07h de Brasília,
+  // inclusive quando a página permanece aberta.
+  installStyles();
+  initPart1State();
+  setInterval(() => {
+    const changed = applyDailyReset(); applyChargeRegen(); updateShieldRemaining();
+    if (changed) renderAll(true); else tickTimers();
+  }, 1000);
+  window.addEventListener('load', () => { initPart1State(); renderPart1Panel(); }, { once:true });
+})();
