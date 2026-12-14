@@ -948,7 +948,7 @@
       <div class="panel">
         <h2>Panteão dos Divos / Divas — Amaravati</h2>
         <p class="desc">
-          <em>"Somente os Divos e Divas entrarão em Amaravati, o Reino da Eterna Ravena."</em> Conquistado ao concluir o 7º dia do Arrebatamento cumprindo os <strong>4 critérios</strong>: <strong>12.500+ Passos</strong>, <strong>40+ saques</strong>, <strong>4+ missões raras</strong> e <strong>1+ Título de Honra</strong>.
+          <em>"Somente os Divos e Divas entrarão em Amaravati, o Reino da Eterna Ravena."</em> Conquistado ao concluir o 7º dia do Arrebatamento cumprindo os <strong>5 critérios</strong>: <strong>19.500+ Passos</strong>, <strong>280+ expedições</strong>, <strong>40+ saques</strong>, <strong>4+ missões raras</strong> e <strong>1+ Título de Honra</strong>.
         </p>
         <div id="divoStatusBox" class="info-box" style="margin-bottom: 14px;"></div>
         <div id="divosRankingList" class="two-col"></div>
@@ -1482,7 +1482,7 @@ if (isAdminRoute()) {
           state.divos = others
             .filter((row) => {
               const d = row.dados_json || {};
-              return d.raptureDay >= 8 && (row.steps || 0) >= 12500 && (row.raids_won || 0) >= 40 && (row.rares_completed || 0) >= 4 && Array.isArray(d.unlockedTitles) && d.unlockedTitles.length >= 1;
+              return d.raptureDay >= 8 && (row.steps || 0) >= 19500 && Number(d.expeditionsTotal || 0) >= 280 && (row.raids_won || 0) >= 40 && (row.rares_completed || 0) >= 4 && Array.isArray(d.unlockedTitles) && d.unlockedTitles.length >= 1;
             })
             .map((row) => ({
               name: row.player_name,
@@ -2440,11 +2440,12 @@ if (isAdminRoute()) {
 
     function askGuidePreset(topic) {
       const prog = getProgressInfo();
-      const remSteps = Math.max(0, 12500 - state.steps);
+      const remSteps = Math.max(0, 19500 - state.steps);
       const remRaids = Math.max(0, 40 - state.raidsWon);
+      const remExpeditions = Math.max(0, 280 - Number(state.expeditionsTotal || 0));
       const remRares = Math.max(0, 4 - state.completedRare.length);
       const map = {
-        amaravati: `Para entrar em Amaravati ao lado de Ravena, você precisa concluir os 7 dias do Arrebatamento com: 12.500+ Passos (faltam ${remSteps.toLocaleString("pt-BR")}), 40+ saques (faltam ${remRaids}), 4+ Missões Raras (faltam ${remRares}) e 1+ Título de Honra (você tem ${state.unlockedTitles.length}).`,
+        amaravati: `Para entrar em Amaravati ao lado de Ravena, você precisa concluir os 7 dias do Arrebatamento com: 19.500+ Passos (faltam ${remSteps.toLocaleString("pt-BR")}), 280+ expedições (faltam ${remExpeditions}), 40+ saques (faltam ${remRaids}), 4+ Missões Raras (faltam ${remRares}) e 1+ Título de Honra (você tem ${state.unlockedTitles.length}).`,
         titulos: "Existem 7 Títulos de Honra oficiais: Muralha Viva, Passo Oculto, Olho do Horizonte, Tecelão do Saber, Andarilho das Eras, Pilar do Lar e Senhor/Senhora do Limiar. Basta conquistar 1 para cumprir o critério de honra.",
         saques: "Na Infância (Dias 1–10) você é protegido. Dos Dias 11 ao 55 são 7 saques/dia (3 solo + 4 por equipe), valendo 80–160 Passos, com 6h de proteção após sofrer ataque.",
         pocoes: "Poções de Crescimento (+45 dias no jogo) são liberadas do Dia 5 ao Dia 55 (máx. 2/semana e 3/mês). Elas nunca pulam os 7 dias do Arrebatamento.",
@@ -2626,7 +2627,7 @@ if (isAdminRoute()) {
         <div class="stat-card">
           <div class="stat-label">Passos Acumulados</div>
           <div class="stat-value">${state.steps.toLocaleString("pt-BR")}</div>
-          <div class="stat-sub">Meta Amaravati: 12.500+ Passos</div>
+          <div class="stat-sub">Meta Amaravati: 19.500+ Passos · 280 expedições</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Idade & Nível</div>
@@ -2656,7 +2657,7 @@ if (isAdminRoute()) {
       // Aba 1: Missões Diárias / Arrebatamento / Eterno
       const missionsDiv = document.getElementById("missionsContent");
       if (prog.inEternal) {
-        const isDivo = state.steps >= 12500 && state.raidsWon >= 40 && state.completedRare.length >= 4 && state.unlockedTitles.length >= 1;
+        const isDivo = state.steps >= 19500 && state.expeditionsTotal >= 280 && state.raidsWon >= 40 && state.completedRare.length >= 4 && state.unlockedTitles.length >= 1;
         missionsDiv.innerHTML = `
           <div class="panel">
             <h2>Consagração no Eterno — Amaravati & Ravena</h2>
@@ -2669,7 +2670,7 @@ if (isAdminRoute()) {
             <div class="info-box">
               <strong>Veredito Final: ${isDivo ? "DIVO / DIVA EM AMARAVATI" : "ETÉREO CONSAGRADO"}</strong>
               <div>Crônica: <strong>${state.playerName}</strong> (${state.chronicleCode}) · Persona: <strong>${creature.name}</strong></div>
-              <div>Passos Totais: <strong>${state.steps.toLocaleString("pt-BR")}</strong> (meta: 12.500+) · Saques Vencidos: <strong>${state.raidsWon}</strong> (meta: 40+)</div>
+              <div>Passos Totais: <strong>${state.steps.toLocaleString("pt-BR")}</strong> (meta: 19.500+) · Expedições: <strong>${state.expeditionsTotal || 0}</strong> (meta: 280+) · Saques Vencidos: <strong>${state.raidsWon}</strong> (meta: 40+)</div>
               <div>Missões Raras: <strong>${state.completedRare.length}/6</strong> (meta: 4+) · Títulos de Honra: <strong>${state.unlockedTitles.length}/7</strong> (meta: 1+)</div>
             </div>
           </div>
@@ -3083,16 +3084,18 @@ if (isAdminRoute()) {
       `;
 
       // Aba 9: Divos / Divas — Amaravati (15 por página ordem fixa por mérito)
-      const reqSteps = state.steps >= 12500;
+      const reqSteps = state.steps >= 19500;
+      const reqExpeditions = Number(state.expeditionsTotal || 0) >= 280;
       const reqRaids = state.raidsWon >= 40;
       const reqRares = state.completedRare.length >= 4;
       const reqHonor = state.unlockedTitles.length >= 1;
-      const playerIsDivo = prog.inEternal && reqSteps && reqRaids && reqRares && reqHonor;
+      const playerIsDivo = prog.inEternal && reqSteps && reqExpeditions && reqRaids && reqRares && reqHonor;
 
       document.getElementById("divoStatusBox").innerHTML = `
         <strong>Requisitos para Entrar em Amaravati como Divo / Diva:</strong>
         <div>
-          <span class="req-pill ${reqSteps ? "req-ok" : "req-no"}">12.500+ Passos (${state.steps.toLocaleString("pt-BR")})</span>
+          <span class="req-pill ${reqSteps ? "req-ok" : "req-no"}">19.500+ Passos (${state.steps.toLocaleString("pt-BR")})</span>
+          <span class="req-pill ${reqExpeditions ? "req-ok" : "req-no"}">280+ Expedições (${Number(state.expeditionsTotal || 0)}/280)</span>
           <span class="req-pill ${reqRaids ? "req-ok" : "req-no"}">40+ Saques (${state.raidsWon}/40)</span>
           <span class="req-pill ${reqRares ? "req-ok" : "req-no"}">4+ Missões Raras (${state.completedRare.length}/4)</span>
           <span class="req-pill ${reqHonor ? "req-ok" : "req-no"}">1+ Título de Honra (${state.unlockedTitles.length}/7)</span>
@@ -3206,10 +3209,10 @@ if (isAdminRoute()) {
 
       if (mpStatus === "approved" && itemId) {
         if (itemId === "shield_1d") {
-          state.shieldDays += 1;
+          if (window.aeternaPart1) window.aeternaPart1.activateShield(1); else state.shieldDays += 1;
           showToast("Pagamento aprovado! Escudo de 1 Dia ativado.");
         } else if (itemId === "shield_3d") {
-          state.shieldDays += 3;
+          if (window.aeternaPart1) window.aeternaPart1.activateShield(3); else state.shieldDays += 3;
           showToast("Pagamento aprovado! Escudo de 3 Dias ativado.");
         } else if (itemId === "potion_45d") {
           state.bonusGameDays += 45;
@@ -3273,13 +3276,13 @@ if (isAdminRoute()) {
       id: "shield_1d",
       title: "Escudo de 1 Dia — Crônicas de Aeterna",
       price: 2.90,
-      validate: (s) => (Number(s.day || 1) > 55 ? "Os tempos de saque terminaram no Arrebatamento." : null)
+      validate: (s) => (Number(s.day || 1) >= 55 ? "Escudos encerram ao chegar ao Dia 55." : null)
     },
     shield_3d: {
       id: "shield_3d",
       title: "Escudo de 3 Dias — Crônicas de Aeterna",
       price: 5.90,
-      validate: (s) => (Number(s.day || 1) > 55 ? "Os tempos de saque terminaram no Arrebatamento." : null)
+      validate: (s) => (Number(s.day || 1) >= 55 ? "Escudos encerram ao chegar ao Dia 55." : null)
     },
     potion_45d: {
       id: "potion_45d",
@@ -3387,14 +3390,12 @@ if (isAdminRoute()) {
     const d = Number(state.day || 1);
 
     if (item.type === "shield_1d" || item.type === "shield_3d") {
-      if (d > 55) {
-        showToast("Os tempos de saque terminaram no Arrebatamento.");
+      if (d >= 55) {
+        showToast("Os escudos encerram ao chegar ao Dia 55.");
         return;
       }
-      const addHours = item.type === "shield_3d" ? 72 : 24;
-      state.protectionUntil = Math.max(Number(state.protectionUntil || 0), Date.now()) + addHours * 3600 * 1000;
+      if (window.aeternaPart1) window.aeternaPart1.activateShield(item.type === "shield_3d" ? 3 : 1);
       state.shieldType = item.type === "shield_3d" ? "3D" : "1D";
-      showToast(`Escudo de ${item.type === "shield_3d" ? "3 Dias" : "1 Dia"} ativado!`);
     } else if (item.type === "potion_45d") {
       if (d < 5 || d > 55) {
         showToast("A Poção de Crescimento só pode ser aplicada entre o Dia 5 e o Dia 55.");
@@ -3971,6 +3972,8 @@ if (isAdminRoute()) {
   }, 600);
 })();
 </script>
+
+<script src="./part1-expeditions.js"></script>
 
 </body>
 </html>
