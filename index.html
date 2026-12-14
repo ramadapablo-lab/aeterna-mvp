@@ -3232,6 +3232,10 @@ if (isAdminRoute()) {
     }
 
     window.addEventListener("load", () => {
+      if (state && state.initialized) {
+        state.day = state.realDay || 1;
+        state.persona = state.creatureId || "alvor";
+      }
       handleMercadoPagoReturn();
       renderAll(false);
       syncFromCloud();
@@ -3902,5 +3906,71 @@ if (isAdminRoute()) {
   setInterval(refreshReinoLogs, 8000);
 })();
 </script>
+
+<!-- COLAR AQUI (DEPOIS DE </script> E ANTES DE </body>) -->
+<style>
+  .panel, .stat-card, .info-box {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-color: rgba(255, 209, 102, 0.24);
+  }
+  .portrait-frame.shield-active {
+    box-shadow: 0 0 22px rgba(56, 228, 174, 0.55), inset 0 0 12px rgba(56, 228, 174, 0.35);
+    border-color: #38e4ae !important;
+  }
+  .mission-card.done {
+    animation: aetDoneGlow 0.8s ease-out;
+  }
+  @keyframes aetDoneGlow {
+    0% { box-shadow: 0 0 0 rgba(255, 209, 102, 0); }
+    45% { box-shadow: 0 0 24px rgba(255, 209, 102, 0.65); }
+    100% { box-shadow: 0 0 0 rgba(255, 209, 102, 0); }
+  }
+  .aet-step-float {
+    position: fixed;
+    right: 22px;
+    top: 86px;
+    z-index: 9999;
+    pointer-events: none;
+    color: #ffd166;
+    font-weight: 800;
+    font-size: 1.05rem;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    animation: aetFloatUp 0.95s ease-out forwards;
+  }
+  @keyframes aetFloatUp {
+    0% { opacity: 0; transform: translateY(8px) scale(0.95); }
+    20% { opacity: 1; transform: translateY(0) scale(1.05); }
+    100% { opacity: 0; transform: translateY(-28px) scale(1); }
+  }
+</style>
+<script>
+(function setupSafeVisualPolish() {
+  let lastSteps = null;
+  setInterval(() => {
+    if (typeof state === "undefined" || !state || !state.initialized) return;
+    state.day = state.realDay || 1;
+    state.persona = state.creatureId || "alvor";
+
+    const frame = document.getElementById("portraitFrame");
+    if (frame) {
+      const hasShield = Number(state.shieldDays || 0) > 0 || Number(state.autoProtHours || 0) > 0;
+      frame.classList.toggle("shield-active", hasShield);
+    }
+
+    const curSteps = Number(state.steps || 0);
+    if (lastSteps !== null && curSteps > lastSteps) {
+      const diff = curSteps - lastSteps;
+      const badge = document.createElement("div");
+      badge.className = "aet-step-float";
+      badge.textContent = `+${diff.toLocaleString("pt-BR")} Passos`;
+      document.body.appendChild(badge);
+      setTimeout(() => badge.remove(), 1000);
+    }
+    lastSteps = curSteps;
+  }, 600);
+})();
+</script>
+
 </body>
 </html>
