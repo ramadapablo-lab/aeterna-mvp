@@ -1752,7 +1752,7 @@ if (isAdminRoute()) {
         : Math.min(17, Math.floor((totalGameDays / TOTAL_GAME_DAYS) * 18));
       const level = Math.max(1, years + Math.floor(state.steps / 800));
 
-      const reached18 = state.realDay > CYCLE_REAL_DAYS || totalGameDays >= TOTAL_GAME_DAYS;
+      const reached18 = state.realDay > CYCLE_REAL_DAYS;
       if (reached18 && state.raptureDay === 0) {
         state.raptureDay = 1;
         state.shieldDays = 0;
@@ -2599,7 +2599,7 @@ if (isAdminRoute()) {
       const editBtn = document.getElementById("editProfileBtn");
       editBtn.disabled = !editable;
       editBtn.textContent = editable ? "Editar Crônica (24h)" : "Crônica Travada";
-      document.getElementById("editWindowBadge").textContent = getRemainingEditText();
+      document.getElementById("editWindowBadge").textContent = canEditCharacter() ? getRemainingEditText() : "";
 
       document.getElementById("raptureBanner").style.display = prog.inRapture ? "block" : "none";
 
@@ -3221,7 +3221,7 @@ if (isAdminRoute()) {
           state.potionsTotal += 1;
           showToast("Pagamento aprovado! Poção de Crescimento (+45 dias no jogo) aplicada.");
         } else if (itemId === "rapture_reset") {
-          state.raptureHourLocked = false;
+          state.raptureHourLocked = false; state.raptureScheduleAt = 0;
           state.raptureRescheduledToday = true;
           showToast("Pagamento aprovado! Cronômetro zerado para remarcar a Hora da missão.");
         }
@@ -3418,7 +3418,7 @@ if (isAdminRoute()) {
         showToast("Limite de 1 remarcação por dia atingido.");
         return;
       }
-      state.raptureTimeLocked = false;
+      state.raptureTimeLocked = false; state.raptureHourLocked = false; state.raptureRescheduledToday = true; state.raptureScheduleAt = 0;
       state.raptureRemarquesToday = Number(state.raptureRemarquesToday || 0) + 1;
       showToast("Cronômetro zerado! Você já pode remarcar o horário de hoje.");
     }
@@ -3450,40 +3450,39 @@ if (isAdminRoute()) {
     `;
     document.head.appendChild(styleEl);
 
-    let lastKnownChestIds = null;
-
+    const chestMemory = new Map();
     function updateChestHighlight() {
-      if (typeof state === "undefined" || !state) return;
+      if (typeof state === "undefined" || !state || !state.initialized || !state.chronicleCode) return;
       const items = Array.isArray(state.chestItems) ? state.chestItems : [];
-      const currentIds = items.map((it) => it && (it.id || it.uid || it.name)).filter(Boolean);
-
-      const chestBtn = Array.from(document.querySelectorAll(".tab-btn")).find((b) =>
-        (b.textContent || "").includes("Baú")
-      );
+      const keyOf = it => String(it && (it.id || it.uid || it.name) || "");
+      const currentIds = [...new Set(items.map(keyOf).filter(Boolean))];
+      const storageKey = "aeterna-chest-notice-v1:" + state.chronicleCode;
+      let record = chestMemory.get(storageKey);
+      if (!record) {
+        try { record = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch (_) {}
+      }
+      if (!record || !Array.isArray(record.known) || !Array.isArray(record.unread)) {
+        record = { known: currentIds, unread: [] };
+      }
+      const arrived = currentIds.filter(id => !record.known.includes(id));
+      const viewing = !!document.getElementById("tab-bau")?.classList.contains("active");
+      const unread = viewing ? [] : [...new Set([...record.unread, ...arrived])].filter(id => currentIds.includes(id));
+      record = { known: [...new Set([...record.known, ...currentIds])], unread };
+      chestMemory.set(storageKey, record);
+      try { localStorage.setItem(storageKey, JSON.stringify(record)); } catch (_) {}
+      const chestBtn = Array.from(document.querySelectorAll(".tab-btn")).find(b => (b.textContent || "").includes("Baú"));
       if (chestBtn) {
-        if (items.length > 0) {
-          chestBtn.classList.add("chest-has-items");
-          chestBtn.textContent = `Baú & Eras (${items.length})`;
-        } else {
-          chestBtn.classList.remove("chest-has-items");
-          chestBtn.textContent = "Baú & Eras";
-        }
+        chestBtn.classList.toggle("chest-has-items", unread.length > 0);
+        chestBtn.textContent = unread.length ? `Baú & Eras (${unread.length})` : "Baú & Eras";
       }
-
-      if (lastKnownChestIds !== null) {
-        const arrived = items.filter((it) => {
-          const key = it && (it.id || it.uid || it.name);
-          return key && !lastKnownChestIds.includes(key);
-        });
-        if (arrived.length > 0) {
-          const itemName = arrived[arrived.length - 1].name || "Novo item";
-          if (typeof showToast === "function") {
-            showToast(`Chegou no Baú: ${itemName}! Abra a aba Baú & Eras para aplicar.`);
-          }
-        }
+      if (arrived.length && !viewing && typeof showToast === "function") {
+        const item = items.find(it => keyOf(it) === arrived[arrived.length - 1]);
+        showToast(`Chegou no Baú: ${item?.name || "Novo item"}! Abra a aba Baú & Eras para conferir.`);
       }
-      lastKnownChestIds = currentIds;
     }
+    document.addEventListener("click", () => {
+      if (document.getElementById("tab-bau")?.classList.contains("active")) updateChestHighlight();
+    });
 
     window.addEventListener("load", () => setTimeout(updateChestHighlight, 800));
     setInterval(updateChestHighlight, 1500);
@@ -3974,6 +3973,7 @@ if (isAdminRoute()) {
 </script>
 
 <script src="./part1-expeditions.js"></script>
+<script src="./part2-rapture.js"></script>
 
 </body>
 </html>
