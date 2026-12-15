@@ -263,11 +263,12 @@ function eligible(k){
     (!x.minDay||day>=x.minDay)&&(!x.style||x.style===state.style));
 }
 function pick(k){
-  const all=eligible(k);
+  const d=store();
+  const all=eligible(k).filter(x=>!x.rare||d.rareDay!==state.realDay);
   if(!all.length)return null;
   const memory=window.aeterna23?.prepare(k);
   if(memory)return {...memory,choices:shuffle(memory.choices)};
-  const d=store(), used=d.used[k]??=[];
+  const used=d.used[k]??=[];
   const seen=new Set(used.map(baseId));
   let pool=all.filter(x=>!seen.has(baseId(x.id)));
   if(!pool.length){
@@ -283,6 +284,7 @@ function pick(k){
   if(ordinary.length&&Math.random()>=0.06)pool=ordinary;
   const r=pool[Math.floor(Math.random()*pool.length)];
   d.used[k].push(r.id);
+  if(r.rare)d.rareDay=state.realDay;
   return {...r,choices:shuffle(r.choices.map(c=>({...c})))};
 }
 function record(c,scene){

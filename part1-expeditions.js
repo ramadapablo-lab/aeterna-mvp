@@ -511,6 +511,9 @@
   const originalRenderAll = renderAll;
   renderAll = function (shouldSyncCloud = false) {
     initPart1State();
+    if(state.initialized && state.realDay<=55 && !isAdminRoute()){
+      dfDailyPrompt(state.style,state.realDay);
+    }
     originalRenderAll(shouldSyncCloud);
     renderPart1Panel();
   };
