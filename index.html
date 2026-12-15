@@ -996,17 +996,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <section id="tab-perfis" class="section">
       <div class="panel">
         <h2>Acontecimentos Recentes do Reino</h2>
-        <div id="kingdomEventsList"></div>
+        <div id="kingdomEventsList" style="max-height:32vh;overflow:auto">Carregando acontecimentos…</div>
       </div>
 
       <div class="panel">
         <h2>Reino & Saques (7/Dia: 3 Solo + 4 por Equipe)</h2>
         <p class="desc">
-          Saques liberados da Juventude ao Limiar (Dias 11–55) · 80 a 160 Passos por saque · 6h de proteção automática após ataque · 15 perfis por página em ordem rotativa.
+          Perfis em observação · Infância protegida · Saques suspensos · 15 perfis por página em ordem rotativa.
         </p>
         <div style="margin-bottom: 12px;">
           <button class="secondary small-btn" onclick="rotateProfilesOrder()">↻ Girar Ordem do Reino</button>
         </div>
+        <div id="profileStatus" role="status"></div>
         <div id="profilesGrid" class="missions-grid"></div>
         <div id="profilesPagination" class="pagination-bar"></div>
       </div>
@@ -1675,11 +1676,94 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       }
     }
 
+    function renderRealmProfiles() {
+      const rotatedRivals = state.rivals.length
+        ? state.rivals.map((_, idx) => state.rivals[(idx + state.profilesRotationOffset) % state.rivals.length])
+        : [];
+      const profTotalPages = Math.max(1, Math.ceil(rotatedRivals.length / PAGE_SIZE));
+      state.profilesPage = Math.min(profTotalPages, Math.max(1, state.profilesPage));
+      const profSlice = rotatedRivals.slice((state.profilesPage - 1) * PAGE_SIZE, state.profilesPage * PAGE_SIZE);
+
+      document.getElementById("profilesGrid").innerHTML = profSlice.length
+        ? profSlice.map((r) => {
+            const rc = getCreatureObj(r.creatureId);
+            return `
+              <div class="mission-card">
+                <div style="display: flex; gap: 12px; align-items: center;">
+                  <img src="${resolvePortrait(rc.id, r.phaseTier)}" onerror="this.src='./inf_${rc.id}.jpg'" style="width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--gold);" />
+                  <div>
+                    <div class="mission-title">${r.name}</div>
+                    <div class="stat-sub">${rc.name} (${rc.color}) · ${r.style}</div>
+                    <div class="stat-sub">${r.years} anos · Nv. ${r.level} · <strong>${r.steps.toLocaleString("pt-BR")} Passos</strong></div>
+                  </div>
+                </div>
+                <div>
+                  <button disabled>${state.realDay<=10 || r.infant ? "Infância protegida · Apenas observação" : "Saques suspensos"}</button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="rule-note">Aguardando outras crônicas conectadas no reino.</div>`;
+
+      document.getElementById("profilesPagination").innerHTML = `
+        <span>Página ${state.profilesPage} de ${profTotalPages} (máx. 15 por página)</span>
+        <div style="display: flex; gap: 8px;">
+          <button class="secondary small-btn" ${state.profilesPage <= 1 ? "disabled" : ""} onclick="changePage('profiles', -1)">Anterior</button>
+          <button class="secondary small-btn" ${state.profilesPage >= profTotalPages ? "disabled" : ""} onclick="changePage('profiles', 1)">Próxima</button>
+        </div>
+      `;
+
+    }
+
+    let loadingRealm=false;
+    async function refreshRealmEvents() {
+      if (!ascReady || !state.initialized || isAdminRoute() || loadingRealm || document.hidden ||
+          !document.getElementById("tab-perfis").classList.contains("active")) return;
+      loadingRealm=true;
+      const list=document.getElementById("kingdomEventsList");
+      const labels={
+        entrada:"entrou no Reino", juventude:"chegou à Juventude",
+        maioridade:"alcançou a Maioridade", limiar:"chegou ao Limiar",
+        arrebatamento:"iniciou o Arrebatamento", eterno:"ascendeu ao Eterno",
+        divo:"alcançou a consagração em Amaravati como Divo ou Diva"
+      };
+      try {
+        const {data,error}=await sbClient.rpc("recent_realm_events");
+        if (error || !Array.isArray(data)) throw error;
+        const rows=[];
+        for (const ev of data) {
+          const label=/^rara-[0-9]+$/.test(ev.milestone) ? "concluiu uma missão rara" : labels[ev.milestone];
+          if (!label) continue;
+          const item=document.createElement("div");
+          item.className="list-item";
+          item.style.overflowWrap="anywhere";
+          item.textContent=ev.player_name+" "+label+". · "+new Date(ev.occurred_at).toLocaleString("pt-BR");
+          rows.push(item);
+        }
+        list.replaceChildren(...rows);
+        if (!rows.length) list.textContent="Ainda não há acontecimentos no Reino.";
+      } catch {
+        list.textContent="Não foi possível atualizar os acontecimentos. Tentando novamente em breve.";
+      } finally { loadingRealm=false; }
+    }
+
+    let loadingProfiles=false;
     async function syncFromCloud() {
       if (!sbClient || !ascReady || !ascOwner || isAdminRoute() || !state.initialized) return;
+      if (loadingProfiles || document.hidden) return;
+      loadingProfiles=true;
+      const status=document.getElementById("profileStatus");
       try {
-        const {data:profiles,error}=await sbClient.from("aeterna_public_profiles").select("chronicle_code,player_name,creature_id,style,real_day,years,steps,raids_won,defenses_won,rares_completed,is_eternal,is_divo").order("steps",{ascending:false}).limit(120);
-        if(error || !Array.isArray(profiles)) return;
+        const profiles=[];
+        const batch=120;
+        for (let start=0; ; start+=batch) {
+          const {data:page,error}=await sbClient.from("aeterna_public_profiles").select("chronicle_code,player_name,creature_id,style,real_day,years,steps,raids_won,defenses_won,rares_completed,is_eternal,is_divo").order("steps",{ascending:false})
+            .order("chronicle_code").range(start,start+batch-1);
+          if (error || !Array.isArray(page)) throw error;
+          profiles.push(...page);
+          if (page.length<batch) break;
+        }
+        status.textContent="";
         const data=profiles.filter(row=>/^[A-Z0-9-]+$/.test(row.chronicle_code) && !/[<>"'`]/.test(row.creature_id+row.style));
         for(const row of data) row.player_name=String(row.player_name).replaceAll("<","&lt;").replaceAll(">","&gt;");
         if (JSON.stringify(data)===JSON.stringify(cloudChronicles)) return;
@@ -1687,11 +1771,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
         const others=data.filter(row=>row.chronicle_code!==state.chronicleCode);
         // Combat remains disabled until authoritative opponent data is available.
-        state.rivals=[];
+        state.rivals=others.map(row=>{
+          const day=Number(row.real_day), years=Number(row.years), steps=Number(row.steps);
+          const phaseTier=day<=10 ? 1 : day<=25 && years<12 ? 2 : day<=40 && years<17 ? 3 : 4;
+          return {name:row.player_name,creatureId:row.creature_id,style:row.style,years,steps,
+            level:Math.max(1,years+Math.floor(steps/800)),phaseTier,infant:day<=10};
+        });
         state.etereos=others.filter(row=>row.is_eternal===true && row.is_divo!==true).map(row=>({name:row.player_name,creatureId:row.creature_id,style:row.style,steps:row.steps||0,raids:row.raids_won||0,defenses:row.defenses_won||0,rares:row.rares_completed||0,desc:"Consagrado no Eterno."}));
         state.divos=others.filter(row=>row.is_divo===true).map(row=>({name:row.player_name,creatureId:row.creature_id,style:row.style,steps:row.steps||0,raids:row.raids_won||0,rares:row.rares_completed||0,honor:"Divo de Amaravati"}));
-        if (!document.activeElement?.matches("input,textarea,select")) renderAll(false);
-      } catch(e) { console.warn("Falha na consulta de perfis públicos"); }
+        if (document.getElementById("tab-perfis").classList.contains("active")) renderRealmProfiles();
+        else if (!document.activeElement?.matches("input,textarea,select")) renderAll(false);
+      } catch {
+        status.textContent="Não foi possível atualizar os perfis. Tentando novamente em breve.";
+      } finally { loadingProfiles=false; }
     }
     async function recoverChronicleByCode() {
       const input = document.getElementById("recoverCodeInput");
@@ -2470,6 +2562,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const targetSec = document.getElementById(`tab-${tabKey}`);
       if (targetSec) { targetSec.classList.add("active"); targetSec.classList.remove("asc-enter"); void targetSec.offsetWidth; targetSec.classList.add("asc-enter"); }
       if (btn) btn.classList.add("active");
+      if (tabKey==="perfis") { refreshRealmEvents(); syncFromCloud(); }
 
       const scene = SCENE_MAP[tabKey] || "./bg_missoes.jpg";
       document.documentElement.style.setProperty("--scene-bg", `url('${scene}')`);
@@ -2869,49 +2962,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       `).join("");
 
       // Aba 4: Reino, Saques (15 por página rotativa) & Pegadas
-      document.getElementById("kingdomEventsList").innerHTML = state.kingdomEvents.map((ev) => `
-        <div class="list-item"><span>${ev}</span></div>
-      `).join("");
-
-      const rotatedRivals = state.rivals.length
-        ? state.rivals.map((_, idx) => state.rivals[(idx + state.profilesRotationOffset) % state.rivals.length])
-        : [];
-      const profTotalPages = Math.max(1, Math.ceil(rotatedRivals.length / PAGE_SIZE));
-      state.profilesPage = Math.min(profTotalPages, Math.max(1, state.profilesPage));
-      const profSlice = rotatedRivals.slice((state.profilesPage - 1) * PAGE_SIZE, state.profilesPage * PAGE_SIZE);
-
-      document.getElementById("profilesGrid").innerHTML = profSlice.length
-        ? profSlice.map((r) => {
-            const rc = getCreatureObj(r.creatureId);
-            return `
-              <div class="mission-card">
-                <div style="display: flex; gap: 12px; align-items: center;">
-                  <img src="${resolvePortrait(rc.id, r.phaseTier)}" onerror="this.src='./inf_${rc.id}.jpg'" style="width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--gold);" />
-                  <div>
-                    <div class="mission-title">${r.name}</div>
-                    <div class="stat-sub">${rc.name} (${rc.color}) · ${r.style}</div>
-                    <div class="stat-sub">${r.years} anos · Nv. ${r.level} · <strong>${r.steps.toLocaleString("pt-BR")} Passos</strong></div>
-                  </div>
-                </div>
-                <div>
-                  ${prog.inRapture || prog.inEternal
-                    ? `<button class="secondary" style="width: 100%;" onclick="showToast('Visitando ${r.name} em modo observação.')">Visitar em Observação</button>`
-                    : prog.isInfancy
-                      ? `<button class="secondary" style="width: 100%;" disabled>Bloqueado na Infância (Abre no Dia 11)</button>`
-                      : `<button disabled>Saques suspensos</button>`}
-                </div>
-              </div>
-            `;
-          }).join("")
-        : `<div class="rule-note">Aguardando outras crônicas conectadas no reino.</div>`;
-
-      document.getElementById("profilesPagination").innerHTML = `
-        <span>Página ${state.profilesPage} de ${profTotalPages} (máx. 15 por página)</span>
-        <div style="display: flex; gap: 8px;">
-          <button class="secondary small-btn" ${state.profilesPage <= 1 ? "disabled" : ""} onclick="changePage('profiles', -1)">Anterior</button>
-          <button class="secondary small-btn" ${state.profilesPage >= profTotalPages ? "disabled" : ""} onclick="changePage('profiles', 1)">Próxima</button>
-        </div>
-      `;
+      renderRealmProfiles();
 
       document.getElementById("footprintsList").innerHTML = state.footprints.length
         ? state.footprints.map((fp) => `<div class="list-item"><span>${fp}</span></div>`).join("")
@@ -3275,7 +3326,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     window.addEventListener("load", () => setTimeout(updateChestHighlight, 800));
     setInterval(updateChestHighlight, 1500);
     setInterval(() => {
-      if (typeof syncFromCloud === "function") syncFromCloud(false);
+      syncFromCloud();
+      refreshRealmEvents();
     }, 6000);
   })();
     // DESTRAVA A SELEÇÃO DE PERSONA NO MODAL "AJUSTAR CRÔNICA & PERSONA (JANELA DE 24H)"

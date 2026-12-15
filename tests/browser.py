@@ -13,8 +13,9 @@ with sync_playwright() as api:
    if url.hostname=='cdn.jsdelivr.net':
     return r.fulfill(content_type='application/javascript',body="""window.supabase={createClient:()=>({
     auth:{getUser:async()=>({data:{user:{id:"u"}}}),getSession:async()=>({data:{session:{access_token:'x'}}}),signOut:async()=>({})},
-    from:table=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:JSON.parse(localStorage.getItem("row"))}),order(){return this},limit:async()=>({data:table==='aeterna_security_alerts'?[{chronicle_code:"AET-TEST",created_at:new Date(),reason:"Runas",evidence:{total:18}}]:[]})}),
+    from:table=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:JSON.parse(localStorage.getItem("row"))}),order(){return this},range:async(a,b)=>({data:(window.people||[]).slice(a,b+1)}),limit:async()=>({data:table==='aeterna_security_alerts'?[{chronicle_code:"AET-TEST",created_at:new Date(),reason:"Runas",evidence:{total:18}}]:[]})}),
     rpc:async(name,{snapshot}={})=>{if(name==="pin_ready")return {data:true};if(name==="game_heartbeat"){window.ping=true;return {data:null}}
+    if(name==="recent_realm_events")return {data:window.events||[]};
     if(name==="admin_players")return {data:{checked_at:new Date(),players:Array.from({length:25},(_,i)=>i===24?{registered_at:new Date()}:{player_name:i?"Jogador"+i:"<b>Amanhecer</b>",chronicle_code:"AET-"+i,creature_id:"alvor",real_day:1,steps:55,online:i===0})}};
     const last_seen=new Date().toISOString();localStorage.setItem('row',JSON.stringify({chronicle_code:snapshot.chronicleCode,dados_json:snapshot,last_seen}));return {data:{last_seen}}}
     })}""")
@@ -34,6 +35,24 @@ with sync_playwright() as api:
   page.evaluate('enterAeternaFromRavena()')
   run=page.evaluate
   run('ascCloudQueue')
+  run("""window.people=Array.from({length:122},(_,i)=>({
+    chronicle_code:i?'AET-'+i:state.chronicleCode,player_name:i?'Perfil'+i:'MeuPerfil',
+    creature_id:'alvor',style:'Sombra',years:3,steps:1600,real_day:10}));
+    window.events=[{player_name:'<b>Teste</b>',milestone:'entrada',occurred_at:new Date()}];
+    openTab('perfis');""")
+  page.wait_for_selector('#profilesGrid .mission-card')
+  assert page.locator('#profilesGrid .mission-card').count()==15
+  assert 'MeuPerfil' not in page.inner_text('#profilesGrid')
+  assert 'Nv. 5' in page.inner_text('#profilesGrid')
+  assert page.locator('#profilesGrid button:enabled').count()==0
+  assert '<b>Teste</b> entrou no Reino' in page.inner_text('#kingdomEventsList')
+  run("changePage('profiles',1)")
+  assert 'Perfil16' in page.inner_text('#profilesGrid')
+  run("window.events[0].milestone='juventude';refreshRealmEvents()")
+  assert 'Juventude' in page.inner_text('#kingdomEventsList')
+  run("changePage('profiles',7)")
+  assert 'Perfil121' in page.inner_text('#profilesGrid')
+  run("window.people=[];syncFromCloud()")
   run("openTab('missoes')")
   assert run('document.documentElement.scrollWidth<=innerWidth+1')
   assert run("""()=>{

@@ -83,12 +83,16 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
     grant usage on schema auth to authenticated;
     create table chronicles(owner_id uuid,chronicle_code text,player_name text,creature_id text,style text,
       real_day int,years int,steps int,raids_won int,defenses_won int,rares_completed int,last_seen timestamptz,dados_json jsonb);
+    alter table chronicles add created_at timestamptz default now(),add is_eternal boolean default false,add is_divo boolean default false;
+    create schema aeterna_private;
+    create function pin_ready() returns boolean language sql as $$select true$$;
+    create view aeterna_public_profiles as select chronicle_code,player_name from chronicles where owner_id is not null;
     create table mp_payments(payment_id text);
     create table reino_logs(actor_code text,actor_name text,target_code text,target_name text,action_type text,steps_delta int,message text);
     create policy legacy on chronicles using(true);
     create policy legacy on reino_logs using(true);
   `);
-  for(const file of ['001_gratuito','002_sentinela'])await db.exec(read('supabase/migrations/'+file+'.sql'));
+  for(const file of ['001_gratuito','002_sentinela','007_reino'])await db.exec(read('supabase/migrations/'+file+'.sql'));
   const owner='11111111-1111-1111-1111-111111111111';
   const user=id=>db.exec(`set role authenticated;set mock.uid='${id}';set mock.jwt='{}'`);
   await user(owner);
@@ -97,7 +101,7 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
   let offline=false,signouts=0;
   const client={
     auth:{getUser:async()=>({data:{user:{id:owner}}}),signOut:async()=>{signouts++;return {}}},
-    from(){return {select(){return this},eq(){return this},order(){return this},limit(){return {data:[]}},
+    from(){return {select(){return this},eq(){return this},order(){return this},range(){return {data:[]}},limit(){return {data:[]}},
       async maybeSingle(){return {data:(await rows('select *,last_seen::text as last_seen from chronicles'))[0]}}}},
     async rpc(name,{snapshot,expected}={}){
       if(name==='pin_ready')return {data:true};
@@ -136,6 +140,7 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
   assert.ok(other.eval('ascCloudConflicts.has(state.chronicleCode)'));
   const [{dados_json:s,last_seen:v}]=await rows('select dados_json,last_seen::text last_seen from chronicles');
   assert.equal(s.steps,155);
+  assert.deepEqual(await rows('select milestone from recent_realm_events()'),[{milestone:'entrada'}]);
   await assert.rejects(db.exec('update chronicles set steps=0'));
   await assert.rejects(db.exec('select * from mp_payments'));
   await assert.rejects(db.exec("insert into reino_logs values('ADMIN','A','ALL','Global','admin_broadcast',0,'x')"));
