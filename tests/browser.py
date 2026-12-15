@@ -1,0 +1,86 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+from urllib.parse import urlparse
+with sync_playwright() as api:
+ browser=api.chromium.launch(executable_path='/usr/bin/chromium',headless=True)
+ for width in [390,1366]:
+  page=browser.new_page(viewport={'width':width,'height':844},is_mobile=width==390,has_touch=width==390)
+  errors=[]
+  page.on('pageerror',lambda e: errors.append(str(e)))
+  page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
+  def route(r):
+   url=urlparse(r.request.url)
+   if url.hostname=='cdn.jsdelivr.net':
+    return r.fulfill(content_type='application/javascript',body="""window.supabase={createClient:()=>({
+    auth:{getUser:async()=>({data:{user:{id:"u"}}}),getSession:async()=>({data:{session:{access_token:'x'}}}),signOut:async()=>({})},
+    from:table=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:JSON.parse(localStorage.getItem("row"))}),order(){return this},limit:async()=>({data:table==='aeterna_security_alerts'?[{chronicle_code:"AET-TEST",created_at:new Date(),reason:"Runas",evidence:{total:18}}]:[]})}),
+    rpc:async(name,{snapshot})=>{const last_seen=new Date().toISOString();localStorage.setItem('row',JSON.stringify({chronicle_code:snapshot.chronicleCode,dados_json:snapshot,last_seen}));return {data:{last_seen}}}
+    })}""")
+   if url.hostname=='fonts.googleapis.com':return r.fulfill(content_type='text/css',body='')
+   if url.hostname!='example.invalid':errors.append(url.hostname);return r.abort()
+   if url.path=='/favicon.ico':return r.fulfill(status=204)
+   file=Path('index.html' if url.path in ['/','/admin'] else url.path[1:])
+   if file.is_file():return r.fulfill(path=file)
+   print('Missing asset',url.path);r.abort()
+  page.route('**/*',route)
+  page.set_default_timeout(15000)
+  page.goto('https://example.invalid/')
+  page.fill('#entryNameInput','Amanhecer')
+  page.click('#confirmEntryBtn')
+  page.wait_for_selector('#ravenaOverlay:not(.hidden)')
+  page.evaluate('enterAeternaFromRavena()')
+  run=page.evaluate
+  run('ascCloudQueue')
+  run("openTab('missoes')")
+  assert run('document.documentElement.scrollWidth<=innerWidth+1')
+  assert run("""()=>{
+    for(const style of ['Bastião','Sombra','Sentinela','Arcanista']){
+      for(const n of [1,11,26]){
+        const a=[0,1,3,5,6].map(i=>aeternaPart1.dailyPrompt(style,n+i));
+        if(new Set(a).size!==5 || aeternaPart1.dailyPrompt(style,n+7)!==a[0])return false;
+      }
+    }
+    delete state.p22.daily;
+    return true;
+  }""")
+  base=run('state.steps')
+  page.fill('#part1WrittenInput','Eu escolheria observar o caminho com atenção.')
+  run('aeternaPart1.written(); aeternaPart1.written()')
+  assert run('state.steps')==base+50
+  assert run('Object.keys(state.p22.traits).length')==0
+  page.click('#p1Start')
+  run('ascCloudQueue')
+  active=run('state.expeditionActive')
+  assert len(active['rounds'])==3
+  page.reload()
+  page.wait_for_selector('#ascAuthGate',state='detached')
+  assert run('state.expeditionActive')==active
+  for i in range(3):
+   run('aeternaPart1.choose(state.expeditionActive.rounds[state.expeditionActive.round].choices.findIndex(c=>c.quality===2))')
+  run('ascCloudQueue')
+  assert run('state.steps')==base+50+48+run('state.p22.echoCount')*8
+  assert run('state.expeditionsToday===1 && state.expeditionCharges===2')
+  assert run('Object.values(state.p22.traits).reduce((a,b)=>a+b,0)')==3
+  run("openTab('diario');aeterna23.render()")
+  assert 'Sua personalidade é moldada' in page.inner_text('#p23Diary')
+  assert run('document.documentElement.scrollWidth<=innerWidth+1')
+  run("""state.realDay=56;state.raptureDay=1;renderAll(false);openTab('missoes');state.p21.oracleAt=0""")
+  for k in ['fenda','espectro','ancestral','oraculo']:
+   before=run('state.steps')
+   run(f"aeterna21.start('{k}')")
+   count=run('state.p21.session.n')
+   for _ in range(count):
+    run('aeterna21.choose(state.p21.session.narratives[state.p21.session.i].choices.findIndex(c=>c.quality===2))')
+   assert run('state.steps')==before+dict(fenda=60,espectro=20,ancestral=50,oraculo=30)[k]
+  run("""state.raptureHourLocked=true;state.raptureScheduleAt=Date.now()-1000;
+    aeternaPart2.start()""")
+  assert run('state.raptureTrial.narratives.length')==12
+  run('aeternaPart2.answer(0);aeternaPart2.answer(1)')
+  assert run('state.raptureTrial.answers.length')==1
+  assert run('state.raptureTrial.answers[0].result') in page.inner_text('#missionsContent')
+  run('ascCloudQueue')
+  assert run('document.documentElement.scrollWidth<=innerWidth+1')
+  assert not errors,errors
+  print(width,'OK')
+  page.close()
+ browser.close()

@@ -43,7 +43,9 @@ test('Cadastro e verificação de código por e-mail',async t=>{
   assert.equal(sent.options.shouldCreateUser,true);
   assert.equal(verified.email,sent.email);
   assert.equal(verified.token,'123456');
-  assert.ok($('enterGame'));
+  assert.equal($('login').hidden,true);
+  assert.equal($('verify').hidden,true);
+  assert.match($('status').textContent,/Acesso confirmado/);
 });
 
 async function game(t,client){
@@ -58,7 +60,7 @@ async function game(t,client){
       w.HTMLElement.prototype.scrollIntoView=()=>{};
     }});
   t.after(()=>w.close());
-  await tick();
+  for(let attempt=0;attempt<150 && w.document.getElementById("ascAuthGate") && !errors.length;attempt++)await tick();
   assert.deepEqual(errors,[]);
   assert.equal(w.eval('adminUnlocked'),false);
   return w;
