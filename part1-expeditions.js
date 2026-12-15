@@ -302,8 +302,8 @@
     let activeHtml = '';
     if (a) {
       const rounds=roundsFor(a), round = rounds[a.round];
-      activeHtml = `<div class="p1-active"><div class="p1-meta">EXPEDIÇÃO EM CURSO · ${esc(a.place)}</div><h3>${esc(a.title)}</h3><p>${esc(scene.intro)}</p>${a.answers.length?`<p class="p1-done">${esc(a.answers.at(-1).result)}</p>`:''}
-        ${round ? `<div class="p1-decision"><strong>Decisão ${a.round+1}/${rounds.length}</strong><p>${esc(round.prompt)}</p><div class="p1-choices">${round.choices.map((c,i)=>`<button class="choice-btn" onclick="window.aeternaPart1.choose(${i})">${esc(c.label)}</button>`).join('')}</div></div>` : `<p class="p1-done">Decisões concluídas. Aguarde o encerramento da expedição.</p>`}
+      activeHtml = `<div class="p1-active asc-expedition"><div class="asc-expedition-scene"><div class="p1-meta">EXPEDIÇÃO EM CURSO · ${esc(a.place)}</div><h3>${esc(a.title)}</h3><p>${esc(scene.intro)}</p></div>${a.answers.length?`<p class="p1-done">${esc(a.answers.at(-1).result)}</p>`:''}
+        ${round ? `<div class="p1-decision"><div class="asc-decision-heading"><strong>Decisão ${a.round+1}/${rounds.length}</strong><span aria-hidden="true">${rounds.map((_,i)=>`<i class="${i<a.round?"done":i===a.round?"current":""}"></i>`).join("")}</span></div><p>${esc(round.prompt)}</p><div class="p1-choices">${round.choices.map((c,i)=>`<button class="choice-btn" onclick="window.aeternaPart1.choose(${i})"><span class="asc-choice-number" aria-hidden="true">${String(i+1).padStart(2,"0")}</span><span>${esc(c.label)}</span></button>`).join('')}</div></div>` : `<p class="p1-done">Decisões concluídas. Aguarde o encerramento da expedição.</p>`}
         <div class="p1-progress"><span style="width:${a.round/rounds.length*100}%"></span></div></div>`;
     } else {
       activeHtml = `<div class="p1-launch"><div><div class="p1-meta">${esc(scene.title)} · ${esc(scene.ability)}</div><h3>Uma nova trilha aguarda sua Persona</h3><p>${esc(scene.intro)}</p><p class="stat-sub">${roundCount()} decisões narrativas · sem espera · resultado por escolhas.</p></div><button id="p1Start" onclick="window.aeternaPart1.start()" ${state.expeditionCharges<1||state.expeditionsToday>=7?'disabled':''}>Iniciar expedição</button></div>`;
@@ -384,6 +384,22 @@
       .p1-active,.p1-launch{background:rgba(10,5,25,.42);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px}
       .p1-active h3,.p1-launch h3{color:var(--gold);margin:4px 0}
       .p1-decision{margin:14px 0;padding:12px;border-radius:10px;background:rgba(168,85,247,.09)}
+      .asc-expedition{padding:0!important;overflow:hidden;background:#080C15;border:1px solid #D4B67555;border-radius:18px}
+      .asc-expedition-scene{min-height:180px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:24px;background:linear-gradient(0deg,#080C15 0%,rgba(8,12,21,.75) 45%,rgba(8,12,21,.25) 100%),url('./bg_missoes.jpg') center/cover}
+      .asc-expedition-scene h3{font-family:Cinzel,serif;font-size:clamp(1.25rem,3vw,1.8rem);color:#D4B675}
+      .asc-expedition-scene p,.asc-expedition .p1-decision p{color:#E4E6ED;font-size:1rem;line-height:1.65}
+      .asc-expedition .p1-decision{margin:0;padding:20px;background:transparent;border:0}
+      .asc-expedition>.p1-done{margin:12px 20px;padding:12px;border-left:2px solid #43B89C;background:#121B2B}
+      .asc-expedition>.p1-progress{margin:0 20px 20px}
+      .asc-decision-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#D4B675;margin-bottom:12px}
+      .asc-decision-heading span{display:flex;gap:6px}
+      .asc-decision-heading i{width:8px;height:8px;border:1px solid #8D78C7;transform:rotate(45deg)}
+      .asc-decision-heading i.done{background:#43B89C;border-color:#43B89C}
+      .asc-decision-heading i.current{background:#D4B675;border-color:#D4B675}
+      .asc-expedition .choice-btn{display:flex;align-items:center;gap:12px;text-align:left;min-height:52px;padding:12px;background:#202D40;color:#E4E6ED;border:1px solid #8D78C755;border-radius:10px;white-space:normal}
+      .asc-expedition .choice-btn:hover,.asc-expedition .choice-btn:focus-visible{border-color:#D4B675;background:#29364A}
+      .asc-choice-number{flex:none;color:#D4B675;font-size:.8rem;font-weight:700}
+      @media(max-width:620px){.asc-expedition-scene{padding:16px;min-height:150px}.asc-expedition .p1-decision{padding:14px}}
       .p1-choices{display:grid;gap:7px;margin-top:10px}
       .p1-time{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;color:var(--muted);font-size:.8rem}
       .p1-time strong{color:var(--gold);font-size:1.2rem;font-variant-numeric:tabular-nums}
