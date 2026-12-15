@@ -332,11 +332,16 @@
   }
   function renderAura() { const frame=$('portraitFrame'); if(!frame)return; const power=powerOf(state), tier=power<900?1:power<1500?2:power<2300?3:4; frame.dataset.powerTier=tier; let aura=$('p1Aura'); if(!aura){aura=document.createElement('div');aura.id='p1Aura';frame.appendChild(aura);} aura.innerHTML=equippedOf(state).map((r,i)=>`<span style="color:${r.color};--orbit:${i*180}deg">${runeGlyphs[r.type]||"✧"}</span>`).join(''); let label=$('p1PowerLabel');if(!label){label=document.createElement('p');label.id='p1PowerLabel';$('portraitCaption')?.after(label);}label.textContent=`Poder ${power.toLocaleString('pt-BR')} · ${['Despertar','Ascensão','Transcendência','Apoteose'][tier-1]}`; }
   function renderGoalBlock() {
-    const exp = Number(state.expeditionsTotal||0), steps = Number(state.steps||0);
-    return `<section class="panel p1-panel"><div class="p1-kicker">CAMINHO DE AMARAVATI</div><h2>Requisitos de Divo / Diva</h2><p class="desc">Os dois marcos abaixo são obrigatórios. Quem concluir a crônica sem alcançá-los será consagrado como Etéreo e seguirá no ranking normal, fora da Sala do Trono.</p>
-      <div class="p1-goal"><div><span>Passos</span><strong>${steps.toLocaleString('pt-BR')} / 19.500</strong></div><div class="p1-progress"><span style="width:${Math.min(100,steps/19500*100)}%"></span></div></div>
-      <div class="p1-goal"><div><span>Expedições concluídas</span><strong>${exp} / 280</strong></div><div class="p1-progress"><span style="width:${Math.min(100,exp/280*100)}%"></span></div></div>
-      <p class="stat-sub">Média de referência: 314 Passos por dia ao longo dos 62 dias. Saques continuam importantes para alcançar a meta.</p></section>`;
+    const goals = [
+      ['Passos',Number(state.steps||0),19500,'missoes','Jornada'],
+      ['Expedições concluídas',Number(state.expeditionsTotal||0),280,'missoes','Expedições'],
+      ['Saques vencidos',Number(state.raidsWon||0),40,'perfis','Reino e Saques'],
+      ['Missões raras concluídas',(state.completedRare||[]).length,4,'raras','Missões Raras'],
+      ['Títulos de Honra',(state.unlockedTitles||[]).length,1,'raras','Títulos']
+    ];
+    return `<section class="panel p1-panel"><div class="p1-kicker">CAMINHO DE AMARAVATI</div><h2>Requisitos de Divo / Diva</h2><p class="desc">Conclua os cinco requisitos até o fim da crônica. Caso contrário, sua consagração será como Etéreo.</p>
+      ${goals.map(([label,value,target,tab,where])=>`<div class="p1-goal"><div><span>${label}</span><strong>${value.toLocaleString('pt-BR')} / ${target.toLocaleString('pt-BR')}</strong></div><div class="p1-progress"><span style="width:${Math.max(0,Math.min(100,value/target*100))}%"></span></div><small>${value>=target?'Requisito alcançado':'Faltam '+(target-value).toLocaleString('pt-BR')} · <button type="button" onclick="Array.from(document.querySelectorAll('#mainNavTabs button')).find(b=>b.getAttribute('onclick')?.startsWith(&quot;openTab('${tab}'&quot;))?.click()">${where}</button></small></div>`).join('')}
+      <p class="stat-sub">Expedições disponíveis nos dias 1–55. Média de referência: 314 Passos por dia ao longo dos 62 dias.</p></section>`;
   }
   function renderPart1Panel() {
     if (!state || !state.initialized || typeof getProgressInfo !== 'function') return;
