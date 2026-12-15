@@ -1590,7 +1590,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           if (badge) { badge.className = "sync-pill offline"; badge.textContent = "⚠ Conflito de salvamento"; }
           let backedUp = false;
           try {
-            localStorage.setItem(STORAGE_KEY + "_conflict_" + payload.chronicle_code, JSON.stringify({savedAt:new Date().toISOString(),state:state.chronicleCode===payload.chronicle_code?state:payload.dados_json}));
+            localStorage.setItem(STORAGE_KEY + "_conflict_" + payload.owner_id + "_" + payload.chronicle_code, JSON.stringify({savedAt:new Date().toISOString(),state:state.chronicleCode===payload.chronicle_code?state:payload.dados_json}));
             backedUp = true;
           } catch (_) {}
           showToast(backedUp ? "Conflito: cópia local preservada. Restaure a crônica pelo código." : "Conflito: não foi possível criar a cópia de segurança. Não feche esta sessão.");
@@ -3509,15 +3509,27 @@ if (isAdminRoute()) {
       btn.id = "playerLogoutBtn";
       btn.type = "button";
       btn.className = "secondary";
-      btn.textContent = "Sair / Trocar Crônica";
-      btn.onclick = function () {
-        const code = state.chronicleCode || "não gerado";
-        const ok = window.confirm(
-          `Deseja sair desta crônica neste aparelho?\n\nAnote seu Código Único antes de sair para poder voltar depois:\n${code}`
-        );
-        if (!ok) return;
-        localStorage.removeItem(STORAGE_KEY);
-        location.reload();
+      btn.textContent = "Sair da conta";
+      btn.onclick = async function () {
+        if (!window.confirm("Deseja encerrar sua sessão?")) return;
+        btn.disabled=true;
+        document.body.inert=true;
+        try {
+          await ascCloudQueue;
+          const owner=ascOwner;
+          ascReady=false;
+          const {error}=await sbClient.auth.signOut({scope:"local"});
+          if(error) throw error;
+          ascOwner=null;
+          if(owner) localStorage.removeItem(STORAGE_KEY+"_"+owner);
+          sessionStorage.removeItem(ADMIN_AUTH_KEY);
+          location.replace("./acesso.html");
+        } catch(e) {
+          ascReady=Boolean(ascOwner);
+          document.body.inert=false;
+          btn.disabled=false;
+          showToast("Não foi possível encerrar a sessão. Tente novamente.");
+        }
       };
       topBar.appendChild(btn);
     })();
