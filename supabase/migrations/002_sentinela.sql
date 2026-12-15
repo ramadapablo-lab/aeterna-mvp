@@ -1,7 +1,13 @@
 begin;
 -- Confirmar colunas obrigatórias do scanner preexistente em homologação.
 create table if not exists public.aeterna_security_alerts (
-  id bigint generated always as identity primary key
+  id bigint generated always as identity primary key,
+  kind text not null,
+  subject text not null,
+  details jsonb not null default '{}'::jsonb,
+  first_seen timestamptz not null default now(),
+  last_seen timestamptz not null default now(),
+  resolved_at timestamptz
 );
 alter table public.aeterna_security_alerts
   add column if not exists created_at timestamptz default now(),
@@ -93,8 +99,8 @@ begin
     exception when data_exception then reasons:=array['Dados inconsistentes'];
     end;
     foreach reason_text in array reasons loop
-      insert into public.aeterna_security_alerts(asc_key,created_at,chronicle_code,reason,evidence)
-        values(concat_ws('/',r.chronicle_code,coalesce(r.cycle::text,'legacy'),reason_text),now(),r.chronicle_code,reason_text,
+      insert into public.aeterna_security_alerts(kind,subject,asc_key,created_at,chronicle_code,reason,evidence)
+        values('asc_progress',concat_ws('/',r.chronicle_code,coalesce(r.cycle::text,'legacy'),reason_text),concat_ws('/',r.chronicle_code,coalesce(r.cycle::text,'legacy'),reason_text),now(),r.chronicle_code,reason_text,
         jsonb_build_object('dia',r.d,'anos',r.years,'passos',r.current_steps,'limite_diario',max_steps,
           'expedicoes',exp_count,'vitorias',r.wins,'runas',rune_count,'itens',item_count,'base',to_jsonb(r)-'snapshot'))
         on conflict(asc_key) do nothing;
