@@ -1584,7 +1584,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       } catch (e) {
         if (e.message === "ASC_CONFLICT") {
           if (badge) { badge.className = "sync-pill offline"; badge.textContent = "⚠ Conflito de salvamento"; }
-          showToast("Salvamento bloqueado: restaure a crônica pelo código antes de continuar.");
+          let backedUp = false;
+          try {
+            localStorage.setItem(STORAGE_KEY + "_conflict_" + payload.chronicle_code, JSON.stringify({savedAt:new Date().toISOString(),state:state.chronicleCode===payload.chronicle_code?state:payload.dados_json}));
+            backedUp = true;
+          } catch (_) {}
+          showToast(backedUp ? "Conflito: cópia local preservada. Restaure a crônica pelo código." : "Conflito: não foi possível criar a cópia de segurança. Não feche esta sessão.");
           return;
         }
         if (badge) {
@@ -1715,6 +1720,14 @@ if (isAdminRoute()) {
           return;
         }
         await ascCloudQueue;
+        if (state.initialized && ascCloudConflicts.has(state.chronicleCode)) {
+          try {
+            localStorage.setItem(STORAGE_KEY + "_conflict_" + state.chronicleCode, JSON.stringify({savedAt:new Date().toISOString(),state}));
+          } catch (_) {
+            showToast("Não foi possível preservar a cópia local. Restauração cancelada.");
+            return;
+          }
+        }
         state = { ...defaultState(), ...data.dados_json, chronicleCode: code, initialized: true, ravenaSeen: true, _cloudLastSeen: data.last_seen };
         ascCloudVersions.set(code,data.last_seen);
         ascCloudConflicts.delete(code);
