@@ -1203,7 +1203,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <script>
     const SUPABASE_URL = "https://mwiqrcnuctndvcrhbwtf.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_taCd280z1CSas0LZju7axw_8CmuzJOl";
-    const STORAGE_KEY = "cronicas_aeterna_final_v1";
+    const STORAGE_KEY = "cronicas_aeterna_asc_auth_v2";
+    let ascOwner = null;
+    let ascReady = false;
     const ADMIN_AUTH_KEY = "aeterna_admin_unlocked_v1";
     const GAME_LAUNCH_DATE = "2026-12-13T00:00:00Z";
     const CYCLE_REAL_DAYS = 55;
@@ -1386,7 +1388,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       };
     }
 
-    let state = loadState();
+    let state = defaultState();
     let selectedEntryCreature = state.creatureId || "alvor";
     let adminUnlocked = sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
     let cloudChronicles = [];
@@ -1405,7 +1407,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function saveState(syncCloud = true) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!ascReady || !ascOwner) return;
+      localStorage.setItem(STORAGE_KEY + "_" + ascOwner, JSON.stringify(state));
       if (syncCloud && state.initialized) {
         pushChronicleToCloud();
       }
@@ -1525,7 +1528,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     const ascCloudConflicts = new Set();
     async function pushChronicleToCloud() {
       const badge = document.getElementById("dbSyncBadge");
-      if (!sbClient || !state.initialized) {
+      if (!sbClient || !ascReady || !ascOwner || !state.initialized) {
         if (badge) {
           badge.className = "sync-pill offline";
           badge.textContent = "◐ Modo Local";
@@ -1535,6 +1538,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       try {
         const prog = getProgressInfo();
       const payload = {
+          owner_id: ascOwner,
           chronicle_code: state.chronicleCode,
           player_name: state.playerName,
           creature_id: state.creatureId,
@@ -1550,7 +1554,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           dados_json: JSON.parse(JSON.stringify(state))
         };
         const job = ascCloudQueue.then(async () => {
-          if (!state.initialized || state.chronicleCode !== payload.chronicle_code) return;
+          if (!ascReady || ascOwner !== payload.owner_id || !state.initialized || state.chronicleCode !== payload.chronicle_code) return;
           const code = payload.chronicle_code;
           if (ascCloudConflicts.has(code)) throw new Error("ASC_CONFLICT");
           const expected = ascCloudVersions.has(code) ? ascCloudVersions.get(code) : payload.dados_json._cloudLastSeen;
@@ -3469,7 +3473,22 @@ if (isAdminRoute()) {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
 
-    window.addEventListener("load", () => {
+    window.addEventListener("load", async () => {
+      try {
+        const {data,error}=await sbClient.auth.getUser();
+        if(error || !data.user){location.replace("./acesso.html");return;}
+        const owner=data.user.id;
+        const result=await sbClient.from("chronicles").select("chronicle_code,dados_json,last_seen").eq("owner_id",owner).maybeSingle();
+        if(result.error || !result.data || !result.data.dados_json) throw new Error("Crônica vinculada indisponível");
+        state={...defaultState(),...result.data.dados_json,chronicleCode:result.data.chronicle_code,_cloudLastSeen:result.data.last_seen};
+        ascCloudVersions.set(state.chronicleCode,result.data.last_seen);
+        ascOwner=owner;ascReady=true;
+        document.getElementById("ascAuthGate").remove();
+        document.body.inert=false;
+      } catch(e) {
+        document.getElementById("ascAuthGate").textContent="Não foi possível recuperar sua crônica. Acesse novamente pela página de autenticação.";
+        return;
+      }
       if (state && state.initialized) {
         state.day = state.realDay || 1;
         state.persona = state.creatureId || "alvor";
@@ -4221,5 +4240,7 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./part2-rapture.js"></script>
 <script src="./part21.js"></script>
 
+<div id="ascAuthGate" style="position:fixed;inset:0;z-index:2147483647;background:#080c15;color:#d4b675;display:grid;place-items:center;text-align:center;padding:24px" role="status">Verificando identidade e recuperando sua crônica...</div>
+<script>document.body.inert=true;</script>
 </body>
 </html>
