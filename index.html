@@ -1521,6 +1521,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     // Sincronização Supabase & Recuperação por Código da Crônica
     let ascCloudQueue = Promise.resolve();
+    const ascCloudVersions = new Map();
+    const ascCloudConflicts = new Set();
     async function pushChronicleToCloud() {
       const badge = document.getElementById("dbSyncBadge");
       if (!sbClient || !state.initialized) {
@@ -1549,19 +1551,42 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         };
         const job = ascCloudQueue.then(async () => {
           if (!state.initialized || state.chronicleCode !== payload.chronicle_code) return;
-          payload.last_seen = new Date().toISOString();
-          const { error } = await sbClient.from("chronicles").upsert(payload, { onConflict: "chronicle_code" });
-          if (error) throw error;
+          const code = payload.chronicle_code;
+          if (ascCloudConflicts.has(code)) throw new Error("ASC_CONFLICT");
+          const expected = ascCloudVersions.has(code) ? ascCloudVersions.get(code) : payload.dados_json._cloudLastSeen;
+          payload.last_seen = new Date(Math.max(Date.now(), (Date.parse(expected)||0)+1)).toISOString();
+          delete payload.dados_json._cloudLastSeen;
+          let result;
+          if (expected) {
+            result = await sbClient.from("chronicles").update(payload).eq("chronicle_code",code).eq("last_seen",expected).select("last_seen");
+          } else {
+            result = await sbClient.from("chronicles").insert(payload).select("last_seen");
+          }
+          if (result.error && result.error.code !== "23505") throw result.error;
+          if (result.error || !result.data?.length) {
+            ascCloudConflicts.add(code);
+            throw new Error("ASC_CONFLICT");
+          }
+          const version = result.data[0].last_seen;
+          ascCloudVersions.set(code,version);
+          if (state.chronicleCode === code) {
+            state._cloudLastSeen = version;
+            saveState(false);
+          }
         });
         ascCloudQueue = job.catch(() => {});
         await job;
-        const error = null;
-        if (error) throw error;
+
         if (badge) {
           badge.className = "sync-pill";
           badge.textContent = "● Nuvem Ativa";
         }
       } catch (e) {
+        if (e.message === "ASC_CONFLICT") {
+          if (badge) { badge.className = "sync-pill offline"; badge.textContent = "⚠ Conflito de salvamento"; }
+          showToast("Salvamento bloqueado: restaure a crônica pelo código antes de continuar.");
+          return;
+        }
         if (badge) {
           badge.className = "sync-pill offline";
           badge.textContent = "◐ Sincronização Local";
@@ -1689,7 +1714,10 @@ if (isAdminRoute()) {
           showToast("Código da Crônica não encontrado na nuvem.");
           return;
         }
-        state = { ...defaultState(), ...data.dados_json, chronicleCode: code, initialized: true, ravenaSeen: true };
+        await ascCloudQueue;
+        state = { ...defaultState(), ...data.dados_json, chronicleCode: code, initialized: true, ravenaSeen: true, _cloudLastSeen: data.last_seen };
+        ascCloudVersions.set(code,data.last_seen);
+        ascCloudConflicts.delete(code);
         saveState(false);
         closeEntryModal();
         showToast(`Crônica "${state.playerName}" (${code}) restaurada com sucesso!`);
