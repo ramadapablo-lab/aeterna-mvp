@@ -768,6 +768,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .asc-spirit-particles i:nth-child(6){--x:91%;--delay:0s}
 @keyframes asc-spirit-rise{0%{transform:translateY(0);opacity:0}20%{opacity:.65}75%{opacity:.4}100%{transform:translateY(-180px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.section.active.asc-enter,#portraitFrame.asc-evolve #characterPortrait,.asc-spirit-particles i{animation:none!important}}
+</style><style id="ascensao-eternal">
+.asc-eternal-scene,.asc-eternal-card{--eternal:#B8A4F0}
+[data-kind="espectro"]{--eternal:#E28A93}
+[data-kind="ancestral"]{--eternal:#D4B675}
+[data-kind="sentinela"]{--eternal:#43B89C}
+[data-kind="oraculo"]{--eternal:#E4E6ED}
+[data-kind="prova"]{--eternal:#D4B675}
+.asc-eternal-scene{overflow:hidden;border:1px solid var(--eternal);border-radius:16px;background:#080C15;margin:14px 0}
+.asc-eternal-scene header{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:150px;padding:22px;background:linear-gradient(0deg,#080C15,rgba(8,12,21,.38)),url('./bg_eterno.jpg') center/cover;border-bottom:1px solid var(--eternal)}
+.asc-eternal-scene header h3,.asc-eternal-card h3{color:var(--eternal);font-family:Cinzel,serif}
+.asc-eternal-scene header small,.asc-eternal-scene header span{color:var(--eternal)}
+.asc-eternal-body{padding:18px;display:grid;gap:12px;color:#E4E6ED;line-height:1.65}
+.asc-eternal-body p{font-size:1rem}
+.asc-eternal-body .asc-eternal-choice{display:flex;align-items:center;gap:12px;text-align:left;min-height:52px;padding:12px;background:#202D40;color:#E4E6ED;border:1px solid #8D78C755;border-radius:10px;white-space:normal}
+.asc-eternal-choice span{color:var(--eternal);font-weight:700}
+.asc-eternal-choice:not(:disabled):is(:hover,:focus-visible){border-color:var(--eternal)}
+.asc-eternal-choice:disabled{opacity:.55}
+.asc-eternal-card{border-left:3px solid var(--eternal)!important;background:linear-gradient(110deg,#202D40,#121B2B)}
+@media(max-width:620px){.asc-eternal-scene header{padding:16px;min-height:120px}.asc-eternal-body{padding:14px}}
 </style></head>
 <body>
   <!-- MODAL 1: CRIAÇÃO / EDIÇÃO DA CRÔNICA (JANELA DE 24H) -->
