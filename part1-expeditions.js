@@ -215,7 +215,7 @@
     const scene = sceneForPlayer();
     const durationMs = 0;
     state.expeditionCharges -= 1;
-    state.expeditionActive = { id: `exp-${now()}`, startedAt: now(), endsAt: now() + durationMs, durationMs, round: 0, score: 0, answers: [], title: scene.title, place: scene.place, style: state.style, day: state.realDay, rounds:makeRounds(scene,state.realDay) };
+    state.expeditionActive = { id: `exp-${now()}`, startedAt: now(), endsAt: now() + durationMs, durationMs, round: 0, score: 0, answers: [], title: scene.title, place: scene.place, style: state.style, day: state.realDay, rounds:Array.from({length:roundCount(state.realDay)},()=>aeterna22.pick("exp")) };
     startRegenIfNeeded();
     saveState(true); renderPart1Panel();
   }
@@ -223,7 +223,7 @@
     const active = state.expeditionActive; if (!active) return;
     const round = roundsFor(active)[active.round];
     const choice = round?.choices?.[index]; if (!choice) return;
-    active.score += Number(choice.quality || 0);
+    aeterna22.record(choice); active.score += Number(choice.quality || 0);
     active.answers.push({ prompt: round.prompt, choice: choice.label, quality: choice.quality, result: choice.text });
     active.round += 1; if(active.round>=roundsFor(active).length) return finishExpedition(); saveState(true); renderPart1Panel();
   }
@@ -235,14 +235,15 @@
     state.totalMissionsDone = Number(state.totalMissionsDone || 0) + 1;
     state.expeditionsToday = Number(state.expeditionsToday || 0) + 1;
     state.expeditionsTotal = Number(state.expeditionsTotal || 0) + 1;
+    const echo=aeterna22.echo();
     let rune = null;
     if (Math.random() < PART1.rarityDrop+bonus('Fortuna')*.005) rune = addRune();
-    state.expeditionHistory.unshift({ id:a.id, day:a.day, style:a.style, title:a.title, outcome:outcome.tier, points:outcome.points, completedAt:now(), rune:rune?.name || null });
+    state.expeditionHistory.unshift({ id:a.id, day:a.day, style:a.style, title:a.title, outcome:outcome.tier, points:outcome.points+echo, completedAt:now(), rune:rune?.name || null });
     state.expeditionHistory = state.expeditionHistory.slice(0, 80);
     state.expeditionActive = null;
     if (state.expeditionCharges < 3 && !state.expeditionChargeRegenAt) startRegenIfNeeded();
     const label = outcome.tier === 'ceiling' ? 'TETO' : outcome.tier === 'standard' ? 'PADRÃO' : 'PISO';
-    showToast(`Expedição concluída: ${label}! +${outcome.points} Passos.${rune ? ` Runa encontrada: ${rune.name}.` : ''}`);
+    showToast(`Expedição concluída: ${label}! +${outcome.points} Passos.${echo ? " Eco de Sorte: +8 Passos!" : ""}${rune ? ` Runa encontrada: ${rune.name}.` : ''}`);
     if (typeof evaluateHonorTitles === 'function') evaluateHonorTitles();
     saveState(true); renderAll(true);
   }
