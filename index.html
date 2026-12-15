@@ -6,7 +6,7 @@
   <title>Crônicas de Aeterna</title>
   <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
   <link rel="icon" type="image/jpeg" href="/inf_alvor.jpg" />
-  <meta name="theme-color" content="#1c0e36" />
+  <meta name="theme-color" content="#080C15" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -671,6 +671,44 @@
       }
     }
   </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style id="ascensao-theme">
+:root{color-scheme:dark;--bg-dark:#080C15;--bg-panel:#121B2B;--bg-card:#202D40;--bg-input:#080C15;--border:rgba(212,182,117,.22);--gold:#D4B675;--gold-soft:rgba(212,182,117,.10);--purple:#8D78C7;--text:#E4E6ED;--muted:#B5BFD0;--ok:#43B89C;--danger:#C45C65;--warn:#D4B675}
+body{font-family:Inter,system-ui,sans-serif;background-image:linear-gradient(180deg,rgba(8,12,21,.86),#080C15 85%),var(--scene-bg);font-size:16px}
+.container{max-width:1240px;padding:24px}
+.brand-title,h1,h2,.modal-box h3{font-family:Cinzel,Georgia,serif;letter-spacing:.035em}
+.brand-title{font-size:1.35rem;font-weight:700}
+.brand-title::after{content:"EDIÇÃO ASCENSÃO";display:block;font-family:Inter,system-ui,sans-serif;font-size:.65rem;letter-spacing:.24em;color:var(--muted);margin-top:3px}
+.topbar,.panel,.stat-card,.hero-card,.modal-box,.guide-bubble{background:var(--bg-panel);border:1px solid var(--border);box-shadow:0 12px 32px #0003}
+.topbar{padding:16px 20px;border-radius:12px}
+.hero-card{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:minmax(180px,260px) minmax(0,1fr);gap:32px;padding:28px;background:radial-gradient(ellipse at 15% 30%,#35415a 0,transparent 60%),linear-gradient(120deg,#121B2B,#080C15);border-radius:20px}
+.portrait-frame{width:100%;height:auto;aspect-ratio:4/5;border:1px solid var(--gold);background:#080C15;box-shadow:0 0 36px #8D78C733}
+#playerDisplayName{font-size:clamp(1.6rem,4vw,2.5rem)!important;color:var(--text);overflow-wrap:anywhere}
+.badge{background:#080C1580;border-color:var(--border);color:var(--muted)}
+.progress-bar{height:8px;background:#080C15}
+.progress-fill{background:linear-gradient(90deg,#8D78C7,#D4B675)}
+.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat-card{padding:18px;min-width:0;overflow-wrap:anywhere}
+.stat-value{font-variant-numeric:tabular-nums;color:var(--gold);font-size:1.55rem}
+.stat-label,.stat-sub{font-size:.85rem}
+button,input,select,textarea{font-family:inherit;font-size:1rem;min-height:44px}
+button{background:linear-gradient(135deg,#34445e,#202D40);border-color:#65748c66;color:var(--text)}
+button.gold-btn{background:linear-gradient(135deg,#D4B675,#B99A59);color:#080C15}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.nav-tabs{padding:10px;background:#121B2B;border:1px solid var(--border);border-radius:14px;gap:6px}
+.tab-btn{background:transparent;color:var(--muted);font-size:.9rem;flex:1 1 auto;border-color:transparent}
+.tab-btn.active{background:#202D40;border-color:var(--gold);color:var(--gold)}
+.panel{padding:24px;border-radius:16px}
+.panel h2{font-size:1.25rem;line-height:1.4}
+.desc,.mission-objective,.choice-btn,.rule-note{font-size:1rem;line-height:1.65}
+.mission-card,.info-box{background:var(--bg-card);min-width:0}
+.choice-btn{background:#080C1580;border-color:var(--border)}
+.guide-trigger{background:#121B2B}
+.section.active{animation:ascensao-enter .18s ease-out}
+@keyframes ascensao-enter{from{opacity:.7;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media(max-width:760px){.container{padding:12px}.topbar{padding:12px}.hero-card{grid-template-columns:minmax(0,1fr);padding:20px;gap:16px}.portrait-frame{width:min(100%,220px);height:auto;aspect-ratio:4/5}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat-card{padding:12px}.nav-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tab-btn{white-space:normal;overflow-wrap:anywhere}.panel{padding:16px}.top-actions{gap:6px}.top-actions button{font-size:.8rem}.guide-widget{right:10px;bottom:10px}.preview-box{flex-wrap:wrap}body{background-attachment:scroll}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
   <!-- MODAL 1: CRIAÇÃO / EDIÇÃO DA CRÔNICA (JANELA DE 24H) -->
