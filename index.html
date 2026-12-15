@@ -709,7 +709,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:760px){.container{padding:12px}.topbar{padding:12px}.hero-card{grid-template-columns:minmax(0,1fr);padding:20px;gap:16px}.portrait-frame{width:min(100%,220px);height:auto;aspect-ratio:4/5}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat-card{padding:12px}.nav-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tab-btn{white-space:normal;overflow-wrap:anywhere}.panel{padding:16px}.top-actions{gap:6px}.top-actions button{font-size:.8rem}.guide-widget{right:10px;bottom:10px}.preview-box{flex-wrap:wrap}body{background-attachment:scroll}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
-</head>
+<style>
+#ascensaoAreas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 8px;padding:8px;background:#121B2B;border:1px solid var(--border);border-radius:14px}
+.asc-area{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border-color:transparent;font-size:.88rem;min-width:0;padding:8px 2px}
+.asc-area span{font-size:1.5rem;line-height:1.2;color:var(--gold)}
+.asc-area[aria-pressed="true"]{background:#202D40;border-color:var(--gold);color:var(--gold)}
+#mainNavTabs .asc-hidden{display:none!important}
+@media(max-width:760px){#ascensaoAreas{grid-template-columns:repeat(3,minmax(0,1fr));position:sticky;top:0;z-index:30}.asc-area{font-size:.8rem}.asc-area span{font-size:1.25rem}}
+</style></head>
 <body>
   <!-- MODAL 1: CRIAÇÃO / EDIÇÃO DA CRÔNICA (JANELA DE 24H) -->
   <div id="entryOverlay" class="overlay hidden">
@@ -831,7 +838,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     <div id="statsGrid" class="stats-grid"></div>
 
-    <div class="nav-tabs" id="mainNavTabs">
+    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button><button type="button" class="asc-area" data-area="loja" aria-pressed="false"><span aria-hidden="true">◎</span>Mercado</button></nav>
+<div class="nav-tabs" id="mainNavTabs">
       <button class="tab-btn active" onclick="openTab('missoes', this)">Missões & Arrebatamento</button>
       <button class="tab-btn" onclick="openTab('raras', this)">6 Missões Raras & Títulos</button>
       <button class="tab-btn" onclick="openTab('alianca', this)">Aliança & Social</button>
@@ -3945,7 +3953,19 @@ if (isAdminRoute()) {
 })();
 </script>
 
-<!-- COLAR AQUI (DEPOIS DE </script> E ANTES DE </body>) -->
+<!-- COLAR AQUI (DEPOIS DE </script> E ANTES DE <script id="ascensao-navigation">
+(function(){
+const nav=document.getElementById('ascensaoAreas'),tabs=document.getElementById('mainNavTabs');
+if(!nav||!tabs)return;
+if(typeof isAdminRoute==='function'&&isAdminRoute()){nav.style.display='none';return;}
+const areas=Array.from(nav.querySelectorAll('button')),buttons=Array.from(tabs.querySelectorAll('.tab-btn'));
+const key=b=>{const m=(b.getAttribute('onclick')||'').match(/openTab\('([^']+)'/);return m?m[1]:'';};
+function show(area){const keys=area.dataset.area.split(',');areas.forEach(a=>a.setAttribute('aria-pressed',String(a===area)));buttons.forEach(b=>b.classList.toggle('asc-hidden',key(b)!=='mododeus'&&!keys.includes(key(b))));}
+areas.forEach(a=>a.addEventListener('click',()=>{show(a);const b=buttons.find(b=>key(b)===a.dataset.area.split(',')[0]);if(b)b.click();}));
+function sync(){const b=buttons.find(b=>b.classList.contains('active'));const a=b&&areas.find(a=>a.dataset.area.split(',').includes(key(b)));if(a)show(a);}
+buttons.forEach(b=>b.addEventListener('click',sync));sync();
+})();
+</script></body>) -->
 <style>
   .panel, .stat-card, .info-box {
     backdrop-filter: blur(8px);
