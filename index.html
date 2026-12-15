@@ -2579,6 +2579,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const editable = canEditCharacter();
       const editBtn = document.getElementById("editProfileBtn");
       editBtn.disabled = !editable;
+      editBtn.style.display = editable ? '' : 'none';
       editBtn.textContent = editable ? "Editar Crônica (24h)" : "Crônica Travada";
       document.getElementById("editWindowBadge").textContent = canEditCharacter() ? getRemainingEditText() : "";
 
@@ -3157,7 +3158,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       btn.className = "secondary";
       btn.textContent = "Sair da conta";
       btn.onclick = async function () {
-        if (!window.confirm("Deseja encerrar sua sessão?")) return;
+        if (!window.confirm("Deseja sair da conta? Seu progresso será salvo.")) return;
         btn.disabled=true;
         document.body.inert=true;
         try {
