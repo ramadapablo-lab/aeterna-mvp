@@ -716,6 +716,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .asc-area[aria-pressed="true"]{background:#202D40;border-color:var(--gold);color:var(--gold)}
 #mainNavTabs .asc-hidden{display:none!important}
 @media(max-width:760px){#ascensaoAreas{grid-template-columns:repeat(3,minmax(0,1fr));position:sticky;top:0;z-index:30}.asc-area{font-size:.8rem}.asc-area span{font-size:1.25rem}}
+</style><style id="ascensao-life">
+.hero-card{--life-glow:#A8C6E5;--life-rgb:168,198,229;background:radial-gradient(ellipse at 15% 40%,rgba(var(--life-rgb),.18),transparent 65%),linear-gradient(125deg,#121B2B,#080C15)}
+.hero-card[data-life-phase="2"]{--life-glow:#43B89C;--life-rgb:67,184,156}
+.hero-card[data-life-phase="3"]{--life-glow:#C39C70;--life-rgb:195,156,112}
+.hero-card[data-life-phase="4"]{--life-glow:#8D78C7;--life-rgb:141,120,199}
+.hero-card[data-life-phase="rapture"]{--life-glow:#B8A4F0;--life-rgb:184,164,240}
+.hero-card[data-life-phase="eternal"]{--life-glow:#D4B675;--life-rgb:212,182,117}
+.hero-card .portrait-frame{border-color:var(--life-glow);box-shadow:0 0 32px rgba(var(--life-rgb),.22)}
+.hero-card .portrait-frame.skinned{border-color:var(--gold);box-shadow:0 0 32px #D4B67566}
+.asc-existence-label{font-size:.68rem;letter-spacing:.24em;color:var(--life-glow);margin-top:18px;font-weight:600}
+.hero-card .progress-fill{background:linear-gradient(90deg,var(--life-glow),#D4B675)}
+.hero-card::before{content:"";position:absolute;inset:8px;border:1px solid rgba(var(--life-rgb),.12);border-radius:14px;pointer-events:none;z-index:-1}
+.hero-card[data-life-phase="rapture"] .portrait-frame{animation:asc-astral 5s ease-in-out infinite}
+@keyframes asc-astral{50%{box-shadow:0 0 42px rgba(var(--life-rgb),.48)}}
+@media(prefers-reduced-motion:reduce){.hero-card .portrait-frame{animation:none!important}}
 </style></head>
 <body>
   <!-- MODAL 1: CRIAÇÃO / EDIÇÃO DA CRÔNICA (JANELA DE 24H) -->
@@ -821,6 +836,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <span id="activeTitleBadge" class="badge">Sem Título Ativo</span>
           <span id="allianceHeaderBadge" class="badge">Sem Aliança</span>
         </div>
+        <div class="asc-existence-label">A SUA EXISTÊNCIA</div>
         <h1 id="playerDisplayName" style="font-size: 1.45rem; margin-top: 6px;">Viajante</h1>
         <p id="portraitCaption" class="stat-sub">Fase 1 — Infância · 0 anos</p>
 
@@ -2622,6 +2638,7 @@ if (isAdminRoute()) {
       // Retrato, Skin de Gala & Cabeçalho
       const portraitFrame = document.getElementById("portraitFrame");
       portraitFrame.classList.toggle("skinned", Boolean(state.galaSkinEquipped));
+      portraitFrame.closest(".hero-card").dataset.lifePhase = prog.inEternal ? "eternal" : prog.inRapture ? "rapture" : String(prog.phaseTier);
 
       const portraitEl = document.getElementById("characterPortrait");
       portraitEl.src = resolvePortrait(creature.id, prog.phaseTier);
