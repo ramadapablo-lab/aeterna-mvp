@@ -787,6 +787,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .asc-eternal-choice:disabled{opacity:.55}
 .asc-eternal-card{border-left:3px solid var(--eternal)!important;background:linear-gradient(110deg,#202D40,#121B2B)}
 @media(max-width:620px){.asc-eternal-scene header{padding:16px;min-height:120px}.asc-eternal-body{padding:14px}}
+</style><style id="ascensao-achievements">
+#ascCelebrations{position:fixed;top:72px;right:16px;width:min(340px,calc(100vw - 32px));display:grid;gap:8px;z-index:10000;pointer-events:none}
+.asc-celebration{padding:16px 18px;border:1px solid #D4B675;border-left:4px solid #D4B675;border-radius:12px;background:linear-gradient(115deg,#202D40,#080C15);box-shadow:0 8px 28px #0008;animation:asc-achievement-in .35s ease-out both;color:#E4E6ED}
+.asc-celebration-kicker{font-size:.72rem;letter-spacing:.12em;color:#D4B675}
+.asc-celebration-name{font-family:Cinzel,serif;font-size:1.12rem;margin:6px 0;color:#E4E6ED}
+.asc-celebration-detail{font-size:.85rem}
+.asc-celebration[data-kind="mythic"]{border-color:#FB7185;box-shadow:0 0 24px #FB718555}
+.asc-celebration[data-kind="mythic"] .asc-celebration-kicker{color:#FB7185}
+.asc-honor-card[data-unlocked="true"]{border-left:3px solid #D4B675;background:linear-gradient(110deg,#202D40,#121B2B)}
+@keyframes asc-achievement-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.asc-celebration{animation:none}}
 </style></head>
 <body>
   <!-- MODAL 1: CRIAÇÃO / EDIÇÃO DA CRÔNICA (JANELA DE 24H) -->
@@ -1396,6 +1407,30 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       }
     }
 
+    function ascCelebrate(kind, name, detail) {
+      if (!state.initialized || isAdminRoute()) return;
+      let region = document.getElementById("ascCelebrations");
+      if (!region) {
+        region = document.createElement("div");
+        region.id = "ascCelebrations";
+        region.setAttribute("role","status");
+        region.setAttribute("aria-live","polite");
+        document.body.appendChild(region);
+      }
+      const card = document.createElement("div");
+      card.className = "asc-celebration";
+      card.dataset.kind = kind;
+      for (const [cls, value] of [["asc-celebration-kicker",kind==="honor"?"TÍTULO DE HONRA":kind==="rare"?"MISSÃO RARA CONCLUÍDA":"RUNA ENCONTRADA"],["asc-celebration-name",name],["asc-celebration-detail",detail]]) {
+        const node = document.createElement("div");
+        node.className = cls;
+        node.textContent = value;
+        card.appendChild(node);
+      }
+      region.appendChild(card);
+      while(region.children.length>3) region.firstElementChild.remove();
+      setTimeout(()=>card.remove(),6500);
+    }
+    window.ascCelebrate = ascCelebrate;
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -1921,6 +1956,8 @@ if (isAdminRoute()) {
       const unlock = (id) => {
         if (!state.unlockedTitles.includes(id)) {
           state.unlockedTitles.push(id);
+          const honor = HONOR_TITLES_CATALOG.find(t=>t.id===id);
+          if(honor) ascCelebrate("honor",honor.name,"Uma conquista da sua existência.");
           if (!state.activeTitle) {
             const found = HONOR_TITLES_CATALOG.find((t) => t.id === id);
             if (found) state.activeTitle = found.name;
@@ -2022,6 +2059,7 @@ if (isAdminRoute()) {
       }
       state.completedRare.push(id);
       state.steps += rare.pts;
+      ascCelebrate("rare",rare.title,"+"+rare.pts+" Passos");
       showToast(`Missão Rara concluída! +${rare.pts} Passos!`);
       renderAll(true);
     }
@@ -2948,9 +2986,9 @@ if (isAdminRoute()) {
         const unlocked = state.unlockedTitles.includes(t.id);
         const equipped = state.activeTitle === t.name;
         return `
-          <div class="info-box">
+          <div class="info-box asc-honor-card" data-unlocked="${unlocked}">
             <div>
-              <span class="badge">${unlocked ? "Conquistado" : "Bloqueado"}</span>
+              <span class="badge">${unlocked ? "✦ Conquistado" : "Bloqueado"}</span>
               <div class="mission-title" style="margin-top: 4px;">${t.name}</div>
               <div class="stat-sub">${t.desc}</div>
             </div>
