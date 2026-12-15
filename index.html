@@ -2742,6 +2742,14 @@ if (isAdminRoute()) {
 
       const portraitEl = document.getElementById("characterPortrait");
       const nextPortrait = resolvePortrait(creature.id, prog.phaseTier);
+      portraitEl.onerror = () => {
+        const fallback = new URL(`./inf_${creature.id}.jpg`, document.baseURI).href;
+        if (portraitEl.src !== fallback) portraitEl.src = fallback;
+        else if (portraitEl.src !== new URL("./inf_alvor.jpg",document.baseURI).href) {
+          portraitEl.onerror = null;
+          portraitEl.src = "./inf_alvor.jpg";
+        } else portraitEl.onerror = null;
+      };
       if (portraitEl.dataset.ascPortrait !== nextPortrait) {
         const previousPortrait = portraitEl.dataset.ascPortrait;
         portraitEl.dataset.ascPortrait = nextPortrait;
@@ -2752,7 +2760,7 @@ if (isAdminRoute()) {
           portraitFrame.classList.add("asc-evolve");
         }
       }
-      portraitEl.onerror = () => { portraitEl.src = `./inf_${creature.id}.jpg`; };
+
 
       document.getElementById("creatureBadge").textContent = `${creature.name} · ${creature.color}`;
       document.getElementById("chronicleCodeBadge").textContent = `Código: ${state.chronicleCode}`;
