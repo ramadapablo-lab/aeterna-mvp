@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crônicas de Aeterna</title>
-  <link rel="manifest" href="/manifest.json" />
+  <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
+  <link rel="icon" type="image/jpeg" href="/inf_alvor.jpg" />
   <meta name="theme-color" content="#1c0e36" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" href="/inf_alvor.jpg" />
@@ -3654,11 +3656,7 @@ if (isAdminRoute()) {
   })();
 // === CAIXA DE AVISOS & MENSAGENS NA ABA SUPORTE + SUPORTE EM NUVEM (reino_logs) ===
 (function setupMessagesAndSupportCloud() {
-  const SB_URL = "https://mwiqrcnuctndvcrhbwtf.supabase.co";
-  const SB_KEY = "sb_publishable_taCd280z1CSas0LZju7axw_8CmuzJOl";
-  const sbLocal = (typeof sb !== "undefined" && sb)
-    ? sb
-    : (window.supabase && window.supabase.createClient ? window.supabase.createClient(SB_URL, SB_KEY) : null);
+  const sbLocal = (typeof sbClient !== "undefined") ? sbClient : null;
 
   const READ_KEY = "aeterna_read_admin_msgs_v1";
   let cachedLogs = [];
