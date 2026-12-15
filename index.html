@@ -4088,7 +4088,7 @@ if (isAdminRoute()) {
 })();
 </script>
 
-<!-- COLAR AQUI (DEPOIS DE </script> E ANTES DE <script id="ascensao-navigation">
+<script id="ascensao-navigation">
 (function(){
 const nav=document.getElementById('ascensaoAreas'),tabs=document.getElementById('mainNavTabs');
 if(!nav||!tabs)return;
@@ -4100,7 +4100,7 @@ areas.forEach(a=>a.addEventListener('click',()=>{show(a);const b=buttons.find(b=
 function sync(){const b=buttons.find(b=>b.classList.contains('active'));const a=b&&areas.find(a=>a.dataset.area.split(',').includes(key(b)));if(a)show(a);}
 buttons.forEach(b=>b.addEventListener('click',sync));sync();
 })();
-</script></body>) -->
+</script>
 <style>
   .panel, .stat-card, .info-box {
     backdrop-filter: blur(8px);
