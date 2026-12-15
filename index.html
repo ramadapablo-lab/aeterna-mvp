@@ -874,6 +874,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
   <!-- CONTEÚDO PRINCIPAL DO JOGO -->
   <div id="gameMainWrapper" class="container">
+    <p role="status" class="rule-note">Em manutenção · versão gratuita em validação</p>
     <div class="topbar">
       <div class="brand-title">Crônicas de Aeterna</div>
       <div class="top-actions">
@@ -926,14 +927,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     <div id="statsGrid" class="stats-grid"></div>
 
-    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button><button type="button" class="asc-area" data-area="loja" aria-pressed="false"><span aria-hidden="true">◎</span>Mercado</button></nav>
+    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
 <div class="nav-tabs" id="mainNavTabs">
       <button class="tab-btn active" onclick="openTab('missoes', this)">Expedições, Missões & Arrebatamento</button>
       <button class="tab-btn" onclick="openTab('raras', this)">6 Missões Raras & Títulos</button>
       <button class="tab-btn" onclick="openTab('alianca', this)">Aliança & Social</button>
       <button class="tab-btn" onclick="openTab('perfis', this)">Reino & Saques</button>
       <button class="tab-btn" onclick="openTab('familia', this)">Família & PINs</button>
-      <button class="tab-btn" onclick="openTab('loja', this)">Loja Oficial</button>
       <button class="tab-btn" onclick="openTab('bau', this)">Baú & Eras</button>
       <button class="tab-btn" onclick="openTab('etereos', this)">Etéreos</button>
       <button class="tab-btn" onclick="openTab('divos', this)">Divos / Divas</button>
@@ -1039,17 +1039,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div id="familySummary" class="panel"></div>
     </section>
 
-    <!-- ABA 6: LOJA OFICIAL (MERCADO PAGO) -->
-    <section id="tab-loja" class="section">
-      <div class="panel">
-        <h2>Loja Oficial, Escudos & Poções de Crescimento</h2>
-        <p class="desc">
-          Pagamentos processados pelo <strong>Mercado Pago</strong>. Escudos caem imediatamente se você atacar alguém e são encerrados na virada para os 18 anos. Poções liberadas a partir do Dia 5 (máx. 2/semana e 3/mês).
-        </p>
-        <div class="two-col" id="shopGrid"></div>
-      </div>
-    </section>
-
     <!-- ABA 7: BAÚ & ÁRVORE DAS ERAS (62 DIAS / DIA 63) -->
     <section id="tab-bau" class="section">
       <div class="panel">
@@ -1099,11 +1088,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="panel">
         <h2>Suporte Direto da Crônica</h2>
         <p class="desc">
-          Abra um chamado simples sobre <strong>Pagamento</strong> ou <strong>Outro problema no jogo</strong>. O código da sua crônica, nome e dia/fase são anexados automaticamente.
+          Abra um chamado simples sobre <strong>Outro problema no jogo</strong>. O código da sua crônica, nome e dia/fase são anexados automaticamente.
         </p>
         <div class="form-row" style="grid-template-columns: 1fr 2fr;">
           <select id="supportCategory">
-            <option value="Pagamento">Pagamento</option>
             <option value="Outro problema no jogo">Outro problema no jogo</option>
           </select>
           <input id="supportSubject" type="text" maxlength="90" placeholder="Resumo curto do chamado" />
@@ -1137,7 +1125,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             <input id="adminGiftTargetName" type="text" placeholder="Código ou nome da crônica (se individual)" />
             <select id="adminGiftItemType">
               <option value="steps_100">+100 Passos de Presente</option>
-              <option value="shield_1d">Escudo de 1 Dia (Baú)</option>
               <option value="gala_skin">Skin de Gala Dourada (Baú)</option>
             </select>
             <input id="adminGiftTitle" type="text" placeholder="Título do presente (ex.: Presente de Amaravati)" />
@@ -1160,6 +1147,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div id="adminSupportQueue" style="margin-bottom: 16px;"></div>
 
         <h3 style="color: var(--gold); font-size: 1rem; margin-bottom: 8px;">Crônicas Conectadas no Reino (Nuvem)</h3>
+        <h3>Sentinela · Revisão de alertas</h3><div id="securityAlerts" style="overflow-wrap:anywhere"></div>
         <div id="adminCloudChroniclesList" style="margin-bottom: 16px;"></div>
 
         <h3 style="color: var(--gold); font-size: 1rem; margin-bottom: 8px;">Teste Restrito do Arrebatamento (Apenas Modo Deus)</h3>
@@ -1183,7 +1171,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <button class="secondary small-btn" onclick="askGuidePreset('amaravati')">Amaravati</button>
         <button class="secondary small-btn" onclick="askGuidePreset('titulos')">7 Títulos</button>
         <button class="secondary small-btn" onclick="askGuidePreset('saques')">Saques</button>
-        <button class="secondary small-btn" onclick="askGuidePreset('pocoes')">Poções</button>
         <button class="secondary small-btn" onclick="askGuidePreset('arrebatamento')">Arrebatamento</button>
       </div>
       <div style="display: flex; gap: 6px;">
@@ -1206,7 +1193,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     const STORAGE_KEY = "cronicas_aeterna_asc_auth_v2";
     let ascOwner = null;
     let ascReady = false;
-    const ADMIN_AUTH_KEY = "aeterna_admin_unlocked_v1";
     const GAME_LAUNCH_DATE = "2026-12-13T00:00:00Z";
     const CYCLE_REAL_DAYS = 55;
     const TOTAL_GAME_DAYS = 18 * 365;
@@ -1303,7 +1289,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       alianca: "./bg_alianca.jpg",
       perfis: "./bg_reino.jpg",
       familia: "./bg_familia.jpg",
-      loja: "./bg_reino.jpg",
       bau: "./bg_eterno.jpg",
       etereos: "./bg_eterno.jpg",
       divos: "./bg_eterno.jpg",
@@ -1318,7 +1303,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let code = "AET-";
       for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      return code;
+      return code==="AET-MPMS" ? generateChronicleCode() : code;
     }
 
     function defaultState() {
@@ -1390,7 +1375,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     let state = defaultState();
     let selectedEntryCreature = state.creatureId || "alvor";
-    let adminUnlocked = sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
+    let adminUnlocked = false;
     let cloudChronicles = [];
     let musicPlaying = false;
     let currentTrackIndex = 0;
@@ -1407,8 +1392,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function saveState(syncCloud = true) {
-      if (!ascReady || !ascOwner) return;
-      localStorage.setItem(STORAGE_KEY + "_" + ascOwner, JSON.stringify(state));
+      if (!ascReady || !ascOwner || isAdminRoute()) return;
+      try { localStorage.setItem(STORAGE_KEY + "_" + ascOwner, JSON.stringify(state)); }
+      catch { showToast("Espaço local indisponível."); }
       if (syncCloud && state.initialized) {
         pushChronicleToCloud();
       }
@@ -1459,6 +1445,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function canEditCharacter() {
+      if (ascCloudConflicts.has(state.chronicleCode)) return false;
       if (!state.initialized || !state.createdAt) return true;
       return (Date.now() - state.createdAt) < EDIT_WINDOW_MS;
     }
@@ -1474,6 +1461,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     function validateText(raw, minLen = 6) {
       const txt = String(raw || "").trim();
+      if (/[<>]/.test(txt)) return {ok:false,reason:"Remova os sinais < e > do texto."};
       if (txt.length < minLen) return { ok: false, reason: `Escreva pelo menos ${minLen} caracteres.` };
       const norm = txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       for (const bad of BLOCKED_WORDS) {
@@ -1528,6 +1516,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     const ascCloudConflicts = new Set();
     async function pushChronicleToCloud() {
       const badge = document.getElementById("dbSyncBadge");
+      if (isAdminRoute()) return;
       if (!sbClient || !ascReady || !ascOwner || !state.initialized) {
         if (badge) {
           badge.className = "sync-pill offline";
@@ -1535,46 +1524,46 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         }
         return;
       }
+      let payload;
       try {
-        const prog = getProgressInfo();
-      const payload = {
-          owner_id: ascOwner,
-          chronicle_code: state.chronicleCode,
-          player_name: state.playerName,
-          creature_id: state.creatureId,
-          style: state.style,
-          real_day: state.realDay,
-          years: prog.years,
-          steps: state.steps,
-          raids_won: state.raidsWon,
-          defenses_won: state.defensesWon,
-          rares_completed: state.completedRare.length,
-          alliance_code: state.alliance ? state.alliance.code : null,
-          last_seen: new Date().toISOString(),
-          dados_json: JSON.parse(JSON.stringify(state))
-        };
+        const snapshot = JSON.parse(JSON.stringify(state));
+        for (const key of ["rivals","etereos","divos","day","persona","shieldType","potionsThisWeek",
+          "potionsTotalUsed","raptureTimeLocked","name","code","creature"]) delete snapshot[key];
+        payload = {owner_id:ascOwner, chronicle_code:state.chronicleCode, dados_json:snapshot};
+        const pendingKey = STORAGE_KEY+"_pending_"+ascOwner;
+        const draft = JSON.stringify({...snapshot,_cloudLastSeen:state._cloudLastSeen});
+        try { localStorage.setItem(pendingKey,draft); } catch {}
         const job = ascCloudQueue.then(async () => {
-          if (!ascReady || ascOwner !== payload.owner_id || !state.initialized || state.chronicleCode !== payload.chronicle_code) return;
+          if (!ascReady || ascOwner !== payload.owner_id || !state.initialized || state.chronicleCode !== payload.chronicle_code) throw new Error("SESSION_CHANGED");
           const code = payload.chronicle_code;
           if (ascCloudConflicts.has(code)) throw new Error("ASC_CONFLICT");
           const expected = ascCloudVersions.has(code) ? ascCloudVersions.get(code) : payload.dados_json._cloudLastSeen;
-          payload.last_seen = new Date(Math.max(Date.now(), (Date.parse(expected)||0)+1)).toISOString();
           delete payload.dados_json._cloudLastSeen;
-          let result;
-          if (expected) {
-            result = await sbClient.from("chronicles").update(payload).eq("chronicle_code",code).eq("last_seen",expected).select("last_seen");
-          } else {
-            result = await sbClient.from("chronicles").insert(payload).select("last_seen");
-          }
-          if (result.error && result.error.code !== "23505") throw result.error;
-          if (result.error || !result.data?.length) {
+          // Uma gravação anterior na fila pode ter avançado a versão deste rascunho.
+          const queuedDraft=JSON.stringify({...snapshot,_cloudLastSeen:expected});
+          try {
+            if(localStorage.getItem(pendingKey)===draft) localStorage.setItem(pendingKey,queuedDraft);
+          } catch {}
+          const {data,error} = await sbClient.rpc("save_chronicle", {
+            snapshot: payload.dados_json, expected: expected || null
+          });
+          if (error?.code === "23505" || error?.code === "40001") {
             ascCloudConflicts.add(code);
             throw new Error("ASC_CONFLICT");
           }
-          const version = result.data[0].last_seen;
+          if (error || !data?.last_seen) throw error || new Error("SAVE_FAILED");
+          const version = data.last_seen;
+          if (!expected && data.createdAt) state.createdAt=data.createdAt;
+          if (!expected && data.pioneer) {
+            state.steps += 120;
+            showToast("Bônus de Pioneiro: +120 Passos!");
+          }
           ascCloudVersions.set(code,version);
           if (state.chronicleCode === code) {
             state._cloudLastSeen = version;
+            try {
+              if(localStorage.getItem(pendingKey)===queuedDraft) localStorage.removeItem(pendingKey);
+            } catch {}
             saveState(false);
           }
         });
@@ -1585,6 +1574,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           badge.className = "sync-pill";
           badge.textContent = "● Nuvem Ativa";
         }
+        return true;
       } catch (e) {
         if (e.message === "ASC_CONFLICT") {
           if (badge) { badge.className = "sync-pill offline"; badge.textContent = "⚠ Conflito de salvamento"; }
@@ -1593,6 +1583,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             localStorage.setItem(STORAGE_KEY + "_conflict_" + payload.owner_id + "_" + payload.chronicle_code, JSON.stringify({savedAt:new Date().toISOString(),state:state.chronicleCode===payload.chronicle_code?state:payload.dados_json}));
             backedUp = true;
           } catch (_) {}
+          if (backedUp && state.initialized) {
+            renderEntryModal(true);
+            document.getElementById("recoverCodeInput").value=state.chronicleCode;
+          }
           showToast(backedUp ? "Conflito: cópia local preservada. Restaure a crônica pelo código." : "Conflito: não foi possível criar a cópia de segurança. Não feche esta sessão.");
           return;
         }
@@ -1604,10 +1598,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
   async function syncFromCloud() {
-      if (!sbClient || !ascReady || !ascOwner) return;
+      if (!sbClient || !ascReady || !ascOwner || (!state.initialized && !isAdminRoute())) return;
       try {
         const {data,error}=await sbClient.from("aeterna_public_profiles").select("chronicle_code,player_name,creature_id,style,real_day,years,steps,raids_won,defenses_won,rares_completed,is_eternal,is_divo").order("steps",{ascending:false}).limit(120);
         if(error || !Array.isArray(data)) return;
+        data=data.filter(row=>/^[A-Z0-9-]+$/.test(row.chronicle_code) && !/[<>"'`]/.test(row.creature_id+row.style));
+        for(const row of data) row.player_name=String(row.player_name).replaceAll("<","&lt;").replaceAll(">","&gt;");
         cloudChronicles=data;
         const others=data.filter(row=>row.chronicle_code!==state.chronicleCode);
         // Combat remains disabled until authoritative opponent data is available.
@@ -1629,16 +1625,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         return;
       }
       try {
+        await ascCloudQueue;
         const { data, error } = await sbClient
           .from("chronicles")
           .select("*")
+          .eq("owner_id", ascOwner)
           .eq("chronicle_code", code)
           .single();
         if (error || !data || !data.dados_json) {
           showToast("Código da Crônica não encontrado na nuvem.");
           return;
         }
-        await ascCloudQueue;
         if (state.initialized && ascCloudConflicts.has(state.chronicleCode)) {
           try {
             localStorage.setItem(STORAGE_KEY + "_conflict_" + state.chronicleCode, JSON.stringify({savedAt:new Date().toISOString(),state}));
@@ -1650,6 +1647,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         state = { ...defaultState(), ...data.dados_json, chronicleCode: code, initialized: true, ravenaSeen: true, _cloudLastSeen: data.last_seen };
         ascCloudVersions.set(code,data.last_seen);
         ascCloudConflicts.delete(code);
+        localStorage.removeItem(STORAGE_KEY+"_pending_"+ascOwner);
         saveState(false);
         closeEntryModal();
         showToast(`Crônica "${state.playerName}" (${code}) restaurada com sucesso!`);
@@ -1684,9 +1682,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         return;
       }
       try {
+        const {data:{session}}=await sbClient.auth.getSession();
         const res = await fetch("/api/god-auth", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", Authorization:"Bearer "+session.access_token },
           body: JSON.stringify({ password: pw })
         });
         const data = await res.json();
@@ -1695,7 +1694,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           return;
         }
         adminUnlocked = true;
-        sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+        async function reviewAlerts(){
+          const {data,error}=await sbClient.from("aeterna_security_alerts").select("*").order("created_at",{ascending:false}).limit(100);
+          const panel=document.getElementById("securityAlerts");
+          if(error || !data.length){
+            panel.textContent=error ? "Falha ao consultar alertas." : "Nenhum alerta registrado.";
+            return;
+          }
+          panel.replaceChildren(...data.map(row=>{
+            const entry=document.createElement("details");
+            const heading=document.createElement("summary");
+            heading.textContent=[new Date(row.created_at).toLocaleString("pt-BR"),row.chronicle_code,row.reason || "Aliança"].join(" · ");
+            const evidence=document.createElement("pre");
+            evidence.style.whiteSpace="pre-wrap";
+            evidence.textContent=JSON.stringify(row.evidence || row,null,2);
+            entry.append(heading,evidence);
+            return entry;
+          }));
+        }
+        await reviewAlerts();
+        setInterval(reviewAlerts,60000);
         closeAdminAuthModal();
         document.getElementById("gameMainWrapper").style.display = "block";
         renderAdminVisibility();
@@ -1773,7 +1791,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         `;
         overlay.querySelector(".modal-box").appendChild(recoverBox);
       }
-      recoverBox.style.display = isEditMode ? "none" : "block";
+      recoverBox.style.display = isEditMode && !ascCloudConflicts.has(state.chronicleCode) ? "none" : "block";
 
       updateEntryPreview();
     }
@@ -1797,6 +1815,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const rawName = document.getElementById("entryNameInput").value.trim();
       const chosenStyle = document.getElementById("entryStyleSelect").value;
       const checkName = validateText(rawName, 2);
+      if(rawName.includes('"')) return showToast("Remova as aspas do nome.");
       if (!checkName.ok) {
         showToast(checkName.reason);
         return;
@@ -1815,20 +1834,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       if (firstTime) {
         state.initialized = true;
         state.steps = 0;
-   if (sbClient) {
-     try {
-       const { count } = await sbClient.from("chronicles").select("*", { count: "exact", head: true });
-       if (typeof count === "number" && count < 60) {
-         state.steps = 120;
-         showToast("Bônus de Pioneiro: você está entre os 60 primeiros de Aeterna! +120 Passos!");
-       }
-     } catch (e) {}
-   }
         state.createdAt = Date.now();
         if (!state.chronicleCode) state.chronicleCode = generateChronicleCode();
       }
 
-      saveState(true);
+      if(firstTime){
+        document.body.inert=true;
+        const saved=await pushChronicleToCloud();
+        document.body.inert=false;
+        if(!saved){
+          state.initialized=false;
+          try { localStorage.removeItem(STORAGE_KEY+"_pending_"+ascOwner); } catch {}
+          if(ascCloudConflicts.has(state.chronicleCode)){
+            location.reload();
+            return;
+          }
+          showToast("Não foi possível criar a crônica. Confira o nome e tente novamente.");
+          return;
+        }
+      } else saveState(true);
       closeEntryModal();
 
       if (firstTime && !state.ravenaSeen) {
@@ -1894,7 +1918,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       const inRapture = state.raptureDay >= 1 && state.raptureDay <= 7;
       const inEternal = state.raptureDay >= 8;
-      const isInfancy = !inRapture && !inEternal && state.realDay <= 10 && years < 6;
+      const isInfancy = state.realDay <= 10;
 
       let phaseName = "Fase 1 — Infância (Dias 1–10)";
       let phaseTier = 1;
@@ -2038,115 +2062,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     // Alianças (até 4 jogadores · Dias 11–55), Operações em Equipe (4/dia) & Apadrinhamento (até 2)
-    function createAlliance() {
-      const prog = getProgressInfo();
-      if (prog.isInfancy || prog.inRapture || prog.inEternal) {
-        showToast("Alianças são permitidas apenas da Juventude ao Limiar (Dias 11 a 55).");
-        return;
-      }
-      if (state.alliance) {
-        showToast("Você já pertence a uma aliança (máximo 1 aliança ativa).");
-        return;
-      }
-      const chk = validateText(document.getElementById("newAllianceName").value, 3);
-      if (!chk.ok) {
-        showToast(chk.reason);
-        return;
-      }
-      const code = "ALI-" + Math.floor(1000 + Math.random() * 9000);
-      state.alliance = {
-        code,
-        name: chk.text,
-        members: [state.playerName],
-        synergyClaimedToday: false,
-        signals: [`${state.playerName} fundou a aliança ${chk.text}.`]
-      };
-      showToast(`Aliança "${chk.text}" criada (${code})!`);
-      renderAll(true);
-    }
-
-    function joinAllianceByCode() {
-      const prog = getProgressInfo();
-      if (prog.isInfancy || prog.inRapture || prog.inEternal) {
-        showToast("Alianças funcionam apenas da Juventude ao Limiar (Dias 11 a 55).");
-        return;
-      }
-      if (state.alliance) {
-        showToast("Saia da sua aliança atual antes de entrar em outra.");
-        return;
-      }
-      const code = String(document.getElementById("joinAllianceCodeInput").value || "").trim().toUpperCase();
-      if (!code.startsWith("ALI-")) {
-        showToast("Informe um código válido (ex.: ALI-4821).");
-        return;
-      }
-      state.alliance = {
-        code,
-        name: `Pacto ${code}`,
-        members: ["Guardião Líder", state.playerName],
-        synergyClaimedToday: false,
-        signals: [`${state.playerName} uniu-se ao pacto (${code}).`]
-      };
-      showToast(`Você entrou na aliança ${code}!`);
-      renderAll(true);
-    }
-
-    function leaveAlliance() {
-      if (!state.alliance) return;
-      if (!window.confirm("Deseja sair da sua aliança atual?")) return;
-      state.alliance = null;
-      showToast("Você deixou a aliança.");
-      renderAll(true);
-    }
-
-    function claimAllianceSynergy() {
-      if (!state.alliance || state.alliance.synergyClaimedToday) return;
-      state.alliance.synergyClaimedToday = true;
-      state.steps += 5;
-      state.autoProtHours += 1;
-      state.alliance.signals.unshift(`Dia ${state.realDay}: ${state.playerName} ativou Sintonia (+5 Passos) e Cobertura (+1h).`);
-      showToast("Bônus de Sintonia (+5 Passos) e Retaguarda (+1h de proteção) ativados!");
-      renderAll(true);
-    }
-
-    function postAllianceSignal(signalText) {
-      if (!state.alliance) return;
-      state.alliance.signals.unshift(`${state.playerName}: ${signalText}`);
-      state.alliance.signals = state.alliance.signals.slice(0, 6);
-      renderAll(true);
-    }
-
-    function executeTeamRaid(modeLabel) {
-      const prog = getProgressInfo();
-      if (prog.isInfancy || prog.inRapture || prog.inEternal) {
-        showToast("Operações em equipe disponíveis apenas nos Dias 11 a 55.");
-        return;
-      }
-      if (!state.alliance) {
-        showToast("Entre ou crie uma aliança de até 4 jogadores para operar em equipe.");
-        return;
-      }
-      if (state.teamRaidsToday >= 4) {
-        showToast("Limite diário atingido: máximo de 4 saques por equipe por dia.");
-        return;
-      }
-      const win = Math.random() >= 0.35;
-      state.teamRaidsToday += 1;
-      if (win) {
-        const gain = Math.floor(90 + Math.random() * 61);
-        state.steps += gain;
-        state.raidsWon += 1;
-        state.footprints.unshift(`Dia ${state.realDay}: ${modeLabel} vencida em 5 min (+${gain} Passos).`);
-        showToast(`${modeLabel} vencida! +${gain} Passos.`);
-      } else {
-        const penalty = Math.min(30 - (window.aeternaPart1?.bonus("Guardião") || 0), Math.max(0, state.steps - 100));
-        state.steps -= penalty;
-        state.footprints.unshift(`Dia ${state.realDay}: Defesa inimiga repeliu a ${modeLabel} (-${penalty} Passos por atacante).`);
-        showToast(`A defesa inimiga venceu! Você perdeu ${penalty} Passos para os defensores.`);
-      }
-      renderAll(true);
-    }
-
     function adoptApprentice() {
       const prog = getProgressInfo();
       if (state.realDay < 41 || state.realDay > 55) {
@@ -2220,52 +2135,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       renderAll(true);
     }
 
-    // Checkout Mercado Pago (4 itens oficiais)
-    async function startMercadoPagoCheckout(itemId) {
-      const prog = getProgressInfo();
-      if (itemId === "potion_45d") {
-        if (state.realDay < 5 || prog.inRapture || prog.inEternal) {
-          showToast("Poções de Crescimento são liberadas do Dia 5 ao Dia 55.");
-          return;
-        }
-        if (state.potionsWeek >= 2 || state.potionsMonth >= 3) {
-          showToast("Limite atingido: máximo de 2 poções por semana e 3 por mês.");
-          return;
-        }
-      }
-      if (itemId === "rapture_reset") {
-        if (!prog.inRapture) {
-          showToast("Zerar Cronômetro / Remarcar é exclusivo dos 7 dias do Arrebatamento.");
-          return;
-        }
-        if (state.raptureRescheduledToday) {
-          showToast("Limite diário atingido: remarcação permitida 1x por dia.");
-          return;
-        }
-      }
-
-      showToast("Abrindo checkout seguro no Mercado Pago...");
-      try {
-        const res = await fetch("/api/mp/create-preference", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            item_id: itemId,
-            chronicle_code: state.chronicleCode,
-            player_name: state.playerName
-          })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.init_point) {
-          showToast(data.error || "Não foi possível iniciar o pagamento agora.");
-          return;
-        }
-        window.location.href = data.init_point;
-      } catch (e) {
-        showToast("Erro de conexão com o servidor de pagamentos.");
-      }
-    }
-
     // Baú & Árvore das Eras
     function applyChestItem(itemId) {
       const item = state.chestItems.find((i) => i.id === itemId);
@@ -2274,10 +2143,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         state.steps += 100;
         item.used = true;
         showToast("Presente aplicado: +100 Passos!");
-      } else if (item.type === "shield_1d") {
-        state.shieldDays += 1;
-        item.used = true;
-        showToast("Escudo de 1 Dia ativado a partir do Baú!");
       } else if (item.type === "gala_skin") {
         state.galaSkinEquipped = !state.galaSkinEquipped;
         showToast(state.galaSkinEquipped ? "Skin de Gala Dourada equipada no retrato!" : "Skin de Gala removida.");
@@ -2321,57 +2186,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         state.divosPage = Math.min(total, Math.max(1, state.divosPage + delta));
       }
       renderAll(false);
-    }
-
-    function raidRival(rivalId) {
-      const prog = getProgressInfo();
-      if (prog.isInfancy) {
-        showToast("Na Infância (Dias 1–10) os saques ainda não estão liberados. Eles abrem na Juventude (Dia 11).");
-        return;
-      }
-      if (prog.inRapture || prog.inEternal) {
-        showToast("Os seus tempos de saque terminaram.");
-        return;
-      }
-      if (state.soloRaidsToday >= 3) {
-        showToast("Limite diário atingido: máximo de 3 saques solo por dia.");
-        return;
-      }
-      const rival = state.rivals.find((r) => r.id === rivalId);
-      if (!rival) return;
-      if (state.alliance && rival.allianceName && rival.allianceName === state.alliance.name) {
-        showToast("Imunidade de aliança: não é possível atacar um aliado.");
-        return;
-      }
-      if (rival.shieldDays > 0) {
-        showToast(`${rival.name} está protegido por Escudo.`);
-        return;
-      }
-      if (state.hoursElapsed - rival.lastRaidHour < 6) {
-        showToast(`${rival.name} está na proteção automática de 6h entre ataques.`);
-        return;
-      }
-
-      if (state.shieldDays > 0 || state.autoProtHours > 0) {
-        if (!window.confirm("Atacar agora removerá seu Escudo / Proteção de 6h imediatamente. Continuar?")) return;
-        state.shieldDays = 0;
-        state.autoProtHours = 0;
-      }
-
-      const stolen = Math.floor(80 + Math.random() * 81) + (window.aeternaPart1?.bonus("Fúria") || 0);
-      rival.steps = Math.max(120, rival.steps - stolen);
-      rival.lastRaidHour = state.hoursElapsed;
-      state.steps += stolen;
-      state.soloRaidsToday += 1;
-      state.raidsWon += 1;
-
-      const msg = `Dia ${state.realDay}: ${state.playerName} saqueou ${stolen} Passos de ${rival.name}.`;
-      state.footprints.unshift(msg);
-      state.kingdomEvents.unshift(msg);
-      state.footprints = state.footprints.slice(0, 10);
-      state.kingdomEvents = state.kingdomEvents.slice(0, 8);
-      showToast(`Saque solo concluído: +${stolen} Passos!`);
-      renderAll(true);
     }
 
     // Arrebatamento (7 Dias · 06:00–22:00 · Poderes Solo)
@@ -2525,7 +2339,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const rawTitle = document.getElementById("adminGiftTitle").value.trim();
       const title = rawTitle || (
         itemType === "steps_100" ? "Presente de Amaravati (+100 Passos)"
-          : itemType === "shield_1d" ? "Escudo de 1 Dia"
             : "Skin de Gala Dourada"
       );
 
@@ -2582,7 +2395,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         amaravati: `Para entrar em Amaravati ao lado de Ravena, você precisa concluir os 7 dias do Arrebatamento com: 19.500+ Passos (faltam ${remSteps.toLocaleString("pt-BR")}), 280+ expedições (faltam ${remExpeditions}; acesse Jornada → Expedições, Missões & Arrebatamento, nos dias 1–55), 40+ saques (faltam ${remRaids}), 4+ Missões Raras (faltam ${remRares}) e 1+ Título de Honra (você tem ${state.unlockedTitles.length}).`,
         titulos: "Existem 7 Títulos de Honra oficiais: Muralha Viva, Passo Oculto, Olho do Horizonte, Tecelão do Saber, Andarilho das Eras, Pilar do Lar e Senhor/Senhora do Limiar. Basta conquistar 1 para cumprir o critério de honra.",
         saques: "Na Infância (Dias 1–10) você é protegido. Dos Dias 11 ao 55 são 7 saques/dia (3 solo + 4 por equipe), valendo 80–160 Passos, com 6h de proteção após sofrer ataque.",
-        pocoes: "Poções de Crescimento (+45 dias no jogo) são liberadas do Dia 5 ao Dia 55 (máx. 2/semana e 3/mês). Elas nunca pulam os 7 dias do Arrebatamento.",
+        pocoes: "A idade avança com a jornada de 55 dias.",
         arrebatamento: "Após o Dia 55, começam os 7 dias do Arrebatamento: sem saques, alianças encerradas com honra, Hora da missão entre 06h00 e 22h00 e consagração final."
       };
       document.getElementById("guideAnswer").textContent = map[topic] || map.amaravati;
@@ -2646,8 +2459,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             logoutBtn.className = "danger";
             logoutBtn.textContent = "Sair (Modo Deus)";
             logoutBtn.onclick = function () {
-              sessionStorage.removeItem("aeterna_admin_unlocked_v1");
-              localStorage.removeItem("aeterna_admin_unlocked_v1");
               adminUnlocked = false;
               location.reload();
             };
@@ -2837,7 +2648,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <div class="panel">
             <h2>Arrebatamento — Dia ${d} de 7</h2>
             <p class="desc">
-              <em>"Os seus tempos de saque terminaram."</em> Escolha a <strong>Hora da missão</strong> entre <strong>06h00 e 22h00</strong> (tolerância de 5 minutos). Após confirmar, o horário trava (remarcação opcional via Loja limitada a 1x/dia).
+              <em>"Os seus tempos de saque terminaram."</em> Escolha a <strong>Hora da missão</strong> entre <strong>06h00 e 22h00</strong> (tolerância de 5 minutos). Após confirmar, o horário trava.
             </p>
             <div class="form-row">
               <div>
@@ -2981,67 +2792,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       }).join("");
 
       // Aba 3: Aliança & Social
-      const allianceDiv = document.getElementById("allianceContainer");
-      if (prog.isInfancy) {
-        allianceDiv.innerHTML = `<div class="rule-note">Na Infância (Dias 1–10) você ainda não ingressa em alianças. Elas abrem na Juventude (Dia 11).</div>`;
-      } else if (prog.inRapture || prog.inEternal) {
-        allianceDiv.innerHTML = `<div class="rule-note">As alianças foram encerradas com honra ao cruzar os 18 anos para o Arrebatamento.</div>`;
-      } else if (!state.alliance) {
-        allianceDiv.innerHTML = `
-          <div class="two-col">
-            <div class="info-box">
-              <strong>Criar Nova Aliança (Até 4 Jogadores)</strong>
-              <input id="newAllianceName" type="text" maxlength="28" placeholder="Nome da Aliança" />
-              <button onclick="createAlliance()">Fundar Aliança</button>
-            </div>
-            <div class="info-box">
-              <strong>Entrar por Código da Aliança</strong>
-              <input id="joinAllianceCodeInput" type="text" maxlength="10" placeholder="Ex.: ALI-4821" />
-              <button class="secondary" onclick="joinAllianceByCode()">Entrar no Pacto</button>
-            </div>
-          </div>
-        `;
-      } else {
-        allianceDiv.innerHTML = `
-          <div class="info-box">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-              <div>
-                <span class="badge">${state.alliance.code}</span>
-                <strong style="margin-left: 6px; font-size: 1.05rem;">${state.alliance.name}</strong>
-                <div class="stat-sub">Membros (${state.alliance.members.length}/4): ${state.alliance.members.join(", ")}</div>
-              </div>
-              <div style="display: flex; gap: 8px;">
-                <button class="small-btn" ${state.alliance.synergyClaimedToday ? "disabled" : ""} onclick="claimAllianceSynergy()">
-                  ${state.alliance.synergyClaimedToday ? "Sintonia Coletada" : "Ativar Sintonia (+5 Passos & +1h)"}
-                </button>
-                <button class="secondary small-btn" onclick="leaveAlliance()">Sair</button>
-              </div>
-            </div>
-            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-              <button class="secondary small-btn" onclick="postAllianceSignal('Vigília ativa!')">Sinal: Vigília ativa!</button>
-              <button class="secondary small-btn" onclick="postAllianceSignal('Pronto para incursão!')">Sinal: Pronto para incursão!</button>
-              <button class="secondary small-btn" onclick="postAllianceSignal('Cobertura acionada!')">Sinal: Cobertura acionada!</button>
-            </div>
-            <div>
-              ${(state.alliance.signals || []).map((s) => `<div class="list-item"><span>${s}</span></div>`).join("")}
-            </div>
-          </div>
-        `;
-      }
-
-      document.getElementById("allianceOpsGrid").innerHTML = `
-        <div class="info-box">
-          <strong>Incursão Coordenada em Grupo (Janela de 5 Minutos)</strong>
-          <p class="stat-sub">2 a 4 aliados contra uma aliança rival. Saques por equipe hoje: <strong>${state.teamRaidsToday}/4</strong>.</p>
-          <button onclick="executeTeamRaid('Incursão em Grupo')">Iniciar Incursão (5 min)</button>
-        </div>
-        <div class="info-box">
-          <strong>Batalha Entre Alianças (Janela de 5 Minutos)</strong>
-          <p class="stat-sub">Disputa direta em Marcos do Reino (mínimo 2 de cada lado). Saques por equipe hoje: <strong>${state.teamRaidsToday}/4</strong>.</p>
-          <button onclick="executeTeamRaid('Batalha Entre Alianças')">Disputar Marco (5 min)</button>
-        </div>
-      `;
-
+      document.getElementById("allianceContainer").textContent = prog.isInfancy
+        ? "Proteção da Infância ativa (Dias 1–10)."
+        : "Alianças e saques temporariamente suspensos.";
+      document.getElementById("allianceOpsGrid").replaceChildren();
       document.getElementById("socialHubGrid").innerHTML = `
         <div class="info-box">
           <strong>Apadrinhamento no Limiar (Dias 41–55 · Até 2 Afilhados)</strong>
@@ -3094,7 +2848,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                     ? `<button class="secondary" style="width: 100%;" onclick="showToast('Visitando ${r.name} em modo observação.')">Visitar em Observação</button>`
                     : prog.isInfancy
                       ? `<button class="secondary" style="width: 100%;" disabled>Bloqueado na Infância (Abre no Dia 11)</button>`
-                      : `<button style="width: 100%;" onclick="raidRival('${r.id}')">Saquear Solo (80–160 Passos)</button>`}
+                      : `<button disabled>Saques suspensos</button>`}
                 </div>
               </div>
             `;
@@ -3129,43 +2883,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         `).join("") || `<div class="rule-note">Nenhum registro familiar ainda.</div>`}
       `;
 
-      // Aba 6: Loja Oficial (Mercado Pago)
-      document.getElementById("shopGrid").innerHTML = `
-        <div class="info-box">
-          <div>
-            <strong>Escudos de Descanso (1 Dia e 3 Dias)</strong>
-            <p class="stat-sub" style="margin: 6px 0;">
-              Protegem contra saques enquanto você descansa (renovação livre). Caem imediatamente se você atacar alguém e encerram na virada dos 18 anos.
-            </p>
-          </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-            <button onclick="startMercadoPagoCheckout('shield_1d')">Escudo 1 Dia (R$ 2,90)</button>
-            <button onclick="startMercadoPagoCheckout('shield_3d')">Escudo 3 Dias (R$ 5,90)</button>
-          </div>
-        </div>
-        <div class="info-box">
-          <div>
-            <strong>Poção de Crescimento (+45 dias no jogo)</strong>
-            <p class="stat-sub" style="margin: 6px 0;">
-              Liberada do Dia 5 ao Dia 55 (máx. 2/semana e 3/mês · ${state.potionsWeek}/2 na semana). Nunca pula os 7 dias do Arrebatamento.
-            </p>
-          </div>
-          <button onclick="startMercadoPagoCheckout('potion_45d')">Comprar Poção (R$ 5,90)</button>
-        </div>
-        <div class="info-box">
-          <div>
-            <strong>Zerar Cronômetro / Remarcar Missão</strong>
-            <p class="stat-sub" style="margin: 6px 0;">
-              Exclusivo dos 7 dias do Arrebatamento (1x por dia). Destrava a Hora da missão sem zerar Passos acumulados.
-            </p>
-          </div>
-          <button onclick="startMercadoPagoCheckout('rapture_reset')">Comprar Remarcação (R$ 5,90)</button>
-        </div>
-      `;
-
       // Aba 7: Baú & Árvore das Eras
-      document.getElementById("chestItemsList").innerHTML = state.chestItems.length
-        ? state.chestItems.map((item) => {
+      const freeItems = state.chestItems.filter(item=>["gala_skin","steps_100"].includes(item.type));
+      document.getElementById("chestItemsList").innerHTML = freeItems.length
+        ? freeItems.map((item) => {
             const labelBtn = item.type === "gala_skin"
               ? (state.galaSkinEquipped ? "Desequipar" : "Aplicar")
               : (item.used ? "Aplicado" : "Aplicar");
@@ -3354,50 +3075,39 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       }
     }
 
-    // Tratamento de retorno do Mercado Pago (?mp_status=approved&item_id=...)
-    function handleMercadoPagoReturn() {
-      const params = new URLSearchParams(window.location.search);
-      const mpStatus = params.get("mp_status") || params.get("collection_status");
-      const itemId = params.get("item_id");
-      if (!mpStatus) return;
-
-      if (mpStatus === "approved" && itemId) {
-        if (itemId === "shield_1d") {
-          if (window.aeternaPart1) window.aeternaPart1.activateShield(1); else state.shieldDays += 1;
-          showToast("Pagamento aprovado! Escudo de 1 Dia ativado.");
-        } else if (itemId === "shield_3d") {
-          if (window.aeternaPart1) window.aeternaPart1.activateShield(3); else state.shieldDays += 3;
-          showToast("Pagamento aprovado! Escudo de 3 Dias ativado.");
-        } else if (itemId === "potion_45d") {
-          state.bonusGameDays += 45;
-          state.potionsWeek += 1;
-          state.potionsMonth += 1;
-          state.potionsTotal += 1;
-          showToast("Pagamento aprovado! Poção de Crescimento (+45 dias no jogo) aplicada.");
-        } else if (itemId === "rapture_reset") {
-          state.raptureHourLocked = false; state.raptureScheduleAt = 0;
-          state.raptureRescheduledToday = true;
-          showToast("Pagamento aprovado! Cronômetro zerado para remarcar a Hora da missão.");
-        }
-        saveState(true);
-      } else if (mpStatus === "pending") {
-        showToast("Pagamento pendente de confirmação pelo Mercado Pago.");
-      } else if (mpStatus === "failure") {
-        showToast("Pagamento não concluído.");
-      }
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-
     window.addEventListener("load", async () => {
       try {
         const {data,error}=await sbClient.auth.getUser();
         if(error || !data.user){location.replace("./acesso.html");return;}
         const owner=data.user.id;
         const result=await sbClient.from("chronicles").select("chronicle_code,dados_json,last_seen").eq("owner_id",owner).maybeSingle();
-        if(result.error || !result.data || !result.data.dados_json) throw new Error("Crônica vinculada indisponível");
-        state={...defaultState(),...result.data.dados_json,chronicleCode:result.data.chronicle_code,_cloudLastSeen:result.data.last_seen};
-        ascCloudVersions.set(state.chronicleCode,result.data.last_seen);
+        if(result.error || (result.data && !result.data.dados_json)) throw new Error("Crônica indisponível");
+        const row = result.data;
+        state = row ? {...defaultState(),...row.dados_json,chronicleCode:row.chronicle_code,
+          _cloudLastSeen:row.last_seen, rivals:[]} : defaultState();
+        if(row) ascCloudVersions.set(state.chronicleCode,row.last_seen);
+        const pendingKey=STORAGE_KEY+"_pending_"+owner;
+        let pending;
+        try { pending=localStorage.getItem(pendingKey); } catch {}
+        if(pending && !isAdminRoute()){
+          const draft=JSON.parse(pending);
+          if((!row && !draft._cloudLastSeen) || (draft.chronicleCode===row?.chronicle_code && draft._cloudLastSeen===row?.last_seen)){
+            state={...defaultState(),...draft};
+          } else {
+            localStorage.setItem(STORAGE_KEY+"_conflict_"+owner+"_"+Date.now(),pending);
+            localStorage.removeItem(pendingKey);
+            showToast("Versão da nuvem alterada. Cópia local preservada.");
+          }
+        }
         ascOwner=owner;ascReady=true;
+        sbClient.auth.onAuthStateChange?.((event,session)=>{
+          if(ascReady && (event==="SIGNED_OUT" || (session?.user && session.user.id!==ascOwner))){
+            ascReady=false;
+            adminUnlocked=false;
+            document.body.inert=true;
+            location.replace("/acesso.html");
+          }
+        });
         document.getElementById("ascAuthGate").remove();
         document.body.inert=false;
       } catch(e) {
@@ -3408,13 +3118,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         state.day = state.realDay || 1;
         state.persona = state.creatureId || "alvor";
       }
-      handleMercadoPagoReturn();
       renderAll(false);
+      if (pendingRetry()) pushChronicleToCloud();
       syncFromCloud();
       if (isAdminRoute() && !adminUnlocked) {
         openAdminAuthModal();
       }
     });
+    function pendingRetry(){
+      try { return ascReady && !isAdminRoute() && state.initialized && localStorage.getItem(STORAGE_KEY+"_pending_"+ascOwner); }
+      catch { return false; }
+    }
+    window.addEventListener("online",()=>{ if(pendingRetry()) pushChronicleToCloud(); });
     // Botão de Logout / Trocar Crônica no topo do jogador
     (function injectPlayerLogoutButton() {
       if (isAdminRoute()) return;
@@ -3431,188 +3146,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         document.body.inert=true;
         try {
           await ascCloudQueue;
+          if(state.initialized && !await pushChronicleToCloud()) throw new Error("SAVE_FAILED");
           const owner=ascOwner;
           ascReady=false;
           const {error}=await sbClient.auth.signOut({scope:"local"});
           if(error) throw error;
           ascOwner=null;
-          if(owner) localStorage.removeItem(STORAGE_KEY+"_"+owner);
-          sessionStorage.removeItem(ADMIN_AUTH_KEY);
+          try { if(owner) localStorage.removeItem(STORAGE_KEY+"_"+owner); } catch {}
           location.replace("./acesso.html");
         } catch(e) {
           ascReady=Boolean(ascOwner);
           document.body.inert=false;
           btn.disabled=false;
-          showToast("Não foi possível encerrar a sessão. Tente novamente.");
+          showToast("Falha ao salvar ou sair. Sessão mantida. Tente novamente.");
         }
       };
       topBar.appendChild(btn);
     })();
   </script>
-  <!-- INTEGRAÇÃO MERCADO PAGO — LOJA OFICIAL DE AETERNA -->
 <script>
-(function () {
-  const MP_CATALOG = {
-    shield_1d: {
-      id: "shield_1d",
-      title: "Escudo de 1 Dia — Crônicas de Aeterna",
-      price: 2.90,
-      validate: (s) => (Number(s.day || 1) >= 55 ? "Escudos encerram ao chegar ao Dia 55." : null)
-    },
-    shield_3d: {
-      id: "shield_3d",
-      title: "Escudo de 3 Dias — Crônicas de Aeterna",
-      price: 5.90,
-      validate: (s) => (Number(s.day || 1) >= 55 ? "Escudos encerram ao chegar ao Dia 55." : null)
-    },
-    potion_45d: {
-      id: "potion_45d",
-      title: "Poção de Crescimento (+45 dias no jogo) — Crônicas de Aeterna",
-      price: 5.90,
-      validate: (s) => {
-        const d = Number(s.day || 1);
-        if (d < 5) return "A Poção de Crescimento libera a partir do Dia 5 da Infância.";
-        if (d > 55) return "Poções não são utilizadas nos 7 dias do Arrebatamento.";
-        if (Number(s.potionsThisWeek || 0) >= 2) return "Limite semanal atingido (máximo de 2 poções por semana).";
-        return null;
-      }
-    },
-    rapture_reset: {
-      id: "rapture_reset",
-      title: "Zerar Cronômetro / Remarcar Missão — Crônicas de Aeterna",
-      price: 5.90,
-      validate: (s) => {
-        if (Number(s.day || 1) <= 55) return "Item exclusivo dos 7 dias do Arrebatamento.";
-        if (Number(s.raptureRemarquesToday || 0) >= 1) return "Limite de 1 remarcação por dia atingido.";
-        return null;
-      }
-    }
-  };
-
-  async function iniciarCheckoutMP(rawItemId) {
-    const itemId = rawItemId === "growth_potion" ? "potion_45d" : rawItemId;
-    const item = MP_CATALOG[itemId];
-    if (!item) return;
-
-    if (typeof state === "undefined" || !state || !state.initialized || !state.chronicleCode) {
-      showToast("Crie ou carregue sua crônica antes de comprar.");
-      return;
-    }
-
-    const blockReason = item.validate(state);
-    if (blockReason) {
-      showToast(blockReason);
-      return;
-    }
-
-    if (typeof pushChronicleToCloud === "function") {
-      try { await pushChronicleToCloud(); } catch (_) {}
-    }
-
-    showToast("Abrindo checkout seguro do Mercado Pago...");
-
-    try {
-      const resp = await fetch("/api/mp/create-preference", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chronicleCode: state.chronicleCode,
-          itemId: item.id
-        })
-      });
-
-      const data = await resp.json();
-      const checkoutUrl = data?.init_point || data?.sandbox_init_point;
-
-      if (!resp.ok || !checkoutUrl) {
-        throw new Error(data?.error || "Não foi possível gerar o link de pagamento.");
-      }
-
-      window.location.href = checkoutUrl;
-    } catch (err) {
-      showToast("Erro ao iniciar pagamento: " + (err?.message || "tente novamente."));
-    }
-  }
-
-  window.startMercadoPagoCheckout = iniciarCheckoutMP;
-  window.buyShield = (label, hours) => iniciarCheckoutMP(Number(hours) >= 72 ? "shield_3d" : "shield_1d");
-  window.buyGrowthPotion = () => iniciarCheckoutMP("potion_45d");
-  window.buyRaptureReset = () => iniciarCheckoutMP("rapture_reset");
-
-  window.addEventListener("load", function () {
-    const params = new URLSearchParams(window.location.search);
-    const status = params.get("mp_status") || params.get("status") || params.get("collection_status");
-    if (!status) return;
-
-    if (status === "approved") {
-      showToast("Pagamento aprovado! Liberando seu item na crônica...");
-    } else if (status === "pending" || status === "in_process") {
-      showToast("Pagamento em processamento. Assim que confirmar, o item entra automático!");
-    }
-
-    if (typeof syncFromCloud === "function") {
-      setTimeout(() => syncFromCloud(true), 1200);
-      setTimeout(() => syncFromCloud(true), 4000);
-    }
-
-    window.history.replaceState({}, document.title, window.location.pathname);
-    const originalApplyChest = window.applyChestItem;
-  window.applyChestItem = async function (entryId) {
-    if (typeof state === "undefined" || !state) return;
-    const list = Array.isArray(state.chestItems) ? state.chestItems : [];
-    const idx = list.findIndex((it) => it && it.id === entryId);
-    const item = idx >= 0 ? list[idx] : null;
-
-    if (!item || !["shield_1d", "shield_3d", "potion_45d", "rapture_reset"].includes(item.type)) {
-      if (typeof originalApplyChest === "function") return originalApplyChest(entryId);
-      return;
-    }
-
-    const d = Number(state.day || 1);
-
-    if (item.type === "shield_1d" || item.type === "shield_3d") {
-      if (d >= 55) {
-        showToast("Os escudos encerram ao chegar ao Dia 55.");
-        return;
-      }
-      if (window.aeternaPart1) window.aeternaPart1.activateShield(item.type === "shield_3d" ? 3 : 1);
-      state.shieldType = item.type === "shield_3d" ? "3D" : "1D";
-    } else if (item.type === "potion_45d") {
-      if (d < 5 || d > 55) {
-        showToast("A Poção de Crescimento só pode ser aplicada entre o Dia 5 e o Dia 55.");
-        return;
-      }
-      if (Number(state.potionsThisWeek || 0) >= 2) {
-        showToast("Limite semanal atingido (máximo de 2 poções por semana).");
-        return;
-      }
-      state.day = Math.min(55, d + 3);
-      state.potionsThisWeek = Number(state.potionsThisWeek || 0) + 1;
-      state.potionsTotalUsed = Number(state.potionsTotalUsed || 0) + 1;
-      showToast("Poção aplicada! +45 dias no jogo (+3 dias de jornada).");
-    } else if (item.type === "rapture_reset") {
-      if (d <= 55) {
-        showToast("Item exclusivo dos 7 dias do Arrebatamento.");
-        return;
-      }
-      if (Number(state.raptureRemarquesToday || 0) >= 1) {
-        showToast("Limite de 1 remarcação por dia atingido.");
-        return;
-      }
-      state.raptureTimeLocked = false; state.raptureHourLocked = false; state.raptureRescheduledToday = true; state.raptureScheduleAt = 0;
-      state.raptureRemarquesToday = Number(state.raptureRemarquesToday || 0) + 1;
-      showToast("Cronômetro zerado! Você já pode remarcar o horário de hoje.");
-    }
-
-    list.splice(idx, 1);
-    state.chestItems = list;
-
-    if (typeof saveState === "function") saveState(true);
-    else if (typeof pushChronicleToCloud === "function") await pushChronicleToCloud();
-    if (typeof renderAll === "function") renderAll(false);
-  };
-     });
-})();
     // ALERTA DE ITEM NOVO NO BAÚ + ABA "BAÚ & ERAS" ACESA
   (function setupChestNotifier() {
     const styleEl = document.createElement("style");
@@ -3634,7 +3186,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     const chestMemory = new Map();
     function updateChestHighlight() {
       if (typeof state === "undefined" || !state || !state.initialized || !state.chronicleCode) return;
-      const items = Array.isArray(state.chestItems) ? state.chestItems : [];
+      const items = Array.isArray(state.chestItems) ? state.chestItems.filter(i=>["gala_skin","steps_100"].includes(i.type)) : [];
       const keyOf = it => String(it && (it.id || it.uid || it.name) || "");
       const currentIds = [...new Set(items.map(keyOf).filter(Boolean))];
       const storageKey = "aeterna-chest-notice-v1:" + state.chronicleCode;
@@ -4071,7 +3623,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         .order("created_at", { ascending: false })
         .limit(80);
       if (!error && Array.isArray(data)) {
-        cachedLogs = data;
+        cachedLogs = data.filter(row=>/^[a-z0-9-]+$/i.test(row.id) && /^[a-z0-9-]+$/i.test(row.actor_code))
+          .map(row=>Object.fromEntries(Object.entries(row).map(([k,v])=>[k,typeof v==="string"?v.replaceAll("<","&lt;").replaceAll(">","&gt;"):v])));
         renderPlayerMessagesInbox();
         renderAdminSupportQueue();
       }

@@ -121,22 +121,9 @@
     state.equippedRunes = safeArray(state.equippedRunes).slice(0,2);
     if (!state.dailyResetKey) state.dailyResetKey = brasiliaDayKey();
     if (!state.expeditionChargeRegenAt) state.expeditionChargeRegenAt = 0;
-    // Compatibilidade: converte escudos antigos em prazo real, sem apagar saldo já adquirido.
-    if (!state.shieldExpiresAt && Number(state.shieldDays) > 0) {
-      state.shieldExpiresAt = now() + Number(state.shieldDays) * 86400000;
-    }
     updateShieldRemaining();
     applyDailyReset();
     applyChargeRegen();
-  }
-  function activateShield(days) {
-    if (Number(state.realDay || 1) >= 55) { showToast('Escudos encerram ao chegar ao Dia 55.'); return false; }
-    const start = Math.max(now(), Number(state.shieldExpiresAt || 0));
-    const cutoff = nextResetAt() + Math.max(0, 54 - Number(state.realDay || 1)) * 86400000;
-    state.shieldExpiresAt = Math.min(start + Number(days) * 86400000, cutoff);
-    updateShieldRemaining(); saveState(true);
-    showToast(`Escudo ativado por ${Math.max(0, Math.ceil((state.shieldExpiresAt-now())/86400000))} dia(s), limitado à chegada do Dia 55.`);
-    return true;
   }
   function updateShieldRemaining() {
     const remaining = Math.max(0, Number(state.shieldExpiresAt || 0) - now());
@@ -155,7 +142,7 @@
     state.autoProtHours = Math.max(0, Number(state.autoProtHours || 0) - delta * 24);
     state.completedDaily = []; state.dailyAnswers = {};
     state.familyBonusToday = false;
-    if (state.alliance) state.alliance.synergyClaimedToday = false;
+
     state.expeditionsToday = 0; state.expeditionCharges = state.expeditionActive ? 2 : 3; state.expeditionChargeRegenAt = state.expeditionActive ? now()+PART1.rechargeMs : 0;
     // Uma sessão iniciada antes das 07h pode terminar normalmente depois da virada.
     state.farmSessionsToday = state.farmActive ? 1 : 0; state.farmStepsToday = 0;
@@ -434,14 +421,14 @@
 
   const originalRenderAll = renderAll;
   renderAll = function (shouldSyncCloud = false) {
-    applyDailyReset(); applyChargeRegen(); updateShieldRemaining();
+    initPart1State();
     originalRenderAll(shouldSyncCloud);
     renderPart1Panel();
   };
 
   window.aeternaPart1 = {
     start: beginExpedition, choose: chooseExpeditionOption, finishExpedition,
-    bonus, farm: startFarm, finishFarm, written: completePart1Written, toggleRune, activateShield
+    bonus, farm: startFarm, finishFarm, written: completePart1Written, toggleRune
   };
 
   // Atualiza timers e renova as missões automaticamente às 07h de Brasília,
