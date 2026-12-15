@@ -928,7 +928,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button><button type="button" class="asc-area" data-area="loja" aria-pressed="false"><span aria-hidden="true">◎</span>Mercado</button></nav>
 <div class="nav-tabs" id="mainNavTabs">
-      <button class="tab-btn active" onclick="openTab('missoes', this)">Missões & Arrebatamento</button>
+      <button class="tab-btn active" onclick="openTab('missoes', this)">Expedições, Missões & Arrebatamento</button>
       <button class="tab-btn" onclick="openTab('raras', this)">6 Missões Raras & Títulos</button>
       <button class="tab-btn" onclick="openTab('alianca', this)">Aliança & Social</button>
       <button class="tab-btn" onclick="openTab('perfis', this)">Reino & Saques</button>
@@ -2610,7 +2610,7 @@ if (isAdminRoute()) {
       const remExpeditions = Math.max(0, 280 - Number(state.expeditionsTotal || 0));
       const remRares = Math.max(0, 4 - state.completedRare.length);
       const map = {
-        amaravati: `Para entrar em Amaravati ao lado de Ravena, você precisa concluir os 7 dias do Arrebatamento com: 19.500+ Passos (faltam ${remSteps.toLocaleString("pt-BR")}), 280+ expedições (faltam ${remExpeditions}), 40+ saques (faltam ${remRaids}), 4+ Missões Raras (faltam ${remRares}) e 1+ Título de Honra (você tem ${state.unlockedTitles.length}).`,
+        amaravati: `Para entrar em Amaravati ao lado de Ravena, você precisa concluir os 7 dias do Arrebatamento com: 19.500+ Passos (faltam ${remSteps.toLocaleString("pt-BR")}), 280+ expedições (faltam ${remExpeditions}; acesse Jornada → Expedições, Missões & Arrebatamento, nos dias 1–55), 40+ saques (faltam ${remRaids}), 4+ Missões Raras (faltam ${remRares}) e 1+ Título de Honra (você tem ${state.unlockedTitles.length}).`,
         titulos: "Existem 7 Títulos de Honra oficiais: Muralha Viva, Passo Oculto, Olho do Horizonte, Tecelão do Saber, Andarilho das Eras, Pilar do Lar e Senhor/Senhora do Limiar. Basta conquistar 1 para cumprir o critério de honra.",
         saques: "Na Infância (Dias 1–10) você é protegido. Dos Dias 11 ao 55 são 7 saques/dia (3 solo + 4 por equipe), valendo 80–160 Passos, com 6h de proteção após sofrer ataque.",
         pocoes: "Poções de Crescimento (+45 dias no jogo) são liberadas do Dia 5 ao Dia 55 (máx. 2/semana e 3/mês). Elas nunca pulam os 7 dias do Arrebatamento.",
@@ -2812,7 +2812,7 @@ if (isAdminRoute()) {
         <div class="stat-card">
           <div class="stat-label">Passos Acumulados</div>
           <div class="stat-value">${state.steps.toLocaleString("pt-BR")}</div>
-          <div class="stat-sub">Meta Amaravati: 19.500+ Passos · 280 expedições</div>
+          <div class="stat-sub">Meta Amaravati: 19.500+ Passos · Expedições: ${Number(state.expeditionsTotal || 0)}/280</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Idade & Nível</div>
