@@ -206,7 +206,7 @@
   function sceneForPlayer() { const style = state.expeditionActive?.style || state.style; return PART1.styleScenes[style] || PART1.styleScenes['Bastião']; }
   function roundsFor(a) { return a.rounds || sceneForPlayer().rounds; }
   function pointsForOutcome(score,count,day) { const ratio=score/(2*count); const tier=ratio<.4?'floor':ratio<.8?'standard':'ceiling'; return {tier,points:PART1.points[tier]*(day<=10?2:1)+Math.min(3,bonus('Sabedoria'))}; }
-  function addRune() { let roll=Math.random()*100,tier=0; while(tier<5 && roll>=rarities[tier][2]) roll-=rarities[tier++][2]; const type=types[Math.floor(Math.random()*types.length)]; const item={id:'runa_'+type,name:'Runa de '+type,type,rarity:tier,instanceId:`r-${now()}-${Math.random().toString(36).slice(2,7)}`,obtainedAt:now()}; state.runeInventory.push(item); return item; }
+  function addRune() { let roll=Math.random()*100,tier=0; while(tier<5 && roll>=rarities[tier][2]) roll-=rarities[tier++][2]; const type=types[Math.floor(Math.random()*types.length)]; const item={id:'runa_'+type,name:'Runa de '+type,type,rarity:tier,instanceId:`r-${now()}-${Math.random().toString(36).slice(2,7)}`,obtainedAt:now()}; state.runeInventory.push(item); if(tier>=4) window.ascCelebrate?.(tier===5?'mythic':'legendary',item.name+' · '+rarities[tier][0],'+'+rarities[tier][1]+' Poder ao equipar'); return item; }
   function beginExpedition() {
     applyDailyReset(); applyChargeRegen();
     if (state.realDay > 55 || state.raptureDay > 0) return showToast('As expedições da infância ao Limiar encerram no Dia 55.');
