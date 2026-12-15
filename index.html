@@ -752,6 +752,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #portraitFrame.shield-active{border-color:#38e4ae!important;box-shadow:0 0 24px #38e4ae88!important}
 @media(max-width:760px){#portraitFrame{width:min(100%,320px);margin-inline:auto}}
 @media(prefers-reduced-motion:reduce){#portraitFrame{animation:none!important;transition:none!important}}
+</style><style id="ascensao-motion">
+.section.active.asc-enter{animation:asc-section-enter .24s ease-out both}
+@keyframes asc-section-enter{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+#portraitFrame.asc-evolve #characterPortrait{animation:asc-evolve-image .85s ease-out both}
+@keyframes asc-evolve-image{0%{filter:brightness(1.65);opacity:.65}100%{filter:brightness(1);opacity:1}}
+.asc-spirit-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;z-index:2}
+.asc-spirit-particles i{position:absolute;bottom:8%;left:var(--x);width:3px;height:3px;border-radius:50%;background:rgb(var(--aura));box-shadow:0 0 8px rgb(var(--aura));opacity:0}
+.hero-card:is([data-life-phase="3"],[data-life-phase="4"],[data-life-phase="rapture"],[data-life-phase="eternal"]) .asc-spirit-particles i{animation:asc-spirit-rise 6s linear infinite;animation-delay:var(--delay)}
+.asc-spirit-particles i:nth-child(1){--x:12%;--delay:-1s}
+.asc-spirit-particles i:nth-child(2){--x:25%;--delay:-4s}
+.asc-spirit-particles i:nth-child(3){--x:42%;--delay:-2s}
+.asc-spirit-particles i:nth-child(4){--x:64%;--delay:-5s}
+.asc-spirit-particles i:nth-child(5){--x:79%;--delay:-3s}
+.asc-spirit-particles i:nth-child(6){--x:91%;--delay:0s}
+@keyframes asc-spirit-rise{0%{transform:translateY(0);opacity:0}20%{opacity:.65}75%{opacity:.4}100%{transform:translateY(-180px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.section.active.asc-enter,#portraitFrame.asc-evolve #characterPortrait,.asc-spirit-particles i{animation:none!important}}
 </style></head>
 <body>
   <!-- MODAL 1: CRIAÇÃO / EDIÇÃO DA CRÔNICA (JANELA DE 24H) -->
@@ -849,6 +865,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div class="hero-card">
       <div id="portraitFrame" class="portrait-frame">
         <img id="characterPortrait" src="./inf_alvor.jpg" alt="Retrato da Persona" />
+        <div class="asc-spirit-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div>
         <div>
@@ -2559,7 +2576,7 @@ if (isAdminRoute()) {
       document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
       const targetSec = document.getElementById(`tab-${tabKey}`);
-      if (targetSec) targetSec.classList.add("active");
+      if (targetSec) { targetSec.classList.add("active"); targetSec.classList.remove("asc-enter"); void targetSec.offsetWidth; targetSec.classList.add("asc-enter"); }
       if (btn) btn.classList.add("active");
 
       const scene = SCENE_MAP[tabKey] || "./bg_missoes.jpg";
@@ -2663,7 +2680,17 @@ if (isAdminRoute()) {
       portraitFrame.closest(".hero-card").dataset.lifePhase = prog.inEternal ? "eternal" : prog.inRapture ? "rapture" : String(prog.phaseTier);
 
       const portraitEl = document.getElementById("characterPortrait");
-      portraitEl.src = resolvePortrait(creature.id, prog.phaseTier);
+      const nextPortrait = resolvePortrait(creature.id, prog.phaseTier);
+      if (portraitEl.dataset.ascPortrait !== nextPortrait) {
+        const previousPortrait = portraitEl.dataset.ascPortrait;
+        portraitEl.dataset.ascPortrait = nextPortrait;
+        portraitEl.src = nextPortrait;
+        if (previousPortrait) {
+          portraitFrame.classList.remove("asc-evolve");
+          void portraitFrame.offsetWidth;
+          portraitFrame.classList.add("asc-evolve");
+        }
+      }
       portraitEl.onerror = () => { portraitEl.src = `./inf_${creature.id}.jpg`; };
 
       document.getElementById("creatureBadge").textContent = `${creature.name} · ${creature.color}`;
