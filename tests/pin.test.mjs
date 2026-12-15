@@ -105,4 +105,29 @@ test('PIN com Auth simulado e RPC real em PostgreSQL isolado',async t=>{
   assert.equal((await call('device',null,null,cookie)).mode,'email');
   await player(2);await assert.rejects(rows(save));
   await player(4);assert.equal((await rows('select * from chronicles'))[0].steps,1234);
+
+  await db.exec(`reset role;
+    alter table auth.users add created_at timestamptz default now();
+    insert into auth.users(id,email_confirmed_at) values ('${sid(7)}',now()),('${sid(8)}',null);
+    alter table chronicles add owner_id uuid default '${uid}',add player_name text,
+      add chronicle_code text default 'AET-TEST',add creature_id text,add real_day int;
+    create function asc_admin() returns boolean language sql as $$select current_setting('mock.admin')::boolean$$;
+    set mock.admin='false'`);
+  await db.exec(readFileSync('supabase/migrations/006_player_presence.sql','utf8'));
+  const roster=async()=> (await rows('select admin_players() result'))[0].result.players;
+  await player(4);
+  await rows('select game_heartbeat()');
+  await assert.rejects(roster(),{code:'42501'});
+  await db.exec("set mock.admin='true'");
+  await player(2);
+  await assert.rejects(roster(),{code:'42501'});
+  await player(4);
+  const people=await roster();
+  assert.equal(people.length,2);
+  assert.equal(people[0].online,true);
+  assert.equal(people[0].steps,1234);
+  assert.equal(people[1].chronicle_code,null);
+  await db.exec("reset role; update aeterna_private.unlocked set game_seen_at=now()-interval '91 seconds'");
+  await player(4);
+  assert.equal((await roster()).some(p=>p.online),false);
 });

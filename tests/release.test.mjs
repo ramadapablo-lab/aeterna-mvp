@@ -101,6 +101,7 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
       async maybeSingle(){return {data:(await rows('select *,last_seen::text as last_seen from chronicles'))[0]}}}},
     async rpc(name,{snapshot,expected}={}){
       if(name==='pin_ready')return {data:true};
+      if(name==='game_heartbeat')return {data:null};
       assert.equal(name,'save_chronicle');
       if(offline)return {error:{message:'offline'}};
       try{return {data:await save(snapshot,expected)}}catch(error){return {error}}

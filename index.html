@@ -1113,6 +1113,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           Visão ao vivo das crônicas sincronizadas no Supabase, envio de presentes direto ao Baú, comunicados globais/individuais, fila de suporte e controle restrito do Arrebatamento.
         </p>
 
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Contas confirmadas</div><div class="stat-value" id="registeredCount">—</div></div>
+          <div class="stat-card"><div class="stat-label">Crônicas criadas</div><div class="stat-value" id="chronicleCount">—</div></div>
+          <div class="stat-card"><div class="stat-label">Online</div><div class="stat-value" id="onlineCount">—</div></div>
+        </div>
+        <h3>Jogadores cadastrados</h3>
+        <p class="stat-sub">Online indica jogo visível nos últimos 90 segundos. O painel administrativo não conta como partida.</p>
+        <p class="stat-sub" id="playerStatus" role="status">Consultando jogadores…</p>
+        <div id="adminCloudChroniclesList" style="max-height:45vh;overflow:auto;margin-bottom:16px"></div>
         <div id="godStatsSummary" class="stats-grid" style="margin-bottom: 16px;"></div>
 
         <div class="two-col" style="margin-bottom: 16px;">
@@ -1146,9 +1155,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <h3 style="color: var(--gold); font-size: 1rem; margin-bottom: 8px;">Fila de Suporte & Chamados</h3>
         <div id="adminSupportQueue" style="margin-bottom: 16px;"></div>
 
-        <h3 style="color: var(--gold); font-size: 1rem; margin-bottom: 8px;">Crônicas Conectadas no Reino (Nuvem)</h3>
         <h3>Sentinela · Revisão de alertas</h3><div id="securityAlerts" style="overflow-wrap:anywhere"></div>
-        <div id="adminCloudChroniclesList" style="margin-bottom: 16px;"></div>
+
 
         
       </div>
@@ -1373,6 +1381,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     let selectedEntryCreature = state.creatureId || "alvor";
     let adminUnlocked = false;
     let cloudChronicles = [];
+
     let musicPlaying = false;
     let currentTrackIndex = 0;
 
@@ -1609,20 +1618,79 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       }
     }
 
-  async function syncFromCloud() {
-      if (!sbClient || !ascReady || !ascOwner || (!state.initialized && !isAdminRoute())) return;
+    async function sendPresence() {
+      if (!ascReady || isAdminRoute() || document.hidden) return;
       try {
-        const {data,error}=await sbClient.from("aeterna_public_profiles").select("chronicle_code,player_name,creature_id,style,real_day,years,steps,raids_won,defenses_won,rares_completed,is_eternal,is_divo").order("steps",{ascending:false}).limit(120);
-        if(error || !Array.isArray(data)) return;
-        data=data.filter(row=>/^[A-Z0-9-]+$/.test(row.chronicle_code) && !/[<>"'`]/.test(row.creature_id+row.style));
+        const {error}=await sbClient.rpc("game_heartbeat");
+        if (error) throw error;
+      } catch {
+        console.warn("Não foi possível atualizar a presença.");
+      }
+    }
+
+    let loadingPlayers=false;
+    async function refreshAdminPlayers() {
+      if (!ascReady || !adminUnlocked || loadingPlayers || document.hidden) return;
+      const list=document.getElementById("adminCloudChroniclesList");
+      const status=document.getElementById("playerStatus");
+      const totals=["registeredCount","chronicleCount","onlineCount"].map(id=>document.getElementById(id));
+      loadingPlayers=true;
+      try {
+        const {data,error}=await sbClient.rpc("admin_players");
+        if (error || !Array.isArray(data?.players)) throw error;
+        if (!ascReady || !adminUnlocked) return;
+        const players=data.players;
+        totals[0].textContent=players.length;
+        totals[1].textContent=players.filter(p=>p.chronicle_code).length;
+        totals[2].textContent=players.filter(p=>p.online).length;
+        const rows=players.map(p=>{
+          const row=document.createElement("div");
+          row.className="list-item";
+          const info=document.createElement("div");
+          info.style.overflowWrap="anywhere";
+          const name=document.createElement("strong");
+          name.textContent=p.player_name||"Conta sem crônica";
+          const detail=document.createElement("div");
+          detail.className="stat-sub";
+          detail.textContent=p.chronicle_code
+            ? [p.chronicle_code,p.creature_id,"Dia "+p.real_day,Number(p.steps||0).toLocaleString("pt-BR")+" Passos"].join(" · ")
+            : "Cadastro em "+new Date(p.registered_at).toLocaleString("pt-BR");
+          info.append(name,detail);
+          const badge=document.createElement("span");
+          badge.className="badge";
+          badge.textContent=p.online?"● Online":"Offline";
+          if (p.online) badge.style.color="var(--ok)";
+          row.append(info,badge);
+          return row;
+        });
+        list.replaceChildren(...rows);
+        if (!rows.length) list.textContent="Nenhuma conta confirmada.";
+        status.textContent="Atualizado às "+new Date(data.checked_at).toLocaleTimeString("pt-BR");
+      } catch {
+        totals.forEach(el=>el.textContent="—");
+        list.replaceChildren();
+        status.textContent="Falha ao consultar os jogadores. Nova tentativa em 30 segundos.";
+      } finally {
+        loadingPlayers=false;
+      }
+    }
+
+    async function syncFromCloud() {
+      if (!sbClient || !ascReady || !ascOwner || isAdminRoute() || !state.initialized) return;
+      try {
+        const {data:profiles,error}=await sbClient.from("aeterna_public_profiles").select("chronicle_code,player_name,creature_id,style,real_day,years,steps,raids_won,defenses_won,rares_completed,is_eternal,is_divo").order("steps",{ascending:false}).limit(120);
+        if(error || !Array.isArray(profiles)) return;
+        const data=profiles.filter(row=>/^[A-Z0-9-]+$/.test(row.chronicle_code) && !/[<>"'`]/.test(row.creature_id+row.style));
         for(const row of data) row.player_name=String(row.player_name).replaceAll("<","&lt;").replaceAll(">","&gt;");
+        if (JSON.stringify(data)===JSON.stringify(cloudChronicles)) return;
         cloudChronicles=data;
+
         const others=data.filter(row=>row.chronicle_code!==state.chronicleCode);
         // Combat remains disabled until authoritative opponent data is available.
         state.rivals=[];
         state.etereos=others.filter(row=>row.is_eternal===true && row.is_divo!==true).map(row=>({name:row.player_name,creatureId:row.creature_id,style:row.style,steps:row.steps||0,raids:row.raids_won||0,defenses:row.defenses_won||0,rares:row.rares_completed||0,desc:"Consagrado no Eterno."}));
         state.divos=others.filter(row=>row.is_divo===true).map(row=>({name:row.player_name,creatureId:row.creature_id,style:row.style,steps:row.steps||0,raids:row.raids_won||0,rares:row.rares_completed||0,honor:"Divo de Amaravati"}));
-        renderAll(false);
+        if (!document.activeElement?.matches("input,textarea,select")) renderAll(false);
       } catch(e) { console.warn("Falha na consulta de perfis públicos"); }
     }
     async function recoverChronicleByCode() {
@@ -1725,13 +1793,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             return entry;
           }));
         }
-        await reviewAlerts();
+        renderAll(false);
+        refreshAdminPlayers();
+        reviewAlerts();
         setInterval(reviewAlerts,60000);
+        setInterval(refreshAdminPlayers,30000);
         closeAdminAuthModal();
         document.getElementById("gameMainWrapper").style.display = "block";
         renderAdminVisibility();
         openTab("mododeus", document.getElementById("godModeTabBtn"));
-        syncFromCloud();
         showToast("Modo Deus autenticado.");
       } catch (e) {
         errEl.textContent = "Falha ao validar no servidor.";
@@ -3020,7 +3090,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       // Aba 11: Modo Deus (/admin)
       if (adminUnlocked) {
         document.getElementById("godStatsSummary").innerHTML = `
-          <div class="stat-card"><div class="stat-label">Crônicas na Nuvem</div><div class="stat-value">${cloudChronicles.length}</div></div>
           <div class="stat-card"><div class="stat-label">Chamados Abertos</div><div class="stat-value">${state.supportTickets.filter((t) => t.status !== "Resolvido").length}</div></div>
           <div class="stat-card"><div class="stat-label">Era Global</div><div class="stat-value">Era ${era.eraNumber} · D${era.dayInEra}</div></div>
           <div class="stat-card"><div class="stat-label">Crônica Ativa Local</div><div class="stat-value">${state.chronicleCode}</div></div>
@@ -3044,14 +3113,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             `).join("")
           : `<div class="rule-note">Nenhum chamado na fila.</div>`;
 
-       document.getElementById("adminCloudChroniclesList").innerHTML = cloudChronicles.length
-          ? cloudChronicles.slice(0, 20).map((c) => `
-              <div class="list-item">
-                <span><strong>${c.player_name || "Viajante"}</strong> (<code>${c.chronicle_code}</code>) · ${c.creature_id || "alvor"} · Dia ${c.real_day || 1}/55 (${c.years || 0} anos)</span>
-                <span class="badge">${(c.steps || 0).toLocaleString("pt-BR")} Passos</span>
-              </div>
-            `).join("")
-          : `<div class="rule-note">Nenhuma crônica carregada da nuvem ainda.</div>`;
       }
     }
 
@@ -3103,6 +3164,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       }
       renderAll(false);
       if (pendingRetry()) pushChronicleToCloud();
+      if (!isAdminRoute()) {
+        sendPresence();
+        setInterval(sendPresence,30000);
+      }
+      document.addEventListener("visibilitychange",()=>isAdminRoute()?refreshAdminPlayers():sendPresence());
       syncFromCloud();
       if (isAdminRoute() && !adminUnlocked) {
         openAdminAuthModal();

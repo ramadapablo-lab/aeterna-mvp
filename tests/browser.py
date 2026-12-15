@@ -14,11 +14,14 @@ with sync_playwright() as api:
     return r.fulfill(content_type='application/javascript',body="""window.supabase={createClient:()=>({
     auth:{getUser:async()=>({data:{user:{id:"u"}}}),getSession:async()=>({data:{session:{access_token:'x'}}}),signOut:async()=>({})},
     from:table=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:JSON.parse(localStorage.getItem("row"))}),order(){return this},limit:async()=>({data:table==='aeterna_security_alerts'?[{chronicle_code:"AET-TEST",created_at:new Date(),reason:"Runas",evidence:{total:18}}]:[]})}),
-    rpc:async(name,{snapshot}={})=>{if(name==="pin_ready")return {data:true};const last_seen=new Date().toISOString();localStorage.setItem('row',JSON.stringify({chronicle_code:snapshot.chronicleCode,dados_json:snapshot,last_seen}));return {data:{last_seen}}}
+    rpc:async(name,{snapshot}={})=>{if(name==="pin_ready")return {data:true};if(name==="game_heartbeat"){window.ping=true;return {data:null}}
+    if(name==="admin_players")return {data:{checked_at:new Date(),players:Array.from({length:25},(_,i)=>i===24?{registered_at:new Date()}:{player_name:i?"Jogador"+i:"<b>Amanhecer</b>",chronicle_code:"AET-"+i,creature_id:"alvor",real_day:1,steps:55,online:i===0})}};
+    const last_seen=new Date().toISOString();localStorage.setItem('row',JSON.stringify({chronicle_code:snapshot.chronicleCode,dados_json:snapshot,last_seen}));return {data:{last_seen}}}
     })}""")
    if url.hostname=='fonts.googleapis.com':return r.fulfill(content_type='text/css',body='')
    if url.hostname!='example.invalid':errors.append(url.hostname);return r.abort()
    if url.path=='/favicon.ico':return r.fulfill(status=204)
+   if url.path=='/api/god-auth':return r.fulfill(json={'ok':True})
    file=Path('index.html' if url.path in ['/','/admin'] else url.path[1:])
    if file.is_file():return r.fulfill(path=file)
    print('Missing asset',url.path);r.abort()
@@ -80,6 +83,17 @@ with sync_playwright() as api:
   assert run('state.raptureTrial.answers[0].result') in page.inner_text('#missionsContent')
   run('ascCloudQueue')
   assert run('document.documentElement.scrollWidth<=innerWidth+1')
+  assert run('window.ping')
+  run('localStorage.removeItem("row")')
+  page.goto('https://example.invalid/admin')
+  page.fill('#adminPasswordInput','mock')
+  run('submitAdminLogin()')
+  page.wait_for_selector('#adminCloudChroniclesList .list-item')
+  assert not run('window.ping')
+  assert [page.inner_text('#'+k+'Count') for k in ['registered','chronicle','online']]==['25','24','1']
+  assert page.locator('#adminCloudChroniclesList .list-item').count()==25
+  roster=page.inner_text('#adminCloudChroniclesList')
+  assert 'Conta sem crônica' in roster and '<b>Amanhecer</b>' in roster
   assert not errors,errors
   print(width,'OK')
   page.close()
