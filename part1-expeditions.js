@@ -223,7 +223,7 @@
     const active = state.expeditionActive; if (!active) return;
     const round = roundsFor(active)[active.round];
     const choice = round?.choices?.[index]; if (!choice) return;
-    aeterna22.record(choice); active.score += Number(choice.quality || 0);
+    aeterna22.record(choice,round); active.score += Number(choice.quality || 0);
     active.answers.push({ prompt: round.prompt, choice: choice.label, quality: choice.quality, result: choice.text });
     active.round += 1; if(active.round>=roundsFor(active).length) return finishExpedition(); saveState(true); renderPart1Panel();
   }

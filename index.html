@@ -804,9 +804,11 @@
       <button class="tab-btn" onclick="openTab('etereos', this)">Etéreos</button>
       <button class="tab-btn" onclick="openTab('divos', this)">Divos / Divas</button>
       <button class="tab-btn" onclick="openTab('suporte', this)">Suporte</button>
+      <button class="tab-btn" onclick="openTab('diario', this); aeterna23.render()">Diário da Existência</button>
       <button id="godModeTabBtn" class="tab-btn" style="display: none;" onclick="openTab('mododeus', this)">Modo Deus</button>
     </div>
 
+    <section id="tab-diario" class="section"><div class="panel" id="p23Diary"></div></section>
     <!-- ABA 1: MISSÕES DIÁRIAS, ANIVERSÁRIOS & ARREBATAMENTO -->
     <section id="tab-missoes" class="section active">
       <div id="missionsContent"></div>
@@ -3971,6 +3973,7 @@ if (isAdminRoute()) {
 </script>
 
 <script src="./part22-narratives.js"></script>
+<script src="./part23-memory.js"></script>
 <script src="./part1-expeditions.js"></script>
 <script src="./part2-rapture.js"></script>
 <script src="./part21.js"></script>
