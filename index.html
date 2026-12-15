@@ -1150,11 +1150,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <h3>Sentinela · Revisão de alertas</h3><div id="securityAlerts" style="overflow-wrap:anywhere"></div>
         <div id="adminCloudChroniclesList" style="margin-bottom: 16px;"></div>
 
-        <h3 style="color: var(--gold); font-size: 1rem; margin-bottom: 8px;">Teste Restrito do Arrebatamento (Apenas Modo Deus)</h3>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-          <button class="secondary small-btn" onclick="adminJumpToRapture()">Ir para Dia 1 do Arrebatamento (Dia 56)</button>
-          <button class="secondary small-btn" onclick="adminAdvanceOneDay()">Avançar +1 Dia na Crônica Atual</button>
-        </div>
+        
       </div>
     </section>
   </div>
@@ -2264,45 +2260,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     // Controles restritos ao Modo Deus (/admin)
-    function adminJumpToRapture() {
-      if (!adminUnlocked) return;
-      state.realDay = 56;
-      state.raptureDay = 1;
-      state.shieldDays = 0;
-      state.autoProtHours = 0;
-      state.alliance = null;
-      state.apprentices = [];
-      showToast("Modo Deus: Crônica posicionada no Dia 1 do Arrebatamento.");
-      renderAll(true);
-    }
-
-    function adminAdvanceOneDay() {
-      if (!adminUnlocked) return;
-      const prog = getProgressInfo();
-      if (prog.inRapture) {
-        advanceRaptureDay();
-        return;
-      }
-      if (prog.inEternal) {
-        showToast("Crônica já encerrada no Eterno.");
-        return;
-      }
-      state.realDay += 1;
-      state.hoursElapsed += 24;
-      state.soloRaidsToday = 0;
-      state.teamRaidsToday = 0;
-      state.autoProtHours = Math.max(0, state.autoProtHours - 24);
-      if (state.shieldDays > 0) state.shieldDays -= 1;
-      if (state.realDay % 7 === 1) state.potionsWeek = 0;
-      if (state.realDay % 30 === 1) state.potionsMonth = 0;
-      state.completedDaily = [];
-      state.dailyAnswers = {};
-      state.familyBonusToday = false;
-      if (state.alliance) state.alliance.synergyClaimedToday = false;
-      showToast(`Modo Deus: Avançou para o Dia ${state.realDay}.`);
-      renderAll(true);
-    }
-
     // Suporte (Jogador -> Modo Deus)
     function submitSupportTicket() {
       const category = document.getElementById("supportCategory").value;
