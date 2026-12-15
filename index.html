@@ -802,7 +802,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .asc-honor-card[data-unlocked="true"]{border-left:3px solid #D4B675;background:linear-gradient(110deg,#202D40,#121B2B)}
 @keyframes asc-achievement-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.asc-celebration{animation:none}}
-</style></head>
+</style><style>body.admin-only #gameMainWrapper > :not(.topbar):not(#tab-mododeus){display:none!important}body.admin-only .top-actions > :not(#adminLogoutBtn),body.admin-only #guideWidget{display:none!important}body.admin-only #tab-mododeus.active{display:block!important}body.admin-only .topbar{position:sticky;top:0;z-index:40}</style></head>
 <body>
   <!-- MODAL 1: CRIAÇÃO / EDIÇÃO DA CRÔNICA (JANELA DE 24H) -->
   <div id="entryOverlay" class="overlay hidden">
@@ -1752,6 +1752,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     function renderAdminVisibility() {
       const onAdminPath = isAdminRoute();
+ document.body.classList.toggle("admin-only",onAdminPath);
       document.getElementById("godModeTabBtn").style.display = adminUnlocked ? "inline-block" : "none";
       document.getElementById("adminTabNavBtn").style.display = (onAdminPath || adminUnlocked) ? "inline-block" : "none";
       if (onAdminPath && !adminUnlocked) {
@@ -3150,8 +3151,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     window.addEventListener("online",()=>{ if(pendingRetry()) pushChronicleToCloud(); });
     // Botão de Logout / Trocar Crônica no topo do jogador
     (function injectPlayerLogoutButton() {
-      if (isAdminRoute()) return;
-      const topBar = document.querySelector(".top-actions");
+      if (isAdminRoute()) {
+ const bar=document.querySelector(".top-actions");
+ const exit=document.createElement("button");
+ exit.id="adminLogoutBtn";exit.type="button";exit.className="secondary small-btn";exit.textContent="Sair";
+ exit.onclick=async()=>{if(!confirm("Deseja sair do Modo Deus?"))return;exit.disabled=true;try{const {error}=await sbClient.auth.signOut({scope:"local"});if(error)throw error;adminUnlocked=false;location.replace("/acesso.html");}catch(e){exit.disabled=false;showToast("Não foi possível sair. Tente novamente.");}};
+ bar.appendChild(exit);return;
+ }
+ const topBar = document.querySelector(".top-actions");
       if (!topBar || document.getElementById("playerLogoutBtn")) return;
       const btn = document.createElement("button");
       btn.id = "playerLogoutBtn";
