@@ -48,6 +48,7 @@ async function sbFetch(path, options = {}) {
 }
 
 async function deliverApprovedPaymentToChest(payment) {
+  return false; // Versão gratuita. Nenhuma concessão ou alteração do histórico.
   if (!payment || payment.status !== "approved") {
     return { status: payment?.status || "not_approved" };
   }
@@ -122,7 +123,11 @@ async function deliverApprovedPaymentToChest(payment) {
   return { ok: true, delivered_to_chest: itemId, chronicleCode, paymentId: payment.id };
 }
 
-export default async function handler(req, res) {
+export default function handler(req, res) {
+  return res.status(200).json({received:true, granted:false});
+}
+
+async function archivedWebhook(req, res) {
   const mpToken = process.env.MP_ACCESS_TOKEN;
   if (!mpToken || !SUPABASE_SERVICE_KEY) {
     return res.status(500).json({ error: "Variáveis de ambiente ausentes na Vercel." });
