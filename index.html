@@ -710,7 +710,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 <style>
-#ascensaoAreas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 8px;padding:8px;background:#121B2B;border:1px solid var(--border);border-radius:14px}
+#ascensaoAreas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 8px;padding:8px;background:#121B2B;border:1px solid var(--border);border-radius:14px}
 .asc-area{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border-color:transparent;font-size:.88rem;min-width:0;padding:8px 2px}
 .asc-area span{font-size:1.5rem;line-height:1.2;color:var(--gold)}
 .asc-area[aria-pressed="true"]{background:#202D40;border-color:var(--gold);color:var(--gold)}
@@ -1476,24 +1476,40 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       return (prog.inRapture || prog.inEternal) ? RAPTURE_TRACKS : REGULAR_TRACKS;
     }
 
-    function toggleMusicPlayer() {
+    let musicWanted = true;
+    try { musicWanted = localStorage.getItem("aeterna_music_enabled") !== "0"; } catch {}
+    function startAeternaMusic() {
+      if (!musicWanted || musicPlaying) return;
       const audio = document.getElementById("bgAudioPlayer");
       const btn = document.getElementById("musicToggleBtn");
       const list = getActivePlaylist();
-      if (!musicPlaying) {
-        if (!audio.src) audio.src = list[currentTrackIndex % list.length];
-        audio.play().then(() => {
-          musicPlaying = true;
-          btn.textContent = "Trilha: Tocando";
-        }).catch(() => {
-          showToast("Clique novamente para liberar o áudio no navegador.");
-        });
-      } else {
-        audio.pause();
+      if (!audio.src) audio.src = list[currentTrackIndex % list.length];
+      audio.play().then(() => {
+        if (!musicWanted) { audio.pause(); return; }
+        musicPlaying = true;
+        btn.textContent = "Trilha: Tocando";
+      }).catch(() => { if (musicWanted) btn.textContent = "Trilha: Ativada"; });
+    }
+    function toggleMusicPlayer() {
+      musicWanted = !musicWanted;
+      try { localStorage.setItem("aeterna_music_enabled", musicWanted ? "1" : "0"); } catch {}
+      if (musicWanted) startAeternaMusic();
+      else {
+        document.getElementById("bgAudioPlayer").pause();
         musicPlaying = false;
-        btn.textContent = "Trilha: Pausada";
+        document.getElementById("musicToggleBtn").textContent = "Trilha: Pausada";
       }
     }
+    function autoStartAeternaMusic(event) {
+      if (event?.target?.closest?.("#musicToggleBtn")) return;
+      if (state.initialized) startAeternaMusic();
+    }
+    document.addEventListener("click", autoStartAeternaMusic);
+    document.addEventListener("keydown", autoStartAeternaMusic);
+    window.addEventListener("load", () => {
+      document.getElementById("musicToggleBtn").textContent = musicWanted ? "Trilha: Ativada" : "Trilha: Pausada";
+      autoStartAeternaMusic();
+    });
 
     function nextMusicTrack() {
       const audio = document.getElementById("bgAudioPlayer");
