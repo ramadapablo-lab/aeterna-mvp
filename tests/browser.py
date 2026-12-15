@@ -14,7 +14,7 @@ with sync_playwright() as api:
     return r.fulfill(content_type='application/javascript',body="""window.supabase={createClient:()=>({
     auth:{getUser:async()=>({data:{user:{id:"u"}}}),getSession:async()=>({data:{session:{access_token:'x'}}}),signOut:async()=>({})},
     from:table=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:JSON.parse(localStorage.getItem("row"))}),order(){return this},limit:async()=>({data:table==='aeterna_security_alerts'?[{chronicle_code:"AET-TEST",created_at:new Date(),reason:"Runas",evidence:{total:18}}]:[]})}),
-    rpc:async(name,{snapshot})=>{const last_seen=new Date().toISOString();localStorage.setItem('row',JSON.stringify({chronicle_code:snapshot.chronicleCode,dados_json:snapshot,last_seen}));return {data:{last_seen}}}
+    rpc:async(name,{snapshot}={})=>{if(name==="pin_ready")return {data:true};const last_seen=new Date().toISOString();localStorage.setItem('row',JSON.stringify({chronicle_code:snapshot.chronicleCode,dados_json:snapshot,last_seen}));return {data:{last_seen}}}
     })}""")
    if url.hostname=='fonts.googleapis.com':return r.fulfill(content_type='text/css',body='')
    if url.hostname!='example.invalid':errors.append(url.hostname);return r.abort()

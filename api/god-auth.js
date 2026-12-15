@@ -14,6 +14,11 @@ export default async function handler(req, res) {
     if (!identity.ok || (await identity.json()).app_metadata?.aeterna_admin !== true) {
       return res.status(403).json({ok:false});
     }
+    const access=await fetch(new URL("/rest/v1/rpc/pin_ready",process.env.SUPABASE_URL),{
+      method:"POST",headers:{authorization,apikey:process.env.SUPABASE_ANON_KEY,"Content-Type":"application/json"},
+      body:"{}",redirect:"error"
+    });
+    if(!access.ok || await access.json()!==true)return res.status(403).json({ok:false});
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const password = String(body.password || "").trim();
     const expectedPassword = String(process.env.GOD_MODE_PASSWORD || "").trim();

@@ -21,7 +21,7 @@ test('Financeiro desativado, autenticação administrativa no servidor',async t=
   process.env.SUPABASE_URL='https://example.invalid';
   process.env.SUPABASE_ANON_KEY='mock';
   assert.equal((await admin(req,response)).status,403);
-  fetch.mock.mockImplementation(async()=>({ok:true,json:async()=>({app_metadata:{aeterna_admin:true}})}));
+  fetch.mock.mockImplementation(async url=>({ok:true,json:async()=>url.pathname.endsWith('pin_ready')?true:{app_metadata:{aeterna_admin:true}}}));
   assert.equal((await admin(req,response)).status,200);
   assert.doesNotMatch(html+read('part21.js')+read('part2-rapture.js'),/\bloja\b|mercado pago|mp_status|R\$|checkout|buyRaptureReset/i);
 });
@@ -31,11 +31,13 @@ test('Cadastro e verificação de código por e-mail',async t=>{
   const {window:w}=new JSDOM(read('acesso.html'),{url:'https://example.invalid',runScripts:'outside-only'});
   t.after(()=>w.close());
   w.supabase={createClient:()=>({auth:{
-    getUser:async()=>({data:{user:verified?{}:null}}),
+    getSession:async()=>({data:{session:verified?{access_token:'mock'}:null}}),
     signInWithOtp:async args=>{sent=args;return {}},
     verifyOtp:async args=>{verified=args;return {}}
   }})};
+  w.fetch=async (_,req)=>({ok:true,json:async()=>JSON.parse(req.body).op==='device'?{mode:'email'}:{mode:'create',email:sent.email}});
   w.eval(read('acesso.js'));
+  await tick();
   const $=id=>w.document.getElementById(id);
   $('email').value='test@example.invalid';
   $('token').value='123456';
@@ -45,7 +47,12 @@ test('Cadastro e verificação de código por e-mail',async t=>{
   assert.equal(verified.token,'123456');
   assert.equal($('login').hidden,true);
   assert.equal($('verify').hidden,true);
-  assert.match($('status').textContent,/Acesso confirmado/);
+  assert.equal($('unlock').hidden,false);
+  assert.equal($('confirmation').required,true);
+  $('pin').value='001234';
+  $('confirmation').value='123456';
+  await $('unlock').onsubmit({preventDefault(){}});
+  assert.match($('status').textContent,/não coincidem/);
 });
 
 async function game(t,client){
@@ -92,7 +99,8 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
     auth:{getUser:async()=>({data:{user:{id:owner}}}),signOut:async()=>{signouts++;return {}}},
     from(){return {select(){return this},eq(){return this},order(){return this},limit(){return {data:[]}},
       async maybeSingle(){return {data:(await rows('select *,last_seen::text as last_seen from chronicles'))[0]}}}},
-    async rpc(name,{snapshot,expected}){
+    async rpc(name,{snapshot,expected}={}){
+      if(name==='pin_ready')return {data:true};
       assert.equal(name,'save_chronicle');
       if(offline)return {error:{message:'offline'}};
       try{return {data:await save(snapshot,expected)}}catch(error){return {error}}

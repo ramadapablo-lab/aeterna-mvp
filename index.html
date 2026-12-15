@@ -1198,7 +1198,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     let sbClient = null;
     try {
       if (window.supabase && typeof window.supabase.createClient === "function") {
-        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{storage:sessionStorage}});
       }
     } catch (e) {}
 
@@ -3059,6 +3059,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       try {
         const {data,error}=await sbClient.auth.getUser();
         if(error || !data.user){location.replace("./acesso.html");return;}
+        const access=await sbClient.rpc("pin_ready");
+        if(access.error) throw access.error;
+        if(access.data!==true){location.replace("/acesso.html");return;}
         const owner=data.user.id;
         const result=await sbClient.from("chronicles").select("chronicle_code,dados_json,last_seen").eq("owner_id",owner).maybeSingle();
         if(result.error || (result.data && !result.data.dados_json)) throw new Error("Crônica indisponível");
