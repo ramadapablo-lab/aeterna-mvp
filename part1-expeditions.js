@@ -302,7 +302,7 @@
     let activeHtml = '';
     if (a) {
       const rounds=roundsFor(a), round = rounds[a.round];
-      activeHtml = `<div class="p1-active asc-expedition"><div class="asc-expedition-scene"><div class="p1-meta">EXPEDIÇÃO EM CURSO · ${esc(a.place)}</div><h3>${esc(a.title)}</h3><p>${esc(scene.intro)}</p></div>${a.answers.length?`<p class="p1-done">${esc(a.answers.at(-1).result)}</p>`:''}
+      activeHtml = `<div class="p1-active asc-expedition"><div class="asc-expedition-scene" data-landscape="${({"Bastião":"vulcao","Sombra":"sombras","Sentinela":"montanhas","Arcanista":"cristal"})[a.style||state.style]||"montanhas"}"><div class="p1-meta">EXPEDIÇÃO EM CURSO · ${esc(a.place)}</div><h3>${esc(a.title)}</h3><p>${esc(scene.intro)}</p></div>${a.answers.length?`<p class="p1-done">${esc(a.answers.at(-1).result)}</p>`:''}
         ${round ? `<div class="p1-decision"><div class="asc-decision-heading"><strong>Decisão ${a.round+1}/${rounds.length}</strong><span aria-hidden="true">${rounds.map((_,i)=>`<i class="${i<a.round?"done":i===a.round?"current":""}"></i>`).join("")}</span></div><p>${esc(round.prompt)}</p><div class="p1-choices">${round.choices.map((c,i)=>`<button class="choice-btn" onclick="window.aeternaPart1.choose(${i})"><span class="asc-choice-number" aria-hidden="true">${String(i+1).padStart(2,"0")}</span><span>${esc(c.label)}</span></button>`).join('')}</div></div>` : `<p class="p1-done">Decisões concluídas. Aguarde o encerramento da expedição.</p>`}
         <div class="p1-progress"><span style="width:${a.round/rounds.length*100}%"></span></div></div>`;
     } else {
@@ -386,7 +386,11 @@
       .p1-decision{margin:14px 0;padding:12px;border-radius:10px;background:rgba(168,85,247,.09)}
       .asc-expedition{padding:0!important;overflow:hidden;background:#080C15;border:1px solid #D4B67555;border-radius:18px}
       .asc-expedition-scene{min-height:180px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:24px;background:linear-gradient(0deg,#080C15 0%,rgba(8,12,21,.75) 45%,rgba(8,12,21,.25) 100%),url('./bg_missoes.jpg') center/cover}
-      .asc-expedition-scene h3{font-family:Cinzel,serif;font-size:clamp(1.25rem,3vw,1.8rem);color:#D4B675}
+      .asc-expedition-scene[data-landscape="vulcao"]{background-image:linear-gradient(0deg,#080C15 0%,rgba(8,12,21,.75) 45%,rgba(8,12,21,.25) 100%),url('./cenario_vulcao.webp'),url('./bg_missoes.jpg')}
+.asc-expedition-scene[data-landscape="sombras"]{background-image:linear-gradient(0deg,#080C15 0%,rgba(8,12,21,.75) 45%,rgba(8,12,21,.25) 100%),url('./cenario_sombras.webp'),url('./bg_missoes.jpg')}
+.asc-expedition-scene[data-landscape="montanhas"]{background-image:linear-gradient(0deg,#080C15 0%,rgba(8,12,21,.75) 45%,rgba(8,12,21,.25) 100%),url('./cenario_montanhas.webp'),url('./bg_missoes.jpg')}
+.asc-expedition-scene[data-landscape="cristal"]{background-image:linear-gradient(0deg,#080C15 0%,rgba(8,12,21,.75) 45%,rgba(8,12,21,.25) 100%),url('./cenario_cristal.webp'),url('./bg_missoes.jpg')}
+.asc-expedition-scene h3{font-family:Cinzel,serif;font-size:clamp(1.25rem,3vw,1.8rem);color:#D4B675}
       .asc-expedition-scene p,.asc-expedition .p1-decision p{color:#E4E6ED;font-size:1rem;line-height:1.65}
       .asc-expedition .p1-decision{margin:0;padding:20px;background:transparent;border:0}
       .asc-expedition>.p1-done{margin:12px 20px;padding:12px;border-left:2px solid #43B89C;background:#121B2B}
