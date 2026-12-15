@@ -1520,6 +1520,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     });
 
     // Sincronização Supabase & Recuperação por Código da Crônica
+    let ascCloudQueue = Promise.resolve();
     async function pushChronicleToCloud() {
       const badge = document.getElementById("dbSyncBadge");
       if (!sbClient || !state.initialized) {
@@ -1544,9 +1545,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           rares_completed: state.completedRare.length,
           alliance_code: state.alliance ? state.alliance.code : null,
           last_seen: new Date().toISOString(),
-          dados_json: state
+          dados_json: JSON.parse(JSON.stringify(state))
         };
-        const { error } = await sbClient.from("chronicles").upsert(payload, { onConflict: "chronicle_code" });
+        const job = ascCloudQueue.then(async () => {
+          if (!state.initialized || state.chronicleCode !== payload.chronicle_code) return;
+          payload.last_seen = new Date().toISOString();
+          const { error } = await sbClient.from("chronicles").upsert(payload, { onConflict: "chronicle_code" });
+          if (error) throw error;
+        });
+        ascCloudQueue = job.catch(() => {});
+        await job;
+        const error = null;
         if (error) throw error;
         if (badge) {
           badge.className = "sync-pill";
