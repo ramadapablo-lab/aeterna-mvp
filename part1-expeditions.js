@@ -231,7 +231,7 @@
     state.expeditionActive = null;
     if (state.expeditionCharges < 3 && !state.expeditionChargeRegenAt) startRegenIfNeeded();
     const label = outcome.tier === 'ceiling' ? 'TETO' : outcome.tier === 'standard' ? 'PADRÃO' : 'PISO';
-    showToast(`Expedição concluída: ${label}! +${outcome.points} Passos.${echo ? " Eco de Sorte: +8 Passos!" : ""}${rune ? ` Runa encontrada: ${rune.name}.` : ''}`);
+    showToast(`${a.answers.at(-1)?.result||""} Expedição concluída: ${label}! +${outcome.points} Passos.${echo ? " Eco de Sorte: +8 Passos!" : ""}${rune ? ` Runa encontrada: ${rune.name}.` : ''}`);
     if (typeof evaluateHonorTitles === 'function') evaluateHonorTitles();
     saveState(true); renderAll(true);
   }
@@ -257,6 +257,8 @@
     saveState(true); renderAll(true);
   }
   function completePart1Written() {
+    if (applyDailyReset()) return renderAll(true);
+    if (state.realDay>55 || state.raptureDay>0) return;
     const m = (typeof getTodayDailyMissions === 'function' ? getTodayDailyMissions() : []).find(x => x.style === state.style && x.slot === 2);
     if (!m || safeArray(state.completedDaily).includes(m.id)) return showToast('A missão escrita de hoje já foi concluída ou não está disponível.');
     const input = $('part1WrittenInput');
@@ -305,8 +307,93 @@
       ${active ? `<div class="p1-active"><div class="p1-time"><span>Patrulha em andamento</span><strong id="p1FarmTimer">${fmt(left)}</strong></div>${progressMarkup(active.startedAt,active.endsAt,'p1FarmProgress')}<button class="gold-btn" id="p1FinishFarm" onclick="window.aeternaPart1.finishFarm()" ${left>0?'disabled':''}>Recolher achados</button></div>` : `<div class="p1-launch"><div><h3>Explore enquanto as cargas se recompõem</h3><p>Recompensa-base: +8 Passos por sessão. Há uma pequena chance de encontrar uma Runa.</p></div><button onclick="window.aeternaPart1.farm()" ${state.farmSessionsToday>=4?'disabled':''}>Iniciar coleta</button></div>`}
       <p class="stat-sub">Passos obtidos no farm hoje: ${state.farmStepsToday||0}</p></section>`;
   }
-  const dfDailyPrompts={"Bastião":["Uma estante de cristal ameaça tombar numa oficina vazia. Descreva como você a estabilizaria.","Uma ponte de cordas precisa de reforço. Explique onde colocaria os suportes.","Uma caixa pesada bloqueia um corredor. Relate como a moveria sem danificar o piso.","Um portão de bronze não fecha completamente. Descreva como verificaria suas dobradiças.","Uma plataforma de carga está desequilibrada. Explique como distribuiria os pesos.","Um duelista adulto de ferro exige uma revanche. Relate como prepararia sua defesa.","Dois artesãos adultos disputam o uso de uma oficina. Explique como garantiria o acesso que deseja.","Uma muralha apresenta uma fissura. Descreva como protegeria o depósito atrás dela.","Um mercador adulto oferece pagamento para reservar uma passagem pública. Explique sua decisão.","Um rival adulto exige a entrega de seu escudo como garantia. Relate sua resposta.","Uma guilda oferece comando em troca do abandono de um aliado adulto. Explique sua escolha.","Um campeão adulto de basalto desafia sua reputação. Descreva sua reação.","Um depósito disputado possui duas entradas. Explique qual defenderia e por quê.","Um comandante adulto oferece proteção em troca de silêncio sobre uma fraude. Relate sua decisão.","Uma fortaleza adulta de seres minerais perde seu comandante. Descreva como disputaria ou recusaria a liderança."],"Sombra":["Um sino anuncia cada abertura de uma porta vazia. Descreva como passaria sem fazê-lo tocar.","Uma trilha de pó revela pegadas. Explique como atravessaria sem deixar marcas evidentes.","Um mapa está escondido entre painéis móveis. Relate como procuraria o compartimento.","Uma sala de espelhos confunde a direção da saída. Descreva como se orientaria.","Uma cortina de fitas marca a direção do vento. Explique como escolheria a rota mais discreta.","Um vigia adulto de cristal observa uma entrada. Relate como evitaria chamar sua atenção.","Um mensageiro adulto perdeu um envelope lacrado. Explique o que faria ao encontrá-lo.","Um colecionador adulto oferece acesso a um catálogo reservado. Descreva como negociaria.","Uma guilda suspeita de um informante adulto. Explique como verificaria a suspeita.","Um rival adulto oferece uma chave em troca de informações. Relate sua decisão.","Um aliado adulto confia a você o segredo de uma concessão. Explique se o preservaria ou negociaria.","Um espião adulto oferece uma identidade falsa para entrar numa assembleia. Relate sua escolha.","Dois negociadores adultos querem contratar seus serviços para objetivos incompatíveis. Explique como agiria.","Um arquivo contém provas contra um rival adulto. Descreva o destino que daria aos documentos.","Uma sociedade secreta oferece acesso a seu conselho em troca de uma promessa de silêncio. Explique sua resposta."],"Sentinela":["Três marcas de tinta indicam rotas diferentes. Descreva como identificaria a mais recente.","Uma bandeira distante muda de posição. Explique como interpretaria o sinal.","Um conjunto de alvos móveis testa sua precisão. Relate como escolheria o momento do disparo.","Uma trilha termina diante de pedras lisas. Descreva como procuraria sua continuação.","Um observatório possui lentes desalinhadas. Explique como recuperaria a visão distante.","Um cartógrafo adulto apresenta duas rotas contraditórias. Relate como verificaria a informação.","Um posto de observação recebe sinais incompatíveis. Explique como decidiria qual registrar.","Um explorador adulto oferece uma recompensa por localizar uma ruína. Descreva sua estratégia de busca.","Uma competição de precisão tem um alvo parcialmente encoberto. Explique como avaliaria o disparo.","Um fiscal adulto pede que você confirme um relato sem evidências. Relate sua resposta.","Um oficial adulto oferece pagamento para omitir uma caravana de seu relatório. Explique sua escolha.","Um rival adulto reivindica o crédito por sua descoberta. Descreva como responderia.","Uma guilda exige exclusividade sobre suas observações. Explique se aceitaria o contrato.","Um registro de fronteira contradiz o depoimento de um aliado adulto. Relate qual informação apresentaria.","Dois comandantes adultos disputam seus relatórios sobre uma passagem. Explique a quem entregaria as informações."],"Arcanista":["Um cristal emite pulsos irregulares. Descreva como estabilizaria sua energia arcana.","Uma inscrição luminosa perdeu parte do brilho. Explique como restauraria a leitura com magia.","Um pequeno receptáculo transborda energia. Relate como conteria o fluxo.","Três prismas respondem a frequências arcanas distintas. Descreva como identificaria cada uma.","Uma esfera de luz se divide em fragmentos. Explique como reuniria sua energia.","Um selo arcano protege uma oficina vazia. Relate como examinaria sua estrutura.","Uma fonte de energia oscila entre dois receptáculos. Explique como equilibraria o fluxo.","Um pesquisador adulto de cristal pede acesso a suas anotações arcanas. Descreva sua resposta.","Uma relíquia reage de modo inesperado a um feitiço. Explique como interromperia a reação.","Um mercador adulto oferece um prisma de origem duvidosa. Relate como avaliaria a oferta.","Um rival adulto pede que você compartilhe uma fonte arcana escassa. Explique sua escolha.","Um conselho adulto de seres minerais oferece exclusividade sobre uma descoberta mágica. Relate sua decisão.","Um contrato exige que você oculte uma propriedade de um artefato. Explique se aceitaria.","Uma disputa por energia arcana divide dois pesquisadores adultos. Descreva como negociaria sua participação.","Um antigo parceiro adulto reivindica parte de uma descoberta arcana. Explique como resolveria a disputa."]};
-  function dfDailyPrompt(style,day){const a=dfDailyPrompts[style];if(!a)return null;const n=Math.max(1,Number(day)||1);const start=n<=10?0:n<=25?5:10;return a[start+(n-(start===0?1:start===5?11:26))%5];}
+  const dfDailyPrompts={
+    "Bastião": [
+        "Uma estante de cristal ameaça tombar numa oficina vazia. Descreva como você a estabilizaria.",
+        "Uma ponte de cordas precisa de reforço. Explique onde colocaria os suportes.",
+        "Uma caixa pesada bloqueia um corredor. Relate como a moveria sem danificar o piso.",
+        "Um portão de bronze não fecha completamente. Descreva como verificaria suas dobradiças.",
+        "Uma plataforma de carga está desequilibrada. Explique como distribuiria os pesos.",
+        "Um duelista adulto de ferro exige uma revanche. Relate como prepararia sua defesa.",
+        "Dois artesãos adultos disputam o uso de uma oficina. Explique como garantiria o acesso que deseja.",
+        "Uma muralha apresenta uma fissura. Descreva como protegeria o depósito atrás dela.",
+        "Um mercador adulto oferece pagamento para reservar uma passagem pública. Explique sua decisão.",
+        "Um rival adulto exige a entrega de seu escudo como garantia. Relate sua resposta.",
+        "Os mineiros de ardósia elegem quem sustentar a tribuna durante o tremor. Como você dividiria o esforço e a autoridade?",
+        "Um clã de basalto exige que você remova o marco de uma fronteira durante a madrugada. Que posição assumiria na disputa?",
+        "Um depósito disputado possui duas entradas. Explique qual defenderia e por quê.",
+        "Um comandante adulto oferece proteção em troca de silêncio sobre uma fraude. Relate sua decisão.",
+        "Uma fortaleza de seres minerais perde seu comandante. Descreva como disputaria ou recusaria a liderança."
+    ],
+    "Sombra": [
+        "Na festa do orvalho, você precisa esconder uma surpresa no meio do cortejo. Como evitaria que os dançarinos de luz percebessem?",
+        "Uma trilha de pó revela pegadas. Explique como atravessaria sem deixar marcas evidentes.",
+        "Na brincadeira das folhas, sua fita precisa chegar ao cesto sem tocar o chão. Descreva sua acrobacia.",
+        "Uma sala de espelhos confunde a direção da saída. Descreva como se orientaria.",
+        "Uma cortina de fitas marca a direção do vento. Explique como escolheria a rota mais discreta.",
+        "Um corredor de sal desafia você a uma corrida pelos telhados do porto. Como escolheria entre velocidade e discrição?",
+        "Um mensageiro adulto perdeu um envelope lacrado. Explique o que faria ao encontrá-lo.",
+        "Um colecionador adulto oferece acesso a um catálogo reservado. Descreva como negociaria.",
+        "Uma guilda suspeita de um informante adulto. Explique como verificaria a suspeita.",
+        "Um rival adulto oferece uma chave em troca de informações. Relate sua decisão.",
+        "Um aliado adulto confia a você o segredo de uma concessão. Explique se o preservaria ou negociaria.",
+        "Um espião adulto oferece uma identidade falsa para entrar numa assembleia. Relate sua escolha.",
+        "Dois negociadores adultos querem contratar seus serviços para objetivos incompatíveis. Explique como agiria.",
+        "Um círculo de fumaça usa seu antigo disfarce para fazer promessas em seu nome. Como recuperaria o controle dessa identidade?",
+        "Uma sociedade secreta oferece acesso a seu conselho em troca de uma promessa de silêncio. Explique sua resposta."
+    ],
+    "Sentinela": [
+        "Três marcas de tinta indicam rotas diferentes. Descreva como identificaria a mais recente.",
+        "Uma nuvem em forma de espiral surge sobre as tendas da festa. Como distinguiria chuva de uma nuvem de pólen?",
+        "Um conjunto de alvos móveis testa sua precisão. Relate como escolheria o momento do disparo.",
+        "Uma trilha termina diante de pedras lisas. Descreva como procuraria sua continuação.",
+        "Um observatório possui lentes desalinhadas. Explique como recuperaria a visão distante.",
+        "Um cartógrafo adulto apresenta duas rotas contraditórias. Relate como verificaria a informação.",
+        "Um posto de observação recebe sinais incompatíveis. Explique como decidiria qual registrar.",
+        "Um explorador adulto oferece uma recompensa por localizar uma ruína. Descreva sua estratégia de busca.",
+        "Uma competição de precisão tem um alvo parcialmente encoberto. Explique como avaliaria o disparo.",
+        "Um fiscal adulto pede que você confirme um relato sem evidências. Relate sua resposta.",
+        "Um posto de vigia foi abandonado de propósito durante a votação. Relate como reconstruiria a troca de turnos.",
+        "Um rival adulto reivindica o crédito por sua descoberta. Descreva como responderia.",
+        "Uma guilda exige exclusividade sobre suas observações. Explique se aceitaria o contrato.",
+        "Um registro de fronteira contradiz o depoimento de um aliado adulto. Relate qual informação apresentaria.",
+        "Cada observador da muralha enxerga apenas um bairro. Como organizaria a vigilância para detectar uma revolta sem revelar a posição da equipe?"
+    ],
+    "Arcanista": [
+        "Um feitiço fez as letras de um livro pularem de página. Como devolveria cada palavra ao seu lugar?",
+        "Uma inscrição luminosa perdeu parte do brilho. Explique como restauraria a leitura com magia.",
+        "Um pequeno receptáculo transborda energia. Relate como conteria o fluxo.",
+        "Três prismas respondem a frequências arcanas distintas. Descreva como identificaria cada uma.",
+        "Uma esfera de luz se divide em fragmentos. Explique como reuniria sua energia.",
+        "Uma companhia de teatro de bruma pede uma ilusão de mar aberto. Como manteria o palco visível para os artistas?",
+        "Uma fonte de energia oscila entre dois receptáculos. Explique como equilibraria o fluxo.",
+        "Um pesquisador adulto de cristal pede acesso a suas anotações arcanas. Descreva sua resposta.",
+        "Uma relíquia reage de modo inesperado a um feitiço. Explique como interromperia a reação.",
+        "Um mercador adulto oferece um prisma de origem duvidosa. Relate como avaliaria a oferta.",
+        "Um encantamento seu ainda protege a sede de uma guilda que o expulsou. O que faria ao receber o pedido de renovação?",
+        "Um conselho adulto de seres minerais oferece exclusividade sobre uma descoberta mágica. Relate sua decisão.",
+        "Um contrato exige que você oculte uma propriedade de um artefato. Explique se aceitaria.",
+        "Um emissário de prata quer que você altere a própria voz por magia para assumir o lugar dele no julgamento. O que responderia?",
+        "Um antigo parceiro adulto reivindica parte de uma descoberta arcana. Explique como resolveria a disputa."
+    ]
+};
+  function dfDailyPrompt(style,day){
+    const prompts=dfDailyPrompts[style];
+    if(!prompts)return null;
+    const n=Math.max(1,Number(day)||1);
+    const start=n<=10?0:n<=25?5:10;
+    const d=state.p22??={used:{},traits:{},echoKey:'',echoCount:0};
+    const history=d.daily??={};
+    const key=style+'-'+start;
+    const first=start===0?1:start===5?11:26;
+    // Na migração, manter a pergunta que o jogador já viu hoje.
+    const rotation=history[key]??={index:start+(n-first)%5,day:n};
+    if(rotation.day<n){
+      rotation.index=start+(rotation.index-start+1)%5;
+      rotation.day=n;
+    }
+    return prompts[rotation.index];
+  }
   function renderWrittenBlock() {
     const m = (typeof getTodayDailyMissions === 'function' ? getTodayDailyMissions() : []).find(x => x.style === state.style && x.slot === 2);
     if (!m) return '';
@@ -430,7 +517,7 @@
 
   window.aeternaPart1 = {
     start: beginExpedition, choose: chooseExpeditionOption, finishExpedition,
-    bonus, farm: startFarm, finishFarm, written: completePart1Written, toggleRune
+    dailyPrompt:dfDailyPrompt, bonus, farm: startFarm, finishFarm, written: completePart1Written, toggleRune
   };
 
   // Atualiza timers e renova as missões automaticamente às 07h de Brasília,
