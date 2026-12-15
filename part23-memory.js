@@ -1,10 +1,11 @@
 (()=>{'use strict';
-const traits=['coragem','compaixão','ambição','prudência','lealdade','astúcia'];
+const traits=['coragem','compaixão','ambição','prudência','lealdade','astúcia',"mentiroso","traidor","manipulador","impiedoso","vingativo","oportunista","ganancioso","corrupto","intimidador","egoísta"];
 const day=()=>Math.max(1,Math.min(62,Number(state.realDay)||1));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function data(){return state.p23??={entries:[],pending:[],lastSeedDay:0,serial:0};}
 function dominant(){const t=state.p22?.traits||{};const ranked=traits.slice().sort((a,b)=>(t[b]||0)-(t[a]||0));return (t[ranked[0]]||0)>=5?ranked[0]:null;}
 const echoes={coragem:'Uma presença reconhece sua disposição de enfrentar o desconhecido.',compaixão:'Uma presença recorda a atenção que você dedicou aos outros.',ambição:'Uma presença percebe sua busca por novos horizontes.',prudência:'Uma presença reconhece seu cuidado diante do risco.',lealdade:'Uma presença recorda os compromissos que você assumiu.',astúcia:'Uma presença reconhece sua habilidade de encontrar outros caminhos.'};
+Object.assign(echoes,{"mentiroso":"Uma presença recorda uma versão dos fatos que você inventou.","traidor":"Uma presença recorda um compromisso que você rompeu.","manipulador":"Uma presença recorda como você influenciou uma decisão.","impiedoso":"Uma presença recorda sua recusa em conceder misericórdia.","vingativo":"Uma presença recorda uma antiga ofensa que você decidiu cobrar.","oportunista":"Uma presença recorda a oportunidade que você aproveitou.","ganancioso":"Uma presença recorda sua busca por riquezas.","corrupto":"Uma presença recorda uma vantagem negociada em segredo.","intimidador":"Uma presença recorda a pressão que você exerceu.","egoísta":"Uma presença recorda a prioridade que você deu aos próprios interesses."});
 function prepare(k,scene){const d=data(), n=day();const allowed=['exp','fenda','ancestral','prova'];if(!allowed.includes(k))return scene;
 const pending=d.pending.find(m=>!m.resolved&&m.due<=n&&!m.offered);
 // Reserve only once; if a session is abandoned, make the memory eligible again next day.
