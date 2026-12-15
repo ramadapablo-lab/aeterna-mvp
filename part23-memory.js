@@ -67,14 +67,20 @@ function storyFor(trait,n){
   if(n<=10)return 'infância';
   return Object.hasOwn(stories,trait)?trait:'legado';
 }
-function prepare(k){
-  const d=data(),n=day();
-  const active=new Set([...(state.expeditionActive?.rounds||[]),
+function reservedMemories(){
+  return new Set([...(state.expeditionActive?.rounds||[]),
     ...(state.p21?.session?.narratives||[]),...(state.raptureTrial?.narratives||[])]
     .map(r=>r?.memoryId).filter(Boolean));
-  const m=d.pending.find(m=>!m.resolved&&m.due<=n&&!active.has(m.id)&&m.offered!==n);
+}
+function prepare(k,reserved){
+  const d=data(),n=day();
+  const active=reserved||reservedMemories();
+  // A reserva vale para a sessão salva e para o lote em construção.
+  // Uma sessão abandonada pode voltar no próprio dia 62.
+  const m=d.pending.find(m=>!m.resolved&&m.due<=n&&!active.has(m.id)&&(reserved||m.offered!==n));
   if(!m)return;
   m.offered=n;
+  active.add(m.id);
   const key=Object.hasOwn(stories,m.story)?m.story:storyFor(m.trait,m.day);
   const [actor,question,...answers]=stories[key];
   return {id:'return-'+m.id,memoryId:m.id,
@@ -86,6 +92,7 @@ function record(c,scene){
   if(scene.memoryId){
     const m=d.pending.find(x=>x.id===scene.memoryId&&!x.resolved);
     if(!m)return;
+    d.seen[m.story||storyFor(m.trait,m.day)]=m.id;
     d.pending=d.pending.filter(x=>x.id!==m.id);
     d.entries.push({day:n,title:'O passado retorna',memoryId:m.id,
       text:`No dia ${m.day}, você decidiu “${m.choice}”. Agora: ${c.label}. ${c.text||''}`,trait:c.trait});
@@ -114,5 +121,5 @@ function personality(t){
  return ranked.map(x=>({...x,pct:100*x.n/total}));
 }
 function render(){const el=document.getElementById('p23Diary');if(!el||!state?.initialized)return;const d=data(),t=state.p22?.traits||{};const ranked=personality(t);const history=(state.expeditionHistory||[]).slice(0,10);el.innerHTML='<h2>Diário da Existência</h2><h3>Personalidade da Persona</h3><p>Sua personalidade é moldada pelas escolhas que você faz ao longo das missões.</p>'+ (ranked.length?ranked.map(x=>{const label=traitLabels[x.k]||x.k.charAt(0).toUpperCase()+x.k.slice(1);const pct=x.pct.toLocaleString('pt-BR',{maximumFractionDigits:2});return '<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:12px"><span>'+esc(label)+'</span><strong>'+esc(pct)+'%</strong></div><div style="height:7px;background:#202D40;border-radius:8px;overflow:hidden;margin-top:5px"><div style="height:100%;background:#D4B675;width:'+x.pct+'%"></div></div></div>';}).join(''):'<p>Sua personalidade ainda está se revelando.</p>')+'<h3>Memórias da jornada</h3>'+ (d.entries.length?d.entries.slice().reverse().map(e=>'<details><summary>Dia '+esc(e.day)+' · '+esc(e.title)+'</summary><p>'+esc(e.text)+'</p></details>').join(''):'<p>As próximas decisões começarão a escrever seu diário.</p>')+(history.length?'<h3>Expedições anteriores</h3>'+history.map(e=>'<p>Dia '+esc(e.day)+' · '+esc(e.title)+' · '+esc(e.points)+' Passos</p>').join(''):'');}
-window.aeterna23={prepare,record,render,personality};
+window.aeterna23={prepare,record,render,personality,reservedMemories};
 })();

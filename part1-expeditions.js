@@ -203,7 +203,7 @@
     const scene = sceneForPlayer();
     const durationMs = 0;
     state.expeditionCharges -= 1;
-    state.expeditionActive = { id: `exp-${now()}`, startedAt: now(), endsAt: now() + durationMs, durationMs, round: 0, score: 0, answers: [], title: scene.title, place: scene.place, style: state.style, day: state.realDay, rounds:Array.from({length:roundCount(state.realDay)},()=>aeterna22.pick("exp")) };
+    state.expeditionActive = { id: `exp-${now()}`, startedAt: now(), endsAt: now() + durationMs, durationMs, round: 0, score: 0, answers: [], title: scene.title, place: scene.place, style: state.style, day: state.realDay, rounds:aeterna22.draw("exp",roundCount(state.realDay)) };
     startRegenIfNeeded();
     saveState(true); renderPart1Panel();
   }
@@ -322,7 +322,7 @@
         "Os mineiros de ardósia elegem quem sustentar a tribuna durante o tremor. Como você dividiria o esforço e a autoridade?",
         "Um clã de basalto exige que você remova o marco de uma fronteira durante a madrugada. Que posição assumiria na disputa?",
         "Um depósito disputado possui duas entradas. Explique qual defenderia e por quê.",
-        "Um comandante adulto oferece proteção em troca de silêncio sobre uma fraude. Relate sua decisão.",
+        "Um comandante de ferro prometeu abrigo a duas caravanas inimigas no mesmo pátio. Como garantiria a trégua ao assumir o turno?",
         "Uma fortaleza de seres minerais perde seu comandante. Descreva como disputaria ou recusaria a liderança."
     ],
     "Sombra": [
@@ -335,7 +335,7 @@
         "Um mensageiro adulto perdeu um envelope lacrado. Explique o que faria ao encontrá-lo.",
         "Um colecionador adulto oferece acesso a um catálogo reservado. Descreva como negociaria.",
         "Uma guilda suspeita de um informante adulto. Explique como verificaria a suspeita.",
-        "Um rival adulto oferece uma chave em troca de informações. Relate sua decisão.",
+        "Um rival de vapor decorou o ritmo dos seus passos na pista de dança. Como surpreendê-lo na próxima apresentação?",
         "Um aliado adulto confia a você o segredo de uma concessão. Explique se o preservaria ou negociaria.",
         "Um espião adulto oferece uma identidade falsa para entrar numa assembleia. Relate sua escolha.",
         "Dois negociadores adultos querem contratar seus serviços para objetivos incompatíveis. Explique como agiria.",
@@ -348,14 +348,14 @@
         "Um conjunto de alvos móveis testa sua precisão. Relate como escolheria o momento do disparo.",
         "Uma trilha termina diante de pedras lisas. Descreva como procuraria sua continuação.",
         "Um observatório possui lentes desalinhadas. Explique como recuperaria a visão distante.",
-        "Um cartógrafo adulto apresenta duas rotas contraditórias. Relate como verificaria a informação.",
+        "Os barcos da regata parecem empatar vistos da torre inclinada. Onde você se posicionaria para decidir o vencedor?",
         "Um posto de observação recebe sinais incompatíveis. Explique como decidiria qual registrar.",
         "Um explorador adulto oferece uma recompensa por localizar uma ruína. Descreva sua estratégia de busca.",
         "Uma competição de precisão tem um alvo parcialmente encoberto. Explique como avaliaria o disparo.",
         "Um fiscal adulto pede que você confirme um relato sem evidências. Relate sua resposta.",
         "Um posto de vigia foi abandonado de propósito durante a votação. Relate como reconstruiria a troca de turnos.",
         "Um rival adulto reivindica o crédito por sua descoberta. Descreva como responderia.",
-        "Uma guilda exige exclusividade sobre suas observações. Explique se aceitaria o contrato.",
+        "O sino de alerta da cidadela dispara a cada voo de uma nuvem de cinzas. Como distinguiria um alarme falso de uma evacuação necessária?",
         "Um registro de fronteira contradiz o depoimento de um aliado adulto. Relate qual informação apresentaria.",
         "Cada observador da muralha enxerga apenas um bairro. Como organizaria a vigilância para detectar uma revolta sem revelar a posição da equipe?"
     ],
@@ -366,7 +366,7 @@
         "Três prismas respondem a frequências arcanas distintas. Descreva como identificaria cada uma.",
         "Uma esfera de luz se divide em fragmentos. Explique como reuniria sua energia.",
         "Uma companhia de teatro de bruma pede uma ilusão de mar aberto. Como manteria o palco visível para os artistas?",
-        "Uma fonte de energia oscila entre dois receptáculos. Explique como equilibraria o fluxo.",
+        "O nevoeiro que você conjurou para uma regata esconde também as boias de chegada. Como ajustaria o feitiço sem favorecer uma equipe?",
         "Um pesquisador adulto de cristal pede acesso a suas anotações arcanas. Descreva sua resposta.",
         "Uma relíquia reage de modo inesperado a um feitiço. Explique como interromperia a reação.",
         "Um mercador adulto oferece um prisma de origem duvidosa. Relate como avaliaria a oferta.",
