@@ -295,7 +295,7 @@
     } else {
       activeHtml = `<div class="p1-launch"><div><div class="p1-meta">${esc(scene.title)} · ${esc(scene.ability)}</div><h3>Uma nova trilha aguarda sua Persona</h3><p>${esc(scene.intro)}</p><p class="stat-sub">${roundCount()} decisões narrativas · sem espera · resultado por escolhas.</p></div><button id="p1Start" onclick="window.aeternaPart1.start()" ${state.expeditionCharges<1||state.expeditionsToday>=7?'disabled':''}>Iniciar expedição</button></div>`;
     }
-    return `<section class="panel p1-panel"><div class="p1-heading"><div><div class="p1-kicker">JORNADA ATIVA · DIAS 1–55</div><h2>Expedições de Aeterna</h2><p class="desc">Escolhas táticas, narrativa por estilo e resultados de piso, padrão ou teto. Sem cliques de reflexo.</p></div><div class="p1-count">${state.expeditionsToday||0}<small>/7 hoje</small></div></div>
+    return `<section class="panel p1-panel"><div class="p1-heading"><div><div class="p1-kicker">JORNADA ATIVA · DIAS 1–55</div><h2>Expedições de Aeterna</h2></div><div class="p1-count">${state.expeditionsToday||0}<small>/7 hoje</small></div></div>
       <div class="p1-resource-row"><div class="p1-resource"><span>Cargas</span><strong id="p1Charges">${state.expeditionCharges||0}/3</strong><small id="p1ChargeTimer">${state.expeditionCharges<3?`Próxima em ${fmt(next)}`:'Cargas completas'}</small></div><div class="p1-resource"><span>Expedições totais</span><strong>${state.expeditionsTotal||0}</strong><small>Meta Divo/Diva: 280</small></div><div class="p1-resource"><span>Próxima renovação</span><strong id="p1ResetTimer">${fmt(nextResetAt()-now())}</strong><small>07h · horário de Brasília</small></div></div>
       ${activeHtml}</section>`;
   }
