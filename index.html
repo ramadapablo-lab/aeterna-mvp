@@ -1604,103 +1604,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
   async function syncFromCloud() {
-      const badge = document.getElementById("dbSyncBadge");
-      if (!sbClient) return;
+      if (!sbClient || !ascReady || !ascOwner) return;
       try {
-        const { data, error } = await sbClient
-          .from("chronicles")
-          .select("*")
-          .order("steps", { ascending: false })
-          .limit(120);
-        if (error || !Array.isArray(data)) {
-          if (badge) {
-            badge.className = "sync-pill offline";
-            badge.textContent = "◐ Sincronização Local";
-          }
-          return;
-        }
-
-       if (badge) {
-          badge.className = "sync-pill";
-          badge.textContent = "● Nuvem Ativa";
-        }
-if (isAdminRoute()) {
-          const allCards = Array.from(document.querySelectorAll(".stat-card"));
-          allCards.forEach((c) => {
-            if (c.textContent.includes("Crônicas na Nuvem")) {
-              const val = c.querySelector(".stat-value");
-              if (val) val.textContent = String(data.length);
-            }
-          });
-          const listEl = document.getElementById("adminCloudChroniclesList");
-          if (listEl) {
-            listEl.innerHTML = data.length === 0
-              ? `<div class="rule-note">Nenhuma crônica carregada da nuvem ainda.</div>`
-              : data.map((row) => `
-                  <div class="list-item">
-                    <div>
-                      <strong>${row.player_name || "Viajante"}</strong> (<code>${row.chronicle_code}</code>) · ${row.creature_id || "alvor"} · ${row.style || "Bastião"}<br/>
-                      <span style="font-size: 0.78rem; color: var(--muted);">Dia ${row.real_day || 1}/55 · ${row.years || 0} anos</span>
-                    </div>
-                    <strong style="color: var(--gold);">${(row.steps || 0).toLocaleString("pt-BR")} Passos</strong>
-                  </div>
-                `).join("");
-          }
-        }
-        cloudChronicles = data;
-        const others = data.filter((row) => row.chronicle_code !== state.chronicleCode);
-        if (others.length) {
-          state.rivals = others.map((row) => {
-            const d = row.dados_json || {};
-            const dayVal = row.real_day || 1;
-            const tier = dayVal <= 10 ? 1 : dayVal <= 25 ? 2 : dayVal <= 40 ? 3 : 4;
-            return {
-              id: row.chronicle_code,
-              name: row.player_name || "Viajante",
-              creatureId: row.creature_id || "alvor",
-              style: row.style || "Bastião",
-              years: row.years || 1,
-              level: Math.max(1, (row.years || 1) + Math.floor((row.steps || 120) / 800)),
-              steps: row.steps || 120,
-              phaseTier: tier,
-              shieldDays: d.shieldDays || 0,
-              lastRaidHour: -99,
-              allianceName: row.alliance_code || ""
-            };
-          });
-        }
-
-          state.etereos = others
-            .filter((row) => row.dados_json && row.dados_json.raptureDay >= 8)
-            .map((row) => ({
-              name: row.player_name,
-              creatureId: row.creature_id || "alvor",
-              style: row.style || "Bastião",
-              steps: row.steps || 0,
-              raids: row.raids_won || 0,
-              defenses: (row.dados_json && row.dados_json.defensesWon) || 0,
-              rares: row.rares_completed || 0,
-              potions: (row.dados_json && row.dados_json.potionsTotal) || 0,
-              desc: "Consagrado no Eterno."
-            }));
-
-          state.divos = others
-            .filter((row) => {
-              const d = row.dados_json || {};
-              return d.raptureDay >= 8 && (row.steps || 0) >= 19500 && Number(d.expeditionsTotal || 0) >= 280 && (row.raids_won || 0) >= 40 && (row.rares_completed || 0) >= 4 && Array.isArray(d.unlockedTitles) && d.unlockedTitles.length >= 1;
-            })
-            .map((row) => ({
-              name: row.player_name,
-              creatureId: row.creature_id || "alvor",
-              style: row.style || "Bastião",
-              steps: row.steps || 0,
-              raids: row.raids_won || 0,
-              rares: row.rares_completed || 0,
-              potions: (row.dados_json && row.dados_json.potionsTotal) || 0,
-              honor: (row.dados_json && row.dados_json.activeTitle) || "Divo de Amaravati"
-            }));
+        const {data,error}=await sbClient.from("aeterna_public_profiles").select("chronicle_code,player_name,creature_id,style,real_day,years,steps,raids_won,defenses_won,rares_completed,is_eternal,is_divo").order("steps",{ascending:false}).limit(120);
+        if(error || !Array.isArray(data)) return;
+        cloudChronicles=data;
+        const others=data.filter(row=>row.chronicle_code!==state.chronicleCode);
+        // Combat remains disabled until authoritative opponent data is available.
+        state.rivals=[];
+        state.etereos=others.filter(row=>row.is_eternal===true && row.is_divo!==true).map(row=>({name:row.player_name,creatureId:row.creature_id,style:row.style,steps:row.steps||0,raids:row.raids_won||0,defenses:row.defenses_won||0,rares:row.rares_completed||0,desc:"Consagrado no Eterno."}));
+        state.divos=others.filter(row=>row.is_divo===true).map(row=>({name:row.player_name,creatureId:row.creature_id,style:row.style,steps:row.steps||0,raids:row.raids_won||0,rares:row.rares_completed||0,honor:"Divo de Amaravati"}));
         renderAll(false);
-      } catch (e) {}
+      } catch(e) { console.warn("Falha na consulta de perfis públicos"); }
     }
     async function recoverChronicleByCode() {
       const input = document.getElementById("recoverCodeInput");
