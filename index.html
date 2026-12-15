@@ -731,6 +731,27 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .hero-card[data-life-phase="rapture"] .portrait-frame{animation:asc-astral 5s ease-in-out infinite}
 @keyframes asc-astral{50%{box-shadow:0 0 42px rgba(var(--life-rgb),.48)}}
 @media(prefers-reduced-motion:reduce){.hero-card .portrait-frame{animation:none!important}}
+</style><style id="ascensao-aura">
+#portraitFrame{--aura:194,205,223;aspect-ratio:1/1;height:auto;isolation:isolate;border-radius:18px;border-color:rgba(var(--aura),.8);box-shadow:0 0 28px rgba(var(--aura),.24);animation:none}
+#portraitFrame[data-creature="nyxel"]{--aura:55,108,224}
+#portraitFrame[data-creature="ametis"]{--aura:184,64,239}
+#portraitFrame[data-creature="solis"]{--aura:255,196,61}
+#portraitFrame[data-creature="zefiro"]{--aura:118,207,255}
+#portraitFrame[data-creature="florael"]{--aura:67,184,156}
+#portraitFrame[data-creature="coralim"]{--aura:255,117,24}
+#portraitFrame[data-creature="rosalia"]{--aura:216,79,152}
+#portraitFrame[data-creature="aquaris"]{--aura:25,211,203}
+#portraitFrame[data-creature="rubion"]{--aura:243,50,88}
+#portraitFrame img{object-fit:contain;aspect-ratio:1/1;height:auto;width:100%}
+#portraitFrame::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 18px rgba(var(--aura),.22);border:1px solid rgba(var(--aura),.28)}
+.hero-card[data-life-phase="3"] #portraitFrame{box-shadow:0 0 38px rgba(var(--aura),.38)}
+.hero-card[data-life-phase="4"] #portraitFrame,.hero-card[data-life-phase="rapture"] #portraitFrame,.hero-card[data-life-phase="eternal"] #portraitFrame{box-shadow:0 0 40px rgba(var(--aura),.45)}
+.hero-card[data-life-phase="rapture"] #portraitFrame:not(.shield-active):not(.skinned){animation:asc-creature-aura 5s ease-in-out infinite}
+@keyframes asc-creature-aura{50%{box-shadow:0 0 48px rgba(var(--aura),.65)}}
+#portraitFrame.skinned{border-color:var(--gold);box-shadow:0 0 32px #D4B67566}
+#portraitFrame.shield-active{border-color:#38e4ae!important;box-shadow:0 0 24px #38e4ae88!important}
+@media(max-width:760px){#portraitFrame{width:min(100%,320px);margin-inline:auto}}
+@media(prefers-reduced-motion:reduce){#portraitFrame{animation:none!important;transition:none!important}}
 </style></head>
 <body>
   <!-- MODAL 1: CRIAÇÃO / EDIÇÃO DA CRÔNICA (JANELA DE 24H) -->
@@ -2638,6 +2659,7 @@ if (isAdminRoute()) {
       // Retrato, Skin de Gala & Cabeçalho
       const portraitFrame = document.getElementById("portraitFrame");
       portraitFrame.classList.toggle("skinned", Boolean(state.galaSkinEquipped));
+      portraitFrame.dataset.creature = creature.id;
       portraitFrame.closest(".hero-card").dataset.lifePhase = prog.inEternal ? "eternal" : prog.inRapture ? "rapture" : String(prog.phaseTier);
 
       const portraitEl = document.getElementById("characterPortrait");
