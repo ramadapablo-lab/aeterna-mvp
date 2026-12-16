@@ -3,7 +3,7 @@ const Mundo = (() => {
   const rules=Object.freeze({days:62,child:5,youth:20,adult:44,journey:59,
     capacity:10,limit:10,regen:420000,points:Object.freeze({floor:9,standard:14,ceiling:19})});
   let epoch,anchor,era,absolute,loading=false;
-  const now=()=>epoch==null?Date.now():epoch+performance.now()-anchor;
+  const now=()=>epoch==null?Date.now():Math.floor(epoch+performance.now()-anchor);
   const day=()=>Math.min(62,absolute+Math.floor((now()-36000000)/86400000)-Math.floor((epoch-36000000)/86400000));
   const tier=d=>d<=rules.child?1:d<=rules.youth?2:d<=rules.adult?3:4;
   async function sync(){

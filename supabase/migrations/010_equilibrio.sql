@@ -22,15 +22,20 @@ begin
       -- 10 expedições (38/19 + 3), 4 coletas, 2 ecos, missões,
       -- família, aniversários acumulados, rara, bênção e presentes gratuitos.
       max_steps:=case when r.d<=59 then
-        10*(case when r.d<=5 then 41 else 22 end)+7*160+4*8+2*8+105+15+500
+        10*(case when r.d<=5 then 41 else 22 end)+4*8+2*8+105+15+
+        (select coalesce(sum(case v when 'r1' then 320 when 'r2' then 320 when 'r3' then 400 when 'r4' then 400 else 500 end),0)
+          from jsonb_array_elements_text(j->'completedRare') v)
         else 853+3*60+3*60+50+30+10 end
+        +(select coalesce(sum(greatest(0,case when x.actor=r.chronicle_code then x.amount else -x.amount end)),0)
+          from aeterna_private.conflicts x where (x.actor=r.chronicle_code or x.target=r.chronicle_code)
+          and (x.resolved at time zone 'UTC'-interval '10 hours')::date=r.cycle)
         +18*25+50+100*(select count(*) from jsonb_array_elements(j->'chestItems') i where i->>'type'='steps_100' and i->>'used'='true')
         +case when r.d=1 then 120 else 0 end;
       reasons:=array_remove(array[
         case when r.current_steps::bigint-r.steps>max_steps or r.current_steps<0 then 'Passos acima do limite' end,
         case when exp_count>least(59,r.d)*10 or exp_count-r.expeditions>10 or (j->>'expeditionsToday')::int>10
           or (j->>'expeditionCharges')::int>10 or (j->>'farmSessionsToday')::int>4 then 'Expedições ou coletas' end,
-        case when r.wins>r.victories+(select count(*) from aeterna_private.conflicts x where (x.actor=r.chronicle_code and x.won or x.target=r.chronicle_code and not x.won) and (x.resolved at time zone 'UTC'-interval '10 hours')::date=r.cycle) or (r.d<=5 and r.wins>0) or (j->>'soloRaidsToday')::int>3
+        case when r.wins>r.victories+(select count(*) from aeterna_private.conflicts x where (x.actor=r.chronicle_code and x.won or x.target=r.chronicle_code and not x.won) and (x.resolved at time zone 'UTC'-interval '10 hours')::date=r.cycle) or ((select day from aeterna_private.calendar_at(now()))<=5 and r.wins>0) or (j->>'soloRaidsToday')::int>3
           or (j->>'teamRaidsToday')::int>4 then 'Vitórias sem conflito' end,
         case when r.d>(select day from aeterna_private.calendar_at(now())) or r.years>18 or (j->>'raptureDay')::int>greatest(0,r.d-59)
           then 'Idade ou fase' end,

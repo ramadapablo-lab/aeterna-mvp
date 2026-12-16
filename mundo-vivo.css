@@ -1,0 +1,24 @@
+body:not(.admin-only){background-image:linear-gradient(180deg,#080c1566,#080c159e),var(--scene-bg)}
+body:not(.admin-only) :is(.panel,.hero-card,.topbar){background:linear-gradient(125deg,#0a1121e8,#101729c4);backdrop-filter:blur(2px)}
+#mvRewards{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:100000}
+.mv-reward{padding:.45em;text-align:center;font:bold clamp(1.85rem,6vw,4rem)/1.2 Georgia,serif;color:#fff2ac;text-shadow:0 2px 5px #02030c,0 0 16px #ffbd55;animation:mv-rise 2.5s both}
+@keyframes mv-rise{0%{opacity:0;transform:translateY(32px) scale(.88)}16%,65%{opacity:1}100%{opacity:0;transform:translateY(-95px)}}
+:is(#p1Start,#p1Farm,#p1FinishFarm):enabled{color:#231602;background:linear-gradient(#fff1b4,#e7ae44);border:1px solid #fff1b4;animation:mv-glow 3s ease-in-out infinite alternate}
+:is(#p1Start,#p1Farm,#p1FinishFarm):disabled{opacity:1;background:#252d40;border:1px solid #61708c;color:#c2cad7;cursor:not-allowed}
+@keyframes mv-glow{from{box-shadow:0 0 5px #f3bd5355}to{box-shadow:0 0 18px #f3bd53aa}}
+.mv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:12px 0}
+.mv-grid>div{padding:10px;border:1px solid #d4b67555;border-radius:10px;background:#08101baa}
+.mv-grid strong{display:block;color:#ffda89;font-size:1.35rem}
+.mv-actions,#mvSummary,#conflicts,#worldHistory{overflow-wrap:anywhere;line-height:1.55;min-width:0}
+.mv-actions button,#mvSummary button{margin:6px 4px 4px 0}
+summary{cursor:pointer;color:#ffe0a1;padding:.5rem 0}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.admin-only)::after{content:"";position:fixed;inset:-50px 0;pointer-events:none;z-index:2;opacity:.48;
+ background:radial-gradient(circle,#ffdc83 1px,transparent 2px) 0 0/227px 173px,radial-gradient(circle,#8ceadc 1px,transparent 2px) 65px 40px/281px 251px;animation:mv-drift 21s linear infinite alternate}
+ @keyframes mv-drift{to{transform:translate3d(14px,-45px,0);opacity:.22}}
+ button:enabled:active{transform:scale(.97)}
+ #rareList button:enabled,.asc-celebration[data-kind=rare]{animation:mv-glow 2.5s ease-in-out infinite alternate}
+ .asc-celebration[data-kind=honor]{box-shadow:0 0 28px #88eed97d}
+}
+html.mv-paused *,html.mv-paused body::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

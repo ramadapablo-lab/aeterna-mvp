@@ -803,7 +803,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .asc-honor-card[data-unlocked="true"]{border-left:3px solid #D4B675;background:linear-gradient(110deg,#202D40,#121B2B)}
 @keyframes asc-achievement-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.asc-celebration{animation:none}}
-</style><style>body.admin-only #gameMainWrapper > :not(.topbar):not(#tab-mododeus){display:none!important}body.admin-only .top-actions > :not(#adminLogoutBtn),body.admin-only #guideWidget{display:none!important}body.admin-only #tab-mododeus.active{display:block!important}body.admin-only .topbar{position:sticky;top:0;z-index:40}</style></head>
+</style><style>body.admin-only #gameMainWrapper > :not(.topbar):not(#tab-mododeus){display:none!important}body.admin-only .top-actions > :not(#adminLogoutBtn),body.admin-only #guideWidget{display:none!important}body.admin-only #tab-mododeus.active{display:block!important}body.admin-only .topbar{position:sticky;top:0;z-index:40}</style><link rel="stylesheet" href="./mundo-vivo.css">
+</head>
 <body>
   <!-- MODAL 1: CRIAÇÃO / EDIÇÃO DA CRÔNICA (JANELA DE 24H) -->
   <div id="entryOverlay" class="overlay hidden">
@@ -890,7 +891,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div id="broadcastBanner" class="banner-box broadcast-box"></div>
 
     <div id="raptureBanner" class="banner-box rapture-banner">
-      <strong>Modo Arrebatamento Ativo (3 Dias):</strong> Os seus tempos de saque terminaram e as alianças se encerraram com honra. Escolha sua Hora da missão (06h00–22h00) e consagre cada dia rumo a Amaravati.
+      <strong>Modo Arrebatamento Ativo (3 Dias):</strong> Os seus tempos de saque terminaram e as alianças se encerraram com honra. Escolha um horário que permita terminar antes das 07h e consagre cada dia rumo a Amaravati.
     </div>
 
     <div id="rareAlert" class="banner-box rare-alert">
@@ -943,7 +944,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <button id="godModeTabBtn" class="tab-btn" style="display: none;" onclick="openTab('mododeus', this)">Modo Deus</button>
     </div>
 
-    <section id="tab-diario" class="section"><div class="panel" id="p23Diary"></div></section>
+    <section id="tab-diario" class="section"><div class="panel" id="p23Diary"></div>
+      <div class="panel"><button onclick="MundoUI.reveal()">Revelar Personalidade</button>
+      <div id="mvSummary"></div></div></section>
     <!-- ABA 1: MISSÕES DIÁRIAS, ANIVERSÁRIOS & ARREBATAMENTO -->
     <section id="tab-missoes" class="section active">
       <div id="missionsContent"></div>
@@ -973,15 +976,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="panel">
         <h2>Aliança de Até 4 Jogadores (Dias 6 a 59)</h2>
         <p class="desc">
-          Imunidade entre aliados, Bônus de Sintonia (+5 Passos/dia), Cobertura de Retaguarda (+1h de proteção) e encerramento automático com honra ao entrar no Arrebatamento.
+          Escolha até três parceiros. A aliança começa quando ambos aceitam e termina no Arrebatamento. Aliados não podem se saquear.
         </p>
         <div id="allianceContainer"></div>
       </div>
 
       <div class="panel">
-        <h2>Operações em Equipe (4 Saques/Dia · Janela de 5 Minutos)</h2>
+        <h2>Parceiros de equipe</h2>
         <p class="desc">
-          Fórmula justa de defesa: vitória solo saqueia <strong>45 Passos</strong> do atacante; vitória em grupo saqueia <strong>30 Passos de cada atacante</strong>.
+          Para saquear em equipe, abra Reino com um aliado ativo nos últimos cinco minutos. Uma defesa bem-sucedida rende até 45 Passos no solo ou 30 em equipe. Aliados ganham uma hora extra de proteção após um ataque.
         </p>
         <div id="allianceOpsGrid" class="two-col"></div>
       </div>
@@ -1003,11 +1006,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="panel">
         <h2>Reino & Saques (7/Dia: 3 Solo + 4 por Equipe)</h2>
         <p class="desc">
-          Perfis em observação · Infância protegida · Saques suspensos · 15 perfis por página em ordem rotativa.
+          Dias 6–59 · Infância protegida · Uma disputa por par a cada dia · 15 perfis por página em ordem rotativa.
         </p>
         <div style="margin-bottom: 12px;">
           <button class="secondary small-btn" onclick="rotateProfilesOrder()">↻ Girar Ordem do Reino</button>
         </div>
+        <details class="info-box"><summary>Crônica dos Conflitos</summary><div id="conflicts">Consultando o Reino…</div></details>
         <div id="profileStatus" role="status"></div>
         <div id="profilesGrid" class="missions-grid"></div>
         <div id="profilesPagination" class="pagination-bar"></div>
@@ -1057,6 +1061,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           Cada Era completa dura <strong>62 dias</strong> (59 dias até os 18 anos + 3 dias do Arrebatamento). No <strong>Dia 62</strong>, a crônica consagrada permanece eternizada nos registros enquanto uma nova Era pode ser iniciada.
         </p>
         <div id="erasTreeBox" class="info-box"></div>
+        <details><summary>Classificações das Eras encerradas</summary><div id="worldHistory"></div></details>
       </div>
     </section>
 
@@ -1275,7 +1280,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       { id: "t_tecelao", name: "Tecelão do Saber", desc: "Estilo Arcanista com foco e 15+ missões diárias concluídas." },
       { id: "t_andarilho", name: "Andarilho das Eras", desc: "Alcançar 3.000+ Passos e 2+ Missões Raras concluídas." },
       { id: "t_pilar", name: "Pilar do Lar", desc: "Ativar 3+ dias de bônus familiar com PINs distintos." },
-      { id: "t_limiar", name: "Senhor / Senhora do Limiar", desc: "Chegar ao Limiar dos 18 Anos (Dia 41+) com 20+ saques vencidos." }
+      { id: "t_limiar", name: "Senhor / Senhora do Limiar", desc: "Chegar ao Limiar dos 18 Anos (Dia 45+) com 20+ saques vencidos." }
     ];
 
     const RAPTURE_DAYS = [
@@ -1549,7 +1554,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           "potionsTotalUsed","raptureTimeLocked","name","code","creature"]) delete snapshot[key];
         payload = {owner_id:ascOwner, chronicle_code:state.chronicleCode, dados_json:snapshot};
         const pendingKey = STORAGE_KEY+"_pending_"+ascOwner;
-        const draft = JSON.stringify({...snapshot,_cloudLastSeen:state._cloudLastSeen});
+        const draft = JSON.stringify({...snapshot,_worldEra:Mundo.era,_cloudLastSeen:state._cloudLastSeen});
         try { localStorage.setItem(pendingKey,draft); } catch {}
         const job = ascCloudQueue.then(async () => {
           if (!ascReady || ascOwner !== payload.owner_id || !state.initialized || state.chronicleCode !== payload.chronicle_code) throw new Error("SESSION_CHANGED");
@@ -1558,7 +1563,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           const expected = ascCloudVersions.has(code) ? ascCloudVersions.get(code) : payload.dados_json._cloudLastSeen;
           delete payload.dados_json._cloudLastSeen;
           // Uma gravação anterior na fila pode ter avançado a versão deste rascunho.
-          const queuedDraft=JSON.stringify({...snapshot,_cloudLastSeen:expected});
+          const queuedDraft=JSON.stringify({...snapshot,_worldEra:Mundo.era,_cloudLastSeen:expected});
           try {
             if(localStorage.getItem(pendingKey)===draft) localStorage.setItem(pendingKey,queuedDraft);
           } catch {}
@@ -1693,9 +1698,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                     <div class="stat-sub">${r.years} anos · Nv. ${r.level} · <strong>${r.steps.toLocaleString("pt-BR")} Passos</strong></div>
                   </div>
                 </div>
-                <div>
-                  <button disabled>${state.realDay<=5 || r.infant ? "Infância protegida · Apenas observação" : "Saques suspensos"}</button>
-                </div>
+                <div class="mv-actions" data-opponent="${r.code}" data-points="${r.steps}"></div>
               </div>
             `;
           }).join("")
@@ -1709,6 +1712,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         </div>
       `;
 
+      MundoUI.cards();
     }
 
     let loadingRealm=false;
@@ -1762,16 +1766,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         status.textContent="";
         const data=profiles.filter(row=>/^[A-Z0-9-]+$/.test(row.chronicle_code) && !/[<>"'`]/.test(row.creature_id+row.style));
         for(const row of data) row.player_name=String(row.player_name).replaceAll("<","&lt;").replaceAll(">","&gt;");
-        if (JSON.stringify(data)===JSON.stringify(cloudChronicles)) return;
+        if (JSON.stringify(data)===JSON.stringify(cloudChronicles) && state.rivals.every(r=>r.phaseTier===Mundo.tier(Mundo.day()))) return;
         cloudChronicles=data;
 
         const others=data.filter(row=>row.chronicle_code!==state.chronicleCode);
-        // Combat remains disabled until authoritative opponent data is available.
+        // O servidor resolve os conflitos e valida as proteções.
         state.rivals=others.map(row=>{
-          const day=Number(row.real_day), years=Number(row.years), steps=Number(row.steps);
-          const phaseTier=Mundo.tier(day);
-          return {name:row.player_name,creatureId:row.creature_id,style:row.style,years,steps,
-            level:Math.max(1,years+Math.floor(steps/800)),phaseTier,infant:day<=5};
+          const years=Number(row.years), steps=Number(row.steps);
+          const phaseTier=Mundo.tier(Mundo.day());
+          return {code:row.chronicle_code,name:row.player_name,creatureId:row.creature_id,style:row.style,years,steps,
+            level:Math.max(1,years+Math.floor(steps/800)),phaseTier,infant:Mundo.day()<=5};
         });
         state.etereos=others.filter(row=>row.is_eternal===true && row.is_divo!==true).map(row=>({name:row.player_name,creatureId:row.creature_id,style:row.style,steps:row.steps||0,raids:row.raids_won||0,defenses:row.defenses_won||0,rares:row.rares_completed||0,desc:"Consagrado no Eterno."}));
         state.divos=others.filter(row=>row.is_divo===true).map(row=>({name:row.player_name,creatureId:row.creature_id,style:row.style,steps:row.steps||0,raids:row.raids_won||0,rares:row.rares_completed||0,honor:"Divo de Amaravati"}));
@@ -2008,6 +2012,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       state.style = chosenStyle;
 
       if (firstTime) {
+        try {await Mundo.sync();}catch{return showToast("Não foi possível validar a Era. Tente novamente.");}
+        state.dailyResetKey=new Date(Mundo.now()-36000000).toISOString().slice(0,10);
         state.realDay=Mundo.day();
         state.raptureDay=Math.max(0,state.realDay-59);
         state.initialized = true;
@@ -2082,7 +2088,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const reached18 = state.realDay > CYCLE_REAL_DAYS;
       if (reached18 && state.raptureDay === 0) {
         state.raptureDay = 1;
-        state.shieldDays = 0;
         state.autoProtHours = 0;
         state.alliance = null;
         state.apprentices = [];
@@ -2498,13 +2503,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const targetSec = document.getElementById(`tab-${tabKey}`);
       if (targetSec) { targetSec.classList.add("active"); targetSec.classList.remove("asc-enter"); void targetSec.offsetWidth; targetSec.classList.add("asc-enter"); }
       if (btn) btn.classList.add("active");
-      if (tabKey==="perfis") { refreshRealmEvents(); syncFromCloud(); }
+      MundoUI.tab(tabKey);
+      if (tabKey==="perfis" || tabKey==="alianca") { refreshRealmEvents(); syncFromCloud(); }
 
       const scene = SCENE_MAP[tabKey] || "./bg_missoes.jpg";
       document.documentElement.style.setProperty("--scene-bg", `url('${scene}')`);
     }
 
     function renderAll(shouldSyncCloud = false) {
+      MundoUI.track();
       evaluateHonorTitles();
       if (!isAdminRoute()) {
         saveState(shouldSyncCloud);
@@ -2629,13 +2636,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       nameEl.textContent = state.playerName;
       nameEl.style.color = Date.now() < (state.nameHighlightUntil || 0) ? "var(--gold)" : "#fff";
 
-      document.getElementById("portraitCaption").textContent = `${prog.phaseName} · ${prog.years} anos · Estilo ${state.style} · Era ${era.eraNumber} (Dia ${era.dayInEra}/63)`;
+      document.getElementById("portraitCaption").textContent = `${prog.phaseName} · ${prog.years} anos · Estilo ${state.style} · Era ${era.eraNumber} (Dia ${era.dayInEra}/62)`;
 
       document.getElementById("cycleProgressFill").style.width = `${prog.progressPct}%`;
       document.getElementById("cycleProgressLabel").textContent = prog.inRapture || prog.inEternal
         ? `18 anos completos (${prog.progressPct}%) · ${prog.phaseName}`
         : `Dia ${Math.min(CYCLE_REAL_DAYS, state.realDay)} de ${CYCLE_REAL_DAYS} (${prog.progressPct}%) · ${
-            prog.isInfancy ? "Infância: ganho dobrado (50/20 Passos)" : "Ritmo padrão (25/10 Passos)"
+            prog.isInfancy ? "Infância · expedições em dobro e escrita de 50 Passos" : "Escrita diária de 25 Passos"
           }`;
 
       const editable = canEditCharacter();
@@ -2688,7 +2695,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <div class="stat-sub">${
             prog.inRapture || prog.inEternal ? "Modo Arrebatamento ativo"
               : prog.isInfancy ? "Saques abrem no Dia 6"
-                : `Escudo: ${state.shieldDays}d · Auto-prot: ${state.autoProtHours}h`
+                : `Escudo: ${state.shieldDays}d · Proteção automática · <span data-shield-clock>Ver Reino</span>`
           }</div>
         </div>
         <div class="stat-card">
@@ -2701,7 +2708,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       // Aba 1: Missões Diárias / Arrebatamento / Eterno
       const missionsDiv = document.getElementById("missionsContent");
       if (prog.inEternal) {
-        const isDivo = state.steps >= 19500 && state.expeditionsTotal >= 280 && state.raidsWon >= 40 && state.completedRare.length >= 4 && state.unlockedTitles.length >= 1;
+        const isDivo = [1,2,3].every(d=>state.raptureCompletedDays.includes(d)) && state.steps >= 19500 && state.expeditionsTotal >= 280 && state.raidsWon >= 40 && state.completedRare.length >= 4 && state.unlockedTitles.length >= 1;
         missionsDiv.innerHTML = `
           <div class="panel">
             <h2>Consagração no Eterno — Amaravati & Ravena</h2>
@@ -2830,8 +2837,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       // Aba 3: Aliança & Social
       document.getElementById("allianceContainer").textContent = prog.isInfancy
         ? "Proteção da Infância ativa (Dias 1–5)."
-        : "Alianças e saques temporariamente suspensos.";
-      document.getElementById("allianceOpsGrid").replaceChildren();
+        : prog.inRapture ? "Alianças encerradas." : "Consulte os convites abaixo.";
+      MundoUI.alliance();
       document.getElementById("socialHubGrid").innerHTML = `
         <div class="info-box">
           <strong>Apadrinhamento no Limiar (Dias 45–59 · Até 2 Afilhados)</strong>
@@ -3083,7 +3090,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         try { pending=localStorage.getItem(pendingKey); } catch {}
         if(pending && !isAdminRoute()){
           const draft=JSON.parse(pending);
-          if((!row && !draft._cloudLastSeen) || (draft.chronicleCode===row?.chronicle_code && draft._cloudLastSeen===row?.last_seen)){
+          if((!row && !draft._cloudLastSeen && draft._worldEra===Mundo.era) || (draft.chronicleCode===row?.chronicle_code && draft._cloudLastSeen===row?.last_seen)){
+            delete draft._worldEra;
             state={...defaultState(),...draft};
           } else {
             localStorage.setItem(STORAGE_KEY+"_conflict_"+owner+"_"+Date.now(),pending);
@@ -3113,6 +3121,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       renderAll(false);
       if (pendingRetry()) pushChronicleToCloud();
       if (!isAdminRoute()) {
+        MundoUI.refresh();
         sendPresence();
         setInterval(sendPresence,30000);
       }
@@ -3630,11 +3639,13 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 
 <script src="./part22-narratives.js"></script>
 <script src="./part23-memory.js"></script>
+<script src="./mundo-ui.js"></script>
 <script src="./part1-expeditions.js"></script>
 <script src="./part2-rapture.js"></script>
 <script src="./part21.js"></script>
 
 <div id="ascAuthGate" style="position:fixed;inset:0;z-index:2147483647;background:#080c15;color:#d4b675;display:grid;place-items:center;text-align:center;padding:24px" role="status">Verificando identidade e recuperando sua crônica...</div>
 <script>document.body.inert=true;</script>
+<div id="mvRewards" role="status"></div>
 </body>
 </html>

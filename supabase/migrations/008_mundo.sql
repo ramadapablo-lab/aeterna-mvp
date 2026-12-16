@@ -14,12 +14,13 @@ create table aeterna_private.finalists(
 );
 create table aeterna_private.presence_rules(
   code text primary key references public.chronicles(chronicle_code) on update cascade,
-  safe_until timestamptz, public_traits boolean not null default false
+  legacy_until timestamptz, safe_until timestamptz, public_traits boolean not null default false
 );
 -- Preservar o restante dos dez dias originais de proteção para jogadores antigos.
 insert into aeterna_private.presence_rules(code,safe_until)
 select chronicle_code,((created_at at time zone 'UTC'-interval '10 hours')::date+10+time '10:00') at time zone 'UTC'
 from public.chronicles where owner_id is not null and real_day<=10;
+update aeterna_private.presence_rules set legacy_until=safe_until;
 create function aeterna_private.calendar_at(t timestamptz)
 returns table(era integer,day integer) language sql stable set search_path='' as $$
   select n/62+1,n%62+1 from (
@@ -86,6 +87,15 @@ declare
   n int;
   prior_count int;
   day_count int;
+  starting boolean;
+  prev_charges int;
+  due bigint;
+  regen int;
+  next_due bigint;
+  gained int:=0;
+  server_ms bigint:=floor(extract(epoch from clock_timestamp())*1000);
+  active_id text;
+  previous_id text;
   fresh boolean;
   base jsonb;
 begin
@@ -107,6 +117,38 @@ begin
   day_count:=case when fresh then 0 else coalesce((j->>'expeditionsToday')::int,0) end;
   delta:=(snapshot->>'expeditionsTotal')::int-prior_count;
   n:=(snapshot->>'expeditionCharges')::int;
+  active_id:=snapshot->'expeditionActive'->>'id';
+  previous_id:=j->'expeditionActive'->>'id';
+  starting:=active_id is not null and previous_id is null;
+  prev_charges:=case when fresh then 10-(previous_id is not null)::int
+    when coalesce((j->>'part1Version')::int,2)<3 then least(10,coalesce((j->>'expeditionCharges')::int,3)+7)
+    else (j->>'expeditionCharges')::int end;
+  due:=coalesce((j->>'expeditionChargeRegenAt')::bigint,0);
+  -- Aceitar a primeira conversão sem perder cargas de uma sessão v2 em andamento.
+  select 420000-30000*least(6,coalesce(sum(least(3,1+(r->>'rarity')::int)),0)) into regen
+    from jsonb_array_elements(j->'runeInventory') r
+    where j->'equippedRunes' ? (r->>'instanceId') and r->>'rarity' ~ '^[0-5]$'
+      and r->>'type' in ('Vitalidade','Divindade');
+  next_due:=coalesce((snapshot->>'expeditionChargeRegenAt')::bigint,0);
+  if not fresh and due>0 and due<=server_ms+3000 then
+    gained:=1+((server_ms+3000-due)/regen)::int;
+    prev_charges:=least(10,prev_charges+gained);
+  end if;
+  if not fresh and j->>'part1Version'='3' and n<10 then
+    if due=0 and next_due<server_ms+regen-30000 then raise exception 'early recharge'; end if;
+    if due>0 and next_due<due then raise exception 'timer moved backwards'; end if;
+    if n+starting::int>(j->>'expeditionCharges')::int
+      and next_due<due+regen*(n+starting::int-(j->>'expeditionCharges')::int)
+      and prev_charges<10 then raise exception 'reused recharge'; end if;
+  end if;
+  if snapshot->>'part1Version' is distinct from '3'
+    or n>prev_charges-starting::int
+    or (starting and (day_count>=10 or coalesce(j->'expeditionHistory','[]') @> jsonb_build_array(jsonb_build_object('id',active_id))))
+    or (previous_id is not null and trial=0 and delta=0 and previous_id is distinct from active_id)
+    or (active_id is not null and jsonb_typeof(snapshot->'expeditionActive'->'rounds') is distinct from 'array' and starting)
+    or (n<10 and coalesce((snapshot->>'expeditionChargeRegenAt')::bigint,0)<=0)
+    or (n=10 and coalesce((snapshot->>'expeditionChargeRegenAt')::bigint,0)<>0)
+    then raise exception 'charge transition'; end if;
   if delta is null or delta not between 0 and 1 or n is null or n not between 0 and 10
     or (snapshot->>'expeditionsToday')::int is distinct from day_count+delta or day_count+delta>10
     or (delta=1 and (trial>0 or j->'expeditionActive'->>'id' is null
@@ -114,6 +156,9 @@ begin
        or snapshot->'expeditionActive'->>'id' is not null))
     or (trial>0 and (snapshot->'expeditionActive'->>'id' is not null or snapshot->'alliance'->'members' is not null))
     then raise exception 'expedition limits'; end if;
+  if expected is null and (n<>10 or active_id is not null or jsonb_array_length(snapshot->'completedRare')>0
+     or jsonb_array_length(snapshot->'unlockedTitles')>0 or jsonb_array_length(snapshot->'runeInventory')>0)
+     then raise exception 'invalid initial inventory'; end if;
   if (snapshot->>'raidsWon')::int is distinct from coalesce(c.raids_won,0)
      or (snapshot->>'defensesWon')::int is distinct from coalesce(c.defenses_won,0)
      or (snapshot->>'farmSessionsToday')::int>4 then raise exception 'protected counters'; end if;
@@ -123,21 +168,32 @@ begin
        where not coalesce(j->'completedRare','[]') ? v and (trial>0 or d<case v
        when 'r1' then 10 when 'r2' then 18 when 'r3' then 28 when 'r4' then 40 when 'r5' then 48 when 'r6' then 56 else 99 end))
     then raise exception 'rare schedule'; end if;
+  if not (snapshot ? 'raptureCompletedDays') then raise exception 'missing trials'; end if;
   if coalesce(snapshot->'raptureCompletedDays','[]')<>coalesce(j->'raptureCompletedDays','[]') then
     if trial=0 or coalesce(j->'raptureCompletedDays','[]') @> jsonb_build_array(trial)
        or snapshot->'raptureCompletedDays' is distinct from coalesce(j->'raptureCompletedDays','[]')||jsonb_build_array(trial)
        or (j->>'raptureDay')::int is distinct from trial or j->'raptureTrial'->>'end' is null
-       or (j->'raptureTrial'->>'end')::bigint>extract(epoch from now())*1000
+       or (j->'raptureTrial'->>'end')::bigint>server_ms+1000
        or coalesce(jsonb_array_length(j->'raptureTrial'->'answers'),0)=0
        then raise exception 'trial unavailable'; end if;
   end if;
   if snapshot->'raptureTrial'->>'start' is not null then
-    if trial=0 or (snapshot->'raptureTrial'->>'end')::bigint-(snapshot->'raptureTrial'->>'start')::bigint
+    if trial=0 or snapshot->>'raptureScheduleAt' is null
+       or snapshot->'raptureCompletedDays' @> jsonb_build_array(trial)
+       or not coalesce((snapshot->>'raptureHourLocked')::boolean,false)
+       or (snapshot->'raptureTrial'->>'start')::bigint not between (snapshot->>'raptureScheduleAt')::bigint and (snapshot->>'raptureScheduleAt')::bigint+300000
+       or (snapshot->'raptureTrial'->>'start')::bigint>server_ms+1000
+       or (snapshot->'raptureTrial'->>'end')::bigint-(snapshot->'raptureTrial'->>'start')::bigint
          is distinct from 420000+(trial-1)*30000
        or (j->'raptureTrial'->>'start' is null and (snapshot->'raptureTrial'->>'start')::bigint<extract(epoch from now())*1000-30000)
        or (not fresh and j->'raptureTrial'->>'start' is not null and j->'raptureTrial'->>'start'<>snapshot->'raptureTrial'->>'start')
        then raise exception 'trial clock'; end if;
   end if;
+  if snapshot->'raptureCompletedDays' is distinct from j->'raptureCompletedDays' and trial>0
+    and snapshot->'raptureCompletedDays' @> jsonb_build_array(trial) and
+    coalesce((snapshot->'raptureResults'->trial::text->>'pts')::int,0) not between 1 and
+      (case trial when 1 then 703 when 2 then 748 else 853 end)
+    then raise exception 'invalid trial award'; end if;
   -- Reutiliza validação de inventário, propriedade, versão, PIN e bônus de pioneiro.
   base:=case when expected is null then snapshot||'{"realDay":1,"raptureDay":0}'::jsonb else snapshot end;
   result:=aeterna_private.save_chronicle(base,expected);

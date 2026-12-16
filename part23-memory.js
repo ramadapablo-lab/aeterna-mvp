@@ -121,5 +121,14 @@ function personality(t){
  return ranked.map(x=>({...x,pct:100*x.n/total}));
 }
 function render(){const el=document.getElementById('p23Diary');if(!el||!state?.initialized)return;const d=data(),t=state.p22?.traits||{};const ranked=personality(t);const history=(state.expeditionHistory||[]).slice(0,10);el.innerHTML='<h2>Diário da Existência</h2><h3>Personalidade da Persona</h3><p>Sua personalidade é moldada pelas escolhas que você faz ao longo das missões.</p>'+ (ranked.length?ranked.map(x=>{const label=traitLabels[x.k]||x.k.charAt(0).toUpperCase()+x.k.slice(1);const pct=x.pct.toLocaleString('pt-BR',{maximumFractionDigits:2});return '<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:12px"><span>'+esc(label)+'</span><strong>'+esc(pct)+'%</strong></div><div style="height:7px;background:#202D40;border-radius:8px;overflow:hidden;margin-top:5px"><div style="height:100%;background:#D4B675;width:'+x.pct+'%"></div></div></div>';}).join(''):'<p>Sua personalidade ainda está se revelando.</p>')+'<h3>Memórias da jornada</h3>'+ (d.entries.length?d.entries.slice().reverse().map(e=>'<details><summary>Dia '+esc(e.day)+' · '+esc(e.title)+'</summary><p>'+esc(e.text)+'</p></details>').join(''):'<p>As próximas decisões começarão a escrever seu diário.</p>')+(history.length?'<h3>Expedições anteriores</h3>'+history.map(e=>'<p>Dia '+esc(e.day)+' · '+esc(e.title)+' · '+esc(e.points)+' Passos</p>').join(''):'');}
-window.aeterna23={prepare,record,render,personality,reservedMemories};
+function summary(t){
+ const ranked=personality(t);
+ if(!ranked.length)return 'Sua existência ainda não revelou traços. Eles surgem das escolhas da jornada.';
+ const describe=({k,pct})=>(traitLabels[k]||k.charAt(0).toUpperCase()+k.slice(1))+
+   ' ('+pct.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%)';
+ const marks=ranked.map(describe);
+ const paths={coragem:'abre caminho diante do risco',compaixão:'percebe o peso que os outros carregam',ambição:'busca ir além da última conquista',prudência:'mede o caminho antes de avançar',lealdade:'recorda as promessas que fez',astúcia:'percebe atalhos onde outros veem barreiras',mentiroso:'inventa versões para mudar o rumo dos encontros',traidor:'rompe pactos quando seus planos mudam',manipulador:'conduz decisões por meio de outras vozes',impiedoso:'prossegue mesmo diante dos apelos',vingativo:'guarda na memória as dívidas do passado',oportunista:'aproveita as brechas de cada encontro',ganancioso:'procura acumular os frutos da jornada',corrupto:'negocia princípios em troca de vantagens',intimidador:'impõe sua presença nas negociações',egoísta:'coloca seus interesses em primeiro lugar'};
+ return 'Nesta crônica, sua existência '+paths[ranked[0].k]+'. As escolhas deixaram estas marcas — '+marks.join(', ')+'. Em Aeterna, as suas escolhas revelam quem você é.';
+}
+window.aeterna23={summary,prepare,record,render,personality,reservedMemories};
 })();
