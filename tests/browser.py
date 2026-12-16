@@ -98,7 +98,12 @@ with sync_playwright() as api:
   assert run('state.steps')==base+50+38+run('state.p22.echoCount')*8
   assert run('state.expeditionsToday===1 && state.expeditionCharges===9')
   assert run('Object.values(state.p22.traits).reduce((a,b)=>a+b,0)')==3
-  assert run("getComputedStyle(document.querySelector('.mv-reward')).pointerEvents==='none'")
+  assert run("""()=>{
+    const before=state.steps;
+    for(let i=0;i<20;i++)MundoUI.reward('+25 Passos');
+    const list=document.querySelectorAll('.mv-reward'),css=getComputedStyle(list[0]);
+    return list.length===1 && css.pointerEvents==='none' && css.animationDuration==='2.5s' && state.steps===before;
+  }""")
   run("state.expeditionChargeRegenAt=Mundo.now()-1;renderAll(false)")
   assert run('state.expeditionCharges')==10
   run("state.expeditionsToday=10;renderAll(false);aeternaPart1.start()")

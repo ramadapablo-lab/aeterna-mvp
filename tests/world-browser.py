@@ -75,6 +75,15 @@ with sync_playwright() as pw:
         page.wait_for_selector('#mvShare:text("Tornar")')
         assert sql(prefix+"select count(*) from world_profiles() where traits is not null;")=='0'
         print('Chromium + PostgreSQL, PIN, criação na Era 3, recarga, conclusão, consentimento e revogação OK')
+        for n in range(2,11):
+            run("aeternaPart1.start()")
+            for _ in range(3):run('aeternaPart1.choose(1)')
+            run('ascCloudQueue')
+            assert run('state.expeditionsTotal')==n
+        run('aeternaPart1.start()')
+        assert not run('state.expeditionActive')
+        assert sql(prefix+"select dados_json->>'expeditionsToday' from chronicles;")=='10'
+        print('Dez expedições salvas e 11ª bloqueada OK')
         for trial in range(1,4):
             # Avançar o calendário da base descartável. O cron de recuperação já foi testado.
             sql(f"""update aeterna_private.world set origin=origin-interval '{59 if trial==1 else 1} days';
