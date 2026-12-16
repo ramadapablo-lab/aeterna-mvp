@@ -95,7 +95,7 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
   for(const file of ['001_gratuito','002_sentinela','007_reino'])await db.exec(read('supabase/migrations/'+file+'.sql'));
   await db.exec(`alter function public.save_chronicle(jsonb,timestamptz) set schema aeterna_private;
     create function public.save_chronicle(jsonb,timestamptz) returns jsonb language sql as $$select '{}'::jsonb$$;`);
-  for(const file of ['008_mundo','009_conflitos','010_equilibrio','012_cargas','013_pulso'])await db.exec(read('supabase/migrations/'+file+'.sql'));
+  for(const file of ['008_mundo','009_conflitos','010_equilibrio','012_cargas','013_pulso','014_desafios'])await db.exec(read('supabase/migrations/'+file+'.sql'));
   await db.exec("update aeterna_private.world set origin=((now() at time zone 'UTC'-interval '10 hours')::date)::timestamp at time zone 'UTC'");
   const owner='11111111-1111-1111-1111-111111111111';
   const user=id=>db.exec(`set role authenticated;set mock.uid='${id}';set mock.jwt='{}'`);

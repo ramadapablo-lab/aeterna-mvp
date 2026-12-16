@@ -23,15 +23,16 @@ def pulse(action,**kw):
     req=json.dumps(dict(code='AET-AAA1',era=1,action=action,**kw))
     return query(f"""set role authenticated; set mock.uid='aaaaaaaa-1111-1111-1111-111111111111';
       select pulse('{req}'::jsonb)""",False)
+from puzzles import solve
 def reset_timer():
     query("update aeterna_private.pulses set available=now()-interval '1 second'")
 assert 'ERROR' in pulse('start',region=3,level=1)
 assert 'ERROR' in pulse('start',region=1,level=6)
-a=json.loads(pulse('start',region=2,level=1))
+a=json.loads(pulse('start',region=1,level=1))
 assert 'ERROR' in pulse('start',region=1,level=1)
 assert json.loads(pulse('finish',token=a['token'],expected=a['last_seen'],answer=[],amount=999))['amount']==0
 reset_timer()
-a=json.loads(pulse('start',region=2,level=1))
+a=json.loads(pulse('start',region=1,level=1))
 query("update aeterna_private.pulses set deadline=now()-interval '1 second'")
 assert 'ERROR' in pulse('finish',token=a['token'],expected=a['last_seen'],answer=[])
 assert json.loads(pulse('status'))['outcome']=='expired'
@@ -40,11 +41,11 @@ for level,count in enumerate([3,5,5,7,1],1):
         reset_timer()
         assert 'ERROR' in pulse('start',region=1,level=level+1)
         a=json.loads(pulse('start',region=1,level=level))
-        assert len(a['pieces'])==[6,10,15,21,30][level-1]
-        assert len(a['clues'])==[2,3,4,5,7][level-1]
+        assert len(a['board']['cards'])==[6,10,15,21,30][level-1]
+        assert a['board']['count']==[2,3,4,5,7][level-1]
         def answer(_):
             return pulse('finish',token=a['token'],expected=a['last_seen'],
-                answer=[1+(v-1+a['shift'])%len(a['pieces']) for v in a['clues']],amount=999)
+                answer=solve(a),amount=999)
         with ThreadPoolExecutor(2) as pool: pair=list(pool.map(answer,[1,2]))
         wins=[json.loads(r) for r in pair if 'ERROR' not in r]
         assert len(wins)==1 and wins[0]['amount']==2 and wins[0]['wins'][level-1]==i+1,pair

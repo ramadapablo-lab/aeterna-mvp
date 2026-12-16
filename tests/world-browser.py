@@ -72,8 +72,8 @@ with sync_playwright() as pw:
         assert run("document.querySelector('#atlas').scrollWidth<=document.querySelector('#atlas').clientWidth")
         before=run('state.steps')
         run("window.oldNow=Date.now; Date.now=()=>0")
-        for clue in puzzle['clues']:
-            piece=1+(clue-1+puzzle['shift'])%6
+        from puzzles import solve
+        for piece in solve(puzzle):
             page.click(f'[data-piece="{piece}"]')
         page.click('[data-finish]')
         page.wait_for_selector('#atlas li:text("Concluído")')
