@@ -113,13 +113,13 @@
       expeditionsToday: 0, expeditionsTotal: 0, expeditionActive: null,
       expeditionHistory: [], farmSessionsToday: 0, farmActive: null,
       farmStepsToday: 0, runeInventory: [], equippedRunes: [],
-      part1Version: 3, shieldExpiresAt: 0
+      part1Version: 4, shieldExpiresAt: 0
     };
     Object.keys(defaults).forEach(k => { if (state[k] === undefined || state[k] === null) state[k] = defaults[k]; });
-    if(state.part1Version<3){
-      state.expeditionCharges=Math.min(PART1.maxCharges,state.expeditionCharges+7);
-      if(state.expeditionChargeRegenAt)state.expeditionChargeRegenAt=Math.min(state.expeditionChargeRegenAt,now()+rechargeMs());
-      state.part1Version=3;
+    if(state.part1Version<4){
+      state.expeditionCharges=Math.min(PART1.maxCharges,Number(state.expeditionCharges));
+      if(state.part1Version<3 && state.expeditionChargeRegenAt)state.expeditionChargeRegenAt=Math.min(state.expeditionChargeRegenAt,now()+rechargeMs());
+      state.part1Version=4;
     }
     state.expeditionHistory = safeArray(state.expeditionHistory);
     state.runeInventory = safeArray(state.runeInventory);
@@ -210,7 +210,7 @@
     if (state.realDay > 59 || state.raptureDay > 0) return showToast('As expedições da infância ao Limiar encerram no Dia 59.');
     if (state.expeditionActive) return showToast('Você já tem uma expedição em andamento.');
     if (state.expeditionsToday >= PART1.dailyCap) return showToast('Limite de 10 expedições atingido. As próximas surgem às 7h de Brasília.');
-    if (state.expeditionCharges < 1) return showToast('Sem cargas disponíveis. Aguarde a recarga de 7 minutos.');
+    if (state.expeditionCharges < 1) return showToast('Sem cargas disponíveis. Confira o tempo para a próxima carga.');
     const scene = sceneForPlayer();
     const durationMs = 0;
     state.expeditionCharges -= 1;

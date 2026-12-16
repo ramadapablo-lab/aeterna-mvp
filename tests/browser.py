@@ -75,7 +75,7 @@ with sync_playwright() as api:
   run('aeternaPart1.written(); aeternaPart1.written()')
   assert run('state.steps')==base+50
   assert run('Object.keys(state.p22.traits).length')==0
-  assert run("aeternaPart1.rechargeMs()===420000 && state.expeditionCharges===10")
+  assert run("aeternaPart1.rechargeMs()===600000 && state.expeditionCharges===5")
   assert run("['p1Start','p1Farm'].every(id=>getComputedStyle(document.getElementById(id)).animationName==='mv-glow')")
   page.click('#p1Start')
   run('ascCloudQueue')
@@ -87,16 +87,16 @@ with sync_playwright() as api:
   page.reload()
   page.wait_for_selector('#ascAuthGate',state='detached')
   assert run('state.expeditionActive')==active
-  assert run("state.part1Version===3&&state.expeditionCharges===9&&state.expeditionChargeRegenAt<=Mundo.now()+420000")
+  assert run("state.part1Version===4&&state.expeditionCharges===2&&state.expeditionChargeRegenAt<=Mundo.now()+600000")
   assert run("""()=>{const saved=[state.runeInventory,state.equippedRunes];
     state.runeInventory=[1,2].map(i=>({instanceId:String(i),type:'Vitalidade',rarity:5}));
     state.equippedRunes=['1','2'];const ms=aeternaPart1.rechargeMs();
-    [state.runeInventory,state.equippedRunes]=saved;return ms===240000}""")
+    [state.runeInventory,state.equippedRunes]=saved;return ms===420000}""")
   for i in range(3):
    run('aeternaPart1.choose(state.expeditionActive.rounds[state.expeditionActive.round].choices.findIndex(c=>c.quality===2))')
   run('ascCloudQueue')
   assert run('state.steps')==base+50+38+run('state.p22.echoCount')*8
-  assert run('state.expeditionsToday===1 && state.expeditionCharges===9')
+  assert run('state.expeditionsToday===1 && state.expeditionCharges===2')
   assert run('Object.values(state.p22.traits).reduce((a,b)=>a+b,0)')==3
   assert run("""()=>{
     const before=state.steps;
@@ -105,7 +105,7 @@ with sync_playwright() as api:
     return list.length===1 && css.pointerEvents==='none' && css.animationDuration==='2.5s' && state.steps===before;
   }""")
   run("state.expeditionChargeRegenAt=Mundo.now()-1;renderAll(false)")
-  assert run('state.expeditionCharges')==10
+  assert run('state.expeditionCharges')==3
   run("state.expeditionsToday=10;renderAll(false);aeternaPart1.start()")
   assert not run('state.expeditionActive')
   run("state.expeditionsToday=1;renderAll(false);openTab('diario');aeterna23.render()")

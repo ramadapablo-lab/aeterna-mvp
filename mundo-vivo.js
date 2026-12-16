@@ -1,7 +1,7 @@
 // O servidor fornece o instante inicial. performance.now evita saltos do relógio local.
 const Mundo = (() => {
   const rules=Object.freeze({days:62,child:5,youth:20,adult:44,journey:59,
-    capacity:10,limit:10,regen:420000,points:Object.freeze({floor:9,standard:14,ceiling:19})});
+    capacity:5,limit:10,regen:600000,points:Object.freeze({floor:9,standard:14,ceiling:19})});
   let epoch,anchor,era,absolute,loading=false;
   const now=()=>epoch==null?Date.now():Math.floor(epoch+performance.now()-anchor);
   const day=()=>Math.min(62,absolute+Math.floor((now()-36000000)/86400000)-Math.floor((epoch-36000000)/86400000));
