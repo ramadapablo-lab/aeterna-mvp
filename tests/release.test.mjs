@@ -93,20 +93,27 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
     create policy legacy on reino_logs using(true);
   `);
   for(const file of ['001_gratuito','002_sentinela','007_reino'])await db.exec(read('supabase/migrations/'+file+'.sql'));
+  await db.exec(`alter function public.save_chronicle(jsonb,timestamptz) set schema aeterna_private;
+    create function public.save_chronicle(jsonb,timestamptz) returns jsonb language sql as $$select '{}'::jsonb$$;`);
+  for(const file of ['008_mundo','009_conflitos','010_equilibrio'])await db.exec(read('supabase/migrations/'+file+'.sql'));
+  await db.exec("update aeterna_private.world set origin=((now() at time zone 'UTC'-interval '10 hours')::date)::timestamp at time zone 'UTC'");
   const owner='11111111-1111-1111-1111-111111111111';
   const user=id=>db.exec(`set role authenticated;set mock.uid='${id}';set mock.jwt='{}'`);
   await user(owner);
   const rows=async sql=>(await db.query(sql)).rows;
-  const save=async(snapshot,expected=null)=>(await db.query('select save_chronicle($1,$2) as result',[JSON.stringify(snapshot),expected])).rows[0].result;
+  const save=async(snapshot,expected=null)=>(await db.query('select save_world($1,$2,1) as result',[JSON.stringify(snapshot),expected])).rows[0].result;
   let offline=false,signouts=0;
   const client={
     auth:{getUser:async()=>({data:{user:{id:owner}}}),signOut:async()=>{signouts++;return {}}},
     from(){return {select(){return this},eq(){return this},order(){return this},range(){return {data:[]}},limit(){return {data:[]}},
       async maybeSingle(){return {data:(await rows('select *,last_seen::text as last_seen from chronicles'))[0]}}}},
     async rpc(name,{snapshot,expected}={}){
+      if(name==='world_clock')return {data:{era:1,day:1,ms:Date.now()}};
+      if(['world_profiles','world_history'].includes(name))return {data:[]};
+      if(name==='conflict_book')return {data:{}};
       if(name==='pin_ready')return {data:true};
       if(name==='game_heartbeat')return {data:null};
-      assert.equal(name,'save_chronicle');
+      assert.equal(name,'save_world');
       if(offline)return {error:{message:'offline'}};
       try{return {data:await save(snapshot,expected)}}catch(error){return {error}}
     }
@@ -120,8 +127,8 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
   await w.eval('ascCloudQueue');
   assert.equal(w.eval('state.shieldDays'),0);
   assert.equal(w.eval('getProgressInfo().isInfancy'),true);
-  assert.equal(w.eval('state.realDay=10;getProgressInfo().isInfancy'),true);
-  assert.equal(w.eval('state.realDay=11;getProgressInfo().isInfancy'),false);
+  assert.equal(w.eval('state.realDay=5;getProgressInfo().isInfancy'),true);
+  assert.equal(w.eval('state.realDay=6;getProgressInfo().isInfancy'),false);
   w.eval('state.realDay=1;state.steps+=20');
   w.applyChestItem('init_gala');
   assert.equal(w.eval('state.galaSkinEquipped'),true);
@@ -156,12 +163,20 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
   assert.deepEqual(await rows('select * from aeterna_security_alerts'),[]);
   await user(owner);
   const rune={id:'runa_Fortuna',instanceId:'r1',type:'Fortuna',rarity:1};
-  const next=await save({...s,expeditionsTotal:1,runeInventory:[rune]},v);
+  await assert.rejects(save({...s,expeditionsTotal:1,runeInventory:[rune]},v));
+  const active={id:'exp-1',day:1};
+  const a=await save({...s,expeditionCharges:9,expeditionChargeRegenAt:Date.now()+420000,expeditionActive:active},v);
+  const next=await save({...s,expeditionsTotal:1,expeditionsToday:1,expeditionCharges:9,expeditionChargeRegenAt:Date.now()+420000,expeditionHistory:[active],runeInventory:[rune]},a.last_seen);
   await assert.rejects(save(s,v));
   await db.exec('reset role;select asc_scan()');
   assert.deepEqual(await rows('select * from aeterna_security_alerts'),[]);
   await user(owner);
-  await save({...s,steps:99999,realDay:30,expeditionsTotal:400,runeInventory:Array(12).fill(rune)},next.last_seen);
+  const forged={...s,steps:99999,realDay:30,expeditionsTotal:400,runeInventory:Array(15).fill(rune)};
+  await assert.rejects(save(forged,next.last_seen));
+  // Simular alteração fora da RPC para exercitar o scanner mesmo após o bloqueio da gravação.
+  await db.exec('reset role');
+  await db.query('update chronicles set real_day=30,steps=99999,dados_json=$1',[JSON.stringify(forged)]);
+  await user(owner);
   await assert.rejects(db.exec('select asc_scan()'));
   await db.exec('reset role;select asc_scan();select asc_scan()');
   await user(owner);
@@ -175,6 +190,6 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
     update chronicles set raids_won=1,dados_json=jsonb_set(dados_json,'{chestItems}','[{"id":"future","type":"unknown"}]');
     select asc_scan();select asc_scan()`);
   const reasons=(await rows('select reason from aeterna_security_alerts')).map(x=>x.reason);
-  assert.ok(reasons.includes('Vitórias durante suspensão') && reasons.includes('Itens'));
+  assert.ok(reasons.includes('Vitórias sem conflito') && reasons.includes('Itens'));
   assert.equal(reasons.length,6);
 });

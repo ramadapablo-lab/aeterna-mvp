@@ -14,7 +14,10 @@ with sync_playwright() as api:
     return r.fulfill(content_type='application/javascript',body="""window.supabase={createClient:()=>({
     auth:{getUser:async()=>({data:{user:{id:"u"}}}),getSession:async()=>({data:{session:{access_token:'x'}}}),signOut:async()=>({})},
     from:table=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:JSON.parse(localStorage.getItem("row"))}),order(){return this},range:async(a,b)=>({data:(window.people||[]).slice(a,b+1)}),limit:async()=>({data:table==='aeterna_security_alerts'?[{chronicle_code:"AET-TEST",created_at:new Date(),reason:"Runas",evidence:{total:18}}]:[]})}),
-    rpc:async(name,{snapshot}={})=>{if(name==="pin_ready")return {data:true};if(name==="game_heartbeat"){window.ping=true;return {data:null}}
+    rpc:async(name,{snapshot}={})=>{if(name==="world_clock")return {data:{era:1,day:window.day||1,ms:Date.now()}};
+    if(name==="world_profiles"||name==="world_history")return {data:[]};
+    if(name==="conflict_book")return {data:{}};
+    if(name==="pin_ready")return {data:true};if(name==="game_heartbeat"){window.ping=true;return {data:null}}
     if(name==="recent_realm_events")return {data:window.events||[]};
     if(name==="admin_players")return {data:{checked_at:new Date(),players:Array.from({length:25},(_,i)=>i===24?{registered_at:new Date()}:{player_name:i?"Jogador"+i:"<b>Amanhecer</b>",chronicle_code:"AET-"+i,creature_id:"alvor",real_day:1,steps:55,online:i===0})}};
     const last_seen=new Date().toISOString();localStorage.setItem('row',JSON.stringify({chronicle_code:snapshot.chronicleCode,dados_json:snapshot,last_seen}));return {data:{last_seen}}}
@@ -57,9 +60,9 @@ with sync_playwright() as api:
   assert run('document.documentElement.scrollWidth<=innerWidth+1')
   assert run("""()=>{
     for(const style of ['Bastião','Sombra','Sentinela','Arcanista']){
-      for(const n of [1,11,26]){
-        const a=[0,1,3,5,6].map(i=>aeternaPart1.dailyPrompt(style,n+i));
-        if(new Set(a).size!==5 || aeternaPart1.dailyPrompt(style,n+7)!==a[0])return false;
+      for(const n of [1,6,21]){
+        const a=[0,1,2,3,4].map(i=>aeternaPart1.dailyPrompt(style,n+i));
+        if(new Set(a).size!==5 || aeternaPart1.dailyPrompt(style,n+4)!==a[4])return false;
       }
     }
     delete state.p22.daily;
@@ -80,13 +83,14 @@ with sync_playwright() as api:
   for i in range(3):
    run('aeternaPart1.choose(state.expeditionActive.rounds[state.expeditionActive.round].choices.findIndex(c=>c.quality===2))')
   run('ascCloudQueue')
-  assert run('state.steps')==base+50+48+run('state.p22.echoCount')*8
-  assert run('state.expeditionsToday===1 && state.expeditionCharges===2')
+  assert run('state.steps')==base+50+38+run('state.p22.echoCount')*8
+  assert run('state.expeditionsToday===1 && state.expeditionCharges===9')
   assert run('Object.values(state.p22.traits).reduce((a,b)=>a+b,0)')==3
   run("openTab('diario');aeterna23.render()")
   assert 'Sua personalidade é moldada' in page.inner_text('#p23Diary')
   assert run('document.documentElement.scrollWidth<=innerWidth+1')
-  run("""state.realDay=56;state.raptureDay=1;renderAll(false);openTab('missoes');state.p21.oracleAt=0""")
+  run("window.day=60;Mundo.sync()")
+  run("""state.realDay=60;state.raptureDay=1;renderAll(false);openTab('missoes');state.p21.oracleAt=0""")
   for k in ['fenda','espectro','ancestral','oraculo']:
    before=run('state.steps')
    run(f"aeterna21.start('{k}')")

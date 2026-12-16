@@ -50,11 +50,11 @@ test('300 premissas, distribuição, ações, traços, magia e similaridade lexi
   }
 });
 test('Estilo, faixas de maturidade, ciclos completos e preservação do histórico',()=>{
-  for(const style of styles)for(const day of [1,10,11,25,26,40,41,55,56,62]){
+  for(const style of styles)for(const day of [1,5,6,20,21,44,45,59,60,61,62]){
     for(const k of Object.keys(size)){
       const {game,ctx}=fixture(day,style);
       const available=game.eligible(k);
-      if((k==='exp')!==(day<=55)){assert.equal(available.length,0);continue}
+      if((k==='exp')!==(day<=59)){assert.equal(available.length,0);continue}
       assert.ok(available.some(x=>!x.style));
       const seen=new Set();
       let last;
@@ -123,7 +123,7 @@ test('Reencontro persistido, sessão abandonada, reserva ativa e resolução ún
   assert.equal(Object.values(ctx.state.p22.traits).reduce((a,b)=>a+b),2);
 });
 test('Memória antiga sem metadados retorna com escolhas próprias e não altera a rodada em curso',()=>{
-  const {ctx,game}=fixture(56);
+  const {ctx,game}=fixture(60);
   ctx.state.p23={entries:[{text:'legado'}],pending:[{id:'mem-10-1',day:10,due:15,trait:'prudência',choice:'Esperar',offered:15}]};
   const active={round:0,rounds:[game.bank.exp[0]],score:0};
   ctx.state.expeditionActive=structuredClone(active);
@@ -154,6 +154,6 @@ test('Traço de escolha salva sem associação e novidades ao mudar a maturidade
   assert.equal(scene.choices[0].trait,undefined);
   ctx.state.p22.history={exp:game.eligible('exp').map(x=>x.id)};
   ctx.state.p23.pending=[];
-  ctx.state.realDay=11;
-  assert.equal(game.pick('exp').minDay,11);
+  ctx.state.realDay=6;
+  assert.equal(game.pick('exp').minDay,6);
 });

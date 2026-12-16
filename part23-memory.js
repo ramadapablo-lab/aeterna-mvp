@@ -64,7 +64,7 @@ const stories={
     choice('Tomar para si os dois papéis','ambição','Os grupos retiram os cenários.')]
 };
 function storyFor(trait,n){
-  if(n<=10)return 'infância';
+  if(n<=5)return 'infância';
   return Object.hasOwn(stories,trait)?trait:'legado';
 }
 function reservedMemories(){
@@ -106,7 +106,7 @@ function record(c,scene){
       let id;
       do{id='mem-'+n+'-'+(++d.serial)}while(d.pending.some(m=>m.id===id));
       d.seen[story]=id;
-      const due=Math.min(62,n+(n>=56?1:3+Math.floor(Math.random()*5)));
+      const due=Math.min(62,n+(n>=60?1:3+Math.floor(Math.random()*5)));
       d.entries.push({day:n,title:'Uma escolha que permanece',memoryId:id,
         text:`${scene.prompt} Sua decisão: ${c.label}. ${c.text||''} ${stories[story][0]} guarda essa lembrança.`,trait:c.trait});
       d.pending.push({id,story,source:scene.id,day:n,due,choice:c.label,trait:c.trait,resolved:false});

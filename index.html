@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" href="/inf_alvor.jpg" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./mundo-vivo.js"></script>
   <script src="./portraits.js"></script>
   <style>
     :root {
@@ -889,7 +890,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div id="broadcastBanner" class="banner-box broadcast-box"></div>
 
     <div id="raptureBanner" class="banner-box rapture-banner">
-      <strong>Modo Arrebatamento Ativo (7 Dias):</strong> Os seus tempos de saque terminaram e as alianças se encerraram com honra. Escolha sua Hora da missão (06h00–22h00) e consagre cada dia rumo a Amaravati.
+      <strong>Modo Arrebatamento Ativo (3 Dias):</strong> Os seus tempos de saque terminaram e as alianças se encerraram com honra. Escolha sua Hora da missão (06h00–22h00) e consagre cada dia rumo a Amaravati.
     </div>
 
     <div id="rareAlert" class="banner-box rare-alert">
@@ -915,7 +916,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
         <div class="progress-wrap">
           <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted);">
-            <span id="cycleProgressLabel">Dia 1 de 55 (0%)</span>
+            <span id="cycleProgressLabel">Dia 1 de 59 (0%)</span>
             <span id="editWindowBadge"></span>
           </div>
           <div class="progress-bar">
@@ -970,7 +971,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <!-- ABA 3: ALIANÇA & SOCIAL -->
     <section id="tab-alianca" class="section">
       <div class="panel">
-        <h2>Aliança de Até 4 Jogadores (Dias 11 a 55)</h2>
+        <h2>Aliança de Até 4 Jogadores (Dias 6 a 59)</h2>
         <p class="desc">
           Imunidade entre aliados, Bônus de Sintonia (+5 Passos/dia), Cobertura de Retaguarda (+1h de proteção) e encerramento automático com honra ao entrar no Arrebatamento.
         </p>
@@ -1040,7 +1041,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div id="familySummary" class="panel"></div>
     </section>
 
-    <!-- ABA 7: BAÚ & ÁRVORE DAS ERAS (62 DIAS / DIA 63) -->
+    <!-- ABA 7: BAÚ & ÁRVORE DAS ERAS (62 DIAS) -->
     <section id="tab-bau" class="section">
       <div class="panel">
         <h2>Baú da Crônica</h2>
@@ -1051,9 +1052,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       </div>
 
       <div class="panel">
-        <h2>Árvore das Eras (Ciclo de 62 Dias · Dia 63)</h2>
+        <h2>Árvore das Eras (Ciclo de 62 Dias · Dia 62)</h2>
         <p class="desc">
-          Cada Era completa dura <strong>62 dias</strong> (55 dias até os 18 anos + 7 dias do Arrebatamento). No <strong>Dia 63</strong>, a crônica consagrada permanece eternizada nos registros enquanto uma nova Era pode ser iniciada.
+          Cada Era completa dura <strong>62 dias</strong> (59 dias até os 18 anos + 3 dias do Arrebatamento). No <strong>Dia 62</strong>, a crônica consagrada permanece eternizada nos registros enquanto uma nova Era pode ser iniciada.
         </p>
         <div id="erasTreeBox" class="info-box"></div>
       </div>
@@ -1064,7 +1065,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="panel">
         <h2>Galeria dos Etéreos</h2>
         <p class="desc">
-          Crônicas que concluíram os 55 dias até os 18 anos e os 7 dias do Arrebatamento (15 por página em ordem fixa por mérito).
+          Crônicas que concluíram os 59 dias até os 18 anos e os 3 dias do Arrebatamento (15 por página em ordem fixa por mérito).
         </p>
         <div id="etereosList" class="two-col"></div>
         <div id="etereosPagination" class="pagination-bar"></div>
@@ -1198,8 +1199,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     const STORAGE_KEY = "cronicas_aeterna_asc_auth_v2";
     let ascOwner = null;
     let ascReady = false;
-    const GAME_LAUNCH_DATE = "2026-12-13T00:00:00Z";
-    const CYCLE_REAL_DAYS = 55;
+    const CYCLE_REAL_DAYS = Mundo.rules.journey;
     const TOTAL_GAME_DAYS = 18 * 365;
     const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
     const PAGE_SIZE = 15;
@@ -1260,12 +1260,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     ];
 
     const RARE_MISSIONS = [
-      { id: "r1", day: 15, phase: "Juventude", pts: 320, title: "O Teste da Lâmina e da Calma", focus: "Firmeza e precisão logo após deixar a proteção da Infância", prompt: "Como você equilibrou ação rápida e serenidade ao entrar na Juventude?" },
-      { id: "r2", day: 22, phase: "Juventude", pts: 320, title: "O Eco da Casa", focus: "Constância diária e apoio familiar na Juventude", prompt: "De que forma o apoio ao seu redor fortaleceu sua caminhada até aqui?" },
-      { id: "r3", day: 31, phase: "Maioridade", pts: 400, title: "A Travessia Sem Escudo", focus: "Autonomia e disciplina sob pressão na Maioridade", prompt: "Relate uma decisão firme que você sustentou sem depender de atalhos." },
-      { id: "r4", day: 38, phase: "Maioridade", pts: 400, title: "O Peso do Relógio", focus: "Pontualidade e fechamento impecável das metas", prompt: "Qual hábito você consolidou na Maioridade que transformou sua rotina?" },
-      { id: "r5", day: 46, phase: "Limiar", pts: 500, title: "O Julgamento das Pegadas", focus: "Coerência entre conquistas e postura no Limiar dos 18 Anos", prompt: "Olhando para suas escolhas até o Limiar, o que define a sua honra?" },
-      { id: "r6", day: 53, phase: "Limiar", pts: 500, title: "A Última Vigília Antes do Véu", focus: "Preparo definitivo antes dos 7 dias do Arrebatamento", prompt: "Deixe sua mensagem de preparo antes de cruzar para os 18 anos." }
+      { id: "r1", day: 10, phase: "Juventude", pts: 320, title: "O Teste da Lâmina e da Calma", focus: "Firmeza e precisão logo após deixar a proteção da Infância", prompt: "Como você equilibrou ação rápida e serenidade ao entrar na Juventude?" },
+      { id: "r2", day: 18, phase: "Juventude", pts: 320, title: "O Eco da Casa", focus: "Constância diária e apoio familiar na Juventude", prompt: "De que forma o apoio ao seu redor fortaleceu sua caminhada até aqui?" },
+      { id: "r3", day: 28, phase: "Maioridade", pts: 400, title: "A Travessia Sem Escudo", focus: "Autonomia e disciplina sob pressão na Maioridade", prompt: "Relate uma decisão firme que você sustentou sem depender de atalhos." },
+      { id: "r4", day: 40, phase: "Maioridade", pts: 400, title: "O Peso do Relógio", focus: "Pontualidade e fechamento impecável das metas", prompt: "Qual hábito você consolidou na Maioridade que transformou sua rotina?" },
+      { id: "r5", day: 48, phase: "Limiar", pts: 500, title: "O Julgamento das Pegadas", focus: "Coerência entre conquistas e postura no Limiar dos 18 Anos", prompt: "Olhando para suas escolhas até o Limiar, o que define a sua honra?" },
+      { id: "r6", day: 56, phase: "Limiar", pts: 500, title: "A Última Vigília Antes do Véu", focus: "Preparo definitivo antes dos 3 dias do Arrebatamento", prompt: "Deixe sua mensagem de preparo antes de cruzar para os 18 anos." }
     ];
 
     const HONOR_TITLES_CATALOG = [
@@ -1279,13 +1279,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     ];
 
     const RAPTURE_DAYS = [
-      { day: 1, title: "Despertar do Limiar", pts: 180, prompt: "No primeiro dia do Arrebatamento, descreva o propósito que guia seus 7 dias finais." },
-      { day: 2, title: "Olhar sobre o Reino", pts: 190, prompt: "Visite perfis pelo reino em observação e registre o que inspira equilíbrio em uma crônica." },
-      { day: 3, title: "Vigília da Clareza", pts: 200, prompt: "Registre como você mantém a calma e a pontualidade quando o relógio corre." },
-      { day: 4, title: "Espelho da Jornada", pts: 210, prompt: "Olhando para sua evolução desde a Infância, qual foi sua maior conquista pessoal?" },
-      { day: 5, title: "Harmonia dos Estilos", pts: 220, prompt: "Como Bastião, Sombra, Sentinela e Arcanista se completam na sua caminhada?" },
-      { day: 6, title: "Véspera da Consagração", pts: 240, prompt: "Escreva seu conselho sincero para as novas crônicas que estão começando hoje." },
-      { day: 7, title: "O Selo de Amaravati", pts: 300, prompt: "Último dia do Arrebatamento: deixe seu registro definitivo diante de Ravena." }
+      { day:1,title:"O Julgamento da Existência",pts:470 },
+      { day:2,title:"A Última Provação",pts:500 },
+      { day:3,title:"O Selo de Amaravati",pts:570 }
     ];
 
     const SCENE_MAP = {
@@ -1566,7 +1562,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           try {
             if(localStorage.getItem(pendingKey)===draft) localStorage.setItem(pendingKey,queuedDraft);
           } catch {}
-          const {data,error} = await sbClient.rpc("save_chronicle", {
+          const {data,error} = await sbClient.rpc("save_world", { world_era:Mundo.era,
             snapshot: payload.dados_json, expected: expected || null
           });
           if (error?.code === "23505" || error?.code === "40001") {
@@ -1698,7 +1694,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                   </div>
                 </div>
                 <div>
-                  <button disabled>${state.realDay<=10 || r.infant ? "Infância protegida · Apenas observação" : "Saques suspensos"}</button>
+                  <button disabled>${state.realDay<=5 || r.infant ? "Infância protegida · Apenas observação" : "Saques suspensos"}</button>
                 </div>
               </div>
             `;
@@ -1773,9 +1769,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         // Combat remains disabled until authoritative opponent data is available.
         state.rivals=others.map(row=>{
           const day=Number(row.real_day), years=Number(row.years), steps=Number(row.steps);
-          const phaseTier=day<=10 ? 1 : day<=25 && years<12 ? 2 : day<=40 && years<17 ? 3 : 4;
+          const phaseTier=Mundo.tier(day);
           return {name:row.player_name,creatureId:row.creature_id,style:row.style,years,steps,
-            level:Math.max(1,years+Math.floor(steps/800)),phaseTier,infant:day<=10};
+            level:Math.max(1,years+Math.floor(steps/800)),phaseTier,infant:day<=5};
         });
         state.etereos=others.filter(row=>row.is_eternal===true && row.is_divo!==true).map(row=>({name:row.player_name,creatureId:row.creature_id,style:row.style,steps:row.steps||0,raids:row.raids_won||0,defenses:row.defenses_won||0,rares:row.rares_completed||0,desc:"Consagrado no Eterno."}));
         state.divos=others.filter(row=>row.is_divo===true).map(row=>({name:row.player_name,creatureId:row.creature_id,style:row.style,steps:row.steps||0,raids:row.raids_won||0,rares:row.rares_completed||0,honor:"Divo de Amaravati"}));
@@ -2012,6 +2008,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       state.style = chosenStyle;
 
       if (firstTime) {
+        state.realDay=Mundo.day();
+        state.raptureDay=Math.max(0,state.realDay-59);
         state.initialized = true;
         state.steps = 0;
         state.createdAt = Date.now();
@@ -2046,7 +2044,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     function openRavenaWelcomeModal() {
       const c = getCreatureObj(state.creatureId);
       document.getElementById("ravenaWelcomeText").innerHTML = `
-        "Olá, <strong>${state.playerName}</strong>, que caminha sob a essência de <strong>${c.name}</strong>. Eu sou <strong>Ravena, a Eterna</strong>, guardiã de <strong>Amaravati</strong>. Sua jornada de 55 dias começa agora na Infância — guie cada passo com constância, honra e verdade, pois somente os <strong>Divas e Divos</strong> atravessarão os portões do meu reino."
+        "Olá, <strong>${state.playerName}</strong>, que caminha sob a essência de <strong>${c.name}</strong>. Eu sou <strong>Ravena, a Eterna</strong>, guardiã de <strong>Amaravati</strong>. Você chegou no dia ${state.realDay} de uma Era de 62 dias — guie cada passo com constância, honra e verdade, pois somente os <strong>Divas e Divos</strong> atravessarão os portões do meu reino."
       `;
       document.getElementById("ravenaOverlay").classList.remove("hidden");
     }
@@ -2069,14 +2067,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       document.getElementById("entryOverlay").classList.add("hidden");
     }
 
-    // Cálculo de Idade (curva suave até 18 anos), Fase, Eras (62 dias / Dia 63) & Títulos
     function getEraInfo() {
-      const launch = new Date(GAME_LAUNCH_DATE).getTime();
-      const elapsedDays = Math.max(0, Math.floor((Date.now() - launch) / (1000 * 60 * 60 * 24)));
-      const eraNumber = Math.floor(elapsedDays / 63) + 1;
-      const dayInEra = (elapsedDays % 63) + 1;
-      const isDay63 = dayInEra === 63;
-      return { eraNumber, dayInEra, isDay63 };
+      return {eraNumber:Mundo.era, dayInEra:Mundo.day(), lastDay:Mundo.day()===62};
     }
 
     function getProgressInfo() {
@@ -2096,29 +2088,29 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         state.apprentices = [];
       }
 
-      const inRapture = state.raptureDay >= 1 && state.raptureDay <= 7;
+      const inRapture = state.raptureDay >= 1 && state.raptureDay <= 3;
       const inEternal = state.raptureDay >= 8;
-      const isInfancy = state.realDay <= 10;
+      const isInfancy = state.realDay <= Mundo.rules.child;
 
-      let phaseName = "Fase 1 — Infância (Dias 1–10)";
+      let phaseName = "Fase 1 — Infância (Dias 1–5)";
       let phaseTier = 1;
       if (inEternal) {
         phaseName = "Eterno — Crônica Consagrada";
         phaseTier = 4;
       } else if (inRapture) {
-        phaseName = `Arrebatamento — Dia ${state.raptureDay}/7`;
+        phaseName = `Arrebatamento — Dia ${state.raptureDay}/3`;
         phaseTier = 4;
       } else if (isInfancy) {
-        phaseName = "Fase 1 — Infância (Dias 1–10)";
+        phaseName = "Fase 1 — Infância (Dias 1–5)";
         phaseTier = 1;
-      } else if (state.realDay <= 25 && years < 12) {
-        phaseName = "Fase 2 — Juventude (Dias 11–25)";
+      } else if (state.realDay <= Mundo.rules.youth) {
+        phaseName = "Fase 2 — Juventude (Dias 6–20)";
         phaseTier = 2;
-      } else if (state.realDay <= 40 && years < 17) {
-        phaseName = "Fase 3 — Maioridade (Dias 26–40)";
+      } else if (state.realDay <= Mundo.rules.adult) {
+        phaseName = "Fase 3 — Maioridade (Dias 21–44)";
         phaseTier = 3;
       } else {
-        phaseName = "Fase 4 — Limiar dos 18 Anos (Dias 41–55)";
+        phaseName = "Fase 4 — Limiar dos 18 Anos (Dias 45–59)";
         phaseTier = 4;
       }
 
@@ -2148,7 +2140,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       if (state.style === "Arcanista" && state.totalMissionsDone >= 15) unlock("t_tecelao");
       if (state.steps >= 3000 && state.completedRare.length >= 2) unlock("t_andarilho");
       if (state.familyBonusDaysCount >= 3) unlock("t_pilar");
-      if (state.realDay >= 41 && state.raidsWon >= 20) unlock("t_limiar");
+      if (state.realDay >= 45 && state.raidsWon >= 20) unlock("t_limiar");
     }
 
     function equipHonorTitle(titleName) {
@@ -2228,6 +2220,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     function completeRareMission(id) {
       if (state.completedRare.includes(id)) return;
       const rare = RARE_MISSIONS.find((r) => r.id === id);
+      if(!rare || state.realDay<rare.day || state.realDay>59)return;
       const input = document.getElementById(`rare_input_${id}`);
       const check = validateText(input ? input.value : "", 15);
       if (!check.ok) {
@@ -2241,11 +2234,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       renderAll(true);
     }
 
-    // Alianças (até 4 jogadores · Dias 11–55), Operações em Equipe (4/dia) & Apadrinhamento (até 2)
+    // Alianças (até 4 jogadores · Dias 6–59), Operações em Equipe (4/dia) & Apadrinhamento (até 2)
     function adoptApprentice() {
       const prog = getProgressInfo();
-      if (state.realDay < 41 || state.realDay > 55) {
-        showToast("Apadrinhamento exclusivo de veteranos no Limiar (Dias 41 a 55).");
+      if (state.realDay < 45 || state.realDay > 59) {
+        showToast("Apadrinhamento exclusivo de veteranos no Limiar (Dias 45 a 59).");
         return;
       }
       if (state.apprentices.length >= 2) {
@@ -2332,8 +2325,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     function claimTreeOfErasBlessing() {
       const era = getEraInfo();
-      if (!era.isDay63) {
-        showToast("A Bênção da Árvore das Eras abre exclusivamente no Dia 63 (virada de Era).");
+      if (!era.lastDay) {
+        showToast("A Bênção da Árvore das Eras abre exclusivamente no Dia 62 (virada de Era).");
         return;
       }
       if (state.eraBonusClaimed) {
@@ -2366,63 +2359,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         state.divosPage = Math.min(total, Math.max(1, state.divosPage + delta));
       }
       renderAll(false);
-    }
-
-    // Arrebatamento (7 Dias · 06:00–22:00 · Poderes Solo)
-    function confirmRaptureHour() {
-      const val = document.getElementById("raptureHourInput")?.value;
-      if (!val || val < "06:00" || val > "22:00") {
-        showToast("Escolha uma Hora da missão entre 06h00 e 22h00.");
-        return;
-      }
-      state.raptureHour = val;
-      state.raptureHourLocked = true;
-      showToast(`Hora da missão travada para ${val} (tolerância de 5 minutos).`);
-      renderAll(true);
-    }
-
-    function useRaptureSoloPower() {
-      if (state.raptureSoloPowerUsedToday) {
-        showToast("Você já canalizou seu Presságio Solo hoje.");
-        return;
-      }
-      state.raptureSoloPowerUsedToday = true;
-      state.steps += 10;
-      showToast("Presságio do Reino canalizado: +10 Passos!");
-      renderAll(true);
-    }
-
-    function completeRaptureDay() {
-      const d = state.raptureDay;
-      const trial = RAPTURE_DAYS.find((item) => item.day === d);
-      if (!trial || state.raptureCompletedDays.includes(d)) return;
-      if (!state.raptureHourLocked) {
-        showToast("Confirme primeiro a Hora da missão (06h00–22h00) antes de registrar.");
-        return;
-      }
-      const check = validateText(document.getElementById("raptureNoteInput")?.value, 15);
-      if (!check.ok) {
-        showToast(check.reason);
-        return;
-      }
-      state.raptureCompletedDays.push(d);
-      state.raptureNotes[d] = check.text;
-      state.steps += trial.pts;
-      showToast(`Dia ${d}/7 do Arrebatamento consagrado! +${trial.pts} Passos.`);
-      renderAll(true);
-    }
-
-    function advanceRaptureDay() {
-      if (state.raptureDay < 7) {
-        state.raptureDay += 1;
-        state.raptureRescheduledToday = false;
-        state.raptureSoloPowerUsedToday = false;
-        showToast(`Avançou para o Dia ${state.raptureDay}/7 do Arrebatamento.`);
-      } else {
-        state.raptureDay = 8;
-        showToast("Os 7 dias do Arrebatamento foram concluídos! Bem-vindo ao Eterno.");
-      }
-      renderAll(true);
     }
 
     // Controles restritos ao Modo Deus (/admin)
@@ -2533,11 +2469,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const remExpeditions = Math.max(0, 280 - Number(state.expeditionsTotal || 0));
       const remRares = Math.max(0, 4 - state.completedRare.length);
       const map = {
-        amaravati: `Para entrar em Amaravati ao lado de Ravena, você precisa concluir os 7 dias do Arrebatamento com: 19.500+ Passos (faltam ${remSteps.toLocaleString("pt-BR")}), 280+ expedições (faltam ${remExpeditions}; acesse Jornada → Expedições, Missões & Arrebatamento, nos dias 1–55), 40+ saques (faltam ${remRaids}), 4+ Missões Raras (faltam ${remRares}) e 1+ Título de Honra (você tem ${state.unlockedTitles.length}).`,
+        amaravati: `Para entrar em Amaravati ao lado de Ravena, você precisa concluir os 3 dias do Arrebatamento com: 19.500+ Passos (faltam ${remSteps.toLocaleString("pt-BR")}), 280+ expedições (faltam ${remExpeditions}; acesse Jornada → Expedições, Missões & Arrebatamento, nos dias 1–59), 40+ saques (faltam ${remRaids}), 4+ Missões Raras (faltam ${remRares}) e 1+ Título de Honra (você tem ${state.unlockedTitles.length}).`,
         titulos: "Existem 7 Títulos de Honra oficiais: Muralha Viva, Passo Oculto, Olho do Horizonte, Tecelão do Saber, Andarilho das Eras, Pilar do Lar e Senhor/Senhora do Limiar. Basta conquistar 1 para cumprir o critério de honra.",
-        saques: "Na Infância (Dias 1–10) você é protegido. Dos Dias 11 ao 55 são 7 saques/dia (3 solo + 4 por equipe), valendo 80–160 Passos, com 6h de proteção após sofrer ataque.",
-        pocoes: "A idade avança com a jornada de 55 dias.",
-        arrebatamento: "Após o Dia 55, começam os 7 dias do Arrebatamento: sem saques, alianças encerradas com honra, Hora da missão entre 06h00 e 22h00 e consagração final."
+        saques: "Na Infância (Dias 1–5) você é protegido. Dos Dias 6 ao 59 são 7 saques/dia (3 solo + 4 por equipe), valendo 80–160 Passos, com 30 minutos de proteção após sofrer ataque.",
+        pocoes: "A idade avança com a jornada de 59 dias.",
+        arrebatamento: "Após o Dia 59, começam os 3 dias do Arrebatamento: sem saques, alianças encerradas com honra, escolha um horário antes da virada e consagração final."
       };
       document.getElementById("guideAnswer").textContent = map[topic] || map.amaravati;
     }
@@ -2751,7 +2687,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           }</div>
           <div class="stat-sub">${
             prog.inRapture || prog.inEternal ? "Modo Arrebatamento ativo"
-              : prog.isInfancy ? "Saques abrem no Dia 11"
+              : prog.isInfancy ? "Saques abrem no Dia 6"
                 : `Escudo: ${state.shieldDays}d · Auto-prot: ${state.autoProtHours}h`
           }</div>
         </div>
@@ -2770,7 +2706,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <div class="panel">
             <h2>Consagração no Eterno — Amaravati & Ravena</h2>
             <p class="desc" style="color: var(--text);">
-              A travessia dos 55 dias até os 18 anos e dos 7 dias do Arrebatamento foi concluída formalmente.
+              A travessia dos 59 dias até os 18 anos e dos 3 dias do Arrebatamento foi concluída formalmente.
               ${isDivo
                 ? "Os portões de <strong>Amaravati</strong> se abrem diante de você: sua crônica é consagrada como <strong>Divo / Diva</strong> ao lado da Eterna <strong>Ravena</strong>."
                 : "Sua crônica é consagrada na <strong>Galeria dos Etéreos</strong> por completar toda a travessia com honra."}
@@ -2784,50 +2720,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           </div>
         `;
       } else if (prog.inRapture) {
-        const d = state.raptureDay;
-        const trial = RAPTURE_DAYS.find((t) => t.day === d);
-        const doneToday = state.raptureCompletedDays.includes(d);
-        missionsDiv.innerHTML = `
-          <div class="panel">
-            <h2>Arrebatamento — Dia ${d} de 7</h2>
-            <p class="desc">
-              <em>"Os seus tempos de saque terminaram."</em> Escolha a <strong>Hora da missão</strong> entre <strong>06h00 e 22h00</strong> (tolerância de 5 minutos). Após confirmar, o horário trava.
-            </p>
-            <div class="form-row">
-              <div>
-                <label class="stat-label">Hora da Missão (06h00 às 22h00)</label>
-                <input id="raptureHourInput" type="time" min="06:00" max="22:00" value="${state.raptureHour}" ${state.raptureHourLocked ? "disabled" : ""} />
-              </div>
-              <div style="display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap;">
-                <button onclick="confirmRaptureHour()" ${state.raptureHourLocked ? "disabled" : ""}>
-                  ${state.raptureHourLocked ? `Horário Travado (${state.raptureHour})` : "Confirmar & Travar Horário"}
-                </button>
-                <button class="secondary" onclick="useRaptureSoloPower()" ${state.raptureSoloPowerUsedToday ? "disabled" : ""}>
-                  Poder Solo: Presságio (+10 Passos)
-                </button>
-                ${d === 7 && doneToday ? `<button class="gold-btn" onclick="advanceRaptureDay()">Encerrar 7º Dia & Entrar no Eterno</button>` : ""}
-              </div>
-            </div>
-
-            <div class="mission-card written-card" style="margin-top: 12px;">
-              <div>
-                <div class="mission-meta">
-                  <span style="color: var(--gold);">PROVA DO DIA ${d}/7 · ${state.raptureHour} (tol. 5 min)</span>
-                  <span class="pts-badge">+${trial.pts} Passos</span>
-                </div>
-                <div class="mission-title">${trial.title}</div>
-                <div class="mission-objective">${trial.prompt}</div>
-              </div>
-              <div>
-                ${doneToday
-                  ? `<span style="color: var(--ok); font-weight: 700;">Prova consagrada hoje!</span>
-                     <div class="rule-note" style="margin-top: 6px;">"${state.raptureNotes[d]}"</div>`
-                  : `<textarea id="raptureNoteInput" placeholder="Escreva sua consagração do Dia ${d}/7 (mín. 15 caracteres)..."></textarea>
-                     <button style="margin-top: 8px; width: 100%;" onclick="completeRaptureDay()">Consagrar Prova do Dia ${d}/7</button>`}
-              </div>
-            </div>
-          </div>
-        `;
+        document.getElementById("missionsContent").replaceChildren();
       } else {
         const pendingBirthdays = [];
         for (let y = 1; y <= Math.min(18, prog.years); y++) {
@@ -2842,7 +2735,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             <h2>8 Missões Diárias (${creature.name} · Estilo ${state.style})</h2>
             <p class="desc">
               ${prog.isInfancy
-                ? `<strong>Bônus da Infância (Dias 1–10):</strong> Ganho dobrado ativo! A missão escrita do seu estilo vale <strong>${writtenPts} Passos</strong> e as outras 7 de escolha valem <strong>${choicePts} Passos</strong> cada.`
+                ? `<strong>Bônus da Infância (Dias 1–5):</strong> Ganho dobrado ativo! A missão escrita do seu estilo vale <strong>${writtenPts} Passos</strong> e as outras 7 de escolha valem <strong>${choicePts} Passos</strong> cada.`
                 : `A missão escrita do seu estilo principal (<strong>${state.style}</strong>) vale <strong>${writtenPts} Passos</strong>. As outras <strong>7 missões de escolha</strong> valem <strong>${choicePts} Passos</strong> cada.`}
               Complete 4+ missões no dia para ganhar +15 Passos de Época.
             </p>
@@ -2936,12 +2829,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       // Aba 3: Aliança & Social
       document.getElementById("allianceContainer").textContent = prog.isInfancy
-        ? "Proteção da Infância ativa (Dias 1–10)."
+        ? "Proteção da Infância ativa (Dias 1–5)."
         : "Alianças e saques temporariamente suspensos.";
       document.getElementById("allianceOpsGrid").replaceChildren();
       document.getElementById("socialHubGrid").innerHTML = `
         <div class="info-box">
-          <strong>Apadrinhamento no Limiar (Dias 41–55 · Até 2 Afilhados)</strong>
+          <strong>Apadrinhamento no Limiar (Dias 45–59 · Até 2 Afilhados)</strong>
           <p class="stat-sub">Afilhados ativos: <strong>${state.apprentices.length}/2</strong> ${state.apprentices.length ? "(" + state.apprentices.map((a) => a.name).join(", ") + ")" : ""}</p>
           <div style="display: flex; gap: 8px;">
             <input id="apprenticeNameInput" type="text" placeholder="Nome do afilhado na Infância" />
@@ -3005,10 +2898,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         : `<div class="rule-note">Seu Baú está vazio no momento.</div>`;
 
       document.getElementById("erasTreeBox").innerHTML = `
-        <div><strong>Era Global Atual:</strong> Era ${era.eraNumber} · <strong>Dia ${era.dayInEra} de 63</strong></div>
-        <p class="stat-sub">No Dia 63, a Árvore das Eras concede +50 Passos e destaque dourado no nome por 3 dias antes do início da próxima Era.</p>
-        <button class="gold-btn small-btn" ${!era.isDay63 || state.eraBonusClaimed ? "disabled" : ""} onclick="claimTreeOfErasBlessing()">
-          ${era.isDay63 ? (state.eraBonusClaimed ? "Bênção da Era Recebida" : "Receber Bênção do Dia 63 (+50 Passos)") : `Aguardando Dia 63 (hoje é Dia ${era.dayInEra})`}
+        <div><strong>Era Global Atual:</strong> Era ${era.eraNumber} · <strong>Dia ${era.dayInEra} de 62</strong></div>
+        <p class="stat-sub">No Dia 62, a Árvore das Eras concede +50 Passos e destaque dourado no nome por 3 dias antes do início da próxima Era.</p>
+        <button class="gold-btn small-btn" ${!era.lastDay || state.eraBonusClaimed ? "disabled" : ""} onclick="claimTreeOfErasBlessing()">
+          ${era.lastDay ? (state.eraBonusClaimed ? "Bênção da Era Recebida" : "Receber Bênção do Dia 62 (+50 Passos)") : `Aguardando Dia 62 (hoje é Dia ${era.dayInEra})`}
         </button>
       `;
 
@@ -3065,11 +2958,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const reqRaids = state.raidsWon >= 40;
       const reqRares = state.completedRare.length >= 4;
       const reqHonor = state.unlockedTitles.length >= 1;
-      const playerIsDivo = prog.inEternal && reqSteps && reqExpeditions && reqRaids && reqRares && reqHonor;
+      const trials=[1,2,3].filter(d=>state.raptureCompletedDays.includes(d)).length;
+      const playerIsDivo = trials===3 && reqSteps && reqExpeditions && reqRaids && reqRares && reqHonor;
 
       document.getElementById("divoStatusBox").innerHTML = `
         <strong>Requisitos para Entrar em Amaravati como Divo / Diva:</strong>
         <div>
+          <span class="req-pill ${trials===3?"req-ok":"req-no"}">Provações (${trials}/3)</span>
           <span class="req-pill ${reqSteps ? "req-ok" : "req-no"}">19.500+ Passos (${state.steps.toLocaleString("pt-BR")})</span>
           <span class="req-pill ${reqExpeditions ? "req-ok" : "req-no"}">280+ Expedições (${Number(state.expeditionsTotal || 0)}/280)</span>
           <span class="req-pill ${reqRaids ? "req-ok" : "req-no"}">40+ Saques (${state.raidsWon}/40)</span>
@@ -3174,6 +3069,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         const access=await sbClient.rpc("pin_ready");
         if(access.error) throw access.error;
         if(access.data!==true){location.replace("/acesso.html");return;}
+        await Mundo.sync();
+        Mundo.watch();
         const owner=data.user.id;
         const result=await sbClient.from("chronicles").select("chronicle_code,dados_json,last_seen").eq("owner_id",owner).maybeSingle();
         if(result.error || (result.data && !result.data.dados_json)) throw new Error("Crônica indisponível");
