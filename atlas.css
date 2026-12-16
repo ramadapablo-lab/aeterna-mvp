@@ -36,3 +36,36 @@
  #atlas .lands button:is(:nth-child(2),:nth-child(4)):after{width:0;height:16px;top:100%;right:50%;border-left:2px dotted #d2ae6b;border-top:0}
  #atlas .lands button:nth-child(3):after{width:16px;height:0;top:50%;left:-17px;border-top:2px dotted #d2ae6b}
 }
+#atlas.playing{width:min(540px,100vw);max-height:100dvh;padding:clamp(6px,1.3dvh,14px);text-align:center;background:radial-gradient(ellipse at top,#183444,#0c1421 70%);font:16px/1.2 system-ui}
+#atlas.playing header,#atlas.playing footer,#atlas #sequence{position:static;display:flex;justify-content:space-between;align-items:center;gap:4px;background:none;padding:0;margin:0}
+#atlas.playing header{flex-direction:row-reverse}
+#atlas.playing h3{margin:4px;font-size:1.1em}
+#atlas.playing button{margin:0;min-width:0;touch-action:manipulation;padding:2px 4px;min-height:40px}
+#atlas.playing footer{margin-top:6px}
+#atlas.playing footer button{flex:1}
+#atlas.playing [data-finish]:enabled{color:#12252c;background:#f6ce81}
+#atlas .rule{font-size:.88em}
+#atlas .cue{color:#ffdd9c;margin:5px 0;font-weight:600}
+#atlas #sequence{height:34px;color:#99f2e2;font-size:.85em}
+#atlas #sequence>span{flex:1;border-bottom:1px solid #987f4a;white-space:nowrap}
+#atlas.playing .tiles{grid-template-columns:repeat(5,minmax(0,1fr));margin:0;gap:4px}
+#atlas.playing .tiles button{height:clamp(40px,8dvh,58px);padding:0;font-size:clamp(13px,3.9vw,17px);font-weight:600}
+#atlas.playing .tiles button.flash{opacity:1;color:#172233;background:#ffda90;box-shadow:0 0 10px #ffd38070}
+#atlas .orbit,#atlas .strip{display:inline-grid;grid-template-columns:repeat(3,1fr);width:29px;gap:2px;vertical-align:middle}
+#atlas .strip{grid-template-columns:repeat(5,1fr);width:min(90%,44px)}
+#atlas .orbit i,#atlas .strip i{aspect-ratio:1;background:#486075;border-radius:50%}
+#atlas .orbit i.lit,#atlas .strip i.lit{background:#ffe1a1}
+#atlas .orbit i.center{background:transparent}
+#atlas .strip i{border-radius:1px}
+#atlas .sigil{display:inline-grid;gap:2px;width:45px}
+#atlas .sigil .strip{width:100%}
+@media(max-height:700px){
+ #atlas.playing{font-size:14px}
+ #atlas.playing .tiles{gap:3px}
+ #atlas.playing .tiles button{height:clamp(38px,7.1dvh,46px);min-height:38px}
+}
+@media(orientation:landscape) and (max-height:510px){
+ #atlas.playing[open]{width:100vw;display:grid;grid-template-columns:38% 1fr;gap:3px}
+ #atlas.playing .tiles{grid-column:2;grid-row:1/7;grid-template-columns:repeat(6,1fr);align-content:center}
+ #atlas.playing footer{grid-column:1}
+}

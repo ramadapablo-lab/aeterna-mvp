@@ -1,0 +1,3 @@
+# Somente artefatos do jogo no site estático
+tests/
+supabase/migrations/
