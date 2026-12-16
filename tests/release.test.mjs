@@ -95,7 +95,7 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
   for(const file of ['001_gratuito','002_sentinela','007_reino'])await db.exec(read('supabase/migrations/'+file+'.sql'));
   await db.exec(`alter function public.save_chronicle(jsonb,timestamptz) set schema aeterna_private;
     create function public.save_chronicle(jsonb,timestamptz) returns jsonb language sql as $$select '{}'::jsonb$$;`);
-  for(const file of ['008_mundo','009_conflitos','010_equilibrio'])await db.exec(read('supabase/migrations/'+file+'.sql'));
+  for(const file of ['008_mundo','009_conflitos','010_equilibrio','012_cargas','013_pulso'])await db.exec(read('supabase/migrations/'+file+'.sql'));
   await db.exec("update aeterna_private.world set origin=((now() at time zone 'UTC'-interval '10 hours')::date)::timestamp at time zone 'UTC'");
   const owner='11111111-1111-1111-1111-111111111111';
   const user=id=>db.exec(`set role authenticated;set mock.uid='${id}';set mock.jwt='{}'`);
@@ -151,7 +151,7 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
   await assert.rejects(db.exec('update chronicles set steps=0'));
   await assert.rejects(db.exec('select * from mp_payments'));
   await assert.rejects(db.exec("insert into reino_logs values('ADMIN','A','ALL','Global','admin_broadcast',0,'x')"));
-  for(const delta of [{owner_id:owner},{steps:'12'},{shieldDays:1},{bonusGameDays:45},{raidsWon:1},{alliance:{members:[]}},
+  for(const delta of [{expeditionCharges:6},{part1Version:3},{owner_id:owner},{steps:'12'},{shieldDays:1},{bonusGameDays:45},{raidsWon:1},{alliance:{members:[]}},
     {chestItems:[{id:'x',type:'potion_45d'}]},{chestItems:[{id:'x',type:'rapture_reset'}]},{dailyAnswers:{a:'x'.repeat(524288)}}])
     await assert.rejects(save({...s,...delta},v));
   await user('22222222-2222-2222-2222-222222222222');
@@ -165,8 +165,9 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
   const rune={id:'runa_Fortuna',instanceId:'r1',type:'Fortuna',rarity:1};
   await assert.rejects(save({...s,expeditionsTotal:1,runeInventory:[rune]},v));
   const active={id:'exp-1',day:1,rounds:[{},{},{}]};
-  const a=await save({...s,expeditionCharges:9,expeditionChargeRegenAt:Date.now()+420000,expeditionActive:active},v);
-  const next=await save({...s,expeditionsTotal:1,expeditionsToday:1,expeditionCharges:9,expeditionChargeRegenAt:Date.now()+420000,expeditionHistory:[active],runeInventory:[rune]},a.last_seen);
+  await assert.rejects(save({...s,expeditionCharges:4,expeditionChargeRegenAt:Date.now()+420000,expeditionActive:active},v));
+  const a=await save({...s,expeditionCharges:4,expeditionChargeRegenAt:Date.now()+600000,expeditionActive:active},v);
+  const next=await save({...s,expeditionsTotal:1,expeditionsToday:1,expeditionCharges:4,expeditionChargeRegenAt:Date.now()+600000,expeditionHistory:[active],runeInventory:[rune]},a.last_seen);
   await assert.rejects(save(s,v));
   await db.exec('reset role;select asc_scan()');
   assert.deepEqual(await rows('select * from aeterna_security_alerts'),[]);

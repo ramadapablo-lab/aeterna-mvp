@@ -28,7 +28,7 @@ test('Calendário, consentimento, ataques, viradas e acervo sem login',async t=>
  create function public.save_chronicle(jsonb,timestamptz) returns jsonb language sql as $$select '{}'::jsonb$$;
  insert into chronicles(owner_id,chronicle_code,real_day,steps,raids_won,defenses_won,last_seen,dados_json)
  values('${uid(1)}','AET-AAA1',2,500,0,0,now(),'{"p22":{"traits":{"coragem":2,"email":3}}}');`);
- for(const f of ['008_mundo','009_conflitos','010_equilibrio'])await migrate(f);
+ for(const f of ['008_mundo','009_conflitos','010_equilibrio','012_cargas','013_pulso'])await migrate(f);
  for(const [n,e,d] of [[1,1,1],[62,1,62],[63,2,1],[125,3,1],[62001,1001,1]]){
    assert.deepEqual(await rows("select * from aeterna_private.calendar_at('2026-12-13 10:00Z'::timestamptz+interval '"+(n-1)+" days')"),[{era:e,day:d}]);
  }

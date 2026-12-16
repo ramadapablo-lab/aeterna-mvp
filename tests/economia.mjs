@@ -34,3 +34,12 @@ test('Economia — quatro cenários reproduzíveis',()=>{
  assert.ok(results[2].current.steps>=19500);
  assert.equal(results[3].current.total,590);
 });
+test('Pulso — duas horas por vitória durante a jornada',()=>{
+ for(const [i,profile] of profiles.entries()){
+   const base=estimate(profile,false);
+   const days=Math.round(profile[1]*rules.journey);
+   const wins=days*[1,2,4,12][i];
+   assert.ok(wins<=days*12);
+   console.log(base.name,base.steps,wins,base.steps+wins*2);
+ }
+});

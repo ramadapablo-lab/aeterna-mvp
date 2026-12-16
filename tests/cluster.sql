@@ -31,3 +31,5 @@ insert into aeterna_private.unlocked select id,id,now() from auth.users;
 insert into chronicles(owner_id,chronicle_code,real_day,steps,raids_won,defenses_won,last_seen,dados_json)
  select id,'AET-AAA'||right(id::text,1),6,500,0,0,now()-interval '1 hour','{}' from auth.users;
 update aeterna_private.world set origin=((now() at time zone 'UTC'-interval '10 hours')::date-5)::timestamp at time zone 'UTC';
+\ir ../supabase/migrations/012_cargas.sql
+\ir ../supabase/migrations/013_pulso.sql

@@ -11,7 +11,8 @@ assert sql('select current_era from aeterna_private.world;')=='3'
 uid='aaaaaaaa-1111-1111-1111-111111111111'
 prefix=f"set mock.uid='{uid}'; set role authenticated; "
 def invoke(name,args):
-    assert name in ['world_clock','save_world','pin_ready','game_heartbeat','share_traits','world_profiles','conflict_book','world_history','load']
+    if name=="pulse": calls.append(args["request"]["action"])
+    assert name in ['pulse','world_clock','save_world','pin_ready','game_heartbeat','share_traits','world_profiles','conflict_book','world_history','load']
     def literal(x):
         return 'null' if x is None else "'"+str(x).replace("'","''")+"'"
     if name=='load':
@@ -29,6 +30,7 @@ def invoke(name,args):
         errors.append(name+' '+e.stderr[:200]);return {'error':True}
 
 errors=[]
+calls=[]
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',headless=True)
     page=browser.new_page(viewport={'width':390,'height':845})
@@ -57,11 +59,47 @@ with sync_playwright() as pw:
         run('enterAeternaFromRavena()')
         run('ascCloudQueue')
         assert run('Mundo.era===3 && state.realDay===1')
-        page.click('#p1Start')
-        run('ascCloudQueue')
+        page.click('#atlasOpen')
+        page.click('[data-start]')
+        page.wait_for_selector('[data-piece]')
+        pulse=sql("select to_jsonb(p) from aeterna_private.pulses p where era=3;")
         page.reload()
         page.wait_for_selector('#ascAuthGate',state='detached')
-        assert run('state.expeditionActive.round===0 && state.expeditionCharges===9')
+        page.click('#atlasOpen')
+        page.wait_for_selector('[data-piece]')
+        assert sql("select to_jsonb(p) from aeterna_private.pulses p where era=3;")==pulse
+        puzzle=json.loads(pulse)
+        assert run("document.querySelector('#atlas').scrollWidth<=document.querySelector('#atlas').clientWidth")
+        before=run('state.steps')
+        run("window.oldNow=Date.now; Date.now=()=>0")
+        for clue in puzzle['clues']:
+            piece=1+(clue-1+puzzle['shift'])%6
+            page.click(f'[data-piece="{piece}"]')
+        page.click('[data-finish]')
+        page.wait_for_selector('#atlas li:text("Concluído")')
+        run('Date.now=oldNow')
+        assert run('state.steps')==before+2
+        assert page.locator('#atlas li:text("Concluído")').count()==1
+        assert page.locator('[data-start]').is_disabled()
+        page.click('[data-close]')
+        page.set_viewport_size({'width':1366,'height':850})
+        page.click('#atlasOpen')
+        page.wait_for_selector('#atlas li:text("Concluído")')
+        assert page.locator('[data-zone]').count()==7
+        page.wait_for_timeout(2100)
+        assert calls==['status','start','status','finish','status'],calls
+        assert page.locator('#atlas li:text("Concluído")').count()==1
+        page.click('[data-close]')
+        page.set_viewport_size({'width':390,'height':845})
+        page.click('#p1Start')
+        run('ascCloudQueue')
+        sql("""update chronicles set dados_json=dados_json||jsonb_build_object('part1Version',3,
+            'expeditionChargeRegenAt',floor(extract(epoch from now())*1000)::bigint+419000)
+            where owner_id is not null;""")
+        assert sql("select steps from chronicles where owner_id is not null")==str(before+2)
+        page.reload()
+        page.wait_for_selector('#ascAuthGate',state='detached')
+        assert run('state.part1Version===4 && state.expeditionActive.round===0 && state.expeditionCharges===4 && state.expeditionChargeRegenAt-Mundo.now()<420000')
         for i in range(3):
             run('aeternaPart1.choose(0)')
             run('ascCloudQueue')
@@ -76,6 +114,16 @@ with sync_playwright() as pw:
         assert sql(prefix+"select count(*) from world_profiles() where traits is not null;")=='0'
         print('Chromium + PostgreSQL, PIN, criação na Era 3, recarga, conclusão, consentimento e revogação OK')
         for n in range(2,11):
+            if n==6:
+                run('aeternaPart1.start()')
+                assert not run('state.expeditionActive')
+                # Antecipar cinco vencimentos no relógio da fixture, sem mudar o dia.
+                sql("""update chronicles set dados_json=jsonb_set(dados_json,'{expeditionChargeRegenAt}',
+                    to_jsonb(floor(extract(epoch from now())*1000)::bigint-2401000)) where owner_id is not null;""")
+                page.reload()
+                page.wait_for_selector('#ascAuthGate',state='detached')
+                run('ascCloudQueue')
+                assert run('state.expeditionCharges===5 && state.expeditionsToday===5')
             run("aeternaPart1.start()")
             for _ in range(3):run('aeternaPart1.choose(1)')
             run('ascCloudQueue')
