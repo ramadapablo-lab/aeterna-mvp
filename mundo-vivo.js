@@ -12,6 +12,7 @@ const Mundo = (() => {
     try{
       const {data,error}=await sbClient.rpc('world_clock');
       if(error||!data?.era||!data?.day||!data?.ms)throw Error('Calendário indisponível');
+      Vigilia.receive(data.vigil);
       if(era && era!==data.era){location.reload();return;}
       epoch=Number(data.ms);anchor=performance.now();era=data.era;absolute=data.day;
     }finally{loading=false;}

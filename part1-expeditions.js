@@ -205,7 +205,7 @@
   function roundsFor(a) { return a.rounds || sceneForPlayer().rounds; }
   function pointsForOutcome(score,count,day) { const ratio=score/(2*count); const tier=ratio<.4?'floor':ratio<.8?'standard':'ceiling'; return {tier,points:PART1.points[tier]*(day<=5?2:1)+Math.min(3,bonus('Sabedoria'))}; }
   function addRune() { let roll=Math.random()*100,tier=0; while(tier<5 && roll>=rarities[tier][2]) roll-=rarities[tier++][2]; const type=types[Math.floor(Math.random()*types.length)]; const item={id:'runa_'+type,name:'Runa de '+type,type,rarity:tier,instanceId:`r-${now()}-${Math.random().toString(36).slice(2,7)}`,obtainedAt:now()}; state.runeInventory.push(item); if(tier>=4) window.ascCelebrate?.(tier===5?'mythic':'legendary',item.name+' · '+rarities[tier][0],'+'+rarities[tier][1]+' Poder ao equipar'); return item; }
-  function beginExpedition() {
+  function beginExpedition() {if(globalThis.Vigilia?.stop())return;
     applyDailyReset(); applyChargeRegen();
     if (state.realDay > 59 || state.raptureDay > 0) return showToast('As expedições da infância ao Limiar encerram no Dia 59.');
     if (state.expeditionActive) return showToast('Você já tem uma expedição em andamento.');
@@ -219,6 +219,10 @@
     saveState(true); renderPart1Panel();
   }
   function chooseExpeditionOption(index) {
+    if(typeof pendingRetry==='function'&&pendingRetry()){
+      showToast('Aguardando confirmação da expedição. Confira a conexão.');
+      return;
+    }
     if (applyDailyReset() || state.realDay>59) return renderAll(false);
     const active = state.expeditionActive; if (!active) return;
     const round = roundsFor(active)[active.round];
@@ -247,7 +251,7 @@
     if (typeof evaluateHonorTitles === 'function') evaluateHonorTitles();
     saveState(true); renderAll(true);
   }
-  function startFarm() {
+  function startFarm() {if(globalThis.Vigilia?.stop())return;
     applyDailyReset();
     if (state.realDay > 59 || state.raptureDay > 0) return showToast('O Campo de Coleta encerra no Dia 59.');
     if (state.farmActive) return showToast('Você já está em uma sessão de coleta.');
@@ -268,7 +272,7 @@
     showToast(`Coleta concluída: +${gain} Passos.${rune ? ` Você encontrou ${rune.name}.` : ''}`);
     saveState(true); renderAll(true);
   }
-  function completePart1Written() {
+  function completePart1Written() {if(globalThis.Vigilia?.stop())return;
     if (applyDailyReset()) return renderAll(true);
     if (state.realDay>59 || state.raptureDay>0) return;
     const m = (typeof getTodayDailyMissions === 'function' ? getTodayDailyMissions() : []).find(x => x.style === state.style && x.slot === 2);
@@ -283,7 +287,7 @@
     if (typeof evaluateHonorTitles === 'function') evaluateHonorTitles();
     saveState(true); renderAll(true);
   }
-  function toggleRune(instanceId) {
+  function toggleRune(instanceId) {if(globalThis.Vigilia?.stop())return;
     const equipped = safeArray(state.equippedRunes);
     if (equipped.includes(instanceId)) state.equippedRunes = equipped.filter(x => x !== instanceId);
     else if (equipped.length >= 2) return showToast('Você só pode equipar 2 runas. Desequipe uma antes.');

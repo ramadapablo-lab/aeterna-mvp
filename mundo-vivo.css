@@ -34,3 +34,11 @@ html.mv-paused *,html.mv-paused body::after{animation-play-state:paused!importan
 #autoAdmin input{width:auto;max-width:6rem}
 #autoAdmin input[type=checkbox]{accent-color:#d9bc71}
 #autoStatus{line-height:1.6;overflow-wrap:anywhere}
+
+#vigilNotice,#vigilPause {
+  color:#ffe9af;background:#211333;border:1px solid #d6ac59;
+  padding:.85rem 1rem;text-align:center;line-height:1.45;
+}
+#vigilNotice {position:sticky;top:0;z-index:1100}
+#vigilPause {margin:auto;max-width:min(92vw,27rem);border-radius:16px}
+#vigilPause::backdrop {background:#0e071fe8}

@@ -50,7 +50,7 @@ const MundoUI=(()=>{
     if(!book.recent?.length)recent.append(make('p','Nenhum conflito registrado.'));
     root.append(recent);
   }
-  async function partner(code,enabled){
+  async function partner(code,enabled){if(globalThis.Vigilia?.stop())return;
     if(busy)return;
     busy=true;
     try{
@@ -77,7 +77,7 @@ const MundoUI=(()=>{
       root.append(row);
     }
   }
-  async function raid(code,team){
+  async function raid(code,team){if(globalThis.Vigilia?.stop())return;
     if(busy)return;
     busy=true;
     document.body.inert=true;
@@ -92,7 +92,7 @@ const MundoUI=(()=>{
       showToast(r.won?'Saque vencido! +'+r.amount+' Passos.':'Defesa do adversário · '+r.amount+' Passos.');
       await Promise.all([refresh(),syncFromCloud()]);
     }catch(e){
-      showToast(e.code==='40001'?'O progresso mudou. Reabra o jogo antes de continuar.':
+      showToast(['PT409','40001'].includes(e.code)?'O progresso mudou. Reabra o jogo antes de continuar.':
         'Saque indisponível. Confira a proteção, o limite diário e a conexão.');
     }finally{busy=false;document.body.inert=false;}
   }
@@ -115,13 +115,19 @@ const MundoUI=(()=>{
       }
     }
   }
+  let agentTag=null,agentCache=[];
   async function refresh(){
     if(!ascReady||isAdminRoute()||!state.initialized||document.hidden||loading)return;
     loading=true;
     try{
       const includeAgents=active('perfis');
-      const [list,b]=await Promise.all([rpc(includeAgents?'kingdom_profiles':'world_profiles'),rpc('conflict_book')]);
-      if(includeAgents)Autonomos.receive(list);
+      const [result,b]=await Promise.all([rpc(includeAgents?'kingdom_profiles':'world_profiles',includeAgents?{known:agentTag}:undefined),rpc('conflict_book')]);
+      let list=result;
+      if(includeAgents){
+        if(result.agents){agentCache=result.agents;agentTag=result.tag;}
+        list=result.players.concat(agentCache);
+        Autonomos.receive(list);
+      }
       profiles=new Map(list.map(x=>[x.code,x]));book=b;
       const defense=book.last_defense;
       if(defense && defense.before===state._cloudLastSeen && !pendingRetry() && !busy){
@@ -145,6 +151,7 @@ const MundoUI=(()=>{
     share.disabled=!own;
     share.textContent=own?.traits?'Revogar visibilidade pública':'Tornar público no Reino';
     share.onclick=async()=>{
+      if(Vigilia.stop())return;
       share.disabled=true;
       try{
         await rpc('share_traits',{my_code:state.chronicleCode,visible:!own.traits});

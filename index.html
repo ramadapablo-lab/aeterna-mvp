@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" href="/inf_alvor.jpg" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./vigilia.js"></script>
   <script src="./mundo-vivo.js"></script>
   <script src="./portraits.js"></script>
   <style>
@@ -806,6 +807,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </style><style>body.admin-only #gameMainWrapper > :not(.topbar):not(#tab-mododeus){display:none!important}body.admin-only .top-actions > :not(#adminLogoutBtn),body.admin-only #guideWidget{display:none!important}body.admin-only #tab-mododeus.active{display:block!important}body.admin-only .topbar{position:sticky;top:0;z-index:40}</style><link rel="stylesheet" href="./mundo-vivo.css">
 </head>
 <body>
+  <aside id="vigilNotice" role="status" hidden></aside>
+  <dialog id="vigilPause" aria-label="Arauto de Aeterna">
+    <h2>Arauto de Aeterna</h2><p></p>
+    <button onclick="location.reload()">Atualizar página</button>
+  </dialog>
   <!-- MODAL 1: CRIAÇÃO / EDIÇÃO DA CRÔNICA (JANELA DE 24H) -->
   <div id="entryOverlay" class="overlay hidden">
     <div class="modal-box">
@@ -1116,6 +1122,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     <!-- ABA 11: MODO DEUS (/admin) -->
     <section id="tab-mododeus" class="section">
+      <div class="panel">
+        <h2>Vigília do Reino</h2>
+        <p id="vigilState" role="status">Consultando…</p>
+        <button onclick="Vigilia.change('prepare')">Preparar atualização</button>
+        <button onclick="Vigilia.change('maintenance')">Entrar em manutenção</button>
+        <button onclick="Vigilia.change('live')">Reabrir Reino</button>
+      </div>
       <div id="autoAdmin" class="panel">
         <h2>Autônomos do Reino</h2>
         <p id="autoStatus" role="status">Consultando o motor…</p>
@@ -1226,7 +1239,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     let sbClient = null;
     try {
       if (window.supabase && typeof window.supabase.createClient === "function") {
-        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{storage:sessionStorage}});
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{storage:sessionStorage},global:{headers:{'X-Client-Info':'aeterna/'+Vigilia.version}}});
       }
     } catch (e) {}
 
@@ -1569,9 +1582,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         for (const key of ["rivals","etereos","divos","day","persona","shieldType","potionsThisWeek",
           "potionsTotalUsed","raptureTimeLocked","name","code","creature"]) delete snapshot[key];
         payload = {owner_id:ascOwner, chronicle_code:state.chronicleCode, dados_json:snapshot};
-        const pendingKey = STORAGE_KEY+"_pending_"+ascOwner;
+        const pendingKey = Vigilia.key(ascOwner);
         const draft = JSON.stringify({...snapshot,_worldEra:Mundo.era,_cloudLastSeen:state._cloudLastSeen});
-        try { localStorage.setItem(pendingKey,draft); } catch {}
+        if(badge)badge.textContent="◐ Salvamento pendente";
+        try { localStorage.setItem(pendingKey,draft); }
+        catch { showToast("Armazenamento local indisponível. Mantenha a página aberta."); }
+        if(Vigilia.blocked)return false;
         const job = ascCloudQueue.then(async () => {
           if (!ascReady || ascOwner !== payload.owner_id || !state.initialized || state.chronicleCode !== payload.chronicle_code) throw new Error("SESSION_CHANGED");
           const code = payload.chronicle_code;
@@ -1587,7 +1603,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           const {data,error} = await sbClient.rpc("save_world", { world_era:Mundo.era,
             snapshot: payload.dados_json, expected: expected || null
           });
-          if (error?.code === "23505" || error?.code === "40001") {
+          if (["MAINTENANCE","PREPARING","UPDATE_REQUIRED"].includes(error?.message)) Mundo.sync().catch(()=>{});
+          if (error?.code === "PT409" || error?.code === "23505" || error?.code === "40001") {
             ascCloudConflicts.add(code);
             throw new Error("ASC_CONFLICT");
           }
@@ -1612,7 +1629,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
         if (badge) {
           badge.className = "sync-pill";
-          badge.textContent = "● Nuvem Ativa";
+          badge.textContent = pendingRetry() ? "◐ Salvamento pendente" : "● Salvo na nuvem";
         }
         return true;
       } catch (e) {
@@ -1632,13 +1649,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         }
         if (badge) {
           badge.className = "sync-pill offline";
-          badge.textContent = "◐ Sincronização Local";
+          badge.textContent = "◐ Sem confirmação da nuvem";
         }
       }
     }
 
     async function sendPresence() {
-      if (!ascReady || isAdminRoute() || document.hidden) return;
+      if (!ascReady || isAdminRoute() || document.hidden || Vigilia.blocked) return;
       try {
         const {error}=await sbClient.rpc("game_heartbeat");
         if (error) throw error;
@@ -1838,7 +1855,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         state = { ...defaultState(), ...data.dados_json, chronicleCode: code, initialized: true, ravenaSeen: true, _cloudLastSeen: data.last_seen };
         ascCloudVersions.set(code,data.last_seen);
         ascCloudConflicts.delete(code);
-        localStorage.removeItem(STORAGE_KEY+"_pending_"+ascOwner);
+        Vigilia.archive(Vigilia.key(ascOwner),ascOwner);
         saveState(false);
         closeEntryModal();
         showToast(`Crônica "${state.playerName}" (${code}) restaurada com sucesso!`);
@@ -2012,6 +2029,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     async function confirmCharacterCreation() {
+      if(Vigilia.stop())return;
       const rawName = document.getElementById("entryNameInput").value.trim();
       const chosenStyle = document.getElementById("entryStyleSelect").value;
       const checkName = validateText(rawName, 2);
@@ -2032,7 +2050,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       state.style = chosenStyle;
 
       if (firstTime) {
-        try {await Mundo.sync();}catch{return showToast("Não foi possível validar a Era. Tente novamente.");}
+        try {await Mundo.sync();if(Vigilia.stop())return;}catch{return showToast("Não foi possível validar a Era. Tente novamente.");}
         state.dailyResetKey=new Date(Mundo.now()-36000000).toISOString().slice(0,10);
         state.realDay=Mundo.day();
         state.raptureDay=Math.max(0,state.realDay-59);
@@ -2048,7 +2066,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         document.body.inert=false;
         if(!saved){
           state.initialized=false;
-          try { localStorage.removeItem(STORAGE_KEY+"_pending_"+ascOwner); } catch {}
+          try { Vigilia.archive(Vigilia.key(ascOwner),ascOwner); } catch {}
           if(ascCloudConflicts.has(state.chronicleCode)){
             location.reload();
             return;
@@ -2169,6 +2187,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function equipHonorTitle(titleName) {
+      if(Vigilia.stop())return;
       state.activeTitle = titleName;
       showToast(`Título "${titleName}" exibido na sua crônica!`);
       renderAll(true);
@@ -2185,6 +2204,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function completeChoiceDaily(id, choiceIdx) {
+      if(Vigilia.stop())return;
       if (state.completedDaily.includes(id)) return;
       const m = getTodayDailyMissions().find((item) => item.id === id);
       if (!m || !m.choices[choiceIdx]?.valid) {
@@ -2207,6 +2227,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function completeWrittenDaily(id) {
+      if(Vigilia.stop())return;
       if (state.completedDaily.includes(id)) return;
       const input = document.getElementById(`input_${id}`);
       const check = validateText(input ? input.value : "", 12);
@@ -2230,6 +2251,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function celebrateAvailableBirthdays(currentYears) {
+      if(Vigilia.stop())return;
       const available = [];
       for (let y = 1; y <= Math.min(18, currentYears); y++) {
         if (!state.celebratedBirthdays.includes(y)) available.push(y);
@@ -2243,6 +2265,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function completeRareMission(id) {
+      if(Vigilia.stop())return;
       if (state.completedRare.includes(id)) return;
       const rare = RARE_MISSIONS.find((r) => r.id === id);
       if(!rare || state.realDay<rare.day || state.realDay>59)return;
@@ -2261,6 +2284,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     // Alianças (até 4 jogadores · Dias 6–59), Operações em Equipe (4/dia) & Apadrinhamento (até 2)
     function adoptApprentice() {
+      if(Vigilia.stop())return;
       const prog = getProgressInfo();
       if (state.realDay < 45 || state.realDay > 59) {
         showToast("Apadrinhamento exclusivo de veteranos no Limiar (Dias 45 a 59).");
@@ -2283,6 +2307,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function publishWallPost() {
+      if(Vigilia.stop())return;
       const chk = validateText(document.getElementById("wallPostInput").value, 6);
       if (!chk.ok) {
         showToast(chk.reason);
@@ -2297,6 +2322,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     // Família & PINs
     function registerFamilySupport() {
+      if(Vigilia.stop())return;
       const role = document.getElementById("familyRole").value;
       const pin = document.getElementById("familyPin").value.trim();
       const rawNote = document.getElementById("familyNote").value.trim();
@@ -2335,6 +2361,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     // Baú & Árvore das Eras
     function applyChestItem(itemId) {
+      if(Vigilia.stop())return;
       const item = state.chestItems.find((i) => i.id === itemId);
       if (!item || item.used) return;
       if (item.type === "steps_100") {
@@ -2349,6 +2376,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function claimTreeOfErasBlessing() {
+      if(Vigilia.stop())return;
       const era = getEraInfo();
       if (!era.lastDay) {
         showToast("A Bênção da Árvore das Eras abre exclusivamente no Dia 62 (virada de Era).");
@@ -2389,6 +2417,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     // Controles restritos ao Modo Deus (/admin)
     // Suporte (Jogador -> Modo Deus)
     function submitSupportTicket() {
+      if(Vigilia.stop())return;
       const category = document.getElementById("supportCategory").value;
       const subjCheck = validateText(document.getElementById("supportSubject").value, 4);
       const msgCheck = validateText(document.getElementById("supportMessage").value, 10);
@@ -2415,7 +2444,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       });
       document.getElementById("supportSubject").value = "";
       document.getElementById("supportMessage").value = "";
-      showToast("Chamado enviado ao suporte.");
+      showToast("Chamado registrado localmente. Aguardando confirmação.");
       renderAll(true);
     }
 
@@ -3105,27 +3134,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         state = row ? {...defaultState(),...row.dados_json,chronicleCode:row.chronicle_code,
           _cloudLastSeen:row.last_seen, rivals:[]} : defaultState();
         if(row) ascCloudVersions.set(state.chronicleCode,row.last_seen);
-        const pendingKey=STORAGE_KEY+"_pending_"+owner;
-        let pending;
-        try { pending=localStorage.getItem(pendingKey); } catch {}
-        if(pending && !isAdminRoute()){
+        const pending=!isAdminRoute()&&Vigilia.recover(owner,row,Mundo.era);
+        if(pending){
           const draft=JSON.parse(pending);
-          if((!row && !draft._cloudLastSeen && draft._worldEra===Mundo.era) || (draft.chronicleCode===row?.chronicle_code && draft._cloudLastSeen===row?.last_seen)){
-            // A expedição iniciada só no rascunho ainda deve consumir uma carga após a conversão.
-            const stored=row?.dados_json;
-            if(stored && draft.part1Version===3 && draft.expeditionActive?.id &&
-               !stored.expeditionActive?.id && draft.dailyResetKey===stored.dailyResetKey &&
-               stored.expeditionCharges>=Mundo.rules.capacity){
-              draft.expeditionCharges=Mundo.rules.capacity-1;
-              draft.expeditionChargeRegenAt=Mundo.now()+aeternaPart1.rechargeMs(draft);
-            }
-            delete draft._worldEra;
-            state={...defaultState(),...draft};
-          } else {
-            localStorage.setItem(STORAGE_KEY+"_conflict_"+owner+"_"+Date.now(),pending);
-            localStorage.removeItem(pendingKey);
-            showToast("Versão da nuvem alterada. Cópia local preservada.");
+          // A expedição iniciada só no rascunho ainda deve consumir uma carga após a conversão.
+          const stored=row?.dados_json;
+          if(stored && draft.part1Version===3 && draft.expeditionActive?.id &&
+             !stored.expeditionActive?.id && draft.dailyResetKey===stored.dailyResetKey &&
+             stored.expeditionCharges>=Mundo.rules.capacity){
+            draft.expeditionCharges=Mundo.rules.capacity-1;
+            draft.expeditionChargeRegenAt=Mundo.now()+aeternaPart1.rechargeMs(draft);
           }
+          delete draft._worldEra;
+          state={...defaultState(),...draft};
         }
         ascOwner=owner;ascReady=true;
         sbClient.auth.onAuthStateChange?.((event,session)=>{
@@ -3160,7 +3181,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       }
     });
     function pendingRetry(){
-      try { return ascReady && !isAdminRoute() && state.initialized && localStorage.getItem(STORAGE_KEY+"_pending_"+ascOwner); }
+      try { return ascReady && !isAdminRoute() && state.initialized && localStorage.getItem(Vigilia.key(ascOwner)); }
       catch { return false; }
     }
     window.addEventListener("online",()=>{ if(pendingRetry()) pushChronicleToCloud(); });
@@ -3181,7 +3202,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       btn.className = "secondary";
       btn.textContent = "Sair da conta";
       btn.onclick = async function () {
-        if (!window.confirm("Deseja sair da conta? Seu progresso será salvo.")) return;
+        if (!window.confirm("Deseja sair da conta? A saída depende da confirmação do salvamento.")) return;
         btn.disabled=true;
         document.body.inert=true;
         try {
@@ -3490,7 +3511,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     const inp = document.getElementById("replyInput_" + ticketId);
     const replyText = (inp ? inp.value : "").trim();
     if (replyText) {
-      await sbLocal.from("reino_logs").insert({
+      const {error}=await sbLocal.from("reino_logs").insert({
         actor_code: "ADMIN",
         actor_name: "Administração",
         target_code: playerCode || "ALL",
@@ -3499,8 +3520,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         steps_delta: 0,
         message: replyText
       });
+      if(error)return showToast("Envio não confirmado. Verifique o Arauto e a conexão.");
     }
-    await sbLocal.from("reino_logs").update({ target_name: "Resolvido" }).eq("id", ticketId);
+    const result=await sbLocal.from("reino_logs").update({ target_name: "Resolvido" }).eq("id", ticketId);
+    if(result.error)return showToast("Encerramento não confirmado.");
     if (typeof showToast === "function") showToast("Chamado respondido e marcado como Resolvido!");
     await refreshReinoLogs();
   };
@@ -3509,7 +3532,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     const btn = ev.target && ev.target.closest("button");
     if (!btn) return;
     const label = (btn.textContent || "").trim();
-
+    if (["Enviar Chamado","Enviar Mensagem"].includes(label)&&Vigilia.stop()){
+      ev.stopImmediatePropagation();
+      return;
+    }
     if (label === "Enviar Chamado") {
       const directPanel = findPanelByTitle("Suporte Direto da Crônica");
       const sel = directPanel ? directPanel.querySelector("select") : null;
@@ -3524,7 +3550,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const dayVal = (typeof state !== "undefined" && state) ? (state.realDay || state.day || 1) : 1;
       const fullText = "[" + cat + "] " + combinedRaw.trim() + " (Dia " + dayVal + ")";
 
-      await sbLocal.from("reino_logs").insert({
+      const {error}=await sbLocal.from("reino_logs").insert({
         actor_code: getMyCode() || "LOCAL",
         actor_name: getMyName(),
         target_code: "ADMIN",
@@ -3533,6 +3559,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         steps_delta: 0,
         message: fullText
       });
+      if(error)return showToast("Envio não confirmado. Verifique o Arauto e a conexão.");
       setTimeout(refreshReinoLogs, 250);
 
     } else if (label === "Enviar Mensagem") {
@@ -3546,7 +3573,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const text = (txt ? txt.value : "").trim();
       if (!text || (!isAll && !rawTarget) || !sbLocal) return;
 
-      await sbLocal.from("reino_logs").insert({
+      const {error}=await sbLocal.from("reino_logs").insert({
         actor_code: "ADMIN",
         actor_name: "Administração",
         target_code: isAll ? "ALL" : rawTarget,
@@ -3555,6 +3582,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         steps_delta: 0,
         message: text
       });
+      if(error)return showToast("Envio não confirmado. Verifique o Arauto e a conexão.");
       if (typeof showToast === "function") {
         showToast(isAll ? "Comunicado geral enviado!" : "Mensagem enviada para " + rawTarget + "!");
       }

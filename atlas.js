@@ -25,6 +25,7 @@
   const button=(label,attr,blocked=false)=>`<button type="button" ${attr} ${blocked?'disabled':''}>${label}</button>`;
   function herald(){
     const notices=new Set();
+    if(Vigilia.notice)notices.add(Vigilia.notice);
     if(p.outcome==='won')notices.add(Desafios.names[p.region-1]+' · Concluído · +2 Passos');
     if(p.outcome==='lost')notices.add('Resposta incorreta. Tente novamente.');
     if(p.outcome==='expired')notices.add('O tempo se esgotou.');
@@ -84,7 +85,7 @@
     box.querySelectorAll('[data-piece]').forEach(b=>b.disabled=picks.includes(+b.dataset.piece)||picks.length===p.clues.length);
   }
   async function request(action){
-    if(busy)return;
+    if(busy||Vigilia.blocked||(action==='start'&&Vigilia.stop()))return;
     busy=true;
     const code=state.chronicleCode,era=Mundo.era;
     const job=ascCloudQueue.then(async()=>{
