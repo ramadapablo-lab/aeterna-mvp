@@ -84,7 +84,7 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
     create table chronicles(owner_id uuid,chronicle_code text,player_name text,creature_id text,style text,
       real_day int,years int,steps int,raids_won int,defenses_won int,rares_completed int,last_seen timestamptz,dados_json jsonb);
     alter table chronicles add created_at timestamptz default now(),add is_eternal boolean default false,add is_divo boolean default false;
-    create schema aeterna_private;
+    create schema aeterna_private; create table aeterna_private.unlocked(owner_id uuid,game_seen_at timestamptz);
     create function pin_ready() returns boolean language sql as $$select true$$;
     create view aeterna_public_profiles as select chronicle_code,player_name from chronicles where owner_id is not null;
     create table mp_payments(payment_id text);
@@ -164,7 +164,7 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
   await user(owner);
   const rune={id:'runa_Fortuna',instanceId:'r1',type:'Fortuna',rarity:1};
   await assert.rejects(save({...s,expeditionsTotal:1,runeInventory:[rune]},v));
-  const active={id:'exp-1',day:1};
+  const active={id:'exp-1',day:1,rounds:[{},{},{}]};
   const a=await save({...s,expeditionCharges:9,expeditionChargeRegenAt:Date.now()+420000,expeditionActive:active},v);
   const next=await save({...s,expeditionsTotal:1,expeditionsToday:1,expeditionCharges:9,expeditionChargeRegenAt:Date.now()+420000,expeditionHistory:[active],runeInventory:[rune]},a.last_seen);
   await assert.rejects(save(s,v));

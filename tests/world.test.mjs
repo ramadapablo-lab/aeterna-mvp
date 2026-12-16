@@ -12,7 +12,7 @@ test('Calendário, consentimento, ataques, viradas e acervo sem login',async t=>
  const uid=i=>'aaaaaaaa-1111-1111-1111-11111111111'+i;
  const login=i=>exec("set role authenticated;set mock.uid='"+uid(i)+"'");
  const migrate=f=>exec(readFileSync('supabase/migrations/'+f+'.sql','utf8'));
- await exec(`create role authenticated;create role anon;create schema auth; create schema aeterna_private;
+ await exec(`create role authenticated;create role anon;create schema auth; create schema aeterna_private; create table aeterna_private.unlocked(owner_id uuid,game_seen_at timestamptz);
  create function auth.uid() returns uuid language sql as $$select current_setting('mock.uid')::uuid$$;
  create function auth.jwt() returns jsonb language sql as $$select '{}'::jsonb$$;
  create function pin_ready() returns boolean language sql as $$select current_setting('mock.pin')::boolean$$;
@@ -36,7 +36,8 @@ test('Calendário, consentimento, ataques, viradas e acervo sem login',async t=>
  await shift(6);
  await exec(`insert into chronicles(owner_id,chronicle_code,real_day,steps,raids_won,defenses_won,last_seen,dados_json)
  select ('aaaaaaaa-1111-1111-1111-11111111111'||i)::uuid,'AET-AAA'||i,6,500,0,0,now()-interval '1 hour','{}' from generate_series(2,5)i;
- update chronicles set real_day=6;`);
+ update chronicles set real_day=6;
+ insert into aeterna_private.unlocked select owner_id,now() from chronicles;`);
  await login(1);
  const traits="traits from world_profiles() where code='AET-AAA1'";
  assert.equal(await val(traits),null);

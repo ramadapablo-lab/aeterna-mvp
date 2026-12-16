@@ -14,8 +14,10 @@ with sync_playwright() as api:
     return r.fulfill(content_type='application/javascript',body="""window.supabase={createClient:()=>({
     auth:{getUser:async()=>({data:{user:{id:"u"}}}),getSession:async()=>({data:{session:{access_token:'x'}}}),signOut:async()=>({})},
     from:table=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:JSON.parse(localStorage.getItem("row"))}),order(){return this},range:async(a,b)=>({data:(window.people||[]).slice(a,b+1)}),limit:async()=>({data:table==='aeterna_security_alerts'?[{chronicle_code:"AET-TEST",created_at:new Date(),reason:"Runas",evidence:{total:18}}]:[]})}),
-    rpc:async(name,{snapshot}={})=>{if(name==="world_clock")return {data:{era:1,day:window.day||1,ms:Date.now()}};
-    if(name==="world_profiles"||name==="world_history")return {data:[]};
+    rpc:async(name,{snapshot,visible}={})=>{if(name==="world_clock")return {data:{era:1,day:window.day||1,ms:Date.now()}};
+    if(name==="world_profiles")return {data:[{code:state.chronicleCode,traits:window.shared?state.p22?.traits:null}]};
+    if(name==="share_traits"){window.shared=visible;return {data:null}}
+    if(name==="world_history")return {data:[]};
     if(name==="conflict_book")return {data:{}};
     if(name==="pin_ready")return {data:true};if(name==="game_heartbeat"){window.ping=true;return {data:null}}
     if(name==="recent_realm_events")return {data:window.events||[]};
@@ -73,19 +75,51 @@ with sync_playwright() as api:
   run('aeternaPart1.written(); aeternaPart1.written()')
   assert run('state.steps')==base+50
   assert run('Object.keys(state.p22.traits).length')==0
+  assert run("aeternaPart1.rechargeMs()===420000 && state.expeditionCharges===10")
+  assert run("['p1Start','p1Farm'].every(id=>getComputedStyle(document.getElementById(id)).animationName==='mv-glow')")
   page.click('#p1Start')
   run('ascCloudQueue')
   active=run('state.expeditionActive')
   assert len(active['rounds'])==3
+  run("""const oldrow=JSON.parse(localStorage.getItem('row'));
+    Object.assign(oldrow.dados_json,{part1Version:2,expeditionCharges:2,expeditionChargeRegenAt:Date.now()+900000});
+    localStorage.setItem('row',JSON.stringify(oldrow));""")
   page.reload()
   page.wait_for_selector('#ascAuthGate',state='detached')
   assert run('state.expeditionActive')==active
+  assert run("state.part1Version===3&&state.expeditionCharges===9&&state.expeditionChargeRegenAt<=Mundo.now()+420000")
+  assert run("""()=>{const saved=[state.runeInventory,state.equippedRunes];
+    state.runeInventory=[1,2].map(i=>({instanceId:String(i),type:'Vitalidade',rarity:5}));
+    state.equippedRunes=['1','2'];const ms=aeternaPart1.rechargeMs();
+    [state.runeInventory,state.equippedRunes]=saved;return ms===240000}""")
   for i in range(3):
    run('aeternaPart1.choose(state.expeditionActive.rounds[state.expeditionActive.round].choices.findIndex(c=>c.quality===2))')
   run('ascCloudQueue')
   assert run('state.steps')==base+50+38+run('state.p22.echoCount')*8
   assert run('state.expeditionsToday===1 && state.expeditionCharges===9')
   assert run('Object.values(state.p22.traits).reduce((a,b)=>a+b,0)')==3
+  assert run("getComputedStyle(document.querySelector('.mv-reward')).pointerEvents==='none'")
+  run("state.expeditionChargeRegenAt=Mundo.now()-1;renderAll(false)")
+  assert run('state.expeditionCharges')==10
+  run("state.expeditionsToday=10;renderAll(false);aeternaPart1.start()")
+  assert not run('state.expeditionActive')
+  run("state.expeditionsToday=1;renderAll(false);openTab('diario');aeterna23.render()")
+  page.click('button:text("Revelar Personalidade")')
+  assert 'Em Aeterna, as suas escolhas revelam quem você é.' in page.inner_text('#mvSummary')
+  assert not run('window.shared')
+  page.click('#mvShare')
+  page.wait_for_function('window.shared===true')
+  page.click('#mvShare')
+  page.wait_for_function('window.shared===false')
+  page.emulate_media(reduced_motion='reduce')
+  assert run("getComputedStyle(document.body,'::after').animationName==='none'")
+  page.emulate_media(reduced_motion='no-preference')
+  for d,tier in [(5,1),(6,2),(20,2),(21,3),(44,3),(45,4),(59,4)]:
+   run(f"window.day={d};Mundo.sync()")
+   run("renderAll(false)")
+   assert run("getProgressInfo().phaseTier")==tier
+  run("openTab('raras')")
+  assert run("document.querySelectorAll('#rareList textarea').length")==6
   run("openTab('diario');aeterna23.render()")
   assert 'Sua personalidade é moldada' in page.inner_text('#p23Diary')
   assert run('document.documentElement.scrollWidth<=innerWidth+1')
@@ -106,6 +140,20 @@ with sync_playwright() as api:
   assert run('state.raptureTrial.answers[0].result') in page.inner_text('#missionsContent')
   run('ascCloudQueue')
   assert run('document.documentElement.scrollWidth<=innerWidth+1')
+  for d in [1,2,3]:
+   if d>1:
+    run(f"window.day={59+d}; Mundo.sync()")
+    run(f"state.raptureDay={d};state.raptureScheduleAt=Mundo.now()-500;renderAll(false);aeternaPart2.start()")
+    assert run("state.raptureTrial.narratives.length")==12
+    if d==2:assert run("state.raptureTrial.narratives.some(x=>x.id==='estilo')")
+    run("aeternaPart2.answer(1)")
+   before=run("state.steps")
+   run("state.raptureTrial.end=Mundo.now()-1")
+   page.wait_for_function("!state.raptureTrial")
+   run("aeternaPart2.start()")
+   assert run("state.raptureCompletedDays")==list(range(1,d+1))
+   assert run("state.steps")==before+run("state.raptureResults[state.raptureDay].pts")
+   assert not run('state.raptureTrial')
   assert run('window.ping')
   run('localStorage.removeItem("row")')
   page.goto('https://example.invalid/admin')
