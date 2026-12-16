@@ -1,4 +1,5 @@
 # Um Mundo Vivo • Pacote 3
+> Atualização posterior — as modalidades, os testes adicionais e a implantação com a migração 014 estão em [DESAFIOS.md](DESAFIOS.md).
 
 Base de desenvolvimento `4387a42585275d6b573b72ca04a51e7cc451e7dc`. Sem alteração de produção.
 
