@@ -3095,6 +3095,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         if(pending && !isAdminRoute()){
           const draft=JSON.parse(pending);
           if((!row && !draft._cloudLastSeen && draft._worldEra===Mundo.era) || (draft.chronicleCode===row?.chronicle_code && draft._cloudLastSeen===row?.last_seen)){
+            // A expedição iniciada só no rascunho ainda deve consumir uma carga após a conversão.
+            const stored=row?.dados_json;
+            if(stored && draft.part1Version===3 && draft.expeditionActive?.id &&
+               !stored.expeditionActive?.id && draft.dailyResetKey===stored.dailyResetKey &&
+               stored.expeditionCharges>=Mundo.rules.capacity){
+              draft.expeditionCharges=Mundo.rules.capacity-1;
+              draft.expeditionChargeRegenAt=Mundo.now()+aeternaPart1.rechargeMs(draft);
+            }
             delete draft._worldEra;
             state={...defaultState(),...draft};
           } else {

@@ -91,8 +91,21 @@ with sync_playwright() as pw:
         assert page.locator('#atlas li:text("Concluído")').count()==1
         page.click('[data-close]')
         page.set_viewport_size({'width':390,'height':845})
-        page.click('#p1Start')
+        # Nuvem v3 com dez cargas. Só a aba antiga consumiu a primeira.
+        sql("""update chronicles set dados_json=dados_json||'{"part1Version":3,"expeditionCharges":10}'::jsonb
+            where owner_id is not null;""")
+        run("""()=>{
+          const draft=JSON.parse(JSON.stringify(state));
+          Object.assign(draft,{part1Version:3,expeditionCharges:9,expeditionChargeRegenAt:Mundo.now()+420000,
+            expeditionActive:{id:'exp-pending',round:0,rounds:aeterna22.draw('exp',3),score:0,answers:[],day:1,title:'Teste',startedAt:Mundo.now()},_worldEra:Mundo.era});
+          localStorage.setItem(STORAGE_KEY+'_pending_'+ascOwner,JSON.stringify(draft));
+        }""")
+        page.reload()
+        page.wait_for_selector('#ascAuthGate',state='detached')
         run('ascCloudQueue')
+        assert run("state.expeditionCharges===4 && state.expeditionChargeRegenAt>Mundo.now()+540000")
+        assert sql("select dados_json->'expeditionActive'->>'id' from chronicles where owner_id is not null")=='exp-pending'
+        print('Rascunho v3 com 10 → 9 cargas salvo com 4/5 OK')
         sql("""update chronicles set dados_json=dados_json||jsonb_build_object('part1Version',3,
             'expeditionChargeRegenAt',floor(extract(epoch from now())*1000)::bigint+419000)
             where owner_id is not null;""")
