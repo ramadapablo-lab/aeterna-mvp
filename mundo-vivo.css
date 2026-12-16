@@ -22,3 +22,15 @@ summary{cursor:pointer;color:#ffe0a1;padding:.5rem 0}
 }
 html.mv-paused *,html.mv-paused body::after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Reino atual e controles do motor */
+#realmRank,.auto-tag{color:#ffda8d;font-weight:600}
+#realmRank{padding:.75rem 0}
+.auto-body{display:grid;gap:.35rem;margin:.65rem 0;font-size:.88rem;overflow-wrap:anywhere}
+.auto-tag{justify-self:start;border:1px solid #c69c5066;background:#19172899;border-radius:20px;padding:4px 9px}
+.auto-body summary{cursor:pointer;color:#a6e7dc}
+.auto-body ul{padding-left:18px}
+#autoAdmin label{display:inline-flex;align-items:center;gap:.45rem;margin:6px;flex-wrap:wrap}
+#autoAdmin input{width:auto;max-width:6rem}
+#autoAdmin input[type=checkbox]{accent-color:#d9bc71}
+#autoStatus{line-height:1.6;overflow-wrap:anywhere}

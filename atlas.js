@@ -31,7 +31,7 @@
     if(p.unlocked)notices.add('Desbloqueado · '+levels[p.unlocked-1]);
     for(const title of state.unlockedTitles||[])if(typeof title==='string')notices.add('Conquista · '+(HONOR_TITLES_CATALOG.find(t=>t.id===title)?.name||title));
     for(const e of events){
-      const text=labels[e.milestone]||(/^rara-/.test(e.milestone)?'concluiu uma missão rara':'');
+      const text=labels[e.milestone]||Autonomos.news(e.milestone)||(/^rara-/.test(e.milestone)?'concluiu uma missão rara':'');
       if(text)notices.add(e.player_name+' '+text);
     }
     find('ul').replaceChildren(...Array.from(notices,text=>{

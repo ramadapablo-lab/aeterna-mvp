@@ -119,7 +119,9 @@ const MundoUI=(()=>{
     if(!ascReady||isAdminRoute()||!state.initialized||document.hidden||loading)return;
     loading=true;
     try{
-      const [list,b]=await Promise.all([rpc('world_profiles'),rpc('conflict_book')]);
+      const includeAgents=active('perfis');
+      const [list,b]=await Promise.all([rpc(includeAgents?'kingdom_profiles':'world_profiles'),rpc('conflict_book')]);
+      if(includeAgents)Autonomos.receive(list);
       profiles=new Map(list.map(x=>[x.code,x]));book=b;
       const defense=book.last_defense;
       if(defense && defense.before===state._cloudLastSeen && !pendingRetry() && !busy){
@@ -130,7 +132,7 @@ const MundoUI=(()=>{
         renderAll(false);
         showToast('Ataque recebido. Consulte a Crônica dos Conflitos.');
       }
-      if(active('perfis')){conflicts();cards();}
+      if(active('perfis')){conflicts();renderRealmProfiles();}
       if(active('alianca'))alliance();
       visibility();
     }catch{el('conflicts').textContent='Não foi possível consultar os conflitos. Tentando novamente.';}

@@ -1014,6 +1014,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         </div>
         <details class="info-box"><summary>Crônica dos Conflitos</summary><div id="conflicts">Consultando o Reino…</div></details>
         <div id="profileStatus" role="status"></div>
+        <div id="realmRank"></div>
         <div id="profilesGrid" class="missions-grid"></div>
         <div id="profilesPagination" class="pagination-bar"></div>
       </div>
@@ -1115,6 +1116,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     <!-- ABA 11: MODO DEUS (/admin) -->
     <section id="tab-mododeus" class="section">
+      <div id="autoAdmin" class="panel">
+        <h2>Autônomos do Reino</h2>
+        <p id="autoStatus" role="status">Consultando o motor…</p>
+        <form onsubmit="event.preventDefault();Autonomos.admin(true)">
+          <label><input type="checkbox" id="autoEnabled">Motor ativo</label>
+          <label><input type="checkbox" id="autoPause">Manutenção dos Autônomos</label>
+          <label>Ações por ciclo<input id="autoBatch" type="number" required min="1" max="4"></label>
+          <label>Ações por dia<input id="autoQuota" type="number" required min="1" max="384"></label>
+          <button id="autoSave" disabled>Aplicar</button>
+          <button type="button" onclick="Autonomos.admin()">Atualizar</button>
+        </form>
+      </div>
       <div class="panel">
         <h2>Modo Deus — Administração do Reino</h2>
         <p class="desc">
@@ -1682,9 +1695,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function renderRealmProfiles() {
-      const rotatedRivals = state.rivals.length
-        ? state.rivals.map((_, idx) => state.rivals[(idx + state.profilesRotationOffset) % state.rivals.length])
-        : [];
+      const expanded=new Set([...document.querySelectorAll("#profilesGrid details[data-auto][open]")].map(d=>d.dataset.auto));
+      const board=Autonomos.ranking(state.rivals,state,Mundo.day());
+      const rotatedRivals=board.map((_,i)=>board[(i+state.profilesRotationOffset)%board.length]);
       const profTotalPages = Math.max(1, Math.ceil(rotatedRivals.length / PAGE_SIZE));
       state.profilesPage = Math.min(profTotalPages, Math.max(1, state.profilesPage));
       const profSlice = rotatedRivals.slice((state.profilesPage - 1) * PAGE_SIZE, state.profilesPage * PAGE_SIZE);
@@ -1697,11 +1710,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 <div style="display: flex; gap: 12px; align-items: center;">
                   <img src="${resolvePortrait(rc.id, r.phaseTier)}" onerror="this.src='./inf_${rc.id}.jpg'" style="width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--gold);" />
                   <div>
-                    <div class="mission-title">${r.name}</div>
+                    <div class="mission-title">${r.rank?r.rank+"º · ":""}${r.name}</div>
                     <div class="stat-sub">${rc.name} (${rc.color}) · ${r.style}</div>
                     <div class="stat-sub">${r.years} anos · Nv. ${r.level} · <strong>${r.steps.toLocaleString("pt-BR")} Passos</strong></div>
                   </div>
                 </div>
+                ${Autonomos.detail(r)}
                 <div class="mv-actions" data-opponent="${r.code}" data-points="${r.steps}"></div>
               </div>
             `;
@@ -1716,6 +1730,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         </div>
       `;
 
+      for(const d of document.querySelectorAll("#profilesGrid details[data-auto]"))d.open=expanded.has(d.dataset.auto);
       MundoUI.cards();
     }
 
@@ -1736,7 +1751,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         if (error || !Array.isArray(data)) throw error;
         const rows=[];
         for (const ev of data) {
-          const label=/^rara-[0-9]+$/.test(ev.milestone) ? "concluiu uma missão rara" : labels[ev.milestone];
+          const label=/^rara-[0-9]+$/.test(ev.milestone) ? "concluiu uma missão rara" : labels[ev.milestone] || Autonomos.news(ev.milestone);
           if (!label) continue;
           const item=document.createElement("div");
           item.className="list-item";
@@ -1778,7 +1793,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         state.rivals=others.map(row=>{
           const years=Number(row.years), steps=Number(row.steps);
           const phaseTier=Mundo.tier(Mundo.day());
-          return {code:row.chronicle_code,name:row.player_name,creatureId:row.creature_id,style:row.style,years,steps,
+          return {historical:row.is_eternal||row.is_divo,code:row.chronicle_code,name:row.player_name,creatureId:row.creature_id,style:row.style,years,steps,
             level:Math.max(1,years+Math.floor(steps/800)),phaseTier,infant:Mundo.day()<=5};
         });
         state.etereos=others.filter(row=>row.is_eternal===true && row.is_divo!==true).map(row=>({name:row.player_name,creatureId:row.creature_id,style:row.style,steps:row.steps||0,raids:row.raids_won||0,defenses:row.defenses_won||0,rares:row.rares_completed||0,desc:"Consagrado no Eterno."}));
@@ -1871,6 +1886,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           return;
         }
         adminUnlocked = true;
+        Autonomos.admin();
         async function reviewAlerts(){
           const {data,error}=await sbClient.from("aeterna_security_alerts").select("*").order("created_at",{ascending:false}).limit(100);
           const panel=document.getElementById("securityAlerts");
@@ -2351,14 +2367,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     // Reino & Saques Solo (3/dia · 15 por página rotativa)
     function rotateProfilesOrder() {
-      if (!state.rivals.length) return;
-      state.profilesRotationOffset = (state.profilesRotationOffset + 1) % state.rivals.length;
+      if (!state.rivals.length && !Autonomos.count) return;
+      state.profilesRotationOffset = (state.profilesRotationOffset + 1) % (state.rivals.length+Autonomos.count);
       renderAll(false);
     }
 
     function changePage(type, delta) {
       if (type === "profiles") {
-        const total = Math.max(1, Math.ceil(state.rivals.length / PAGE_SIZE));
+        const total = Math.max(1, Math.ceil((state.rivals.length+Autonomos.count) / PAGE_SIZE));
         state.profilesPage = Math.min(total, Math.max(1, state.profilesPage + delta));
       } else if (type === "etereos") {
         const total = Math.max(1, Math.ceil(state.etereos.length / PAGE_SIZE));
@@ -3651,6 +3667,7 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 
 <script src="./part22-narratives.js"></script>
 <script src="./part23-memory.js"></script>
+<script src="./autonomos.js"></script>
 <script src="./mundo-ui.js"></script>
 <link rel="stylesheet" href="./atlas.css">
 <script src="./desafios.js"></script>
