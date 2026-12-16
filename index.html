@@ -949,6 +949,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div id="mvSummary"></div></div></section>
     <!-- ABA 1: MISSÕES DIÁRIAS, ANIVERSÁRIOS & ARREBATAMENTO -->
     <section id="tab-missoes" class="section active">
+      <button type="button" id="atlasOpen">✧ Mapa de Aeterna · Arauto</button>
       <div id="missionsContent"></div>
     </section>
 
@@ -1535,6 +1536,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     // Sincronização Supabase & Recuperação por Código da Crônica
     let ascCloudQueue = Promise.resolve();
+    const pulseCredits = new Map();
     const ascCloudVersions = new Map();
     const ascCloudConflicts = new Set();
     async function pushChronicleToCloud() {
@@ -1550,6 +1552,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       let payload;
       try {
         const snapshot = JSON.parse(JSON.stringify(state));
+        const creditAtCapture = pulseCredits.get(state.chronicleCode) || 0;
         for (const key of ["rivals","etereos","divos","day","persona","shieldType","potionsThisWeek",
           "potionsTotalUsed","raptureTimeLocked","name","code","creature"]) delete snapshot[key];
         payload = {owner_id:ascOwner, chronicle_code:state.chronicleCode, dados_json:snapshot};
@@ -1562,6 +1565,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           if (ascCloudConflicts.has(code)) throw new Error("ASC_CONFLICT");
           const expected = ascCloudVersions.has(code) ? ascCloudVersions.get(code) : payload.dados_json._cloudLastSeen;
           delete payload.dados_json._cloudLastSeen;
+          snapshot.steps += (pulseCredits.get(code) || 0) - creditAtCapture;
           // Uma gravação anterior na fila pode ter avançado a versão deste rascunho.
           const queuedDraft=JSON.stringify({...snapshot,_worldEra:Mundo.era,_cloudLastSeen:expected});
           try {
@@ -3640,6 +3644,8 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./part22-narratives.js"></script>
 <script src="./part23-memory.js"></script>
 <script src="./mundo-ui.js"></script>
+<link rel="stylesheet" href="./atlas.css">
+<script src="./atlas.js"></script>
 <script src="./part1-expeditions.js"></script>
 <script src="./part2-rapture.js"></script>
 <script src="./part21.js"></script>

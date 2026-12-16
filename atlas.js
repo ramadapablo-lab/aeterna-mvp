@@ -1,0 +1,123 @@
+// Catálogo regional. Os índices são IDs estáveis do protocolo do Pulso.
+(() => {
+  const zones = [
+    [1,'Vale da Origem','cristal','Sob as pedras claras, uma trilha desperta.','Afinar cristais'],
+    [6,'Floresta dos Ecos','floresta','Os galhos repetem cada som um tom acima.','Decifrar ecos'],
+    [12,"Ruínas de Kael'Thar",'montanhas','Inscrições quebradas guardam uma língua perdida.','Restaurar inscrições'],
+    [21,'Terras de Vharon','vulcao','A lava risca caminhos no chão escuro.','Traçar correntes'],
+    [35,'Desfiladeiro dos Espectros','sombras','Sombras percorrem as paredes do cânion.','Seguir rastros'],
+    [45,'Abismo de Nyth','abismo','Na escuridão, pontos de luz marcam o caminho.','Alinhar estrelas'],
+    [62,'Amaravati','amaravati','O horizonte se abre para as existências consagradas.','Contemplar o Selo']
+  ];
+  const levels=['Aprendiz','Explorador','Mestre','Ancestral','Lendário'];
+  const goals=[3,5,5,7];
+  const labels={entrada:'entrou no Reino',juventude:'chegou à Juventude',maioridade:'atingiu a Maioridade',
+    limiar:'chegou ao Limiar',arrebatamento:'iniciou o Arrebatamento',eterno:'ascendeu ao Eterno',divo:'alcançou Amaravati'};
+  const open=document.getElementById('atlasOpen');
+  const box=document.createElement('dialog');
+  box.id='atlas';box.setAttribute('aria-label','Mapa de Aeterna');
+  document.body.append(box);
+  const find=s=>box.querySelector(s);
+  let anchor,p,zone=1,level=1,picks=[],events=[],timer,busy=false;
+  const now=()=>p.ms+performance.now()-anchor;
+  const remaining=()=>Math.max(0,Math.ceil((Date.parse(p.token?p.deadline:p.available)-now())/1000)||0);
+  const accessible=i=>i===7?p.qualified:p.day>=zones[i-1][0];
+  const button=(label,attr,blocked=false)=>`<button type="button" ${attr} ${blocked?'disabled':''}>${label}</button>`;
+  function herald(){
+    const notices=new Set();
+    if(p.outcome==='won')notices.add(zones[p.region-1][4]+' · Concluído · +2 Passos');
+    if(p.outcome==='lost')notices.add('Sequência incorreta. Tente novamente.');
+    if(p.outcome==='expired')notices.add('O tempo se esgotou.');
+    if(p.unlocked)notices.add('Desbloqueado · '+levels[p.unlocked-1]);
+    for(const title of state.unlockedTitles||[])if(typeof title==='string')notices.add('Conquista · '+(HONOR_TITLES_CATALOG.find(t=>t.id===title)?.name||title));
+    for(const e of events){
+      const text=labels[e.milestone]||(/^rara-/.test(e.milestone)?'concluiu uma missão rara':'');
+      if(text)notices.add(e.player_name+' '+text);
+    }
+    find('ul').replaceChildren(...Array.from(notices,text=>{
+      const li=document.createElement('li');li.textContent=text;return li;
+    }));
+  }
+  function clock(){
+    if(document.hidden||!box.open||!p||!find('output'))return;
+    const t=remaining();
+    find('output').textContent=p.day>=60?'Pulso encerrado nesta Era':t?
+      (p.token?'Tempo restante · ':'Novo Pulso em ')+[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':'):
+      p.token?'Tempo esgotado':'Nova atividade disponível · +2 Passos';
+    if(!t && !p.token && find('[data-start]'))find('[data-start]').disabled=false;
+    const newDay=Math.floor((now()-36000000)/86400000)>Math.floor((p.ms-36000000)/86400000);
+    if(!busy && (newDay || (p.token&&!t)))request('status');
+  }
+  function render(){
+    const [,name,img,desc,activity]=zones[zone-1];
+    const map=zones.map(([day,n,image],i)=>button(`<b>${i+1} · ${n}</b><small>${accessible(i+1)?(p.day>=60&&i<6?'Encerrado':'Disponível'):i===6?'5 critérios + 3 provações':'Dia '+day}</small>`,
+      `data-zone="${i+1}" aria-pressed="${zone===i+1}" style="--land:url('./cenario_${image}.webp')"`)).join('');
+    const tiers=levels.map((n,i)=>`<option value="${i+1}" ${level===i+1?'selected':''} ${i&&p.wins[i-1]<goals[i-1]?'disabled':''}>${n} · ${p.wins[i]}${goals[i]?'/'+goals[i]:''} vitórias</option>`).join('');
+    const play=p.token?`
+      <p>Para cada pista, ${p.shift>0?'avance':'recue'} <b>${Math.abs(p.shift)}</b> na roda de 1 a ${p.pieces.length}. ${p.shift>0?'Depois do último vem o 1.':'Antes do 1 vem o último.'}</p>
+      <strong>Pistas · ${p.clues.join('  ›  ')}</strong>
+      <p id="sequence"></p><div class="tiles">${p.pieces.map(v=>button(v,'data-piece='+v)).join('')}</div>
+      ${button('Desfazer','data-back')}${button('Confirmar','data-finish',true)}`:
+      zone===7?(p.qualified?'O Selo de Amaravati brilha em sua crônica.':'Requer os cinco critérios e as três provações.'):
+      !accessible(zone)?'Disponível a partir do dia '+zones[zone-1][0]:
+      p.day>=60?'As provações do Arrebatamento estão em curso.':`
+      <p>Decifre a sequência por deslocamento. Uma atividade por vez em todo o mapa. A próxima dificuldade exige as vitórias indicadas na anterior.</p>
+      <select aria-label="Dificuldade">${tiers}</select>${button('Iniciar Pulso','data-start',remaining()>0)}`;
+    box.innerHTML=`${button('Fechar','data-close')}<h2>${p.token?'Pulso de Aeterna':'Mapa de Aeterna'}</h2>
+      ${p.token?'':'<div class="lands">'+map+'</div>'}
+      <article style="--land:url('./cenario_${img}.webp')"><h3>${name}</h3>${p.token?'':desc}
+      <h4>${activity}</h4><output></output>${play}</article>
+      <h3>Arauto de Aeterna</h3><ul></ul>`;
+    herald();clock();if(p.token)draw();
+  }
+  function draw(){
+    find('#sequence').textContent='Resposta · '+p.clues.map((_,i)=>picks[i]||'—').join(' · ');
+    find('[data-finish]').disabled=picks.length!==p.clues.length;
+    box.querySelectorAll('[data-piece]').forEach(b=>b.disabled=picks.includes(+b.dataset.piece)||picks.length===p.clues.length);
+  }
+  async function request(action){
+    if(busy)return;
+    busy=true;
+    const code=state.chronicleCode,era=Mundo.era;
+    const job=ascCloudQueue.then(async()=>{
+      if(!ascReady||state.chronicleCode!==code||ascCloudConflicts.has(code))throw Error();
+      const {data,error}=await sbClient.rpc('pulse',{request:{action,era,code,region:zone,level,
+        expected:ascCloudVersions.get(code),token:p?.token,answer:picks}});
+      if(error||!data||state.chronicleCode!==code)throw Error();
+      if(data.amount){
+        pulseCredits.set(code,(pulseCredits.get(code)||0)+data.amount);
+        state.steps+=data.amount;
+        ascCloudVersions.set(code,data.last_seen);
+        state._cloudLastSeen=data.last_seen;
+        renderAll(false);
+      }
+      p=data;anchor=performance.now();picks=[];
+      if(action==='status'){events=p.events||[];}
+      if(p.token){zone=p.region;level=p.difficulty;}
+      render();
+    });
+    ascCloudQueue=job.catch(()=>{});
+    try{await job;}catch{
+      p=null;box.innerHTML=button('Fechar','data-close')+'<p>Não foi possível sincronizar. Reabra o mapa ou recarregue o jogo.</p>';
+    }finally{busy=false;}
+  }
+  open.onclick=()=>{
+    if(!ascReady||!state.initialized||busy)return;
+    zone=level=1;p=null;
+    box.textContent='Consultando o Arauto…';box.showModal();
+    timer=setInterval(clock,1000);request('status');
+  };
+  box.onclose=()=>clearInterval(timer);
+  box.onchange=e=>level=Number(e.target.value);
+  box.onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b||busy)return;
+    const d=b.dataset;
+    if('close' in d)box.close();
+    else if(d.zone){zone=+d.zone;render();find('article').scrollIntoView({block:'nearest'});}
+    else if('start' in d)request('start');
+    else if('finish' in d)request('finish');
+    else if(d.piece){picks.push(+d.piece);draw();}
+    else if('back' in d){picks.pop();draw();}
+  };
+})();
