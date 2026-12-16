@@ -109,7 +109,7 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
       async maybeSingle(){return {data:(await rows('select *,last_seen::text as last_seen from chronicles'))[0]}}}},
     async rpc(name,{snapshot,expected}={}){
       if(name==='world_clock')return {data:{era:1,day:1,ms:Date.now()}};
-      if(['world_profiles','world_history'].includes(name))return {data:[]};
+      if(['world_profiles','kingdom_profiles','world_history'].includes(name))return {data:[]};
       if(name==='conflict_book')return {data:{}};
       if(name==='pin_ready')return {data:true};
       if(name==='game_heartbeat')return {data:null};

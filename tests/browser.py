@@ -15,7 +15,7 @@ with sync_playwright() as api:
     auth:{getUser:async()=>({data:{user:{id:"u"}}}),getSession:async()=>({data:{session:{access_token:'x'}}}),signOut:async()=>({})},
     from:table=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:JSON.parse(localStorage.getItem("row"))}),order(){return this},range:async(a,b)=>({data:(window.people||[]).slice(a,b+1)}),limit:async()=>({data:table==='aeterna_security_alerts'?[{chronicle_code:"AET-TEST",created_at:new Date(),reason:"Runas",evidence:{total:18}}]:[]})}),
     rpc:async(name,{snapshot,visible}={})=>{if(name==="world_clock")return {data:{era:1,day:window.day||1,ms:Date.now()}};
-    if(name==="world_profiles")return {data:[{code:state.chronicleCode,traits:window.shared?state.p22?.traits:null}]};
+    if(name==="world_profiles"||name==="kingdom_profiles")return {data:[{code:state.chronicleCode,traits:window.shared?state.p22?.traits:null}]};
     if(name==="share_traits"){window.shared=visible;return {data:null}}
     if(name==="world_history")return {data:[]};
     if(name==="conflict_book")return {data:{}};
