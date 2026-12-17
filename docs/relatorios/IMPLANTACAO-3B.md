@@ -65,3 +65,36 @@ O proprietário confirmou disponibilidade para o backup local. A Caixa de Avisos
 - Era 1, dia 4. Mesmo resumo SHA-256 das quatro crônicas antes e depois da barreira. Permanecem 1.790 Passos, oito runas, um título e quatro itens de baú. Nenhuma expedição, provação ou Pulso ativo detectado. Três coletas vencidas foram preservadas com recolhimento pendente, sem crédito ou cancelamento.
 - O dump desta janela refletirá as restrições temporárias. Para reversão ou reabertura autorizada, conferir os privilégios originais de EXECUTE de authenticated em game_heartbeat, world_clock, save_world, pulse, realm_partner, realm_raid e share_traits, e de service_role em pin_access(text,text,uuid,uuid,text,text). Restaurar apenas INSERT nas sete colunas de reino_logs registradas anteriormente e UPDATE em target_name para authenticated. Restabelecer os três jobs somente no momento apropriado e manter desativados em cópias de restauração.
 - Banco liberado para backup local cifrado e validação isolada pelo proprietário. Aguardam-se hash, manifesto e resultado da restauração. Nenhuma migração aplicada. Sem merge, publicação em produção ou ativação dos Autônomos.
+
+## Implantação concluída · 17 de dezembro de 2026 · UTC
+
+**Reino operacional, Vigília ativa e 20 Autônomos habilitados.** [Jogo publicado](https://aeterna-mvp.vercel.app) · [versão em produção a3de010](https://github.com/ramadapablo-lab/aeterna-mvp/commit/a3de0109909b153b6e4937110d705115bb8c7840). Este registro complementa as etapas anteriores. O relatório final fica na branch de implementação para evitar outra publicação de produção apenas por documentação.
+
+### Recuperação e decisão de liberação
+
+O proprietário informou o backup cifrado `Aeterna_2026-12-17_02-18-45_779.7z`, SHA-256 `3CBD9949FB4280F7C66C4EF4C9A94679B934B72CA9B2A13D601161B905E849DF`. Na restauração local, informou igualdade de 24/24 tabelas, 41/41 verificações referenciais, quatro crônicas, 1.790 Passos, zero órfãs, hash conferido após extração, calendário, RLS e permissões de manutenção preservados, com agendamentos desligados.
+
+A transação de restauração foi efetivada, mas o cliente Docker pendente impediu confirmar o código de saída do pg_restore. Havia um privilégio a menos para postgres no esquema public do laboratório, com as três roles da aplicação equivalentes. O proprietário aceitou expressamente ambas as ressalvas. Elas não impediram a publicação ou o retorno por versão e controle de acesso. Uma recuperação integral da instância ainda exige conferir o código de saída e os privilégios administrativos. Nenhum backup foi restaurado sobre produção.
+
+Às 05h56min35s, os três jobs antigos estavam suspensos, sem transações de cliente concorrentes e sem escrita de jogadores. O resumo das crônicas coincidiu com o registrado antes do backup. Os arquivos 015 e 016 mantiveram os hashes da preparação.
+
+### Publicação e validação
+
+- Aplicadas apenas 015 e 016, na ordem aprovada. Registros Supabase `20261217055718` e `20261217055850`. A Vigília iniciou em manutenção. O motor iniciou desligado, com 20 perfis, dez personas e um único job a cada 15 minutos. Confirmada a proteção da varredura de alianças.
+- Integração por avanço direto da main de c5d0142 para a3de010. Vercel `dpl_BVW2xjLVAyMxZosmaMbNVnKgXJVy` em READY. A página principal e /admin continham o carregamento da Vigília e o cabeçalho de protocolo. Os arquivos vigilia.js, autonomos.js e mundo-vivo.js corresponderam à candidata. A página de acesso retornou HTTP 200 e a verificação de saúde do PIN retornou online.
+- Restabelecidos os grants originais das sete RPCs, as permissões de colunas de reino_logs e o acesso do serviço a pin_access. Os três jobs anteriores foram reativados sob a Vigília. Verificados os controles das rotas, o gatilho de logs, o protocolo 1, RLS das tabelas novas e ausência de acesso anônimo às RPCs protegidas. Chamadas sem sessão para salvar e administrar foram negadas. Não houve autenticação manual com conta real, teste de OTP externo ou sessão administrativa positiva pelo navegador nesta janela.
+- Às 06h00min37s, ainda em manutenção, as quatro crônicas mantinham exatamente o resumo SHA-256 da barreira. Permaneciam 1.790 Passos, oito runas, um título, quatro itens e três coletas pendentes. Origem de 13/12 às 00h UTC, Era 1, dia 4. Reabertura às 06h00min52s. O comunicado de pausa anterior permanece no histórico da Caixa de Avisos.
+
+### Ativação gradual observada
+
+| Execução UTC | Lote máximo | Cota diária | Ações registradas | Falhas |
+|---|---:|---:|---:|---:|
+| 06h01min03s | 1 | 24 | 1 | 0 |
+| 06h15min00s | 2 | 192 | 2 | 0 |
+| 06h30min00s | 4 | 384 | 3 | 0 |
+
+A primeira chamada usou agent_tick() com a hora corrente após o cron das 06h00 ter encontrado o motor desligado. As duas seguintes vieram do pg_cron. Cada aumento foi condicionado à confirmação da janela anterior, ausência de falhas, contadores consistentes e ausência de ataques iniciados por Autônomos. O lote é um teto. As seis ações envolveram agentes distintos dentro de cada janela. Não houve aceleração do relógio nem concessão manual de recompensas.
+
+Às 06h30, os quatro jobs haviam concluído com sucesso. Zero falhas registradas desde 06h00 e zero conflitos iniciados por Autônomos. Após a abertura foram observadas três novas sessões de Auth e uma crônica com presença e gravação posterior, às 06h24min21s. Às 06h30min28s o saldo agregado era 1.798 Passos, com quatro crônicas e zero divergências entre coluna e JSON. A diferença de oito Passos foi observada após a reabertura. Não se atribuiu causa específica nem se alterou o progresso. A verificação de estabilidade cobre as primeiras três janelas de atividade.
+
+Em caso de incidente, pausar o motor, colocar a Vigília em manutenção e preservar as gravações posteriores à abertura. A versão anterior c5d0142 não envia o protocolo 1. Coordenar eventual retorno com as permissões e funções compatíveis descritas no [procedimento de rollback](PACOTE-3B2.md), mantendo a barreira até validar a integridade.
