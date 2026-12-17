@@ -33,3 +33,25 @@ As migrações `015_autonomos.sql` e `016_vigilia.sql` permaneceram pendentes. N
 6. Manter a implantação suspensa até nova instrução e comprovação das condições de segurança. Consultar os relatórios [3B.1](PACOTE-3B1.md) e [3B.2](PACOTE-3B2.md) para os procedimentos de implantação e reversão.
 
 Este documento consolida a última execução. Sua publicação não incluiu nova consulta à produção.
+
+---
+
+## Nova janela de implantação · 17 de dezembro de 2026, UTC
+
+**Preparação iniciada. Reino aberto.** Registro adicional da execução seguinte ao [ajuste da Vigília](VIGILIA-CORRECAO-FINAL.md). O histórico acima descreve a janela anterior. A validação local de 24 tabelas e 41 verificações referenciais foi informada pelo proprietário. O estado após a suspensão das gravações ainda exige um novo backup.
+
+### Verificações e comunicação
+
+- Candidata [4587c92](https://github.com/ramadapablo-lab/aeterna-mvp/commit/4587c92b03b53fb051ed8a41c4b7d14c4e518617), branch mundo-vivo-pacote-3b. A main permanece em c5d0142. A Vercel confirmou o ponto de retorno dpl_jZnZSN2k9BxtqGWdC2uxdNtjYKAh em READY com o mesmo SHA.
+- Às 05h09 UTC o último registro de migração era 20261216215255, correspondente à 014. As tabelas dos Autônomos e da Vigília estavam ausentes. A assinatura MD5 do corpo de scan_alliances coincidiu com a prevista pela 016 corrigida. Os três agendamentos legados estavam ativos a cada cinco minutos. As sete RPCs e as permissões por coluna de reino_logs foram conferidas. Nenhum papel adicional herdado por anon ou authenticated foi identificado. Não havia outra transação de cliente no instante da consulta.
+- SHA-256 da 015: `d1749b252541935b3086ad5777b116177b306fa234e6c288a07249eba24990dc`. SHA-256 da 016: `97dab3308917dcd545eb4e33fc7ee5839f19d09071cda93eb9d67a81124142d9`.
+- Às 05h09min31s UTC foi enviado um comunicado global de preparação pela Caixa de Avisos, com orientação para concluir atividades, recolher recompensas, confirmar a sincronização, sair e fechar abas. Em caso de erro, manter a página aberta e avisar a administração. Uma única ocorrência confirmada, com zero Passos. A consulta confirma publicação, sem comprovar leitura. Foi a única escrita de produção desta execução.
+- Às 05h09min44s UTC havia oito contas, quatro crônicas, 1.790 Passos, oito runas, um título e quatro itens de baú. Era 1, dia 4, origem mantida. O resumo SHA-256 das crônicas coincidiu com o histórico acima. Nenhuma divergência nos saldos. Sem expedições, Pulso ativo ou provações detectadas. Três coletas com prazo encerrado permaneciam por recolher. Nenhum direito foi liquidado, cancelado ou transferido. A ausência de presença nos 15 minutos anteriores não comprova o fechamento das sessões.
+
+### Ponto de parada antes da barreira
+
+O Session Pooler na porta 5432 não respondeu a partir do executor, inclusive na verificação fora do sandbox. O pg_dump 17.12 está disponível, sem credencial de banco configurada no executor. O conector SQL viabilizou as verificações e a comunicação. Não disponibiliza a operação de backup integral já validada pelo proprietário. Para evitar indisponibilidade sem prazo de recuperação, a suspensão de escritas aguarda a disponibilidade do operador local. O jogo continua aberto para recolhimento. Nenhuma permissão ou agenda foi alterada.
+
+Na retomada, confirmar as coletas e a disponibilidade imediata do ambiente local. Reconsultar operações e privilégios, comunicar o início da pausa e estabelecer a barreira com drenagem das transações e suspensão dos três jobs. Só então gerar o backup cifrado atualizado, conferir SHA-256 e validar a restauração isolada com agendamentos inativos. Registrar o resultado sem publicar arquivos ou credenciais. Se a verificação falhar, interromper e desfazer a barreira com os privilégios e agendas registrados.
+
+Ainda não foram gerados backup ou manifesto desta janela. A etapa de autorização final permanece pendente. Nenhuma migração, integração à main, publicação em produção ou ativação foi realizada. Após autorização e validação da reabertura, os limites previstos são 1/24, 2/192 e 4/384 (lote/cota). Cada aumento depende de estabilidade observada.
