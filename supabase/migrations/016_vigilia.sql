@@ -109,6 +109,35 @@ begin
  end loop;
 end $migration$;
 
+-- O Sentinela de alianças é anterior às migrações versionadas. A função é
+-- SQL, não PL/pgSQL. A subconsulta sem correlação mantém FOR SHARE até o
+-- fim da transação, inclusive no caminho ON CONFLICT DO UPDATE.
+do $alliances$
+declare
+ f regprocedure:=to_regprocedure('aeterna_internal.scan_alliances()');
+ src text;
+begin
+ if f is null then
+   if exists(select from cron.job where jobname='aeterna-sentinela-alliances'
+             or command ilike '%scan_alliances%') then
+     raise exception 'Agendamento sem a rotina scan_alliances';
+   end if;
+   return; -- Instalações sem o módulo legado.
+ end if;
+ if not exists(select from pg_proc where oid=f and prolang=(select oid from pg_language where lanname='sql')
+               and prorettype='void'::regtype and provolatile='v'
+               and md5(prosrc)='b4739b62ec2e1a108a90edff2307d557') then
+   raise exception 'Revisar definição de scan_alliances antes da Vigília';
+ end if;
+ src:=pg_get_functiondef(f);
+ if regexp_count(src,'where code is not null')<>1 then
+   raise exception 'Filtro inesperado em scan_alliances';
+ end if;
+ execute replace(src,'where code is not null',$guard$where code is not null
+   and exists (select 1 from aeterna_private.vigil
+               where mode in ('live','prepare') for share)$guard$);
+end $alliances$;
+
 create or replace function public.game_heartbeat() returns void language plpgsql security definer set search_path='' as $$
 begin
  perform aeterna_private.gate('status');
