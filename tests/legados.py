@@ -10,7 +10,7 @@ def sql(query):
 
 assert not os.getenv("PGHOSTADDR") and os.environ['PGHOST'].startswith('/tmp/leg.') and not sql('show listen_addresses')
 assert not os.getenv("PGHOSTADDR") and os.environ['PGRST_SERVER_HOST']==os.environ['GOTRUE_API_HOST']=='127.0.0.1'
-def post(port,path,data,token=None,version='aeterna/2',fail=None):
+def post(port,path,data,token=None,version='aeterna/3',fail=None):
     headers={'Content-Type':'application/json'}
     if token: headers['Authorization']='Bearer '+token
     if version: headers['X-Client-Info']=version
@@ -181,20 +181,21 @@ start=play(request(1))
 sql(f"update aeterna_private.legacies set deadline=now()-interval '1 second' where {owner} and game=1")
 assert play(request(1,'finish',token=start['token'],moves=[[x,i*300] for i,x in enumerate(start['board']['cells'][:25],1)]))['amount']==0
 
-def solve(tiles,n):
-    moves=[]
-    for i in range(1,len(tiles)):
-        parent=(1 if i>=n and tiles[i-n]&4 else 0)|(8 if i%n and tiles[i-1]&2 else 0)
-        for _ in range(4):
-            if tiles[i]&9==parent:break
-            moves.append(i+1)
-            tiles[i]=((tiles[i]<<1)|(tiles[i]>>3))&15
-        assert tiles[i]&9==parent
-    return moves
+def solve(board,n):
+    code="""import {routes,moves} from './tests/circuitos.mjs';
+    const {tiles,targets}=JSON.parse(process.argv[1]);
+    const paths=routes(tiles,targets,Number(process.argv[2]));
+    if(paths.length!==2)throw Error('routes');
+    console.log(JSON.stringify(paths.map(p=>moves(tiles,p))));"""
+    return json.loads(subprocess.check_output(['node','--input-type=module','-e',code,json.dumps(board),str(n)]))
 for l in range(1,6):
     release(3)
     start=play(request(3,level=l))
-    moves=solve(start['board']['tiles'],l+4)
+    solutions=solve(start['board'],l+4)
+    moves=solutions[0]
+    assert int(sql(f"select round(extract(epoch from deadline-started)) from aeterna_private.legacies where {owner} and game=3"))==135-15*l
+    for path in solutions:
+        assert sql(f"select aeterna_private.legacy_win(3,{l},board,'{json.dumps(path)}',1000) from aeterna_private.legacies where {owner} and game=3")=='t'
     assert play(request(3,'finish',token=start['token'],moves=moves))['amount']==[5,8,12,16,20][l-1]
     release(2)
     start=play(request(2,level=l))
@@ -209,7 +210,7 @@ play(request(2),fail='unavailable')
 for l in [5,5,2]:
     release(3)
     start=play(request(3,level=l))
-    play(request(3,'finish',token=start['token'],moves=solve(start['board']['tiles'],l+4)))
+    play(request(3,'finish',token=start['token'],moves=solve(start['board'],l+4)[1]))
 assert int(sql(f"select sum(paid) from aeterna_private.legacies where {owner}"))==200
 release(1)
 play(request(1),fail='unavailable')

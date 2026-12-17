@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" href="/inf_alvor.jpg" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./vigilia.js"></script>
+  <script src="./pesquisa.js"></script>
   <script src="./mundo-vivo.js"></script>
   <script src="./portraits.js"></script>
   <style>
@@ -1701,6 +1702,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           return row;
         });
         list.replaceChildren(...rows);
+        Pesquisa.nodes(list,"strong");
         if (!rows.length) list.textContent="Nenhuma conta confirmada.";
         status.textContent="Atualizado às "+new Date(data.checked_at).toLocaleTimeString("pt-BR");
       } catch {
@@ -1712,10 +1714,133 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       }
     }
 
+    function renderGalerias(prog){
+      // Aba 8: Etéreos (15 por página ordem fixa por mérito)
+      let etereosAll = [...state.etereos];
+      if (prog.inEternal) {
+        etereosAll.push({
+          name: `${state.playerName} (Você)`,
+          creatureId: state.creatureId,
+          style: state.style,
+          steps: state.steps,
+          raids: state.raidsWon,
+          defenses: state.defensesWon,
+          rares: state.completedRare.length,
+          potions: state.potionsTotal,
+          desc: "Crônica concluída e consagrada no encerramento do Arrebatamento."
+        });
+      }
+      etereosAll.sort((a, b) => (b.steps - a.steps) || (a.potions - b.potions) || (b.rares - a.rares));
+      etereosAll=Pesquisa.filter('etereosList',etereosAll.map((r,i)=>({...r,position:i+1})),
+        ()=>{state.etereosPage=1;renderGalerias(prog);});
+      const etTotalPages = Math.max(1, Math.ceil(etereosAll.length / PAGE_SIZE));
+      state.etereosPage = Math.min(etTotalPages, Math.max(1, state.etereosPage));
+      const etSlice = etereosAll.slice((state.etereosPage - 1) * PAGE_SIZE, state.etereosPage * PAGE_SIZE);
+
+      document.getElementById("etereosList").innerHTML = etSlice.length
+        ? etSlice.map((e) => {
+            const ec = getCreatureObj(e.creatureId);
+            return `
+              <div class="info-box">
+                <div style="display: flex; gap: 12px; align-items: center;">
+                  <img src="${resolvePortrait(ec.id, 4)}" onerror="this.src='./inf_${ec.id}.jpg'" style="width: 64px; height: 64px; border-radius: 12px; object-fit: cover; border: 1px solid var(--gold);" />
+                  <div>
+                    <div class="mission-title">${e.position}º · ${e.name}</div>
+                    <div class="stat-sub">${ec.name} · Estilo ${e.style}</div>
+                    <div class="stat-sub"><strong>${e.steps.toLocaleString("pt-BR")} Passos</strong> · ${e.raids} saques · ${e.rares}/6 raras</div>
+                  </div>
+                </div>
+                <p style="font-size: 0.82rem; color: var(--muted);">${e.desc}</p>
+              </div>
+            `;
+          }).join("")
+        : Pesquisa.active('etereosList') ? '<div class="rule-note">Nenhum jogador encontrado.</div>' : `<div class="rule-note">A Galeria dos Etéreos aguarda a primeira crônica a concluir os 62 dias da jornada.</div>`;
+
+      document.getElementById("etereosPagination").innerHTML = `
+        <span>Página ${state.etereosPage} de ${etTotalPages} (máx. 15 por página)</span>
+        <div style="display: flex; gap: 8px;">
+          <button class="secondary small-btn" ${state.etereosPage <= 1 ? "disabled" : ""} onclick="changePage('etereos', -1)">Anterior</button>
+          <button class="secondary small-btn" ${state.etereosPage >= etTotalPages ? "disabled" : ""} onclick="changePage('etereos', 1)">Próxima</button>
+        </div>
+      `;
+
+      // Aba 9: Divos / Divas — Amaravati (15 por página ordem fixa por mérito)
+      const reqSteps = state.steps >= Mundo.rules.goal;
+      const reqExpeditions = Number(state.expeditionsTotal || 0) >= 280;
+      const reqRaids = state.raidsWon >= 40;
+      const reqRares = state.completedRare.length >= 4;
+      const reqHonor = state.unlockedTitles.length >= 1;
+      const trials=[1,2,3].filter(d=>state.raptureCompletedDays.includes(d)).length;
+      const playerIsDivo = trials===3 && reqSteps && reqExpeditions && reqRaids && reqRares && reqHonor;
+
+      document.getElementById("divoStatusBox").innerHTML = `
+        <strong>Requisitos para Entrar em Amaravati como Divo / Diva:</strong>
+        <div>
+          <span class="req-pill ${trials===3?"req-ok":"req-no"}">Provações (${trials}/3)</span>
+          <span class="req-pill ${reqSteps ? "req-ok" : "req-no"}">30.000+ Passos (${state.steps.toLocaleString("pt-BR")})</span>
+          <span class="req-pill ${reqExpeditions ? "req-ok" : "req-no"}">280+ Expedições (${Number(state.expeditionsTotal || 0)}/280)</span>
+          <span class="req-pill ${reqRaids ? "req-ok" : "req-no"}">40+ Saques (${state.raidsWon}/40)</span>
+          <span class="req-pill ${reqRares ? "req-ok" : "req-no"}">4+ Missões Raras (${state.completedRare.length}/4)</span>
+          <span class="req-pill ${reqHonor ? "req-ok" : "req-no"}">1+ Título de Honra (${state.unlockedTitles.length}/7)</span>
+        </div>
+      `;
+
+      let divosAll = [...state.divos];
+      if (playerIsDivo) {
+        divosAll.push({
+          name: `${state.playerName} (Você)`,
+          creatureId: state.creatureId,
+          style: state.style,
+          steps: state.steps,
+          raids: state.raidsWon,
+          rares: state.completedRare.length,
+          potions: state.potionsTotal,
+          honor: state.activeTitle || "Divo de Amaravati"
+        });
+      }
+      divosAll.sort((a, b) => (b.steps - a.steps) || (a.potions - b.potions) || (b.rares - a.rares));
+      divosAll=Pesquisa.filter('divosRankingList',divosAll.map((r,i)=>({...r,position:i+1})),
+        ()=>{state.divosPage=1;renderGalerias(prog);});
+      const divTotalPages = Math.max(1, Math.ceil(divosAll.length / PAGE_SIZE));
+      state.divosPage = Math.min(divTotalPages, Math.max(1, state.divosPage));
+      const divSlice = divosAll.slice((state.divosPage - 1) * PAGE_SIZE, state.divosPage * PAGE_SIZE);
+
+      document.getElementById("divosRankingList").innerHTML = divSlice.length
+        ? divSlice.map((h, idx) => {
+            const hc = getCreatureObj(h.creatureId);
+            const pos = h.position;
+            return `
+              <div class="info-box">
+                <div style="display: flex; gap: 12px; align-items: center;">
+                  <img src="${resolvePortrait(hc.id, 4)}" onerror="this.src='./inf_${hc.id}.jpg'" style="width: 68px; height: 68px; border-radius: 12px; object-fit: cover; border: 2px solid var(--gold);" />
+                  <div>
+                    <span class="badge">#${pos} · Amaravati</span>
+                    <div class="mission-title" style="margin-top: 4px;">${h.name}</div>
+                    <div class="stat-sub">${hc.name} · ${h.style} · ${h.honor}</div>
+                    <div class="stat-sub"><strong>${h.steps.toLocaleString("pt-BR")} Passos</strong> · ${h.raids} saques · ${h.rares}/6 raras</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : Pesquisa.active('divosRankingList') ? '<div class="rule-note">Nenhum jogador encontrado.</div>' : `<div class="rule-note">Os tronos de Amaravati ao lado de Ravena aguardam o primeiro Divo ou Diva.</div>`;
+
+      document.getElementById("divosPagination").innerHTML = `
+        <span>Página ${state.divosPage} de ${divTotalPages} (máx. 15 por página)</span>
+        <div style="display: flex; gap: 8px;">
+          <button class="secondary small-btn" ${state.divosPage <= 1 ? "disabled" : ""} onclick="changePage('divos', -1)">Anterior</button>
+          <button class="secondary small-btn" ${state.divosPage >= divTotalPages ? "disabled" : ""} onclick="changePage('divos', 1)">Próxima</button>
+        </div>
+      `;
+
+    }
+
     function renderRealmProfiles() {
       const expanded=new Set([...document.querySelectorAll("#profilesGrid details[data-auto][open]")].map(d=>d.dataset.auto));
       const board=Autonomos.ranking(state.rivals,state,Mundo.day());
-      const rotatedRivals=board.map((_,i)=>board[(i+state.profilesRotationOffset)%board.length]);
+      const rotatedRivals=Pesquisa.filter('profilesGrid',
+        board.map((_,i)=>board[(i+state.profilesRotationOffset)%board.length]),
+        ()=>{state.profilesPage=1;renderRealmProfiles();});
       const profTotalPages = Math.max(1, Math.ceil(rotatedRivals.length / PAGE_SIZE));
       state.profilesPage = Math.min(profTotalPages, Math.max(1, state.profilesPage));
       const profSlice = rotatedRivals.slice((state.profilesPage - 1) * PAGE_SIZE, state.profilesPage * PAGE_SIZE);
@@ -1738,7 +1863,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
               </div>
             `;
           }).join("")
-        : `<div class="rule-note">Aguardando outras crônicas conectadas no reino.</div>`;
+        : Pesquisa.active('profilesGrid') ? '<div class="rule-note">Nenhum jogador encontrado.</div>' : `<div class="rule-note">Aguardando outras crônicas conectadas no reino.</div>`;
 
       document.getElementById("profilesPagination").innerHTML = `
         <span>Página ${state.profilesPage} de ${profTotalPages} (máx. 15 por página)</span>
@@ -2402,17 +2527,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function changePage(type, delta) {
-      if (type === "profiles") {
-        const total = Math.max(1, Math.ceil((state.rivals.length+Autonomos.count) / PAGE_SIZE));
-        state.profilesPage = Math.min(total, Math.max(1, state.profilesPage + delta));
-      } else if (type === "etereos") {
-        const total = Math.max(1, Math.ceil(state.etereos.length / PAGE_SIZE));
-        state.etereosPage = Math.min(total, Math.max(1, state.etereosPage + delta));
-      } else if (type === "divos") {
-        const total = Math.max(1, Math.ceil(state.divos.length / PAGE_SIZE));
-        state.divosPage = Math.min(total, Math.max(1, state.divosPage + delta));
-      }
-      renderAll(false);
+      if(!['profiles','etereos','divos'].includes(type))return;
+      state[type+'Page']+=delta;
+      if(type==='profiles')renderRealmProfiles();else renderGalerias(getProgressInfo());
     }
 
     // Controles restritos ao Modo Deus (/admin)
@@ -2962,119 +3079,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         </button>
       `;
 
-      // Aba 8: Etéreos (15 por página ordem fixa por mérito)
-      const etereosAll = [...state.etereos];
-      if (prog.inEternal) {
-        etereosAll.push({
-          name: `${state.playerName} (Você)`,
-          creatureId: state.creatureId,
-          style: state.style,
-          steps: state.steps,
-          raids: state.raidsWon,
-          defenses: state.defensesWon,
-          rares: state.completedRare.length,
-          potions: state.potionsTotal,
-          desc: "Crônica concluída e consagrada no encerramento do Arrebatamento."
-        });
-      }
-      etereosAll.sort((a, b) => (b.steps - a.steps) || (a.potions - b.potions) || (b.rares - a.rares));
-      const etTotalPages = Math.max(1, Math.ceil(etereosAll.length / PAGE_SIZE));
-      state.etereosPage = Math.min(etTotalPages, Math.max(1, state.etereosPage));
-      const etSlice = etereosAll.slice((state.etereosPage - 1) * PAGE_SIZE, state.etereosPage * PAGE_SIZE);
-
-      document.getElementById("etereosList").innerHTML = etSlice.length
-        ? etSlice.map((e) => {
-            const ec = getCreatureObj(e.creatureId);
-            return `
-              <div class="info-box">
-                <div style="display: flex; gap: 12px; align-items: center;">
-                  <img src="${resolvePortrait(ec.id, 4)}" onerror="this.src='./inf_${ec.id}.jpg'" style="width: 64px; height: 64px; border-radius: 12px; object-fit: cover; border: 1px solid var(--gold);" />
-                  <div>
-                    <div class="mission-title">${e.name}</div>
-                    <div class="stat-sub">${ec.name} · Estilo ${e.style}</div>
-                    <div class="stat-sub"><strong>${e.steps.toLocaleString("pt-BR")} Passos</strong> · ${e.raids} saques · ${e.rares}/6 raras</div>
-                  </div>
-                </div>
-                <p style="font-size: 0.82rem; color: var(--muted);">${e.desc}</p>
-              </div>
-            `;
-          }).join("")
-        : `<div class="rule-note">A Galeria dos Etéreos aguarda a primeira crônica a concluir os 62 dias da jornada.</div>`;
-
-      document.getElementById("etereosPagination").innerHTML = `
-        <span>Página ${state.etereosPage} de ${etTotalPages} (máx. 15 por página)</span>
-        <div style="display: flex; gap: 8px;">
-          <button class="secondary small-btn" ${state.etereosPage <= 1 ? "disabled" : ""} onclick="changePage('etereos', -1)">Anterior</button>
-          <button class="secondary small-btn" ${state.etereosPage >= etTotalPages ? "disabled" : ""} onclick="changePage('etereos', 1)">Próxima</button>
-        </div>
-      `;
-
-      // Aba 9: Divos / Divas — Amaravati (15 por página ordem fixa por mérito)
-      const reqSteps = state.steps >= Mundo.rules.goal;
-      const reqExpeditions = Number(state.expeditionsTotal || 0) >= 280;
-      const reqRaids = state.raidsWon >= 40;
-      const reqRares = state.completedRare.length >= 4;
-      const reqHonor = state.unlockedTitles.length >= 1;
-      const trials=[1,2,3].filter(d=>state.raptureCompletedDays.includes(d)).length;
-      const playerIsDivo = trials===3 && reqSteps && reqExpeditions && reqRaids && reqRares && reqHonor;
-
-      document.getElementById("divoStatusBox").innerHTML = `
-        <strong>Requisitos para Entrar em Amaravati como Divo / Diva:</strong>
-        <div>
-          <span class="req-pill ${trials===3?"req-ok":"req-no"}">Provações (${trials}/3)</span>
-          <span class="req-pill ${reqSteps ? "req-ok" : "req-no"}">30.000+ Passos (${state.steps.toLocaleString("pt-BR")})</span>
-          <span class="req-pill ${reqExpeditions ? "req-ok" : "req-no"}">280+ Expedições (${Number(state.expeditionsTotal || 0)}/280)</span>
-          <span class="req-pill ${reqRaids ? "req-ok" : "req-no"}">40+ Saques (${state.raidsWon}/40)</span>
-          <span class="req-pill ${reqRares ? "req-ok" : "req-no"}">4+ Missões Raras (${state.completedRare.length}/4)</span>
-          <span class="req-pill ${reqHonor ? "req-ok" : "req-no"}">1+ Título de Honra (${state.unlockedTitles.length}/7)</span>
-        </div>
-      `;
-
-      const divosAll = [...state.divos];
-      if (playerIsDivo) {
-        divosAll.push({
-          name: `${state.playerName} (Você)`,
-          creatureId: state.creatureId,
-          style: state.style,
-          steps: state.steps,
-          raids: state.raidsWon,
-          rares: state.completedRare.length,
-          potions: state.potionsTotal,
-          honor: state.activeTitle || "Divo de Amaravati"
-        });
-      }
-      divosAll.sort((a, b) => (b.steps - a.steps) || (a.potions - b.potions) || (b.rares - a.rares));
-      const divTotalPages = Math.max(1, Math.ceil(divosAll.length / PAGE_SIZE));
-      state.divosPage = Math.min(divTotalPages, Math.max(1, state.divosPage));
-      const divSlice = divosAll.slice((state.divosPage - 1) * PAGE_SIZE, state.divosPage * PAGE_SIZE);
-
-      document.getElementById("divosRankingList").innerHTML = divSlice.length
-        ? divSlice.map((h, idx) => {
-            const hc = getCreatureObj(h.creatureId);
-            const pos = (state.divosPage - 1) * PAGE_SIZE + idx + 1;
-            return `
-              <div class="info-box">
-                <div style="display: flex; gap: 12px; align-items: center;">
-                  <img src="${resolvePortrait(hc.id, 4)}" onerror="this.src='./inf_${hc.id}.jpg'" style="width: 68px; height: 68px; border-radius: 12px; object-fit: cover; border: 2px solid var(--gold);" />
-                  <div>
-                    <span class="badge">#${pos} · Amaravati</span>
-                    <div class="mission-title" style="margin-top: 4px;">${h.name}</div>
-                    <div class="stat-sub">${hc.name} · ${h.style} · ${h.honor}</div>
-                    <div class="stat-sub"><strong>${h.steps.toLocaleString("pt-BR")} Passos</strong> · ${h.raids} saques · ${h.rares}/6 raras</div>
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join("")
-        : `<div class="rule-note">Os tronos de Amaravati ao lado de Ravena aguardam o primeiro Divo ou Diva.</div>`;
-
-      document.getElementById("divosPagination").innerHTML = `
-        <span>Página ${state.divosPage} de ${divTotalPages} (máx. 15 por página)</span>
-        <div style="display: flex; gap: 8px;">
-          <button class="secondary small-btn" ${state.divosPage <= 1 ? "disabled" : ""} onclick="changePage('divos', -1)">Anterior</button>
-          <button class="secondary small-btn" ${state.divosPage >= divTotalPages ? "disabled" : ""} onclick="changePage('divos', 1)">Próxima</button>
-        </div>
-      `;
+      renderGalerias(prog);
 
       // Aba 10: Suporte
       document.getElementById("mySupportList").innerHTML = state.supportTickets.length

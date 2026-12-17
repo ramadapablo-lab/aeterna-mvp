@@ -72,10 +72,12 @@ const MundoUI=(()=>{
       const row=make('div','');
       row.className='info-box';
       const sent=offers().includes(code);
-      row.append(make('p',code+' · '+(ally(code)?'Aliado':sent?'Convite enviado':invites().includes(code)?'Convite recebido':'Disponível')),
+      row.dataset.player=p.player_name;
+      row.append(make('p',p.player_name+' · '+code+' · '+(ally(code)?'Aliado':sent?'Convite enviado':invites().includes(code)?'Convite recebido':'Disponível')),
         button(sent?(ally(code)?'Encerrar aliança':'Cancelar convite'):invites().includes(code)?'Aceitar':'Convidar',()=>partner(code,!sent)));
       root.append(row);
     }
+    Pesquisa.nodes(root);
   }
   async function raid(code,team){if(globalThis.Vigilia?.stop())return;
     if(busy)return;
@@ -180,7 +182,12 @@ const MundoUI=(()=>{
     try{
       const list=await rpc('world_history');
       root.replaceChildren();
-      for(const x of list)root.append(make('p',`Era ${x.era} · #${x.position} · ${x.name}${x.mine?' (você)':''} · ${x.steps} Passos · ${x.divo?'Amaravati':'Etéreo'} · ${(x.titles||[]).map(id=>HONOR_TITLES_CATALOG.find(t=>t.id===id)?.name||id).join(', ')}`));
+      for(const x of list){
+        const row=make('p',`Era ${x.era} · #${x.position} · ${x.name}${x.mine?' (você)':''} · ${x.steps} Passos · ${x.divo?'Amaravati':'Etéreo'} · ${(x.titles||[]).map(id=>HONOR_TITLES_CATALOG.find(t=>t.id===id)?.name||id).join(', ')}`);
+        row.dataset.player=x.name;
+        root.append(row);
+      }
+      Pesquisa.nodes(root);
       if(!list.length)root.textContent='A primeira Era ainda está em curso.';
     }catch{root.textContent='Histórico indisponível.';}
   }

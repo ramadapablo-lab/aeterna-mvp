@@ -47,3 +47,17 @@ body button[data-activity=locked]{border-style:dashed!important}
 @media(max-width:550px){#activities:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#activities button{font-size:.8rem}}
 #legacy .game-1 .star{pointer-events:auto;min-width:min(24px,100%)}
 #atlas .lands button[data-zone][data-activity=ready]{background:linear-gradient(#101a31ab,#040916eb),var(--land) center/cover!important;color:#fff5cc!important;text-shadow:0 1px 4px #000!important}
+.busca-reino{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin:10px 0}
+.busca-reino input{min-width:0;width:100%;background:#0b1424;color:#fff2c4;border:1px solid #bb9256;border-radius:10px;padding:10px;font-size:16px}
+.busca-reino button{min-height:42px;margin:0}
+.busca-reino small{grid-column:1/-1;color:#ffd990}
+.busca-reino small:empty{display:none}
+.busca-reino+* > [hidden]{display:none!important}
+#legacy .game-2 button{font:bold min(23px,calc(70cqw / var(--n))) / 1 system-ui;display:flex;align-items:center;justify-content:center}
+#legacy .game-2 button span{font-size:.91em}
+#legacy .game-2 button:has(span){font-size:min(20px,calc(51cqw / var(--n)));letter-spacing:-.06em}
+#legacy .game-2 button:has(span){flex-direction:column}
+#legacy .game-2 button[data-gem]::before{content:attr(data-gem);position:absolute;left:0;top:0;font-size:.65em;color:#ffab85}
+#legacy .game-2 button.lit::before{color:#9cffff}
+#legacy .game-3 button.lit{color:#88f0ff;background:#144058}
+#legacy .game-3.complete button.lit{color:#fff6bc;background:#805019;box-shadow:inset 0 0 9px #ffda68}

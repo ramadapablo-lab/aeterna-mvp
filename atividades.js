@@ -91,7 +91,7 @@ globalThis.Atividades=(()=>{
     box.style.setProperty('--accent',tint);
     const help=[
       'Nyxel · Toque as estrelas douradas ✦ e evite os falsos ×. '+r.goal+' acertos, até '+r.errors+' erros. Cada estrela dura '+(r.life/1000).toLocaleString('pt-BR')+' s.',
-      'Alvor e Ametis · Encontre '+r.real+' cristais em '+r.digs+' escavações. As setas apontam para o cristal mais próximo e o número conta casas na horizontal + vertical. '+(l>=3?'Cuidado com imitações.':''),
+      'Alvor e Ametis · Encontre '+r.real+' cristais em '+r.digs+' escavações. A seta indica um passo até o cristal verdadeiro mais próximo. O número é a distância Manhattan, sem diagonais. Duas casas à direita e uma acima valem 3. As pistas mudam a cada descoberta. '+(l>=3?'Cuidado com imitações.':''),
       'Aquaris · Gire as peças para conduzir energia da fonte ◉ até '+r.targets+' destino(s) ◆. Só caminhos iluminados conduzem energia.'
     ];
     box.innerHTML='<button data-close>Fechar</button><b>Legados Ancestrais · '+theme+'</b><h2>'+games[g-1]+'</h2>'+
@@ -133,7 +133,17 @@ globalThis.Atividades=(()=>{
         if(!x.moves.includes(i))return;
         btn.disabled=true;
         const k=b.cells.indexOf(i);
-        btn.textContent=k<0?(left.length?Legados.clue(i,left,r.n):'·'):k<r.real?'◆':'×';
+        const found=k>=0&&k<r.real;
+        const clue=left.length?Legados.clue(i,left,r.n):'';
+        btn.textContent=found?'◆':k>=0?'×':clue;
+        if(clue){
+          const hint=document.createElement('span');
+          hint.textContent=clue.slice(1);
+          btn.textContent=clue[0];
+          btn.append(hint);
+          if(k>=0)btn.dataset.gem=found?'◆':'×';
+        }
+        btn.setAttribute('aria-label',[found?'Cristal':k>=0?'Imitação':'Pista',clue].join(' '));
         btn.classList.toggle('lit',k>=0&&k<r.real);
       });
       find('strong').textContent=(r.real-left.length)+'/'+r.real+' cristais · '+(r.digs-x.moves.length)+' escavações';
@@ -147,9 +157,10 @@ globalThis.Atividades=(()=>{
         btn.dataset.mask=mask;
         const lines=['M50 50V0','M50 50H100','M50 50V100','M50 50H0'].filter((_,k)=>mask&(1<<k));
         btn.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="'+lines.join(' ')+'" stroke="currentColor" stroke-width="12" stroke-linecap="round"/></svg>'+
-          (!i?'<i>◉</i>':b.targets.includes(i+1)?'<i>◆</i>':'');
+          (!i?'<i>◉</i>':b.targets.includes(i)?'<i>◆</i>':'');
       });
-      const n=b.targets.filter(p=>lit.has(p-1)).length;
+      const n=b.targets.filter(p=>lit.has(p)).length;
+      find('.game-3').classList.toggle('complete',n===r.targets);
       find('strong').textContent=n+'/'+r.targets+' destinos conectados';
       return n===r.targets;
     }
@@ -190,10 +201,14 @@ globalThis.Atividades=(()=>{
     if(!run)return;
     const x=run;run=null;cancelAnimationFrame(frame);busy=true;
     try{
+      if(g===3&&won){
+        if(!x.train)x.result=rpc('finish',{token:x.token,moves:x.moves}).then(data=>({data}),()=>({}));
+        await new Promise(resolve=>setTimeout(resolve,850));
+      }
       if(x.train)menu((won?'Vitória':'Fim do treino')+' · treinamento sem recompensa.');
       else{
         box.textContent='Arauto · Conferindo a partida…';
-        const result=await rpc('finish',{token:x.token,moves:won?x.moves:[]});
+        const result=x.result?(await x.result).data:await rpc('finish',{token:x.token,moves:won?x.moves:[]});
         menu(result.amount?'Vitória · +'+result.amount+' Passos confirmados.':'Sem recompensa · tente novamente após a recarga.');
       }
     }catch{menu('Resultado não confirmado. Reabra o jogo para consultar o saldo salvo.');}

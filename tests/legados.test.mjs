@@ -13,7 +13,7 @@ test('Cinco níveis, prazos e substituição sem espera',()=>{
    assert.equal(new Set(L.training(1,l).cells).size,60);
    assert.ok(r.goal*500<r.seconds*1000 && r.life>=500);
    assert.equal(L.rules(2,l).seconds,65-l*5);
-   assert.equal(L.rules(3,l).seconds,65-l*5);
+   assert.equal(L.rules(3,l).seconds,135-l*15);
  }
 });
 test('Cristais únicos e pista atualizada em toda casa aberta',()=>{
@@ -32,29 +32,45 @@ test('Cristais únicos e pista atualizada em toda casa aberta',()=>{
    }
  }
 });
-test('Corrente: inverter as rotações da geração reconecta toda a árvore',()=>{
+import {routes,moves} from './circuitos.mjs';
+test('Corrente: todas as estruturas do treino e SQL têm duas rotas completas',()=>{
+ const banks=JSON.parse(read('legados.js').split('const circuits=')[1].split(';')[0]);
+ assert.deepEqual(banks,JSON.parse(read('supabase/migrations/018_corrente.sql').split('$boards$')[1]));
  for(let l=1;l<=5;l++){
    const {n,targets}=L.rules(3,l);
+   for(const [pattern,ends] of banks[l-1]){
+     const tiles=Array.from(pattern,Number);
+     assert.equal(tiles.length,n*n);
+     assert.equal(new Set(ends).size,targets);
+     assert.ok(ends.every(x=>x>0&&x<n*n));
+     assert.equal(routes(tiles,ends,n).length,2);
+   }
    for(let t=0;t<100;t++){
      const {tiles,targets:ends}=L.training(3,l);
-     assert.equal(ends.length,targets);
      assert.equal(L.powered(tiles,n).size,1);
-     // Ordem topológica: toda peça tem um único pai ao norte ou oeste.
-     for(let i=1;i<tiles.length;i++){
-       const parent=(i>=n&&tiles[i-n]&4?1:0)|(i%n&&tiles[i-1]&2?8:0);
-       assert.ok(parent===1||parent===8);
-       const degree=tiles[i].toString(2).split('1').length-1;
-       // Um cotovelo com pai ao norte só pode virar a leste (e vice-versa).
-       const options=[];
-       for(let j=0;j<4;j++){
-         const m=tiles[i];
-         if((m&9)===parent && (i%n!==n-1||!(m&2)) && (i<n*n-n||!(m&4)))options.push(m);
-         tiles[i]=L.rotate(m);
-       }
-       assert.ok(degree<=3&&options.length);
-       tiles[i]=options[0];
+     const solutions=routes(tiles,ends,n);
+     assert.equal(solutions.length,2);
+     for(const solution of solutions){
+       const a=tiles.slice();
+       for(const move of moves(a,solution))a[move-1]=L.rotate(a[move-1]);
+       const lit=L.powered(a,n);
+       assert.ok(ends.every(x=>lit.has(x)));
      }
-     assert.equal(L.powered(tiles,n).size,n*n);
+   }
+ }
+});
+test('Cada passo reduz a distância, mesmo após descobertas e empates',()=>{
+ for(let n of [7,8,9,10,12]){
+   const left=[1,n,n*n-1];
+   while(left.length){
+     for(let i=0;i<n*n;i++){
+       if(left.includes(i))continue;
+       const [dir,...digits]=L.clue(i,left,n);
+       const next=i+({'←':-1,'→':1,'↑':-n,'↓':n})[dir];
+       const d=left.includes(next)?0:Number(L.clue(next,left,n).slice(1));
+       assert.equal(d+1,Number(digits.join('')));
+     }
+     left.shift();
    }
  }
 });
