@@ -60,3 +60,11 @@ Com sete expedições, ganho médio 100 e dez vitórias avançadas, o total é 3
 Usar a Vigília para preparação, encerramento das partidas e manutenção. Fazer backup novo, verificar restauração isolada e guardar definições das funções, temporizadores e versão anterior. Comparar saldos, níveis e calendário antes e depois. Aplicar 017 uma vez sobre 016 sob manutenção e publicar o cliente de protocolo 2 em conjunto. Validar com conta de teste e atualizar sessões antigas antes da reabertura.
 
 Antes do COMMIT, abortar por ROLLBACK em caso de divergência. Depois do COMMIT, manter a barreira, recuperar funções, protocolo e prazos capturados no corte e reverter o cliente em conjunto. Conservar a tabela privada. Se já houver atividade nova, reconciliar os créditos e versões de salvamento antes de reabrir. Não sobrescrever progresso recente com backup antigo. A reversão pós-publicação não foi ensaiada.
+
+## Implantação controlada · 17 de dezembro de 2026
+
+**Pausa antes da manutenção.** Às 14h15 UTC a Vigília estava em live, revisão 2, protocolo 1, Era 1. A Vercel indicou READY em produção para `dpl_BVW2xjLVAyMxZosmaMbNVnKgXJVy`, commit `a3de010` da main, ancestral da candidata `fd911e7`. A tabela dos Legados ainda não existia. As assinaturas consultadas e os trechos de recarga, vencimento, qualificação e Sentinela esperados pela 017 estavam presentes. Essa conferência é preliminar.
+
+Quatro crônicas de jogadores, 2.030 Passos no total, três coletas concluídas aguardando recolhimento, zero expedições e zero Pulsos em curso nas consultas. Nenhum recolhimento ou crédito executado. Quatro agendas ativas, incluindo Autônomos a cada 15 minutos e três rotinas a cada cinco minutos.
+
+O Session Pooler não respondeu ao pg_isready do executor. Sem credencial PostgreSQL local nem operação de pg_dump pelo conector SQL. O procedimento anterior depende dos scripts no computador do proprietário. A soma de Passos já difere do backup de 1.790. Aguardar disponibilidade local antes de fechar o Reino. Após drenagem, produzir novo backup cifrado e verificar recuperação isolada com agendamentos inativos. Nenhuma alteração em produção, migração, integração à main ou publicação definitiva nesta etapa. Verificações pós-publicação pendentes.
