@@ -19,7 +19,7 @@ const Legados=(()=>{
   function rules(g,l){
     const i=l-1;
     return {seconds:g===3?135-15*l:(g===1?50:65)-5*l,goal:20+5*l,life:1700-200*l,errors:[5,4,3,3,2][i],
-      n:g===2?[7,8,9,10,12][i]:4+l,real:3+l,digs:18+2*l,targets:[1,2,2,3,3][i],reward:prizes[i]};
+      n:g===2?[7,8,9,10,12][i]:4+l,pits:[3,5,8,12,18][i],real:3+l,digs:18+2*l,targets:[1,2,2,3,3][i],reward:prizes[i]};
   }
   const rotate=m=>((m<<1)|(m>>3))&15;
   function powered(tiles,n){
@@ -93,19 +93,39 @@ const Legados=(()=>{
   function training(g,l){
     const {n,real,targets}=rules(g,l);
     if(g===1)return {cells:deck(60)};
-    if(g===2)return {cells:deck(n*n).slice(0,real+Math.max(0,l-2))};
+    if(g===2){
+      const cells=deck(n*n).slice(0,real),hints=new Set();
+      for(const gem of cells){
+        const choices=neighbors(gem,n).filter(i=>!cells.includes(i));
+        const witness=choices[random(choices.length)];
+        for(const i of [witness,...neighbors(witness,n)])if(!cells.includes(i))hints.add(i);
+      }
+      const free=deck(n*n).filter(i=>!cells.includes(i)&&!hints.has(i));
+      return {cells,hints:[...hints],spare:free.pop(),pits:free.slice(0,rules(g,l).pits)};
+    }
     const [pattern,ends]=circuits[l-1][random(circuits[l-1].length)];
     const tiles=Array.from(pattern,Number);
     for(let i=1;i<tiles.length;i++)for(let k=random(4);k;k--)tiles[i]=rotate(tiles[i]);
     for(const [i,bit] of [[1,8],[n,1]])while(tiles[i]&bit)tiles[i]=rotate(tiles[i]);
     return {tiles,targets:ends.slice()};
   }
-  function clue(cell,remaining,n){
-    const dx=x=>x%n-cell%n,dy=x=>Math.floor(x/n)-Math.floor(cell/n);
-    const distance=x=>Math.abs(dx(x))+Math.abs(dy(x));
-    const near=remaining.reduce((a,b)=>distance(a)<=distance(b)?a:b);
-    // Cada seta reduz em uma unidade a distância mínima, inclusive em empates.
-    return (dx(near)?dx(near)<0?'←':'→':dy(near)<0?'↑':'↓')+distance(near);
+  function neighbors(cell,n){
+    const row=Math.floor(cell/n),col=cell%n,out=[];
+    for(let y=Math.max(0,row-1);y<=Math.min(row+1,n-1);y++)
+      for(let x=Math.max(0,col-1);x<=Math.min(col+1,n-1);x++)
+        if(y*n+x!==cell)out.push(y*n+x);
+    return out;
   }
-  return {games,tiers,prizes,themes,rules,rotate,powered,training,clue};
+  function clue(cell,left,n){
+    return neighbors(cell,n).filter(i=>left.includes(i)).length;
+  }
+  function field(board,moves,n){
+    const {cells,hints,pits,spare}=board;
+    const open=new Set(moves.length?[...moves,...hints]:[]);
+    const cracks=pits.map(i=>i===moves[0]?spare:i);
+    const falls=moves.filter(i=>cracks.includes(i)).length;
+    const left=cells.filter(i=>!open.has(i));
+    return {open,falls,left,count:i=>clue(i,left,n),cracked:i=>cracks.includes(i)};
+  }
+  return {games,tiers,prizes,themes,rules,rotate,powered,training,clue,field};
 })();

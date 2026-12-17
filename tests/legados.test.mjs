@@ -16,19 +16,43 @@ test('Cinco níveis, prazos e substituição sem espera',()=>{
    assert.equal(L.rules(3,l).seconds,135-l*15);
  }
 });
-test('Cristais únicos e pista atualizada em toda casa aberta',()=>{
+test('Abismos: pistas com diagonais, cantos, bordas e cristais retirados',()=>{
+ assert.equal(L.clue(0,[1,6,7,8,9],7),3);
+ assert.equal(L.clue(8,[0,1,2,7,9,14,15,16],7),8);
+ assert.equal(L.clue(6,[7,14],7),0);
+ assert.equal(L.clue(8,[],7),0);
+});
+test('Abismos: dedução só pelas pistas, primeira casa segura e duas quedas',()=>{
  for(let l=1;l<=5;l++){
-   const {n,real,digs}=L.rules(2,l);
-   assert.equal(digs,18+2*l);
+   const r=L.rules(2,l),n=r.n;
+   assert.deepEqual([n,r.real,r.digs,r.seconds,r.pits,r.reward],
+    [[7,4,20,60,3,5],[8,5,22,55,5,8],[9,6,24,50,8,12],[10,7,26,45,12,16],[12,8,28,40,18,20]][l-1]);
    for(let t=0;t<100;t++){
-     const {cells}=L.training(2,l);
-     assert.equal(new Set(cells).size,real+Math.max(0,l-2));
-     const left=cells.slice(0,real);
-     for(let x=0;x<n*n;x++){
-       if(cells.includes(x))continue;
-       const dist=Math.min(...left.map(k=>Math.abs(x%n-k%n)+Math.abs(Math.floor(x/n)-Math.floor(k/n))));
-       assert.equal(parseInt(L.clue(x,left,n).match(/\d+/)[0]),dist);
+     const b=L.training(2,l);
+     assert.equal(b.pits.length,r.pits);
+     const all=[...b.hints,...b.cells,...b.pits,b.spare];
+     assert.ok(all.every(i=>i>=0&&i<n*n));
+     assert.equal(new Set(all).size,all.length);
+     const moves=[b.pits[0]];
+     assert.equal(L.field(b,[...moves,b.spare,b.pits[1]],n).falls,2);
+     for(let i=0;i<n*n;i++)assert.equal(L.field(b,[i],n).falls,0);
+     while(moves.length<=r.real){
+       const f=L.field(b,moves,n);
+       const candidates=[];
+       for(const i of f.open){
+         const unknown=[];
+         for(let j=0;j<n*n;j++){
+           if(!f.open.has(j)&&Math.abs(i%n-j%n)<=1&&Math.abs(Math.floor(i/n)-Math.floor(j/n))<=1)unknown.push(j);
+         }
+         if(unknown.length===f.count(i))candidates.push(...unknown);
+       }
+       assert.ok(candidates.length);
+       moves.push(candidates[0]);
      }
+     const end=L.field(b,moves,n);
+     assert.equal(end.falls,0);
+     assert.equal(end.left.length,0);
+     assert.ok(moves.length<=r.digs);
    }
  }
 });
@@ -56,21 +80,6 @@ test('Corrente: todas as estruturas do treino e SQL têm duas rotas completas',(
        const lit=L.powered(a,n);
        assert.ok(ends.every(x=>lit.has(x)));
      }
-   }
- }
-});
-test('Cada passo reduz a distância, mesmo após descobertas e empates',()=>{
- for(let n of [7,8,9,10,12]){
-   const left=[1,n,n*n-1];
-   while(left.length){
-     for(let i=0;i<n*n;i++){
-       if(left.includes(i))continue;
-       const [dir,...digits]=L.clue(i,left,n);
-       const next=i+({'←':-1,'→':1,'↑':-n,'↓':n})[dir];
-       const d=left.includes(next)?0:Number(L.clue(next,left,n).slice(1));
-       assert.equal(d+1,Number(digits.join('')));
-     }
-     left.shift();
    }
  }
 });

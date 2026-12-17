@@ -10,7 +10,7 @@ def sql(query):
 
 assert not os.getenv("PGHOSTADDR") and os.environ['PGHOST'].startswith('/tmp/leg.') and not sql('show listen_addresses')
 assert not os.getenv("PGHOSTADDR") and os.environ['PGRST_SERVER_HOST']==os.environ['GOTRUE_API_HOST']=='127.0.0.1'
-def post(port,path,data,token=None,version='aeterna/3',fail=None):
+def post(port,path,data,token=None,version='aeterna/4',fail=None):
     headers={'Content-Type':'application/json'}
     if token: headers['Authorization']='Bearer '+token
     if version: headers['X-Client-Info']=version
@@ -40,6 +40,7 @@ def login():
     assert rpc(token,'pin_ready')
     return token
 
+abyss_only=os.getenv('ABISMOS')=='1'
 browser_account={}
 browser_proof=[]
 digest="select md5(string_agg(to_jsonb(c)::text,'' order by chronicle_code)) from chronicles c"
@@ -102,6 +103,35 @@ def browser_test():
             assert page.evaluate('state.initialized && !!state._cloudLastSeen')
             page.evaluate('enterAeternaFromRavena()')
             page.evaluate('ascCloudQueue')
+            if abyss_only:
+                for width,height in [(360,740),(1366,820)]:
+                    page.set_viewport_size(dict(width=width,height=height))
+                    page.locator('#activities button').nth(4).click()
+                    page.select_option('#legacy select',index=4)
+                    assert page.locator('.abyss-help').evaluate('e=>e.open')==(width==360)
+                    if width!=360:page.click('.abyss-help summary')
+                    assert not page.locator('#legacy output').count()
+                    assert 'Iniciar escavação' in page.locator('#legacy [data-train]').inner_text()
+                    page.click('#legacy [data-train]')
+                    assert page.locator('#legacy output').inner_text() in ('00:40','00:39')
+                    page.click('[data-cell="0"]')
+                    assert not page.locator('.game-2 .rift').count()
+                    assert page.locator('.game-2 [data-count]').count()>8
+                    assert page.evaluate('document.querySelector(".game-board").getBoundingClientRect().bottom<=innerHeight')
+                    page.click('#legacy [data-close]')
+                    page.click('#legacy [data-close]')
+                page.locator('#activities button').nth(4).click()
+                assert 'Iniciar escavação' in page.locator('#legacy [data-play]').inner_text()
+                assert sql(f"select count(*) from aeterna_private.legacies where game=2 and owner_id='{uid}'")=='0'
+                page.click('#legacy [data-play]')
+                page.wait_for_selector('.game-2')
+                board=json.loads(sql(f"select board from aeterna_private.legacies where game=2 and owner_id='{uid}'"))
+                for i in [board['pits'][0],board['spare'],board['pits'][1]]:
+                    page.click(f'[data-cell="{i}"]')
+                page.wait_for_selector('#legacy [data-train]')
+                assert 'Segunda queda' in page.locator('#legacy').inner_text()
+                assert not errors
+                return uid
             page.evaluate('aeternaPart1.start()')
             page.evaluate('ascCloudQueue')
             assert page.evaluate("state.expeditionCharges===4 && Math.abs(state.expeditionChargeRegenAt-Mundo.now()-300000)<5000")
@@ -158,6 +188,29 @@ def cooldown(g):
     return int(sql(f"select round(extract(epoch from available-now())) from aeterna_private.legacies where {owner} and game={g}"))
 def release(g):
     sql(f"update aeterna_private.legacies set available=null where {owner} and game={g}")
+if abyss_only:
+    assert 140<=cooldown(2)<=150
+    before=int(sql(f"select steps from chronicles where {owner}"))
+    for l in range(1,6):
+        release(2)
+        start=play(request(2,level=l))
+        b=start['board']
+        assert len(b['pits'])==[3,5,8,12,18][l-1]
+        assert len(b['cells'])==l+3
+        n=[7,8,9,10,12][l-1]
+        for gem in b['cells']:
+            def adjacent(i,j):
+                return abs(i%n-j%n)<=1 and abs(i//n-j//n)<=1
+            assert any(adjacent(i,gem) and all(j in b['hints']+b['cells'] for j in range(n*n) if adjacent(i,j)) for i in b['hints'])
+        for bad in [[b['pits'][0],b['spare'],b['pits'][1]], [0,0], [n*n]]:
+            assert sql(f"select aeterna_private.legacy_win(2,{l},board,'{json.dumps(bad+b['cells'])}',1000) from aeterna_private.legacies where {owner} and game=2")=='f'
+        moves=[b['pits'][0],b['spare']]+b['cells']
+        assert play(request(2,'finish',token=start['token'],moves=moves))['amount']==[5,8,12,16,20][l-1]
+        assert 295<=cooldown(2)<=300
+        play(request(2,'finish',token=start['token'],moves=moves),fail='CLOSED')
+    assert int(sql(f"select steps from chronicles where {owner}"))==before+61
+    print('Abismos OK • tutorial, telas, quedas, dedução SQL, cinco prêmios, recargas e repetição')
+    raise SystemExit
 assert 165<=cooldown(1)<=180
 play(request(1),fail='unavailable')
 play(request(2),version='aeterna/1',fail='UPDATE_REQUIRED')

@@ -67,7 +67,7 @@ globalThis.Atividades=(()=>{
     list.forEach(([k,t],i)=>mark(rail.children[i],k,rail.children[i].dataset.title+' · '+t,false));
     if(box.open&&!run&&!busy){
       const [k,t]=availability(g,l);
-      mark(find('[data-play]'),k,(k==='ready'||k==='partial'?'Jogar · +'+prizes[l-1]+' Passos · ':'')+t);
+      mark(find('[data-play]'),k,(k==='ready'||k==='partial'?(g===2?'Iniciar escavação':'Jogar')+' · +'+prizes[l-1]+' Passos · ':'')+t);
       if(k==='active')find('[data-play]').disabled=true;
       if(find('small'))find('small').textContent=(info.paid||0)+'/200 Passos hoje · '+(info.games?.[g]?.wins||0)+'/10 vitórias';
     }
@@ -85,20 +85,31 @@ globalThis.Atividades=(()=>{
     };
     rail.append(b);
   });
+  const tutorialKey=()=> 'aeterna-abismos-'+state.chronicleCode;
+  const viewed=new Set();
+  function tutorial(){
+    let seen=viewed.has(tutorialKey());
+    try{seen=seen||localStorage.getItem(tutorialKey())==='1';}catch{}
+    return '<details class="abyss-help" '+(seen?'':'open')+'><summary>Como jogar</summary>'+
+      '<div><span class="sample" aria-label="Dois cristais vizinhos, um na diagonal">◆ · ·<br>· 2 ◆<br>· · ·</span>'+
+      '<p>O <b>2</b> indica dois cristais ◆ ainda escondidos nas oito casas ao redor, inclusive nas diagonais. Ao coletar um, o número diminui.</p></div>'+
+      '<p>Se há duas vizinhas fechadas e a pista é 2, escave ambas. Zero não exclui abismos.</p>'+
+      '<p><span class="rift"></span> A segunda queda encerra a partida. A primeira escavação é segura e revela pistas extras sem custo.</p></details>';
+  }
   function menu(message=''){
     const r=rules(g,l),[img,theme,tint]=Legados.themes[state.creatureId]||Legados.themes.alvor;
     box.style.setProperty('--land',"url('./cenario_"+img+".webp')");
     box.style.setProperty('--accent',tint);
     const help=[
       'Nyxel · Toque as estrelas douradas ✦ e evite os falsos ×. '+r.goal+' acertos, até '+r.errors+' erros. Cada estrela dura '+(r.life/1000).toLocaleString('pt-BR')+' s.',
-      'Alvor e Ametis · Encontre '+r.real+' cristais em '+r.digs+' escavações. A seta indica um passo até o cristal verdadeiro mais próximo. O número é a distância Manhattan, sem diagonais. Duas casas à direita e uma acima valem 3. As pistas mudam a cada descoberta. '+(l>=3?'Cuidado com imitações.':''),
+      r.real+' cristais · '+r.pits+' abismos · '+r.digs+' escavações',
       'Aquaris · Gire as peças para conduzir energia da fonte ◉ até '+r.targets+' destino(s) ◆. Só caminhos iluminados conduzem energia.'
     ];
-    box.innerHTML='<button data-close>Fechar</button><b>Legados Ancestrais · '+theme+'</b><h2>'+games[g-1]+'</h2>'+
+    box.innerHTML='<button data-close>Fechar</button><b>Legados Ancestrais · '+theme+'</b><h2>'+games[g-1]+(g===2?' · Os Abismos':'')+'</h2>'+
       '<p role="status">Arauto · '+(message||'Vitória recarrega em '+(g===1?3:5)+' min. Derrota em 2min30s.')+'</p>'+
       '<select aria-label="Dificuldade">'+tiers.map((t,i)=>'<option '+(l===i+1?'selected':'')+'>'+t+' · '+prizes[i]+' Passos</option>').join('')+'</select>'+
-      '<p>'+help[g-1]+' • '+r.seconds+' s</p><small></small><button data-play>Verificando…</button>'+
-      '<button data-train data-activity="ready">Treinar · sem prêmio ou recarga</button>';
+      '<p>'+help[g-1]+' • '+r.seconds+' s</p>'+(g===2?tutorial():'')+'<small></small><button data-play>Verificando…</button>'+
+      '<button data-train data-activity="ready">'+(g===2?'Iniciar escavação · treino':'Treinar')+' · sem prêmio ou recarga</button>';
     box.scrollTop=0;tick();
   }
   async function rpc(action,extra={}){
@@ -128,26 +139,19 @@ globalThis.Atividades=(()=>{
       });
       find('strong').textContent=x.hits+'/'+r.goal+' acertos · '+x.errors+'/'+r.errors+' erros';
     }else if(g===2){
-      const left=b.cells.slice(0,r.real).filter(i=>!x.moves.includes(i));
-      buttons.forEach((btn,i)=>{
-        if(!x.moves.includes(i))return;
+      const f=Legados.field(b,x.moves,r.n);
+      x.falls=f.falls;
+      for(const i of f.open){
+        const btn=buttons[i],gem=b.cells.includes(i),crack=f.cracked(i),count=f.count(i);
         btn.disabled=true;
-        const k=b.cells.indexOf(i);
-        const found=k>=0&&k<r.real;
-        const clue=left.length?Legados.clue(i,left,r.n):'';
-        btn.textContent=found?'◆':k>=0?'×':clue;
-        if(clue){
-          const hint=document.createElement('span');
-          hint.textContent=clue.slice(1);
-          btn.textContent=clue[0];
-          btn.append(hint);
-          if(k>=0)btn.dataset.gem=found?'◆':'×';
-        }
-        btn.setAttribute('aria-label',[found?'Cristal':k>=0?'Imitação':'Pista',clue].join(' '));
-        btn.classList.toggle('lit',k>=0&&k<r.real);
-      });
-      find('strong').textContent=(r.real-left.length)+'/'+r.real+' cristais · '+(r.digs-x.moves.length)+' escavações';
-      return !left.length;
+        btn.classList.toggle('lit',gem);
+        btn.classList.toggle('rift',crack);
+        btn.textContent=String(count);
+        btn.dataset.count=count;
+        btn.setAttribute('aria-label',(gem?'Cristal. ':crack?'Abismo. ':'')+count+' cristais vizinhos');
+      }
+      find('strong').textContent='◆ '+(r.real-f.left.length)+'/'+r.real+' · '+(r.digs-x.moves.length)+' escavações · '+(2-f.falls)+' vidas';
+      return !f.left.length&&f.falls<2;
     }else{
       const lit=Legados.powered(b.tiles,r.n);
       buttons.forEach((btn,i)=>{
@@ -186,6 +190,10 @@ globalThis.Atividades=(()=>{
       const r=rules(g,l);
       const data=train?{board:Legados.training(g,l),deadline:Mundo.now()+r.seconds*1000}:await rpc('start');
       const deadline=train?data.deadline:Date.parse(data.deadline);
+      if(g===2){
+        viewed.add(tutorialKey());
+        try{localStorage.setItem(tutorialKey(),'1');}catch{}
+      }
       const x=run={train,r,deadline,board:data.board,token:data.token,moves:[],hits:0,errors:0,at:deadline-r.seconds*1000};
       box.innerHTML='<button data-close>Desistir</button><output></output><b>'+(train?'Treino · ':'')+games[g-1]+'</b><strong></strong><div class="game-board game-'+g+'"></div>';
       const grid=find('.game-board');grid.style.setProperty('--n',g===1?6:r.n);
@@ -201,15 +209,17 @@ globalThis.Atividades=(()=>{
     if(!run)return;
     const x=run;run=null;cancelAnimationFrame(frame);busy=true;
     try{
+      if(g===2&&x.falls===2)await new Promise(resolve=>setTimeout(resolve,650));
+      const reason=g===2&&x.falls===2?'Segunda queda. ':'';
       if(g===3&&won){
         if(!x.train)x.result=rpc('finish',{token:x.token,moves:x.moves}).then(data=>({data}),()=>({}));
         await new Promise(resolve=>setTimeout(resolve,850));
       }
-      if(x.train)menu((won?'Vitória':'Fim do treino')+' · treinamento sem recompensa.');
+      if(x.train)menu(reason+(won?'Vitória':'Fim do treino')+' · treinamento sem recompensa.');
       else{
         box.textContent='Arauto · Conferindo a partida…';
-        const result=x.result?(await x.result).data:await rpc('finish',{token:x.token,moves:won?x.moves:[]});
-        menu(result.amount?'Vitória · +'+result.amount+' Passos confirmados.':'Sem recompensa · tente novamente após a recarga.');
+        const result=x.result?(await x.result).data:await rpc('finish',{token:x.token,moves:won||g===2?x.moves:[]});
+        menu(result.amount?'Vitória · +'+result.amount+' Passos confirmados.':reason+'Sem recompensa · tente novamente após a recarga.');
       }
     }catch{menu('Resultado não confirmado. Reabra o jogo para consultar o saldo salvo.');}
     finally{busy=false;tick();}
@@ -228,10 +238,10 @@ globalThis.Atividades=(()=>{
       if(x.hits===x.r.goal||x.errors>x.r.errors)return finish(x.hits===x.r.goal);
       paint(x);
     }else if(g===2){
-      if(x.moves.includes(i))return;
+      if(x.buttons[i].disabled)return;
       x.moves.push(i);
       if(paint(x))return finish(true);
-      if(x.moves.length>=x.r.digs)finish(false);
+      if(x.falls>=2||x.moves.length>=x.r.digs)finish(false);
     }else if(i){
       x.moves.push(i+1);
       x.board.tiles[i]=Legados.rotate(x.board.tiles[i]);
