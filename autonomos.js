@@ -9,7 +9,7 @@ const Autonomos=(()=>{
   let agents=[];
   function receive(list){
     agents=list.filter(x=>x.agent===true && /^AUT-\d+$/.test(x.code)).map(x=>({
-      ...x, name:text(x.name),style:text(x.style),level:Math.max(1,x.years+Math.floor(x.steps/800))
+      ...x, name:text(x.name),style:text(x.style),level:Math.max(1,x.years+Math.floor(x.steps/(Mundo.rules?.levelSteps||1231)))
     }));
   }
   function ranking(humans,me,day){

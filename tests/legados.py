@@ -1,0 +1,230 @@
+"""Somente laboratório descartável com GoTrue e PostgREST locais."""
+import hashlib,hmac,json,os,secrets,subprocess,uuid,time
+from concurrent.futures import ThreadPoolExecutor
+from urllib.request import Request,urlopen
+from urllib.error import HTTPError
+
+def sql(query):
+    return subprocess.run(['psql','-XqAt','-v','ON_ERROR_STOP=1'],input=query,
+                          capture_output=True,text=True,check=True).stdout.strip()
+
+assert not os.getenv("PGHOSTADDR") and os.environ['PGHOST'].startswith('/tmp/leg.') and not sql('show listen_addresses')
+assert not os.getenv("PGHOSTADDR") and os.environ['PGRST_SERVER_HOST']==os.environ['GOTRUE_API_HOST']=='127.0.0.1'
+def post(port,path,data,token=None,version='aeterna/2',fail=None):
+    headers={'Content-Type':'application/json'}
+    if token: headers['Authorization']='Bearer '+token
+    if version: headers['X-Client-Info']=version
+    try:
+        with urlopen(Request('http://127.0.0.1:'+port+'/'+path,json.dumps(data).encode(),headers),timeout=10) as r:
+            result=r.read()
+            assert not fail,path
+            return json.loads(result) if result else None
+    except HTTPError as e:
+        msg=json.loads(e.read())
+        assert fail and fail in str(msg),(path,e.code,msg.get('message'))
+def rpc(token,name,data=None,**kw):
+    return post(os.environ['PGRST_SERVER_PORT'],'rpc/'+name,data or {},token,**kw)
+def login():
+    data=dict(email=secrets.token_hex(8)+'@example.org',password=secrets.token_hex(20))
+    auth=os.environ['GOTRUE_API_PORT']
+    uid=str(uuid.UUID(post(auth,'signup',data)['user']['id']))
+    browser_account.update(data)
+    token=post(auth,'token?grant_type=password',data)['access_token']
+    assert not rpc(token,'pin_ready')
+    sid=str(uuid.UUID(sql(f"select id from auth.sessions where user_id='{uid}' order by created_at desc limit 1")))
+    pin=str(secrets.randbelow(1000000)).zfill(6)
+    key=hmac.digest(secrets.token_bytes(32),(uid+':'+pin).encode(),'sha256')
+    proof=hashlib.scrypt(key,salt=uid.encode(),n=16384,r=8,p=1,dklen=32).hex()
+    browser_proof.append(proof)
+    assert 'ready' in sql(f"select public.pin_access('create','{secrets.token_hex(32)}','{uid}','{sid}','{proof}')")
+    assert rpc(token,'pin_ready')
+    return token
+
+browser_account={}
+browser_proof=[]
+digest="select md5(string_agg(to_jsonb(c)::text,'' order by chronicle_code)) from chronicles c"
+
+# Usar a distribuição do SDK já carregada pelo jogo, fornecida localmente.
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import re
+player=login()
+sdk=Path(os.environ['VIGIL_SDK'])
+root=Path.cwd()
+site='http://localhost:55880/'
+def browser_test():
+    with sync_playwright() as engine:
+        browser=engine.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+        context=browser.new_context(viewport={'width':390,'height':844})
+        errors=[]
+        offline=False
+        def route(r):
+            url=r.request.url
+            if url.startswith('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'):
+                return r.fulfill(path=sdk,content_type='application/javascript')
+            if not url.startswith(site):return r.abort()
+            path=url[len(site):].split('?')[0]
+            for prefix,port in [('auth/v1/',os.environ['GOTRUE_API_PORT']),('rest/v1/',os.environ['PGRST_SERVER_PORT'])]:
+                if path.startswith(prefix):
+                    if offline and path.endswith('save_world'):return r.abort()
+                    resp=r.fetch(url='http://127.0.0.1:'+port+'/'+url[len(site+prefix):],max_redirects=0)
+                    if resp.status>=400:errors.append((path,resp.status,resp.json().get('message')))
+                    return r.fulfill(response=resp)
+            if path=='login':return r.fulfill(content_type='text/html',body='<script src="/sdk"></script>')
+            if path=='sdk':return r.fulfill(path=sdk,content_type='application/javascript')
+            if path=='index.html':
+                html=re.sub(r'const SUPABASE_URL = "[^"]+";',f'const SUPABASE_URL = "{site[:-1]}";',Path(path).read_text())
+                html=re.sub(r'const SUPABASE_ANON_KEY = "[^"]+";', 'const SUPABASE_ANON_KEY = "local";',html)
+                assert 'supabase.co' not in html
+                return r.fulfill(content_type='text/html',body=html)
+            file=(root/path).resolve()
+            if root in file.parents and file.is_file():return r.fulfill(path=file)
+            return r.abort()
+        context.route('**/*',route)
+        page=context.new_page()
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.set_default_timeout(6000)
+        page.goto(site+'login')
+        uid=page.evaluate("""async account=>{
+           const client=supabase.createClient(location.origin,'local',{auth:{storage:sessionStorage}});
+           const {data,error}=await client.auth.signInWithPassword(account);
+           if(error)throw error;
+           return data.user.id
+        }""",browser_account)
+        uid=str(uuid.UUID(uid))
+        sid=str(uuid.UUID(sql(f"select id from auth.sessions where user_id='{uid}' order by created_at desc limit 1")))
+        assert 'ready' in sql(f"select public.pin_access('confirm','{secrets.token_hex(32)}','{uid}','{sid}','{browser_proof[0]}')")
+        try:
+            page.goto(site+'index.html')
+            page.wait_for_function('ascReady')
+            page.fill('#entryNameInput','Vigilia'+secrets.token_hex(3))
+            page.evaluate('confirmCharacterCreation()')
+            assert page.evaluate('state.initialized && !!state._cloudLastSeen')
+            page.evaluate('enterAeternaFromRavena()')
+            page.evaluate('ascCloudQueue')
+            page.evaluate('aeternaPart1.start()')
+            page.evaluate('ascCloudQueue')
+            assert page.evaluate("state.expeditionCharges===4 && Math.abs(state.expeditionChargeRegenAt-Mundo.now()-300000)<5000")
+            print('progress',page.evaluate('[state.expeditionCharges,(state.expeditionChargeRegenAt-Mundo.now())/1000,document.querySelector("#activities").innerText]'))
+            sql(f"""insert into aeterna_private.pulses(era,owner_id,code,available)
+                    select current_era,owner_id,chronicle_code,now()+interval '4 seconds'
+                    from aeterna_private.world cross join chronicles where owner_id='{uid}'
+                    on conflict(era,owner_id) do update set available=excluded.available""")
+            page.evaluate('document.querySelector("#atlasOpen").click()')
+            page.wait_for_selector('#atlas [data-start]')
+            page.wait_for_selector('#atlas [data-start][data-activity=cool]:disabled',timeout=3000)
+            page.wait_for_selector('#atlas [data-start][data-activity=ready]:enabled',timeout=8000)
+            print('Pulso' ,page.locator('[data-start]').evaluate('(b)=>[b.dataset.activity,getComputedStyle(b).color,getComputedStyle(b).backgroundImage]'))
+            assert page.locator('[data-start]').get_attribute('data-activity')=='ready'
+            page.locator('#atlas [data-close]').click()
+            for width,height in [(360,740),(1366,820)]:
+                page.set_viewport_size(dict(width=width,height=height))
+                for game in range(1,4):
+                    page.locator('#activities button').nth(game+2).click()
+                    page.select_option('#legacy select',index=4)
+                    page.click('#legacy [data-train]')
+                    page.wait_for_selector('.game-board')
+                    assert page.evaluate('document.querySelector("#legacy").scrollWidth<=document.querySelector("#legacy").clientWidth+1')
+                    print(width,game,page.evaluate('document.querySelector(".game-board").getBoundingClientRect().bottom'))
+                    assert page.evaluate('document.querySelector(".game-board").getBoundingClientRect().bottom<=innerHeight')
+                    page.locator('.game-board button').nth(2).click()
+                    page.click('#legacy [data-close]')
+                    page.click('#legacy [data-close]')
+            page.locator('#activities button').nth(3).click()
+            page.click('#legacy [data-play]')
+            page.wait_for_selector('.star')
+            for i in range(25):
+                page.wait_for_timeout(110)
+                page.locator('.star').evaluate('(el)=>el.click()')
+            page.wait_for_selector('#legacy [data-train]')
+            print(page.locator('#legacy').inner_text())
+            assert 'confirmados' in page.locator('#legacy').inner_text()
+            assert not errors
+            return uid
+        finally:
+            print('errors',errors[:4])
+            browser.close()
+uid=browser_test()
+# Só o jogador acabado de criar no laboratório. Sem aguardar recargas reais.
+owner=f"owner_id='{uid}'"
+code=sql(f"select chronicle_code from chronicles where {owner}")
+era=int(sql('select current_era from aeterna_private.world'))
+def request(game,action='start',level=1,**extra):
+    return dict(action=action,game=game,code=code,level=level,era=era,
+                expected=sql(f"select last_seen from chronicles where {owner}"),**extra)
+def play(req,**opts):
+    return rpc(player,'legacy_play',dict(request=req),**opts)
+def cooldown(g):
+    return int(sql(f"select round(extract(epoch from available-now())) from aeterna_private.legacies where {owner} and game={g}"))
+def release(g):
+    sql(f"update aeterna_private.legacies set available=null where {owner} and game={g}")
+assert 165<=cooldown(1)<=180
+play(request(1),fail='unavailable')
+play(request(2),version='aeterna/1',fail='UPDATE_REQUIRED')
+start=play(request(2))
+play(request(3),fail='in progress')
+attempt=request(2,'finish',token=start['token'],moves=start['board']['cells'][:4])
+def race(_):
+    try:return play(attempt)['amount']
+    except AssertionError as err:
+        assert 'STALE_STATE' in str(err)
+        return 0
+with ThreadPoolExecutor() as pool:
+    assert sorted(pool.map(race,range(2)))==[0,5]
+assert 290<=cooldown(2)<=300
+play(request(2,'finish',token=start['token'],moves=attempt['moves']),fail='CLOSED')
+start=play(request(3))
+assert play(request(3,'finish',token=start['token'],moves=[2],score=10000))['amount']==0
+assert 140<=cooldown(3)<=150
+release(1)
+start=play(request(1))
+sql(f"update aeterna_private.legacies set deadline=now()-interval '1 second' where {owner} and game=1")
+assert play(request(1,'finish',token=start['token'],moves=[[x,i*300] for i,x in enumerate(start['board']['cells'][:25],1)]))['amount']==0
+
+def solve(tiles,n):
+    moves=[]
+    for i in range(1,len(tiles)):
+        parent=(1 if i>=n and tiles[i-n]&4 else 0)|(8 if i%n and tiles[i-1]&2 else 0)
+        for _ in range(4):
+            if tiles[i]&9==parent:break
+            moves.append(i+1)
+            tiles[i]=((tiles[i]<<1)|(tiles[i]>>3))&15
+        assert tiles[i]&9==parent
+    return moves
+for l in range(1,6):
+    release(3)
+    start=play(request(3,level=l))
+    moves=solve(start['board']['tiles'],l+4)
+    assert play(request(3,'finish',token=start['token'],moves=moves))['amount']==[5,8,12,16,20][l-1]
+    release(2)
+    start=play(request(2,level=l))
+    assert play(request(2,'finish',token=start['token'],moves=start['board']['cells'][:3+l]))['amount']==[5,8,12,16,20][l-1]
+assert int(sql(f"select sum(paid) from aeterna_private.legacies where {owner}"))==132
+for i in range(4):
+    release(2)
+    start=play(request(2))
+    play(request(2,'finish',token=start['token'],moves=start['board']['cells']))
+release(2)
+play(request(2),fail='unavailable')
+for l in [5,5,2]:
+    release(3)
+    start=play(request(3,level=l))
+    play(request(3,'finish',token=start['token'],moves=solve(start['board']['tiles'],l+4)))
+assert int(sql(f"select sum(paid) from aeterna_private.legacies where {owner}"))==200
+release(1)
+play(request(1),fail='unavailable')
+assert sql(f"select steps=(dados_json->>'steps')::int from chronicles where {owner}")=='t'
+sql(f"update aeterna_private.legacies set cycle=cycle-1 where {owner}")
+assert rpc(player,'world_clock')['activities']['paid']==0
+assert play(request(1))['token']
+print('OK • concorrência, repetição, prazos, 5 níveis, 10 vitórias, 200 Passos e reset')
+def pulse(**opts):
+    return rpc(player,'pulse',dict(request=request(1,region=1,**opts)))
+for l in range(1,6):
+    sql(f"update aeterna_private.pulses set available=null,wins=array[3,5,5,7,0] where {owner}")
+    start=pulse(level=l)
+    solution=json.loads(sql(f"select to_json(clues) from aeterna_private.pulses where {owner}"))
+    assert pulse(action='finish',level=l,token=start['token'],answer=solution)['amount']==2
+    seconds=int(sql(f"select round(extract(epoch from available-now())) from aeterna_private.pulses where {owner}"))
+    assert (3+2*l)*60-4<=seconds<=(3+2*l)*60
+print('OK • Pulso 5/7/9/11/13 min')

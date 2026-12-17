@@ -933,6 +933,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       </div>
     </div>
 
+    <div id="activities" role="group" aria-label="Atividades e Legados Ancestrais" hidden></div>
     <div id="statsGrid" class="stats-grid"></div>
 
     <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
@@ -1090,7 +1091,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="panel">
         <h2>Panteão dos Divos / Divas — Amaravati</h2>
         <p class="desc">
-          <em>"Somente os Divos e Divas entrarão em Amaravati, o Reino da Eterna Ravena."</em> Conquistado ao concluir o 7º dia do Arrebatamento cumprindo os <strong>5 critérios</strong>: <strong>19.500+ Passos</strong>, <strong>280+ expedições</strong>, <strong>40+ saques</strong>, <strong>4+ missões raras</strong> e <strong>1+ Título de Honra</strong>.
+          <em>"Somente os Divos e Divas entrarão em Amaravati, o Reino da Eterna Ravena."</em> Conquistado ao concluir o 3º dia do Arrebatamento cumprindo os <strong>5 critérios</strong>: <strong>30.000+ Passos</strong>, <strong>280+ expedições</strong>, <strong>40+ saques</strong>, <strong>4+ missões raras</strong> e <strong>1+ Título de Honra</strong>.
         </p>
         <div id="divoStatusBox" class="info-box" style="margin-bottom: 14px;"></div>
         <div id="divosRankingList" class="two-col"></div>
@@ -1305,7 +1306,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       { id: "t_passo", name: "Passo Oculto", desc: "Estilo Sombra com precisão e 15+ missões diárias concluídas." },
       { id: "t_olho", name: "Olho do Horizonte", desc: "Estilo Sentinela com vigilância e 15+ missões diárias concluídas." },
       { id: "t_tecelao", name: "Tecelão do Saber", desc: "Estilo Arcanista com foco e 15+ missões diárias concluídas." },
-      { id: "t_andarilho", name: "Andarilho das Eras", desc: "Alcançar 3.000+ Passos e 2+ Missões Raras concluídas." },
+      { id: "t_andarilho", name: "Andarilho das Eras", desc: "Alcançar 4.615+ Passos e 2+ Missões Raras concluídas." },
       { id: "t_pilar", name: "Pilar do Lar", desc: "Ativar 3+ dias de bônus familiar com PINs distintos." },
       { id: "t_limiar", name: "Senhor / Senhora do Limiar", desc: "Chegar ao Limiar dos 18 Anos (Dia 45+) com 20+ saques vencidos." }
     ];
@@ -1811,7 +1812,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           const years=Number(row.years), steps=Number(row.steps);
           const phaseTier=Mundo.tier(Mundo.day());
           return {historical:row.is_eternal||row.is_divo,code:row.chronicle_code,name:row.player_name,creatureId:row.creature_id,style:row.style,years,steps,
-            level:Math.max(1,years+Math.floor(steps/800)),phaseTier,infant:Mundo.day()<=5};
+            level:Mundo.level(row.chronicle_code,years,steps),phaseTier,infant:Mundo.day()<=5};
         });
         state.etereos=others.filter(row=>row.is_eternal===true && row.is_divo!==true).map(row=>({name:row.player_name,creatureId:row.creature_id,style:row.style,steps:row.steps||0,raids:row.raids_won||0,defenses:row.defenses_won||0,rares:row.rares_completed||0,desc:"Consagrado no Eterno."}));
         state.divos=others.filter(row=>row.is_divo===true).map(row=>({name:row.player_name,creatureId:row.creature_id,style:row.style,steps:row.steps||0,raids:row.raids_won||0,rares:row.rares_completed||0,honor:"Divo de Amaravati"}));
@@ -2121,7 +2122,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const years = state.realDay >= CYCLE_REAL_DAYS || totalGameDays >= TOTAL_GAME_DAYS
         ? 18
         : Math.min(17, Math.floor((totalGameDays / TOTAL_GAME_DAYS) * 18));
-      const level = Math.max(1, years + Math.floor(state.steps / 800));
+      const level = Mundo.level(state.chronicleCode,years,state.steps);
 
       const reached18 = state.realDay > CYCLE_REAL_DAYS;
       if (reached18 && state.raptureDay === 0) {
@@ -2181,7 +2182,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       if (state.style === "Sombra" && state.totalMissionsDone >= 15) unlock("t_passo");
       if (state.style === "Sentinela" && state.totalMissionsDone >= 15) unlock("t_olho");
       if (state.style === "Arcanista" && state.totalMissionsDone >= 15) unlock("t_tecelao");
-      if (state.steps >= 3000 && state.completedRare.length >= 2) unlock("t_andarilho");
+      if (state.steps >= Mundo.rules.wanderer && state.completedRare.length >= 2) unlock("t_andarilho");
       if (state.familyBonusDaysCount >= 3) unlock("t_pilar");
       if (state.realDay >= 45 && state.raidsWon >= 20) unlock("t_limiar");
     }
@@ -2518,12 +2519,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     function askGuidePreset(topic) {
       const prog = getProgressInfo();
-      const remSteps = Math.max(0, 19500 - state.steps);
+      const remSteps = Math.max(0, Mundo.rules.goal - state.steps);
       const remRaids = Math.max(0, 40 - state.raidsWon);
       const remExpeditions = Math.max(0, 280 - Number(state.expeditionsTotal || 0));
       const remRares = Math.max(0, 4 - state.completedRare.length);
       const map = {
-        amaravati: `Para entrar em Amaravati ao lado de Ravena, você precisa concluir os 3 dias do Arrebatamento com: 19.500+ Passos (faltam ${remSteps.toLocaleString("pt-BR")}), 280+ expedições (faltam ${remExpeditions}; acesse Jornada → Expedições, Missões & Arrebatamento, nos dias 1–59), 40+ saques (faltam ${remRaids}), 4+ Missões Raras (faltam ${remRares}) e 1+ Título de Honra (você tem ${state.unlockedTitles.length}).`,
+        amaravati: `Para entrar em Amaravati ao lado de Ravena, você precisa concluir os 3 dias do Arrebatamento com: 30.000+ Passos (faltam ${remSteps.toLocaleString("pt-BR")}), 280+ expedições (faltam ${remExpeditions}; acesse Jornada → Expedições, Missões & Arrebatamento, nos dias 1–59), 40+ saques (faltam ${remRaids}), 4+ Missões Raras (faltam ${remRares}) e 1+ Título de Honra (você tem ${state.unlockedTitles.length}).`,
         titulos: "Existem 7 Títulos de Honra oficiais: Muralha Viva, Passo Oculto, Olho do Horizonte, Tecelão do Saber, Andarilho das Eras, Pilar do Lar e Senhor/Senhora do Limiar. Basta conquistar 1 para cumprir o critério de honra.",
         saques: "Na Infância (Dias 1–5) você é protegido. Dos Dias 6 ao 59 são 7 saques/dia (3 solo + 4 por equipe), valendo 80–160 Passos, com 30 minutos de proteção após sofrer ataque.",
         pocoes: "A idade avança com a jornada de 59 dias.",
@@ -2727,7 +2728,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div class="stat-card">
           <div class="stat-label">Passos Acumulados</div>
           <div class="stat-value">${state.steps.toLocaleString("pt-BR")}</div>
-          <div class="stat-sub">Meta Amaravati: 19.500+ Passos · Expedições: ${Number(state.expeditionsTotal || 0)}/280</div>
+          <div class="stat-sub">Meta Amaravati: 30.000+ Passos · Expedições: ${Number(state.expeditionsTotal || 0)}/280</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Idade & Nível</div>
@@ -2757,7 +2758,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       // Aba 1: Missões Diárias / Arrebatamento / Eterno
       const missionsDiv = document.getElementById("missionsContent");
       if (prog.inEternal) {
-        const isDivo = [1,2,3].every(d=>state.raptureCompletedDays.includes(d)) && state.steps >= 19500 && state.expeditionsTotal >= 280 && state.raidsWon >= 40 && state.completedRare.length >= 4 && state.unlockedTitles.length >= 1;
+        const isDivo = [1,2,3].every(d=>state.raptureCompletedDays.includes(d)) && state.steps >= Mundo.rules.goal && state.expeditionsTotal >= 280 && state.raidsWon >= 40 && state.completedRare.length >= 4 && state.unlockedTitles.length >= 1;
         missionsDiv.innerHTML = `
           <div class="panel">
             <h2>Consagração no Eterno — Amaravati & Ravena</h2>
@@ -2770,7 +2771,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             <div class="info-box">
               <strong>Veredito Final: ${isDivo ? "DIVO / DIVA EM AMARAVATI" : "ETÉREO CONSAGRADO"}</strong>
               <div>Crônica: <strong>${state.playerName}</strong> (${state.chronicleCode}) · Persona: <strong>${creature.name}</strong></div>
-              <div>Passos Totais: <strong>${state.steps.toLocaleString("pt-BR")}</strong> (meta: 19.500+) · Expedições: <strong>${state.expeditionsTotal || 0}</strong> (meta: 280+) · Saques Vencidos: <strong>${state.raidsWon}</strong> (meta: 40+)</div>
+              <div>Passos Totais: <strong>${state.steps.toLocaleString("pt-BR")}</strong> (meta: 30.000+) · Expedições: <strong>${state.expeditionsTotal || 0}</strong> (meta: 280+) · Saques Vencidos: <strong>${state.raidsWon}</strong> (meta: 40+)</div>
               <div>Missões Raras: <strong>${state.completedRare.length}/6</strong> (meta: 4+) · Títulos de Honra: <strong>${state.unlockedTitles.length}/7</strong> (meta: 1+)</div>
             </div>
           </div>
@@ -3009,7 +3010,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       `;
 
       // Aba 9: Divos / Divas — Amaravati (15 por página ordem fixa por mérito)
-      const reqSteps = state.steps >= 19500;
+      const reqSteps = state.steps >= Mundo.rules.goal;
       const reqExpeditions = Number(state.expeditionsTotal || 0) >= 280;
       const reqRaids = state.raidsWon >= 40;
       const reqRares = state.completedRare.length >= 4;
@@ -3021,7 +3022,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <strong>Requisitos para Entrar em Amaravati como Divo / Diva:</strong>
         <div>
           <span class="req-pill ${trials===3?"req-ok":"req-no"}">Provações (${trials}/3)</span>
-          <span class="req-pill ${reqSteps ? "req-ok" : "req-no"}">19.500+ Passos (${state.steps.toLocaleString("pt-BR")})</span>
+          <span class="req-pill ${reqSteps ? "req-ok" : "req-no"}">30.000+ Passos (${state.steps.toLocaleString("pt-BR")})</span>
           <span class="req-pill ${reqExpeditions ? "req-ok" : "req-no"}">280+ Expedições (${Number(state.expeditionsTotal || 0)}/280)</span>
           <span class="req-pill ${reqRaids ? "req-ok" : "req-no"}">40+ Saques (${state.raidsWon}/40)</span>
           <span class="req-pill ${reqRares ? "req-ok" : "req-no"}">4+ Missões Raras (${state.completedRare.length}/4)</span>
@@ -3699,6 +3700,10 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./mundo-ui.js"></script>
 <link rel="stylesheet" href="./atlas.css">
 <script src="./desafios.js"></script>
+<dialog id="legacy" aria-label="Legados Ancestrais"></dialog>
+<link rel="stylesheet" href="./legados.css">
+<script src="./legados.js"></script>
+<script src="./atividades.js"></script>
 <script src="./atlas.js"></script>
 <script src="./part1-expeditions.js"></script>
 <script src="./part2-rapture.js"></script>

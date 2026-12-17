@@ -1,7 +1,9 @@
 // O servidor fornece o instante inicial. performance.now evita saltos do relógio local.
 const Mundo = (() => {
   const rules=Object.freeze({days:62,child:5,youth:20,adult:44,journey:59,
-    capacity:5,limit:10,regen:600000,points:Object.freeze({floor:9,standard:14,ceiling:19})});
+    capacity:5,limit:10,regen:300000,goal:30000,wanderer:4615,levelSteps:1231,points:Object.freeze({floor:9,standard:14,ceiling:19})});
+  let floors={};
+  const level=(code,years,steps)=>Math.max(1,floors[code]||0,years+Math.floor(steps/rules.levelSteps));
   let epoch,anchor,era,absolute,loading=false;
   const now=()=>epoch==null?Date.now():Math.floor(epoch+performance.now()-anchor);
   const day=()=>Math.min(62,absolute+Math.floor((now()-36000000)/86400000)-Math.floor((epoch-36000000)/86400000));
@@ -15,6 +17,8 @@ const Mundo = (() => {
       Vigilia.receive(data.vigil);
       if(era && era!==data.era){location.reload();return;}
       epoch=Number(data.ms);anchor=performance.now();era=data.era;absolute=data.day;
+      floors=data.levels||{};
+      globalThis.Atividades?.receive(data.activities,epoch);
     }finally{loading=false;}
   }
   function watch(){
@@ -22,5 +26,5 @@ const Mundo = (() => {
     setInterval(refresh,60000);
     document.addEventListener('visibilitychange',refresh);
   }
-  return {rules,now,day,tier,sync,watch,get era(){return era}};
+  return {rules,level,now,day,tier,sync,watch,get era(){return era}};
 })();

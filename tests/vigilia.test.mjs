@@ -23,7 +23,7 @@ const draft=JSON.stringify({chronicleCode:'LAB',_worldEra:2,_cloudLastSeen:'a',f
 test('Arauto bloqueia cliente incompatível, ignora revisão atrasada e mantém rascunho',()=>{
   const {tab,localStorage,dialog}=lab(),v=tab();
   localStorage.setItem(v.key('id'),draft);
-  const live={minimum:1,maximum:1,revision:1,mode:'live'};
+  const live={minimum:v.version,maximum:v.version,revision:1,mode:'live'};
   v.receive(live);
   assert.equal(v.stop(),false);
   v.receive({...live,mode:'prepare',revision:2});
@@ -32,7 +32,7 @@ test('Arauto bloqueia cliente incompatível, ignora revisão atrasada e mantém 
   v.receive({...live,mode:'maintenance',revision:3});
   v.receive(live);
   assert.equal(dialog.open,true);
-  v.receive({...live,minimum:2,maximum:2,revision:4});
+  v.receive({...live,minimum:v.version+1,maximum:v.version+1,revision:4});
   assert.match(v.notice,/Atualize/);
   assert.equal(localStorage.getItem(v.key('id')),draft);
   v.receive({...live,revision:5});

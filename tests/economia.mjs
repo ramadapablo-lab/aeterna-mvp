@@ -31,15 +31,17 @@ test('Economia — quatro cenários reproduzíveis',()=>{
  for(const {old,current} of results)console.log(old.name,old.total,old.steps,current.total,current.won,current.without,current.steps);
  assert.ok(results[0].current.total<280);
  assert.ok(results[1].current.total>=280);
- assert.ok(results[2].current.steps>=19500);
+ assert.ok(results[2].current.steps<rules.goal);
  assert.equal(results[3].current.total,590);
 });
-test('Pulso — duas horas por vitória durante a jornada',()=>{
+test('Pulso e Legados — participação e teto diário',()=>{
  for(const [i,profile] of profiles.entries()){
    const base=estimate(profile,false);
    const days=Math.round(profile[1]*rules.journey);
    const wins=days*[1,2,4,12][i];
-   assert.ok(wins<=days*12);
-   console.log(base.name,base.steps,wins,base.steps+wins*2);
+   const legacy=[5,48,72,200][i];
+   const total=base.steps+wins*2+days*legacy;
+   console.log(base.name,base.steps,wins,days*legacy,total);
+   assert.equal(total>=rules.goal,i>=2);
  }
 });

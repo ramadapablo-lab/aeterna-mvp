@@ -10,7 +10,7 @@
     rechargeMs: Mundo.rules.regen,
     farmCap: 4,
     farmDurationMs: 150 * 1000,
-    goalSteps: 19500,
+    goalSteps: Mundo.rules.goal,
     goalExpeditions: 280,
     rarityDrop: 0.15,
     points: Mundo.rules.points,
@@ -113,13 +113,17 @@
       expeditionsToday: 0, expeditionsTotal: 0, expeditionActive: null,
       expeditionHistory: [], farmSessionsToday: 0, farmActive: null,
       farmStepsToday: 0, runeInventory: [], equippedRunes: [],
-      part1Version: 4, shieldExpiresAt: 0
+      part1Version: 5, shieldExpiresAt: 0
     };
     Object.keys(defaults).forEach(k => { if (state[k] === undefined || state[k] === null) state[k] = defaults[k]; });
     if(state.part1Version<4){
       state.expeditionCharges=Math.min(PART1.maxCharges,Number(state.expeditionCharges));
       if(state.part1Version<3 && state.expeditionChargeRegenAt)state.expeditionChargeRegenAt=Math.min(state.expeditionChargeRegenAt,now()+rechargeMs());
       state.part1Version=4;
+    }
+    if(state.part1Version===4){
+      if(state.expeditionChargeRegenAt)state.expeditionChargeRegenAt-=bonus('Vitalidade')>=6?270000:300000;
+      state.part1Version=5;
     }
     state.expeditionHistory = safeArray(state.expeditionHistory);
     state.runeInventory = safeArray(state.runeInventory);
@@ -189,7 +193,7 @@
   function equippedOf(d) { return safeArray(d.runeInventory).filter(r=>safeArray(d.equippedRunes).slice(0,2).includes(r.instanceId)).map(runeInfo); }
   function bonus(type,d=state) { return Math.min(6,equippedOf(d).filter(r=>r.type===type||r.type==='Divindade').reduce((n,r)=>n+Math.min(3,r.tier+1),0)); }
   function powerOf(d) { return 500+Math.min(62,Math.max(1,Number(d.realDay)||1))*20+safeArray(d.unlockedTitles).length*60+equippedOf(d).reduce((n,r)=>n+r.power,0); }
-  function rechargeMs(d=state) { return Math.max(60000,PART1.rechargeMs-bonus('Vitalidade',d)*30000); }
+  function rechargeMs(d=state) { return Math.max(150000,PART1.rechargeMs-bonus('Vitalidade',d)*30000); }
   function roundCount(day=state.realDay) { return Mundo.tier(day)+2; }
   const events = [
     ['Uma passagem estreita ameaça desabar.','Contornar pelo terreno firme','Atravessar antes que desabe','Investigar as fissuras','A passagem segura preserva sua energia.','Pedras caem e dificultam o avanço.','Você encontra uma rota alternativa.'],
@@ -426,7 +430,7 @@
   function renderGoalBlock() {
     const goals = [
       ['Provações concluídas',new Set(state.raptureCompletedDays||[]).size,3,'missoes','Arrebatamento'],
-      ['Passos',Number(state.steps||0),19500,'missoes','Jornada'],
+      ['Passos',Number(state.steps||0),Mundo.rules.goal,'missoes','Jornada'],
       ['Expedições concluídas',Number(state.expeditionsTotal||0),280,'missoes','Expedições'],
       ['Saques vencidos',Number(state.raidsWon||0),40,'perfis','Reino e Saques'],
       ['Missões raras concluídas',(state.completedRare||[]).length,4,'raras','Missões Raras'],
@@ -434,7 +438,7 @@
     ];
     return `<section class="panel p1-panel"><div class="p1-kicker">CAMINHO DE AMARAVATI</div><h2>Requisitos de Divo / Diva</h2><p class="desc">Conclua as três provações e cumpra os cinco requisitos até o fim da crônica. Caso contrário, sua consagração será como Etéreo.</p>
       ${goals.map(([label,value,target,tab,where])=>`<div class="p1-goal"><div><span>${label}</span><strong>${value.toLocaleString('pt-BR')} / ${target.toLocaleString('pt-BR')}</strong></div><div class="p1-progress"><span style="width:${Math.max(0,Math.min(100,value/target*100))}%"></span></div><small>${value>=target?'Requisito alcançado':'Faltam '+(target-value).toLocaleString('pt-BR')} · <button type="button" onclick="Array.from(document.querySelectorAll('#mainNavTabs button')).find(b=>b.getAttribute('onclick')?.startsWith(&quot;openTab('${tab}'&quot;))?.click()">${where}</button></small></div>`).join('')}
-      <p class="stat-sub">Expedições disponíveis nos dias 1–59. Média de referência: 315 Passos por dia ao longo dos 62 dias.</p></section>`;
+      <p class="stat-sub">Expedições disponíveis nos dias 1–59. Média de referência: 484 Passos por dia ao longo dos 62 dias.</p></section>`;
   }
   function renderPart1Panel() {
     if (!state || !state.initialized || typeof getProgressInfo !== 'function') return;
@@ -466,6 +470,7 @@
       if (el) el.textContent = fmt(left);
       if (btn) btn.disabled = left>0;
     }
+    globalThis.Atividades?.tick();
     const reset = $('p1ResetTimer'); if (reset) reset.textContent = fmt(nextResetAt()-now());
     const expProgress = $('p1ExpProgress'), farmProgress = $('p1FarmProgress');
 

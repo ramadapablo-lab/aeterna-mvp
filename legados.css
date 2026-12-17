@@ -1,0 +1,49 @@
+#activities:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:9px;margin:14px 0}
+#activities button,#legacy button,#atlas [data-start]{font:600 .9rem/1.35 system-ui;min-height:44px;white-space:normal;overflow-wrap:anywhere;margin:0;border-radius:12px;touch-action:manipulation}
+#activities button{padding:9px}
+#atlas [data-start]{width:100%;margin:10px 0}
+body button[data-activity]:is([data-activity],#atlasOpen),
+body :is(#missionsContent,#rareList,#conflicts,.mv-actions) button:not(.secondary){
+  opacity:1!important;color:#271604!important;background:linear-gradient(#fff2b8,#edb558)!important;
+  border:1px solid #fff0b1!important;text-shadow:none!important;box-shadow:0 0 12px #efae404d,inset 0 1px white;
+}
+body button[data-activity=active]:is([data-activity],#atlasOpen),body #missionsContent .p1-active button:enabled{
+  color:#c3fffb!important;background:linear-gradient(#19464e,#102632)!important;border:1px solid #74f7ee!important;box-shadow:0 0 10px #59dcdc66
+}
+body button:is([data-activity=cool],[data-activity=locked]):is([data-activity],#atlasOpen),
+body :is(#missionsContent,#rareList,#conflicts,.mv-actions) button:disabled:not([data-activity=active]){
+  color:#d2dae8!important;background:#202737!important;border:1px solid #637188!important;box-shadow:none!important;text-shadow:none;animation:none!important;opacity:1!important
+}
+body button[data-activity=locked]{border-style:dashed!important}
+#legacy{box-sizing:border-box;width:min(96vw,540px);max-height:98dvh;margin:auto;padding:clamp(8px,2vw,20px);background:linear-gradient(#0b1023db,#070e1bf7),var(--land) center/cover;color:#fff0cc;border:1px solid var(--accent);border-radius:18px;line-height:1.4;overscroll-behavior:contain}
+#legacy::backdrop{background:#020812df}
+#legacy :is(b,strong,small){display:block;padding:.35rem;color:var(--accent)}
+#legacy h2{font:600 1.55rem Georgia;color:#ffe7a5;margin:8px 0}
+#legacy :is([data-play],[data-train],select){display:block;width:100%;margin-top:9px;padding:10px}
+#legacy [data-close]{float:right;background:#1d283a;color:white;border:1px solid #ac9cbe;padding:6px 10px}
+#legacy output{float:right;margin:5px 10px;font:bold 1.3rem monospace}
+.game-board{display:grid;clear:both;margin:10px auto 0;width:min(100%,calc(97dvh - 140px));aspect-ratio:1;grid-template-columns:repeat(var(--n),1fr);grid-auto-rows:1fr;gap:2px;user-select:none;container-type:inline-size}
+#legacy .game-board button{position:relative;display:grid;place-items:center;min-width:0;min-height:0;width:100%;height:100%;padding:0;box-shadow:none;transform:none;background:#1c2a43;border:1px solid #536786;color:#ffeaac;border-radius:12%;font-size:min(14px,calc(82cqw / var(--n)));opacity:1;line-height:1}
+#legacy .game-1{width:min(100%,calc(57dvh - 76px));aspect-ratio:6/10;background:radial-gradient(ellipse,#22254388,#080b1f70)}
+#legacy .game-1 button{background:none;border:0}
+#legacy .game-1 span{display:grid;place-items:center;border-radius:50%;aspect-ratio:1;font-size:7cqw;pointer-events:none}
+.star{color:#fff7cd;background:#88550b;box-shadow:0 0 14px #ffcb52,inset 0 0 0 2px #ffe096}
+.fake{color:#ffaba9;background:#63304d;box-shadow:inset 0 0 0 2px #ff99ae}
+#legacy .game-2 button:disabled{background:#0b1220;border-color:#2e4963}
+#legacy .game-board button.lit{color:var(--accent);background:#133b45;box-shadow:inset 0 0 9px #7fffe259}
+#legacy .game-3 button{color:#99a8be}
+#legacy svg{position:absolute;inset:0;width:100%;height:100%}
+#legacy i{z-index:1;font-style:normal;padding:2px;border-radius:50%;background:#0d1124;color:#ffe5a2}
+#legacy .lit i{color:var(--accent)}
+:is(#legacy,#atlas) [data-time=safe]{color:#88ffc0}
+:is(#legacy,#atlas) [data-time=warn]{color:#ffe274}
+:is(#legacy,#atlas) [data-time=danger]{color:#ff9494}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes legacy-light{to{box-shadow:0 0 16px #ffbf547a,inset 0 0 8px #fff7b4}}
+  @keyframes urgent{to{opacity:.72}}
+  body button:is([data-activity=ready],[data-activity=partial]),body :is(#missionsContent,#rareList) button:enabled:not(.secondary){animation:legacy-light 1.8s ease-in-out infinite alternate}
+  [data-time=danger]{animation:urgent .55s ease-in-out infinite alternate}
+}
+@media(max-width:550px){#activities:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#activities button{font-size:.8rem}}
+#legacy .game-1 .star{pointer-events:auto;min-width:min(24px,100%)}
+#atlas .lands button[data-zone][data-activity=ready]{background:linear-gradient(#101a31ab,#040916eb),var(--land) center/cover!important;color:#fff5cc!important;text-shadow:0 1px 4px #000!important}

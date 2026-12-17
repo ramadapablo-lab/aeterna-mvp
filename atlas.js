@@ -9,7 +9,7 @@
     [45,'Abismo de Nyth','abismo','Na escuridão, pontos de luz marcam o caminho.','Recompor runas'],
     [62,'Amaravati','amaravati','O horizonte se abre para as existências consagradas.','Contemplar o Selo']
   ];
-  const levels=['Aprendiz','Explorador','Mestre','Ancestral','Lendário'];
+  const levels=['Aprendiz','Intermediário','Avançado','Ancestral','Lendário'];
   const goals=[3,5,5,7];
   const labels={entrada:'entrou no Reino',juventude:'chegou à Juventude',maioridade:'atingiu a Maioridade',
     limiar:'chegou ao Limiar',arrebatamento:'iniciou o Arrebatamento',eterno:'ascendeu ao Eterno',divo:'alcançou Amaravati'};
@@ -26,6 +26,7 @@
   function herald(){
     const notices=new Set();
     if(Vigilia.notice)notices.add(Vigilia.notice);
+    if(Atividades.summary())notices.add(Atividades.summary());
     if(p.outcome==='won')notices.add(Desafios.names[p.region-1]+' · Concluído · +2 Passos');
     if(p.outcome==='lost')notices.add('Resposta incorreta. Tente novamente.');
     if(p.outcome==='expired')notices.add('O tempo se esgotou.');
@@ -46,7 +47,17 @@
     find('output').textContent=p.day>=60?'Pulso encerrado nesta Era':t?
       (p.token?'Tempo restante · ':'Novo Pulso em ')+[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':'):
       p.token?'Tempo esgotado':'Nova atividade disponível · +2 Passos';
-    if(!t && !p.token && find('[data-start]'))find('[data-start]').disabled=false;
+    Atividades.clockColor(find('output'),t);
+    if(!p.token){
+      const wait=Atividades.time(t*1000);
+      Atividades.mark(find('[data-start]'),t?'cool':'ready',t?'Pulso · '+wait:'Iniciar Pulso');
+      box.querySelectorAll('[data-zone]').forEach(btn=>{
+        const i=Number(btn.dataset.zone);
+        const blocked=!accessible(i)||p.day>=60&&i<7;
+        Atividades.mark(btn,blocked?'locked':i<7&&t?'cool':'ready',null,false);
+        if(!blocked&&i<7)btn.querySelector('small').textContent=t?wait:'Disponível';
+      });
+    }
     const newDay=Math.floor((now()-36000000)/86400000)>Math.floor((p.ms-36000000)/86400000);
     if(!busy && (newDay || (p.token&&!t)))request('status');
   }
@@ -89,7 +100,7 @@
     busy=true;
     const code=state.chronicleCode,era=Mundo.era;
     const job=ascCloudQueue.then(async()=>{
-      if(!ascReady||state.chronicleCode!==code||ascCloudConflicts.has(code))throw Error();
+      if(!ascReady||action!=='status'&&pendingRetry()||state.chronicleCode!==code||ascCloudConflicts.has(code))throw Error();
       const {data,error}=await sbClient.rpc('pulse',{request:{action,era,code,region:zone,level,
         expected:ascCloudVersions.get(code),token:p?.token,answer:picks}});
       if(error||!data||state.chronicleCode!==code)throw Error();
@@ -100,7 +111,7 @@
         state._cloudLastSeen=data.last_seen;
         renderAll(false);
       }
-      p=data;anchor=performance.now();picks=[];
+      p=data;Atividades.pulse(p);anchor=performance.now();picks=[];
       if(action==='status'){events=p.events||[];}
       if(p.token){zone=p.region;level=p.difficulty;}
       render();
