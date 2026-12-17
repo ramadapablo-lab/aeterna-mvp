@@ -68,3 +68,21 @@ Antes do COMMIT, abortar por ROLLBACK em caso de divergência. Depois do COMMIT,
 Quatro crônicas de jogadores, 2.030 Passos no total, três coletas concluídas aguardando recolhimento, zero expedições e zero Pulsos em curso nas consultas. Nenhum recolhimento ou crédito executado. Quatro agendas ativas, incluindo Autônomos a cada 15 minutos e três rotinas a cada cinco minutos.
 
 O Session Pooler não respondeu ao pg_isready do executor. Sem credencial PostgreSQL local nem operação de pg_dump pelo conector SQL. O procedimento anterior depende dos scripts no computador do proprietário. A soma de Passos já difere do backup de 1.790. Aguardar disponibilidade local antes de fechar o Reino. Após drenagem, produzir novo backup cifrado e verificar recuperação isolada com agendamentos inativos. Nenhuma alteração em produção, migração, integração à main ou publicação definitiva nesta etapa. Verificações pós-publicação pendentes.
+
+## Resultado final · 17 de dezembro de 2026
+
+**Publicado e reaberto.** Esta seção substitui o estado de espera anterior. Vigília em preparação às 14h18min26s UTC, manutenção na revisão 4, protocolo 2 na revisão 5 e reabertura às 14h21min29s UTC na revisão 6. Consulta posterior confirmou live, protocolo mínimo e máximo 2, Era 1, quatro jogadores, 2.030 Passos, 20 Autônomos e quatro agendas ativas.
+
+### Exceção e reversão
+
+Por autorização expressa do proprietário, não houve novo backup integral nem nova restauração isolada. O arquivo histórico com 1.790 Passos não cobre o progresso atual. Não foi restaurado. A salvaguarda desta janela reside no próprio banco e não protege contra perda integral da instância.
+
+A migração operacional legados_pre_017_reversao_privada estabeleceu a barreira com bloqueio das gravações concorrentes e guardou em aeterna_private.rollback_017 as crônicas, Pulsos, mundo, Autônomos e configuração, Vigília e definições de cinco funções. RLS ativa e acesso direto revogado dos papéis de aplicação. Dados individuais permanecem privados. A revisão automática recusou uma consulta de conferência por risco de exposição. As comparações foram feitas internamente, retornando apenas sucesso e agregados.
+
+Em caso de reversão, voltar a preparação e manutenção, drenar operações, preservar o estado novo e reconciliar créditos, partidas e prazos alterados desde o corte. Desabilitar a RPC nova, recuperar de defs as cinco funções anteriores com CREATE OR REPLACE, reconciliar temporizadores de Pulso e salvamentos versão 5 com o formato 4, manter o histórico dos Legados, devolver a faixa de protocolo a 1 sob manutenção e promover a implantação anterior dpl_BVW2xjLVAyMxZosmaMbNVnKgXJVy. Validar antes de reabrir. Não substituir as crônicas atuais pela cópia. A reversão posterior a novas gravações exige reconciliação e não foi executada.
+
+### Publicação e verificações
+
+- 017_legados aplicada pelo mecanismo transacional do Supabase, com verificações adicionais na transação. Igualdade das crônicas completas, mundo, Autônomos e configuração com o corte. Quatro pisos de nível conferidos, quantidade de registros de Pulso preservada, meta de 30.000 e restrições da RPC e tabela verificadas. As três coletas pendentes ficaram nas crônicas. As agendas permaneceram cadastradas sob a barreira da Vigília.
+- Main avançou de a3de010 para 0ef30c4012764ee6596a6ccbb997b0db57e4cc53, código f3df398 sem mudanças de jogabilidade. Vercel READY em dpl_4BotFCcygJumo6Mu5Z4VixN1AvTK. [Jogo publicado](https://aeterna-mvp.vercel.app/).
+- O executor recebeu HTTP 403 no acesso direto. O conector Vercel retornou HTTP 200 para a raiz, vigilia.js, legados.js, atividades.js, mundo-vivo.js e legados.css no domínio oficial. Protocolo 2 e meta conferidos no conteúdo. Acesso anônimo externo não comprovado de forma independente. Sem login ou partida em conta real e sem disparo manual do próximo ciclo dos Autônomos.
