@@ -18,8 +18,27 @@ globalThis.Riquezas=(()=>{
  const stock=k=>data.stock?.[k]||[0,0,0];
  const image=(src,symbol,cls='')=>!src.includes('/decoracoes/')?'<span class="wa">'+symbol+'</span>':`<span class="wa ${cls}"><img loading="lazy" alt="" src="${src}"><span>${symbol}</span></span>`;
  root.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.hidden=true;},true);
- const label=k=>catalog[k]?.label||k;
- const title=a=>image(art.item(a),'◈')+esc(a.label)+(a.tier?` <em class="tier${a.tier}">${rarity[a.tier-1]}</em>`:'');
+ const seaLabels={wood:'Madeira de deriva ancestral',rock:'Calcário marinho',iron:'Minério de ferro abissal',crystal:'Cristal marinho',dust:'Pó de essência',shard:'Fragmento ancestral'};
+ const label=(k,species=me?.people)=>species==='aquaris'&&seaLabels[k]?seaLabels[k]:catalog[k]?.label||k;
+ const names=['Refúgio','Santuário','Domínio','Domínio Ancestral'];
+ let returned=false,evolved=false;
+ function visualOf(x,report=false){
+  const v=x.visual||{},q=report?(x.resources||{}):Object.fromEntries(Object.entries(data.stock||{}).map(([k,a])=>[k,a[0]]));
+  const at=report?Date.parse(x.at)||Mundo.now():Mundo.now();
+  const active=t=>!!t&&Date.parse(t)>at;
+  const phase=report?({'Infância':1,'Juventude':2,'Maioridade':3,'Limiar':4,'Arrebatamento':4,'Divo':4,'Etéreo':4}[x.phase]||2):Mundo.tier(data.day);
+  const depot=report?x.armazem:me.depot,capacity=v.capacity??r.capacity[depot-1];
+  const used=Object.entries(q).filter(([k])=>catalog[k]?.kind==='material').reduce((n,[,a])=>n+Number(a||0),0);
+  const ownRaven=data.day>5&&data.day<60&&r.scouting;
+  return {name:report?x.name:(state.playerName||me.nickname),title:titles(report?x.titles:state.unlockedTitles),phaseTier:phase,
+   depot,capacity,used,room:v.room??(capacity-used),carts:v.carts,freeCarts:v.free_carts,materials:q,
+   forts:x.forts||[],armed:x.armed||[],gear:Object.entries(q).filter(([k])=>['gear','counter'].includes(catalog[k]?.kind)).reduce((n,[,a])=>n+Number(a||0),0),
+   relics:Object.entries(q).filter(([k])=>catalog[k]?.kind==='relic').reduce((n,[,a])=>n+Number(a||0),0),
+   ravenReady:v.raven_ready==null?null:(report?v.raven_ready&&x.phase!=='Infância'&&x.phase!=='Arrebatamento':ownRaven&&v.raven_ready),
+   alliance:report?x.alliance:v.alliance,shield:active(v.protected_until??(report?x.escudo:me.shield)),aegis:active(report?x.egide:(me.charges>0?me.aegis:null)),damaged:active(v.damaged_until),
+   returning:!report&&returned,evolving:!report&&evolved};
+ }
+ const title=a=>image(art.item(a),'◈')+esc(label(a.id))+(a.tier?` <em class="tier${a.tier}">${rarity[a.tier-1]}</em>`:'');
  const entries=()=>Object.values(catalog);
  const owned=()=>entries().filter(a=>stock(a.id)[0]||stock(a.id)[1]);
  function routes(){
@@ -76,12 +95,12 @@ globalThis.Riquezas=(()=>{
   const x=b.report;if(!x)return '<div class="raven-flight">◈ Corvo em voo · relatório disponível em instantes '+button('closeReport','Fechar')+'</div>';
   if(!x.home)return '<p>Relatório anterior à atualização · '+esc(time(b.arrival))+'</p>'+button('closeReport','Fechar relatório');
   const places=x.places||{}, count=r.slots[x.home-1];
-  const list=(o,filter=()=>true)=>Object.entries(o||{}).filter(([k,v])=>filter(k,v)).map(([k,v])=>'<li>'+esc(label(k))+': '+esc(v)+'</li>').join('')||'<li>Nenhum</li>';
+  const list=(o,filter=()=>true)=>Object.entries(o||{}).filter(([k,v])=>filter(k,v)).map(([k,v])=>'<li>'+esc(label(k,x.people))+': '+esc(v)+'</li>').join('')||'<li>Nenhum</li>';
   return '<article class="raven-report"><div class="raven-heading"><h3>Relatório do Corvo · '+esc(time(x.at||b.arrival))+'</h3>'+button('closeReport','Fechar relatório')+'</div><p>Disponível até '+esc(time(Date.parse(b.arrival)+86400000))+'</p>'+publicCard(x)+
    '<p>Idade: '+esc(x.years??'—')+' anos · Nível '+esc(x.level??'—')+'</p>'+
-   '<h3>Habitat · nível '+x.home+'</h3>'+Array.from({length:Math.ceil(count/8)},(_,i)=>Habitat.scene(x.people,x.home,places,i)).join('')+
+   '<h3>Habitat · nível '+x.home+'</h3>'+Array.from({length:Math.ceil(count/8)},(_,i)=>Habitat.scene(x.people,x.home,places,i,false,i===0?visualOf(x,true):null)).join('')+
    '<p>Armazém · nível '+x.armazem+'</p><h3>Recursos e estoque</h3><ul>'+list(x.resources)+'</ul>'+
-   '<h3>Equipamentos e decorações</h3><ul>'+Object.entries(places).map(([k,v])=>'<li>'+esc(slots[k]||k)+': '+esc(label(v))+'</li>').join('')+'</ul>'+
+   '<h3>Equipamentos e decorações</h3><ul>'+Object.entries(places).map(([k,v])=>'<li>'+esc(slots[k]||k)+': '+esc(label(v,x.people))+'</li>').join('')+'</ul>'+
    '<h3>Defesas e proteção</h3><p>'+esc((x.forts||[]).map((n,i)=>forts[i]+': '+n+((x.armed||[]).includes(i+1)?' (ativa)':'')).join(' · '))+'</p>'+
    '<p>Escudo '+esc(x.escudo?time(x.escudo):'inativo')+' · Égide '+esc(x.egide?time(x.egide):'inativa')+'</p>'+
    (Object.keys(x.attributes||{}).length?'<h3>Atributos</h3><ul>'+list(x.attributes)+'</ul>':'')+'</article>';
@@ -114,22 +133,26 @@ globalThis.Riquezas=(()=>{
     Object.entries(regions).map(([key,[x,y,symbol,desc]])=>'<button class="map-pin" style="left:'+x+'%;top:'+y+'%" data-act="region" data-params="'+esc(JSON.stringify({key}))+'" title="'+esc(desc)+'"><span>'+symbol+'</span>'+esc(art.people[key])+'<small>'+residents.filter(p=>p.people===key).length+' habitantes</small></button>').join('')+
     '<button class="map-pin capital" style="left:47%;top:46%" data-act="region" data-params="'+esc(JSON.stringify({key:'amaravati'}))+'"><span>♜</span>Amaravati</button></div></div><div class="map-legend">'+Object.entries(rel).map(([k,v])=>'<span><i class="map-dot '+k+'"></i>'+v+'</span>').join('')+'</div>';
   }
-  const target={...me,name:me.nickname,places:data.places||{},aura:Date.parse(me.aegis)>Mundo.now()&&me.charges>0};
+  const target={...me,visual:data.visual,name:me.nickname,places:data.places||{}};
   let html='';
   const mine=target.id===me.id,places=target.places||{},count=r.slots[target.home-1];
   const decor=owned().filter(x=>x.kind==='decor'&&stock(x.id)[2]).map(x=>[x.id,x.label]);
-  html+='<h3>'+esc(target.name)+' · '+['Refúgio','Santuário','Domínio','Domínio Ancestral'][target.home-1]+'</h3>'+
-   Habitat.scene(target.people,target.home,places,Math.min(decorPage,Math.ceil(count/8)-1))+
+  html+='<h3>'+esc(target.name)+' · '+names[target.home-1]+'</h3>'+
+   Habitat.scene(target.people,target.home,places,Math.min(decorPage,Math.ceil(count/8)-1),false,visualOf(target))+
    (count>8?'<div class="aetBar">'+Array.from({length:Math.ceil(count/8)},(_,i)=>button('decorPage','Espaços '+(i*8+1)+'–'+Math.min(count,i*8+8),{id:i},decorPage===i)).join('')+'</div>':'')+
    '<p>'+Object.keys(slots).filter(s=>places[s]).map(s=>label(places[s])).join(' · ')+'</p>'+
-   '<div class="'+(target.aura?'aura':'')+'">'+image(art.url('armazens/nivel_0'+target.depot),'▤')+['Armazém','Armazém ampliado','Cofre','Tesouraria Ancestral'][target.depot-1]+'</div>'+
-   target.armed.map(i=>forts[i-1]).join(' · ');
+   '<p>Defesas ativas: '+(target.armed.map(i=>forts[i-1]).join(' · ')||'Nenhuma')+'</p>';
   if(mine){
    html+='<p>'+[['Escudo',me.shield],['Manto',me.cloak],['Égide · '+me.charges+' ataques',me.charges&&me.aegis]].filter(([,until])=>until&&Date.parse(until)>Mundo.now()).map(([name,until])=>name+' até '+time(until)).join(' · ')+'</p>';
-   if(me.home<4)html+=button('home','Evoluir habitat · '+r.home_cost[me.home]+' pedras');
-   if(me.depot<4)html+=button('depot','Ampliar estoque · '+r.store_cost[me.depot]+' madeiras');
+   if(me.home<4){
+    const cost=r.home_recipes?.[me.home+1]||{rock:r.home_cost[me.home]};
+    const entries=Object.entries(cost),need=entries.reduce((n,[,v])=>n+v,0);
+    html+='<article class="hab-upgrade"><h3>Evoluir para '+names[me.home]+'</h3><div class="hab-cost">'+entries.map(([k,v])=>'<span class="'+(stock(k)[2]>=v?'enough':'missing')+'">'+esc(label(k))+' <strong>'+stock(k)[2]+'/'+v+'</strong></span>').join('')+'</div>'+
+     (need>r.capacity[me.depot-1]?'<p>Amplie o Armazém primeiro.</p>':'')+button('home','Evoluir habitat',{},entries.some(([k,v])=>stock(k)[2]<v)||need>r.capacity[me.depot-1])+'</article>';
+   }
+   if(me.depot<4)html+=button('depot','Ampliar Armazém · '+r.store_cost[me.depot]+' '+label('wood'),{},stock('wood')[2]<r.store_cost[me.depot]);
    html+=grid(forts.map((f,i)=>tile(image(art.url('defesas/'+(i+1)+'_0'+Math.max(1,me.forts[i])),'◉')+f+' · '+me.forts[i],
-    (me.forts[i]<4?button('fort','Construir · '+r.defense_cost[me.forts[i]]+' pedras',{qty:i+1}):'')+
+    (me.forts[i]<4?button('fort','Construir · '+r.defense_cost[me.forts[i]]+' '+label('rock'),{qty:i+1},stock('rock')[2]<r.defense_cost[me.forts[i]]):'')+
     button('arm',me.armed.includes(i+1)?'Retirar':'Ativar',{qty:i+1},!me.forts[i]))).join(''));
   }
   return html+'<h3>Decorações</h3>'+grid(Array.from({length:count},(_,i)=>{
@@ -160,8 +183,10 @@ globalThis.Riquezas=(()=>{
   try{
    const res=await sbClient.rpc('riches',{req:{op,view,home:me?.id,rev:me?.revision,init:catalog?'no':'yes',...args}});
    if(res.error)throw res.error;
-   const last=data?.notices?.[0]?.at;
+   const last=data?.notices?.[0]?.at,priorTrips=data?.trips||[],priorHome=me?.home;
    data=res.data;
+   returned=priorTrips.some(t=>Date.parse(t.due)<=Mundo.now()&&!(data.trips||[]).some(n=>n.id===t.id));
+   evolved=op==='home'&&data.me?.home>priorHome;
    if(data.notices?.length&&data.notices[0].at!==last)showToast('Arauto · '+data.notices[0].body);
    me=data.me;Mundo.setGold(me.gold);r=data.rules||r;catalog=data.catalog||catalog;
    if(op==='scout'&&visible&&view==='map'&&!own&&!document.hidden&&visit===args.id&&!pending){reportId=(data.birds||[]).find(x=>x.target===args.id)?.id||0;}
@@ -169,9 +194,10 @@ globalThis.Riquezas=(()=>{
    if(pending||!visible)return;
    if(own)visit=me.id;
    if(wanted&&view==='map'&&!own){const t=(data.people||[]).find(x=>x.code===wanted);if(t){visit=t.id;territory=t.people;}wanted='';}
-   render();listen();clearTimeout(timer);
-   const dates=[...(data.trips||[]).map(x=>x.due),...(data.birds||[]).flatMap(x=>[x.report?x.ready:x.arrival,new Date(Date.parse(x.arrival)+86400000).toISOString()]).filter(x=>Date.parse(x)>Mundo.now())];
-   if(dates.length)timer=setTimeout(()=>{if(visible&&!document.hidden)refresh();},Math.max(1000,Math.min(...dates.map(Date.parse))-Mundo.now()+500));
+   render();returned=false;evolved=false;listen();clearTimeout(timer);
+   const dates=[data.visual?.protected_until,data.visual?.raven_until,data.visual?.damaged_until,me.charges>0?me.aegis:null,...(data.trips||[]).map(x=>x.due),...(data.birds||[]).flatMap(x=>[x.report?x.ready:x.arrival,new Date(Date.parse(x.arrival)+86400000).toISOString()]).filter(x=>Date.parse(x)>Mundo.now())];
+   const future=dates.filter(x=>x&&Date.parse(x)>Mundo.now());
+   if(future.length)timer=setTimeout(()=>{if(visible&&!document.hidden)refresh();},Math.max(1000,Math.min(...future.map(Date.parse))-Mundo.now()+500));
   }catch(e){
     if(op==='read')root.innerHTML='<p>Não foi possível carregar os dados.</p>'+button('read','Tentar novamente');
     showToast(/^[A-ZÀ-Ú]/.test(e.message)?e.message:'Operação indisponível. Tente novamente.');

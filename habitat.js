@@ -13,9 +13,51 @@ globalThis.Habitat = (() => {
     aquaris:[[50,62,75],[50,62,76],[50,62,76],[50,45,85]],
     rubion:[[43,60,77],[43,60,77],[34,47,84],[46,45,84]]
   };
-  function scene(p,n,places={},page=0,edit=false){
+  const esc=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  const nums=x=>Math.max(0,Math.floor(Number(x)||0));
+  const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+  function fixtures(p,n,ground,v){
+    if(!v)return '';
+    const [cx,w,y]=ground,left=clamp(cx-w/2-7,7,84),right=clamp(cx+w/2+7,16,93);
+    const at=(x,z)=>'left:'+x+'%;top:'+z+'%';
+    const frame=nums(v.depot)||1,free=nums(v.freeCarts),total=nums(v.carts);
+    let html='';
+    const t=v.title?'<small>'+esc(v.title)+'</small>':'';
+    if(v.name){
+      const path=globalThis.getCreaturePortraitPath?.({creatureId:p,phaseTier:clamp(nums(v.phaseTier)||1,1,4)})||'./juv_'+p+'.jpg';
+      html+='<div class="hab-persona"><img loading="lazy" src="'+esc(path)+'" alt="Persona '+esc(v.name)+'"><div><strong>'+esc(v.name)+(v.alliance?' <span class="hab-banner" title="Com aliança">⚑</span>':'')+'</strong>'+t+'</div></div>';
+    }
+    html+='<div class="aetFixture hab-depot" data-level="'+clamp(frame,1,4)+'" style="'+at(left,94)+'" title="Armazém nível '+frame+'"><b>'+frame+'</b></div>';
+    const resources=['wood','rock','iron','crystal','dust','shard'].filter(k=>nums(v.materials?.[k]));
+    if(resources.length)html+='<div class="aetFixture hab-materials" style="'+at(clamp(left+8,10,88),99)+'" title="Materiais armazenados">'+resources.map(k=>'<i class="hab-pile '+k+'" style="transform:scaleY('+clamp(.45+nums(v.materials[k])/Math.max(20,(v.capacity||500)/10),.45,1.35)+');transform-origin:bottom"></i>').join('')+'</div>';
+    if(free)html+='<div class="aetFixture hab-carts'+(v.returning?' returning':'')+'" style="'+at(right-1,96)+'" title="'+free+' carroça(s) livre(s)">'+Array.from({length:Math.min(free,8)},()=>'<i class="hab-cart '+(p==='aquaris'?'aquaris':'')+'"></i>').join('')+'</div>';
+    const forts=(v.forts||[]).map((level,i)=>({level:nums(level),i:i+1})).filter(f=>f.level);
+    if(forts.length)html+='<div class="aetFixture hab-forts" style="'+at(right,Math.max(60,y-1))+'" title="Defesas construídas">'+forts.map(f=>'<i class="hab-fort f'+f.i+((v.armed||[]).includes(f.i)?' active':'')+'" style="height:'+Math.min(100,([45,75,80,55][f.i-1]+f.level*5))+'%" title="Defesa '+f.i+' nível '+f.level+'"></i>').join('')+'</div>';
+    if(v.gear||v.relics)html+='<div class="aetFixture hab-treasures" style="'+at(clamp(right-9,10,89),83)+'" title="Equipamentos e relíquias">'+(v.gear?'<i class="hab-gear"></i>':'')+(v.relics?'<i class="hab-relic"></i>':'')+'</div>';
+    if(v.ravenReady)html+='<span class="hab-raven" role="img" aria-label="Corvo disponível" title="Corvo disponível"></span>';
+    if(v.shield||v.aegis)html+='<div role="img" aria-label="Proteção ativa" class="hab-protection'+(v.aegis?' egide':'')+'"></div>';
+    if(v.damaged)html+='<div role="img" aria-label="Danos recentes de saque" class="hab-damage"></div>';
+    if(v.evolving||v.damaged||v.room===0)html+='<span class="hab-status">'+(v.evolving?'Habitat evoluído':v.damaged?'Danos recentes':'Armazém cheio')+'</span>';
+    return html;
+  }
+  function caption(v){
+    if(!v)return '';
+    const parts=['<strong>Armazém '+nums(v.depot)+'</strong>'+(v.capacity?' · '+nums(v.used)+'/'+nums(v.capacity):'')];
+    if(v.carts!=null)parts.push('<strong>'+nums(v.freeCarts)+'/'+nums(v.carts)+'</strong> carroças livres');
+    if(v.ravenReady!=null)parts.push(v.ravenReady?'Corvo disponível':'Corvo indisponível');
+    if(v.gear)parts.push(nums(v.gear)+' equipamentos');
+    if(v.relics)parts.push(nums(v.relics)+' relíquias');
+    if(v.forts?.some(Boolean))parts.push(v.forts.filter(Boolean).length+' defesas');
+    if(v.shield||v.aegis)parts.push('Proteção ativa');
+    if(v.damaged)parts.push('Danos recentes');
+    if(v.room===0)parts.push('<strong>Armazém cheio</strong>');
+    return '<div class="hab-caption">'+parts.map(x=>'<span>'+x+'</span>').join('')+'</div>';
+  }
+  function scene(p,n,places={},page=0,edit=false,visual=null){
+    if(!Object.hasOwn(grounds,p))return "";
+    n=clamp(nums(n)||1,1,4);
     const [cx,w,y]=grounds[p][n-1];
-    let html='<div class="aetScene"><img class="aetGround" alt="Habitat de '+ArteReino.people[p]+' · nível '+n+'" src="'+ArteReino.home(p,n)+'" loading="lazy">';
+    let html='<div class="aetScene'+(visual?.evolving?' evolving':'')+'"><img class="aetGround" alt="Habitat de '+ArteReino.people[p]+' · nível '+n+'" src="'+ArteReino.home(p,n)+'" loading="lazy">';
     for(let i=0;i<Math.min(8,[8,12,18,24][n-1]-page*8);i++){
       const slot=page*8+i+1,id=places['d'+slot],row=i>>2;
       const x=cx+((i%4)-1.5)*w/4+(row?1:-1)*w/23;
@@ -23,7 +65,7 @@ globalThis.Habitat = (() => {
       if(Object.hasOwn(pieces,id))html+='<img class="aetPiece" style="'+pos+'" alt="'+pieces[id]+' · espaço '+slot+'" src="'+ArteReino.url('decoracoes/'+id)+'">';
       if(edit)html+='<button type="button" class="aetSpot" data-spot="'+slot+'" aria-label="Espaço '+slot+', '+(Object.hasOwn(pieces,id)?pieces[id]:'livre')+'" style="'+pos+'">'+slot+'</button>';
     }
-    return html+'</div>';
+    return html+fixtures(p,n,[cx,w,y],visual)+'</div>'+caption(visual);
   }
   function mount(p,owner,code){
     const root=document.getElementById('aetPreview');

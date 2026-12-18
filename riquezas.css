@@ -36,3 +36,7 @@
 @media(prefers-reduced-motion:reduce){.raven-flight{animation:none}}
 .raven-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .raven-heading h3{margin:0!important}
+#wealth .hab-upgrade{margin:12px 0;padding:13px;border-color:#c8ab725e}
+.hab-cost{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.hab-cost span{display:flex;flex-direction:column;gap:3px;min-width:110px;flex:1;padding:7px 10px;border-radius:7px;background:#15243a}
+.hab-cost .enough strong{color:#a5d8b1}.hab-cost .missing strong{color:#efb59b}

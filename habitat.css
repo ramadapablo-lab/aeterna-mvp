@@ -6,3 +6,52 @@
 .aetBar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px auto}
 #aetPreview .aetBar button{width:auto;min-height:40px;padding:7px 12px;font-size:.9rem}
 #aetPreview .aetBar button[aria-pressed=true]{color:#201713;background:#f0d294}
+/* Habitat vivo: sprites em CSS, sem arquivos novos, canvas ou chamadas de rede. */
+.aetScene{isolation:isolate;container-type:inline-size}
+.aetScene .aetPiece{z-index:3}
+.aetScene .aetFixture{position:absolute;z-index:2;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 3px 2px #1119)}
+.aetScene .aetFixture b{position:absolute;bottom:-.15em;right:-.3em;font:700 clamp(8px,1.7cqw,13px)/1 system-ui;padding:.2em .35em;color:#ffefc8;background:#141923de;border:1px solid #d6b275;border-radius:6px}
+.hab-depot{width:13%;aspect-ratio:1.18;background:linear-gradient(110deg,#c8b18b 0 55%,#76644c 56%);clip-path:polygon(0 36%,47% 0,100% 31%,100% 100%,0 100%);border-radius:5px}
+.hab-depot::before{content:"";position:absolute;inset:0 0 57%;background:repeating-linear-gradient(135deg,#67503d 0 9%,#a4885e 10% 19%);clip-path:polygon(47% 0,100% 65%,100% 100%,0 100%,0 70%)}
+.hab-depot::after{content:"";position:absolute;bottom:0;left:27%;width:30%;height:48%;border:2px solid #a88a50;background:repeating-linear-gradient(90deg,#4a3524 0 22%,#694c31 23% 48%);border-radius:40% 40% 0 0}
+.hab-depot[data-level="2"]{background:linear-gradient(110deg,#c8b18b 0 55%,#776b57 56%)}
+.hab-depot[data-level="3"],.hab-depot[data-level="4"]{background:linear-gradient(110deg,#d6d7cf 0 55%,#7e8a8a 56%);border:1px solid #c9b371}
+.hab-depot[data-level="4"]::before{background:repeating-linear-gradient(135deg,#77532e 0 9%,#ddb666 10% 19%)}
+.hab-materials{width:14%;height:12%;display:flex;align-items:end;justify-content:center;gap:2px}
+.hab-pile{position:relative;display:block;width:26%;height:65%;filter:drop-shadow(0 2px 1px #0007)}
+.hab-pile.wood{height:46%;background:repeating-linear-gradient(0deg,#654321 0 14%,#ad7e45 15% 27%);border-radius:4px 1px 1px 4px;border-right:4px solid #d7ad6c}
+.hab-pile.rock,.hab-pile.iron{clip-path:polygon(0 100%,4% 60%,22% 50%,30% 15%,53% 0,72% 24%,80% 50%,100% 66%,100% 100%);background:linear-gradient(128deg,#e3ddca 0 35%,#999489 36% 60%,#635e58 61%)}
+.hab-pile.iron{background:linear-gradient(128deg,#cbd4d5 0 35%,#6a7b85 36% 60%,#3e4b56 61%)}
+.hab-pile.crystal,.hab-pile.shard{background:linear-gradient(120deg,#e3faff,#8dd9de 30%,#2f91aa 69%,#184c69);clip-path:polygon(50% 0,75% 30%,88% 9%,100% 44%,84% 100%,7% 100%,0 38%,22% 20%,28% 50%)}
+.hab-pile.shard{background:linear-gradient(120deg,#f1e4b4,#c9a66b 45%,#886038)}
+.hab-pile.dust{height:33%;background:radial-gradient(ellipse at 50% 18%,#fff2c5,#b19b72 55%,#695940);border-radius:60% 60% 15% 15%}
+.hab-carts{width:23%;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:end;gap:8% 3%;max-width:170px}
+.hab-cart{width:29%;aspect-ratio:1.45;position:relative;background:linear-gradient(175deg,#d8bb78 0 12%,#997042 13% 21%,#765133 22% 76%,#452e1d 77%);border-radius:5% 10% 18% 10%;box-shadow:inset 0 0 0 1px #d7b981}
+.hab-cart::before,.hab-cart::after{content:"";position:absolute;bottom:-13%;width:31%;aspect-ratio:1;border:1px solid #b18c58;border-radius:50%;background:repeating-conic-gradient(#765837 0deg 20deg,#2a261f 20deg 44deg)}
+.hab-cart::before{left:9%}.hab-cart::after{right:9%}
+.hab-cart.aquaris{background:linear-gradient(160deg,#c8ecdf,#4c9c9c 47%,#245d70 85%);border-radius:50% 8% 50% 8%;box-shadow:inset 0 0 0 1px #b5e5d8}
+.hab-cart.aquaris::before,.hab-cart.aquaris::after{border-radius:50% 0 50% 0;background:#b6e7d6;border:0;height:25%;bottom:-10%}
+.hab-forts{display:flex;align-items:end;gap:4px;width:14%;height:13%;justify-content:center}
+.hab-fort{width:39%;height:85%;background:linear-gradient(112deg,#d7cab4 0 48%,#857b72 49%);clip-path:polygon(0 100%,0 30%,20% 30%,20% 0,38% 0,38% 25%,62% 25%,62% 0,80% 0,80% 30%,100% 30%,100% 100%);position:relative}
+.hab-fort.f1{height:42%}.hab-fort.f3{clip-path:polygon(50% 0,84% 30%,84% 90%,100% 90%,100% 100%,0 100%,0 90%,16% 90%,16% 30%);background:linear-gradient(115deg,#ffe5b8,#ad9364 54%,#527f88 55%)}
+.hab-fort.f4{height:55%;clip-path:polygon(50% 0,100% 45%,100% 100%,0 100%,0 45%)}.hab-fort.active{filter:drop-shadow(0 0 4px #b4f6ff)}
+.hab-treasures{width:12%;display:flex;gap:5%;justify-content:center;align-items:end}
+.hab-gear{display:block;width:40%;aspect-ratio:.78;border:1px solid #edcc8d;background:linear-gradient(135deg,#bacad2,#66788a 55%,#d1b483 56%,#414c57);clip-path:polygon(50% 0,100% 18%,90% 66%,50% 100%,10% 66%,0 18%)}
+.hab-relic{display:block;width:42%;aspect-ratio:.72;background:linear-gradient(135deg,#f9e7ff,#b690ed 28%,#7753aa 63%,#ffe9bd 65%,#a9864b);clip-path:polygon(50% 0,90% 22%,100% 52%,63% 75%,63% 89%,90% 89%,90% 100%,10% 100%,10% 89%,37% 89%,37% 75%,0 52%,10% 22%)}
+.hab-persona{position:absolute;z-index:5;top:3%;left:3%;display:flex;gap:6px;align-items:center;max-width:57%;padding:4px 8px 4px 4px;border:1px solid #d6b275aa;background:linear-gradient(110deg,#101a2ae8,#18243a9e);border-radius:24px 9px 9px 24px;color:#ffe6b2;text-shadow:0 1px 2px #000}
+.hab-persona img{display:block;width:clamp(28px,8cqw,62px);aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 35%;border:1px solid #d7ba85;flex-shrink:0}
+.hab-persona strong,.hab-persona small{display:block;font-size:clamp(9px,2.2cqw,15px);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hab-persona small{font-size:clamp(8px,1.65cqw,12px);color:#e2cf9f}
+.hab-banner{color:#f3ce84;font-size:1.2em;margin-left:3px}
+.hab-raven{position:absolute;z-index:4;right:4%;top:5%;width:10%;height:10%;filter:drop-shadow(0 3px 2px #10151f88);background:linear-gradient(175deg,#4c5268,#0f1520 60%);clip-path:polygon(0 5%,24% 20%,43% 55%,48% 22%,59% 17%,73% 24%,81% 41%,100% 50%,77% 62%,68% 80%,55% 100%,44% 83%,40% 67%,20% 54%)}
+.hab-protection{position:absolute;pointer-events:none;z-index:4;inset:1%;border:2px solid #9ceafa9c;border-radius:12px;box-shadow:inset 0 0 24px #72d9fc4f,0 0 14px #91edff80}
+.hab-protection.egide{border-color:#ffe0a0b0;box-shadow:inset 0 0 25px #ffc46b66}
+.hab-damage{position:absolute;z-index:3;inset:auto 2% 1% 2%;height:17%;pointer-events:none;background:radial-gradient(ellipse at 10% 90%,#33201877,transparent 35%),radial-gradient(ellipse at 91% 90%,#33201877,transparent 32%)}
+.hab-status{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);z-index:5;white-space:nowrap;max-width:95%;color:#ffe9b9;background:#111b2cdd;border:1px solid #d7b57f80;border-radius:8px;padding:3px 8px;font-size:clamp(8px,1.7cqw,13px)}
+.hab-caption{display:flex;flex-wrap:wrap;justify-content:center;gap:7px 16px;color:#d9d8d8;font-size:.86rem;margin:5px auto 14px}
+.hab-caption strong{color:#f7d9a0}
+@keyframes habArrival{from{opacity:0;transform:translate(55%,-100%)}to{opacity:1;transform:translate(-50%,-100%)}}
+@keyframes habEvolve{from{box-shadow:inset 0 0 65px #ffdc83aa}to{box-shadow:none}}
+.hab-carts.returning{animation:habArrival 1s ease-out both}
+.aetScene.evolving::after{content:"";position:absolute;inset:0;animation:habEvolve 1.3s ease-out both;pointer-events:none;z-index:6}
+@media(prefers-reduced-motion:reduce){.hab-carts.returning,.aetScene.evolving::after{animation:none}}
