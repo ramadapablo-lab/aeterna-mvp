@@ -117,20 +117,16 @@ const MundoUI=(()=>{
       }
     }
   }
-  let agentTag=null,agentCache=[];
+  let directory=[];
   async function refresh(){
     if(!ascReady||isAdminRoute()||!state.initialized||document.hidden||loading)return;
     loading=true;
     try{
       const includeAgents=active('perfis');
-      const [result,b]=await Promise.all([rpc(includeAgents?'kingdom_profiles':'world_profiles',includeAgents?{known:agentTag}:undefined),rpc('conflict_book')]);
-      let list=result;
-      if(includeAgents){
-        if(result.agents){agentCache=result.agents;agentTag=result.tag;}
-        list=result.players.concat(agentCache);
-        Autonomos.receive(list);
-      }
-      profiles=new Map(list.map(x=>[x.code,x]));book=b;
+      const [result,b,rich]=await Promise.all([rpc('world_profiles'),rpc('conflict_book'),includeAgents?rpc('riches',{req:{op:'read',view:'map',init:'no'}}):Promise.resolve(null)]);
+      if(rich)directory=(rich.people||[]).filter(x=>x.relation!=='self');
+      profiles=new Map(result.map(x=>[x.code,x]));book=b;
+      for(const x of directory)if(!profiles.has(x.code))profiles.set(x.code,x);
       const defense=book.last_defense;
       if(defense && defense.before===state._cloudLastSeen && !pendingRetry() && !busy){
         state.steps=defense.steps;
@@ -219,6 +215,6 @@ const MundoUI=(()=>{
   }
   setInterval(()=>{if(active('perfis')||active('alianca')||canPlay())refresh()},12000);
   setInterval(tick,1000);
-  return {tab,refresh,cards,alliance,reveal,track,reward,power:code=>profiles.get(code)?.power};
+  return {tab,refresh,cards,alliance,reveal,track,reward,directory:()=>directory,isAlly:ally,power:code=>profiles.get(code)?.power};
 })();
 document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('mv-paused',document.hidden));

@@ -6,7 +6,7 @@ globalThis.Riquezas=(()=>{
  const slots={attack:'Ofensivo',defense:'Defensivo',speed:'Movimento',focus:'Essência',natural:'Contrapeso natural',choice:'Contrapeso livre',aspect:'Aspecto'};
  const forts=['Barreira Guardiã','Torre da Vigília','Obelisco Guardião','Câmara Oculta'];
  const rarity=['Comum','Incomum','Raro','Épico','Lendário','Ancestral'];
- let flags={},audio,decorPage=0;
+ let flags={},audio,decorPage=0,zoom=1,wanted='',reportId=0;
  let view='routes',category='material',territory='',visit=0,data,me,r,catalog,busy=false,timer,channel,visible=false;
  const esc=x=>String(x??'').replace(/[<>&"']/g,q=>'&#'+q.charCodeAt(0)+';');
  const button=(op,text,args={},disabled=false)=>`<button type="button" class="secondary" data-act="${op}" data-params="${esc(JSON.stringify(args))}" ${disabled?'disabled':''}>${esc(text)}</button>`;
@@ -66,29 +66,62 @@ globalThis.Riquezas=(()=>{
     (a.id==='seal'?'2 usos · ativar cancela a Égide':a.id==='aegis'?'12 h ou 6 ataques':a.kind==='use'?a.value+(['wind','breath'].includes(a.id)?'%':' h'):'Cosmético')+
     button('shop',a.price+' Áureos',{item:a.id},!r.shop||me.gold<a.price))).join(''));
  }
+ const regions={alvor:[21,21,'❄','Cristais opalinos'],nyxel:[40,18,'☾','Florestas sombrias'],ametis:[59,20,'◆','Montanhas ametistas'],solis:[67,38,'☀','Terras solares'],zefiro:[71,61,'≋','Falésias dos ventos'],florael:[22,44,'♣','Floresta ancestral'],coralim:[20,71,'▲','Terras vulcânicas'],rosalia:[40,76,'✿','Jardins floridos'],rubion:[55,72,'♦','Montanhas rubras'],aquaris:[86,47,'≈','Reino oceânico']};
+ const rel={self:'Você',ally:'Aliado',rival:'Rival',neutral:'Neutro',protected:'Infância protegida'};
+ const titles=ids=>(Array.isArray(ids)?ids:[]).map(id=>typeof HONOR_TITLES_CATALOG!=='undefined'?(HONOR_TITLES_CATALOG.find(t=>t.id===id)?.name||id):id).join(', ');
+ function publicCard(t){
+  return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><strong>'+esc(t.name)+'</strong><p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance?'Com aliança':'Sem aliança')+(titles(t.titles)?' · '+esc(titles(t.titles)):'')+'</p></div>';
+ }
+ function reportCard(b){
+  const x=b.report;if(!x)return '<div class="raven-flight">◈ Corvo em voo · relatório disponível em instantes</div>';
+  if(!x.home)return '<p>Relatório anterior à atualização · '+esc(time(b.arrival))+'</p>';
+  const places=x.places||{}, count=r.slots[x.home-1];
+  const list=(o,filter=()=>true)=>Object.entries(o||{}).filter(([k,v])=>filter(k,v)).map(([k,v])=>'<li>'+esc(label(k))+': '+esc(v)+'</li>').join('')||'<li>Nenhum</li>';
+  return '<article class="raven-report"><h3>Relatório do Corvo · '+esc(time(x.at||b.arrival))+'</h3>'+publicCard(x)+
+   '<p>Idade: '+esc(x.years??'—')+' anos · Nível '+esc(x.level??'—')+' · '+esc(x.steps??'—')+' passos</p>'+
+   '<h3>Habitat · nível '+x.home+'</h3>'+Array.from({length:Math.ceil(count/8)},(_,i)=>Habitat.scene(x.people,x.home,places,i)).join('')+
+   '<p>Armazém · nível '+x.armazem+'</p><h3>Recursos e estoque</h3><ul>'+list(x.resources)+'</ul>'+
+   '<h3>Equipamentos e decorações</h3><ul>'+Object.entries(places).map(([k,v])=>'<li>'+esc(slots[k]||k)+': '+esc(label(v))+'</li>').join('')+'</ul>'+
+   '<h3>Defesas e proteção</h3><p>'+esc((x.forts||[]).map((n,i)=>forts[i]+': '+n+((x.armed||[]).includes(i+1)?' (ativa)':'')).join(' · '))+'</p>'+
+   '<p>Escudo '+esc(x.escudo?time(x.escudo):'inativo')+' · Égide '+esc(x.egide?time(x.egide):'inativa')+'</p>'+
+   (Object.keys(x.attributes||{}).length?'<h3>Atributos</h3><ul>'+list(x.attributes)+'</ul>':'')+'</article>';
+ }
  function map(){
-  const residents=data.people||[], target=residents.find(x=>x.id===visit);
-  let html=territory&&!own?button('region','Voltar ao mapa'):'';
-  if(territory&&target&&!own)html+=button('region',art.people[territory],{key:territory});
-  if(!target){
-    const hue=[184,239,279,43,206,125,11,342,194,357][people.indexOf(territory)]??42;
-    const names=territory?residents.filter(x=>x.people===territory):people.map(key=>({key,name:art.people[key]}));
-    const height=Math.max(340,Math.ceil(names.length/3)*64);
-    return html+`<svg class="world" viewBox="0 0 420 ${height}" style="--realm:${hue};background-image:radial-gradient(ellipse,hsl(${hue} 38% 25%),#08101b)" aria-label="Mapa de Aeterna">`+
-      (territory?`<path d="M0 12 Q${hue} 110 210 160 T420 ${height}" fill="none" stroke="currentColor" opacity=".4" stroke-width="8"/>`:'')+
-      (!territory?'<circle cx="210" cy="170" r="57"/><text x="210" y="175">Amaravati</text>':'')+
-      names.map((x,i)=>{
-       const angle=i*Math.PI/5,px=territory?70+140*(i%3):210+143*Math.cos(angle),py=territory?38+64*Math.floor(i/3):170+134*Math.sin(angle);
-       return `<g tabindex="0" role="button" data-act="${territory?'visit':'region'}" data-params="${esc(JSON.stringify({key:x.key,id:x.id}))}" transform="translate(${px} ${py})"><title>${esc(x.name)}</title><rect x="-60" y="-22" rx="17" width="120" height="44"/><text y="5">${esc(x.name.slice(0,14))}</text></g>`;
-      }).join('')+'</svg>'+(names.length?'':'Território sem habitantes.');
+  const residents=data.people||[];
+  if(!own){
+   const target=residents.find(x=>x.id===visit);
+   const archive=(data.birds||[]).filter(x=>x.report);
+   const toolbar='<div class="map-tools">'+button('region','Mapa Global')+button('archive','Relatórios do Corvo')+button('zoom','−',{delta:-.25},zoom<=1)+button('zoom','+',{delta:.25},zoom>=2.5)+'</div>';
+   if(territory==='archive'){
+    const b=archive.find(x=>x.id===reportId);
+    return toolbar+'<h3>Relatórios do Corvo</h3>'+archive.map(x=>button('archive',x.report.name||'Relatório anterior',{id:x.id})).join('')+(b?reportCard(b):archive.length?'':'<p>Nenhum relatório registrado.</p>');
+   }
+   if(target){
+    const active=(data.birds||[]).find(x=>Date.parse(x.ready)>Mundo.now());
+    const reports=(data.birds||[]).filter(x=>x.target===target.id);
+    const blocked=!r.scouting||data.day<=5||data.day>=60||target.relation==='ally'||target.relation==='protected';
+    return toolbar+button('region','Voltar a '+art.people[territory],{key:territory})+publicCard(target)+
+      (target.id===me.id?'<p>Consulte Meu Habitat para administrar seu território.</p>':button('scout',active?(!active.report?'Corvo em voo':'Corvo em recarga até '+time(active.ready)):'Enviar Corvo · gratuito',{id:target.id},!!active||blocked))+
+      (blocked?'<p>Espionagem indisponível nesta fase ou relação.</p>':'')+reports.map(reportCard).join('');
+   }
+   if(territory==='amaravati')return toolbar+'<h3>Amaravati</h3><img class="map-city" src="./cenario_amaravati.webp" alt="Amaravati"><p>A cidade sagrada no coração de Aeterna.</p>';
+   if(territory){
+    const list=residents.filter(x=>x.people===territory).sort((a,b)=>a.name.localeCompare(b.name));
+    return toolbar+'<h3>'+esc(art.people[territory])+' · '+esc(regions[territory]?.[3])+'</h3>'+grid(list.map(x=>'<article>'+publicCard(x)+button('visit','Consultar jogador',{id:x.id})+'</article>').join('')||'<p>Território sem habitantes.</p>');
+   }
+   return toolbar+'<div class="map-scroll" tabindex="0" aria-label="Mapa Global: deslize para explorar"><div class="aeterna-map" style="width:'+zoom*100+'%"><img src="./assets/riquezas/mapa-global.webp" alt="Mapa ilustrado de Aeterna" draggable="false">'+
+    Object.entries(regions).map(([key,[x,y,symbol,desc]])=>'<button class="map-pin" style="left:'+x+'%;top:'+y+'%" data-act="region" data-params="'+esc(JSON.stringify({key}))+'" title="'+esc(desc)+'"><span>'+symbol+'</span>'+esc(art.people[key])+'<small>'+residents.filter(p=>p.people===key).length+' habitantes</small></button>').join('')+
+    '<button class="map-pin capital" style="left:47%;top:46%" data-act="region" data-params="'+esc(JSON.stringify({key:'amaravati'}))+'"><span>♜</span>Amaravati</button></div></div><div class="map-legend">'+Object.entries(rel).map(([k,v])=>'<span><i class="map-dot '+k+'"></i>'+v+'</span>').join('')+'</div>';
   }
+  const target={...me,name:me.nickname,places:data.places||{},aura:Date.parse(me.aegis)>Mundo.now()&&me.charges>0};
+  let html='';
   const mine=target.id===me.id,places=target.places||{},count=r.slots[target.home-1];
   const decor=owned().filter(x=>x.kind==='decor'&&stock(x.id)[2]).map(x=>[x.id,x.label]);
   html+='<h3>'+esc(target.name)+' · '+['Refúgio','Santuário','Domínio','Domínio Ancestral'][target.home-1]+'</h3>'+
    Habitat.scene(target.people,target.home,places,Math.min(decorPage,Math.ceil(count/8)-1))+
    (count>8?'<div class="aetBar">'+Array.from({length:Math.ceil(count/8)},(_,i)=>button('decorPage','Espaços '+(i*8+1)+'–'+Math.min(count,i*8+8),{id:i},decorPage===i)).join('')+'</div>':'')+
    '<p>'+Object.keys(slots).filter(s=>places[s]).map(s=>label(places[s])).join(' · ')+'</p>'+
-   '<div class="'+(target.aura?'aura':'')+'">'+image(art.url('armazens/nivel_0'+target.depot),'▤')+['Depósito','Armazém','Cofre','Tesouraria Ancestral'][target.depot-1]+'</div>'+
+   '<div class="'+(target.aura?'aura':'')+'">'+image(art.url('armazens/nivel_0'+target.depot),'▤')+['Armazém','Armazém ampliado','Cofre','Tesouraria Ancestral'][target.depot-1]+'</div>'+
    target.armed.map(i=>forts[i-1]).join(' · ');
   if(mine){
    html+='<p>'+[['Escudo',me.shield],['Manto',me.cloak],['Égide · '+me.charges+' ataques',me.charges&&me.aegis]].filter(([,until])=>until&&Date.parse(until)>Mundo.now()).map(([name,until])=>name+' até '+time(until)).join(' · ')+'</p>';
@@ -97,13 +130,6 @@ globalThis.Riquezas=(()=>{
    html+=grid(forts.map((f,i)=>tile(image(art.url('defesas/'+(i+1)+'_0'+Math.max(1,me.forts[i])),'◉')+f+' · '+me.forts[i],
     (me.forts[i]<4?button('fort','Construir · '+r.defense_cost[me.forts[i]]+' pedras',{qty:i+1}):'')+
     button('arm',me.armed.includes(i+1)?'Retirar':'Ativar',{qty:i+1},!me.forts[i]))).join(''));
-  }else{
-   const birds=new Set((data.birds||[]).filter(x=>Date.parse(x.ready)>Mundo.now()).map(x=>x.bird));
-   const waiting=(data.birds||[]).some(x=>!x.report);
-   const locked=!r.war||data.day<=5||data.day>=60;
-   if(r.war)html+=button('scout',waiting?'Corvo em viagem':'Enviar corvo · '+(3-birds.size)+'/3',{id:visit},locked||waiting||birds.size>=3)+
-    button('invade','Invadir habitat',{id:visit},locked||!r.weakness[me.style]);
-   html+=(data.birds||[]).filter(x=>x.target===visit).map(x=>'<p>Corvo '+x.bird+' · '+time(x.arrival)+' · '+esc(x.report?JSON.stringify(x.report):'Em viagem')+' · disponível '+time(x.ready)+'</p>').join('');
   }
   return html+'<h3>Decorações</h3>'+grid(Array.from({length:count},(_,i)=>{
    const slot='d'+(i+1),k=places[slot];
@@ -140,6 +166,7 @@ globalThis.Riquezas=(()=>{
    if(op==='say')root.querySelector('[name=body]').value='';
    if(pending||!visible)return;
    if(own)visit=me.id;
+   if(wanted&&view==='map'&&!own){const t=(data.people||[]).find(x=>x.code===wanted);if(t){visit=t.id;territory=t.people;}wanted='';}
    render();listen();clearTimeout(timer);
    const dates=[...(data.trips||[]).map(x=>x.due),...(data.birds||[]).map(x=>x.report?x.ready:x.arrival).filter(x=>Date.parse(x)>Mundo.now())];
    if(dates.length)timer=setTimeout(()=>{if(visible&&!document.hidden)refresh();},Math.max(1000,Math.min(...dates.map(Date.parse))-Mundo.now()+500));
@@ -155,6 +182,8 @@ globalThis.Riquezas=(()=>{
     if(audio){audio.close();audio=null;}else if(window.AudioContext){audio=new AudioContext();audio.resume();}
     return render();
    }
+   if(op==='zoom'){zoom=Math.min(2.5,Math.max(1,zoom+p.delta));return render();}
+   if(op==='archive'){territory='archive';visit=0;reportId=p.id||0;return render();}
    if(op==='category'){category=p.id;return render();}
    if(op==='region'){territory=p.key||'';visit=0;return render();}
    if(op==='decorPage'){decorPage=p.id;return render();}
@@ -170,7 +199,7 @@ globalThis.Riquezas=(()=>{
  root.onkeydown=e=>{if(e.target.matches('g[role=button]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}};
  function listen(){
    if(arguments[0])flags=arguments[0];
-  if(!flags.war&&!(flags.chat&&visible&&view==='chat')){
+  if(!flags.scouting&&!flags.war&&!(flags.chat&&visible&&view==='chat')){
    if(channel){sbClient.removeChannel(channel);channel=null;}
    return;
   }
@@ -184,8 +213,7 @@ globalThis.Riquezas=(()=>{
       note.start();note.stop(audio.currentTime+.3);
     }
     const alert=document.createElement('aside');alert.className='crow-alert';
-    alert.innerHTML='<b>CORVO A CAMINHO</b> '+button('bag','Proteções');
-    alert.onclick=()=>{view='bag';category='use';document.querySelector('#mainNavTabs [onclick*="rotas"]').click();alert.remove();};
+    alert.textContent='CORVO A CAMINHO · '+(x.scout_name||'Um jogador')+' está espionando seu habitat.';
     document.body.append(alert);setTimeout(()=>alert.remove(),10000);
    }).subscribe();
  }
@@ -194,7 +222,7 @@ globalThis.Riquezas=(()=>{
   return request();
  }
  document.addEventListener('visibilitychange',()=>{if(visible&&!document.hidden)refresh();});
- return {listen,tab(key){
+ return {listen,openProfile(code){wanted=code;document.querySelector('[data-area="territorios,habitat"]')?.click();},tab(key){
   clearTimeout(timer);
   visible=Object.hasOwn(sections,key);
   if(!visible){listen();return;}

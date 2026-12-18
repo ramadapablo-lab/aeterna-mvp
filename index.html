@@ -14,7 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./vigilia.js"></script>
   <script src="./pesquisa.js"></script>
-  <script src="./mundo-vivo.js"></script>
+  <script src="./mundo-vivo.js?v=mapa2"></script>
   <script src="./portraits.js"></script>
   <style>
     :root {
@@ -807,7 +807,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){.asc-celebration{animation:none}}
 </style><style>body.admin-only #gameMainWrapper > :not(.topbar):not(#tab-mododeus){display:none!important}body.admin-only .top-actions > :not(#adminLogoutBtn),body.admin-only #guideWidget{display:none!important}body.admin-only #tab-mododeus.active{display:block!important}body.admin-only .topbar{position:sticky;top:0;z-index:40}</style><link rel="stylesheet" href="./mundo-vivo.css">
 <link rel="stylesheet" href="./habitat.css">
-<link rel="stylesheet" href="./riquezas.css">
+<link rel="stylesheet" href="./riquezas.css?v=mapa2">
 </head>
 <body>
   <aside id="vigilNotice" role="status" hidden></aside>
@@ -1850,7 +1850,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     function renderRealmProfiles() {
       const expanded=new Set([...document.querySelectorAll("#profilesGrid details[data-auto][open]")].map(d=>d.dataset.auto));
-      const board=Autonomos.ranking(state.rivals,state,Mundo.day());
+      const board=MundoUI.directory().slice().sort((a,b)=>b.power-a.power||a.name.localeCompare(b.name));
+      document.getElementById("realmRank").textContent="Jogadores no Reino · "+board.length;
+      const safe=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
       const rotatedRivals=Pesquisa.filter('profilesGrid',
         board.map((_,i)=>board[(i+state.profilesRotationOffset)%board.length]),
         ()=>{state.profilesPage=1;renderRealmProfiles();});
@@ -1860,19 +1862,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       document.getElementById("profilesGrid").innerHTML = profSlice.length
         ? profSlice.map((r) => {
-            const rc = getCreatureObj(r.creatureId);
+            const rc = getCreatureObj(r.people);
             return `
               <div class="mission-card">
                 <div style="display: flex; gap: 12px; align-items: center;">
-                  <img src="${resolvePortrait(rc.id, r.phaseTier)}" onerror="this.src='./inf_${rc.id}.jpg'" style="width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--gold);" />
+                  <img src="${resolvePortrait(rc.id, r.phase==="Infância"?1:r.phase==="Juventude"?2:r.phase==="Maioridade"?3:4)}" onerror="this.src='./inf_${rc.id}.jpg'" style="width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--gold);" />
                   <div>
-                    <div class="mission-title">${r.rank?r.rank+"º · ":""}${r.name}</div>
-                    <div class="stat-sub">${rc.name} (${rc.color}) · ${r.style}</div>
-                    <div class="stat-sub">${r.years} anos · Nv. ${r.level} · <strong>${r.steps.toLocaleString("pt-BR")} Passos</strong></div>
+                    <div class="mission-title">${safe(r.name)}</div>
+                    <div class="stat-sub">${rc.name} (${rc.color}) · ${safe(r.style)}</div>
+                    <div class="stat-sub">${safe(r.phase)} · Poder ${Number(r.power).toLocaleString("pt-BR")}</div>
                   </div>
                 </div>
-                ${Autonomos.detail(r)}
-                <div class="mv-actions" data-opponent="${r.code}" data-points="${r.steps}"></div>
+                
+                <div class="stat-sub">${r.alliance?"Com aliança":"Sem aliança"} · ${safe((Array.isArray(r.titles)?r.titles:[]).map(id=>HONOR_TITLES_CATALOG.find(t=>t.id===id)?.name||id).join(", "))}</div><button class="secondary" onclick="Riquezas.openProfile('${safe(r.code)}')">Consultar no mapa</button>
               </div>
             `;
           }).join("")
@@ -2534,8 +2536,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     // Reino & Saques Solo (3/dia · 15 por página rotativa)
     function rotateProfilesOrder() {
-      if (!state.rivals.length && !Autonomos.count) return;
-      state.profilesRotationOffset = (state.profilesRotationOffset + 1) % (state.rivals.length+Autonomos.count);
+      if (!MundoUI.directory().length) return;
+      state.profilesRotationOffset = (state.profilesRotationOffset + 1) % MundoUI.directory().length;
       renderAll(false);
     }
 
@@ -3718,14 +3720,14 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./part22-narratives.js"></script>
 <script src="./part23-memory.js"></script>
 <script src="./autonomos.js"></script>
-<script src="./mundo-ui.js"></script>
+<script src="./mundo-ui.js?v=mapa2"></script>
 <link rel="stylesheet" href="./atlas.css">
 <script src="./desafios.js"></script>
 <dialog id="legacy" aria-label="Legados Ancestrais"></dialog>
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js"></script>
-<script src="./riquezas.js?v=territorios1"></script>
+<script src="./riquezas.js?v=mapa2"></script>
 <script src="./legados.js"></script>
 <script src="./atividades.js"></script>
 <script src="./atlas.js"></script>

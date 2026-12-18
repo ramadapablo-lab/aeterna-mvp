@@ -19,3 +19,18 @@
 .crow-alert{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#250e14;border:2px solid #ff6767;color:#fff;padding:12px;z-index:99999}
 @media(prefers-reduced-motion:no-preference){.crow-alert{animation:crowPulse 1s infinite alternate}@keyframes crowPulse{to{box-shadow:0 0 20px #ff4444}}}
 .world rect{stroke:hsl(var(--realm) 72% 72%)}.world g:focus{outline:none}.world g:focus rect{stroke-width:3px}
+.map-tools{display:flex;flex-wrap:wrap;align-items:center;margin:8px 0}
+.map-scroll{overflow:auto;max-height:70vh;border:1px solid #b29360;border-radius:12px;background:#12384b;overscroll-behavior:contain}
+.aeterna-map{position:relative;min-width:680px;aspect-ratio:3/2;isolation:isolate}
+.aeterna-map>img{width:100%;height:100%;display:block;object-fit:cover}
+#wealth .map-pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 9px;margin:0;background:#172335df;border:1px solid #d2b479;border-radius:10px;box-shadow:0 3px 9px #0008;color:#fff1d0;font:600 clamp(12px,1.4vw,17px) Georgia;min-width:76px;line-height:1.1;white-space:nowrap}
+#wealth .map-pin span{font-size:24px;color:#ffe0a0}#wealth .map-pin small{font:10px system-ui;color:#dce4ea}
+#wealth .map-pin.capital{background:#503a20f0;border-color:#ffdc90}
+#wealth .map-pin:is(:hover,:focus-visible){background:#614e35;outline:2px solid #ffdc90;z-index:3}
+.map-legend{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0;font-size:.85rem}
+.map-dot{display:inline-block;width:12px;height:12px;border-radius:100%;margin-right:6px;background:#a6abb4;box-shadow:0 0 0 1px #0007}
+.map-dot.self{background:#f3ca69}.map-dot.ally{background:#60b982}.map-dot.rival{background:#e56864}.map-dot.protected{background:#6db6ec}
+.map-profile{padding:12px;border:1px solid #b2936066;border-radius:12px;background:#101930;margin:8px 0}.map-profile p{margin:5px 0}
+.map-city{width:100%;max-height:420px;object-fit:cover;border-radius:12px}
+.raven-report{margin-top:12px}.raven-report .aetScene{margin:8px 0}.raven-flight{padding:16px;color:#f7dca3;animation:crowPulse 1s alternate infinite}
+@media(prefers-reduced-motion:reduce){.raven-flight{animation:none}}
