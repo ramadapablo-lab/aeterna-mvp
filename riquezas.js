@@ -1,6 +1,6 @@
 globalThis.Riquezas=(()=>{
  const root=document.getElementById('wealth'),art=ArteReino,people=Object.keys(art.people);
- const sections={rotas:'routes',estoque:'bag',forja:'forge',territorios:'map',habitat:'map'};
+ const sections={rotas:'routes',estoque:'bag',forja:'forge',mercado:'shop',territorios:'map',habitat:'map'};
  let pending=false,own=false;
  const cats={material:'Recursos',gear:'Equipamentos',decor:'Decorações',use:'Consumíveis',relic:'Relíquias'};
  const slots={attack:'Ofensivo',defense:'Defensivo',speed:'Movimento',focus:'Essência',natural:'Contrapeso natural',choice:'Contrapeso livre',aspect:'Aspecto'};
@@ -21,7 +21,7 @@ globalThis.Riquezas=(()=>{
  const seaLabels={wood:'Madeira de deriva ancestral',rock:'Calcário marinho',iron:'Minério de ferro abissal',crystal:'Cristal marinho',dust:'Pó de essência',shard:'Fragmento ancestral'};
  const label=(k,species=me?.people)=>species==='aquaris'&&seaLabels[k]?seaLabels[k]:catalog[k]?.label||k;
  const names=['Refúgio','Santuário','Domínio','Domínio Ancestral'];
- let returned=false,evolved=false;
+ let returned=false,evolved=false,lastRenderedView='';
  function visualOf(x,report=false){
   const v=x.visual||{},q=report?(x.resources||{}):Object.fromEntries(Object.entries(data.stock||{}).map(([k,a])=>[k,a[0]]));
   const at=report?Date.parse(x.at)||Mundo.now():Mundo.now();
@@ -42,10 +42,11 @@ globalThis.Riquezas=(()=>{
  const entries=()=>Object.values(catalog);
  const owned=()=>entries().filter(a=>stock(a.id)[0]||stock(a.id)[1]);
  function routes(){
-  const free=r.carts[me.depot-1]-(data.trips||[]).reduce((s,x)=>s+x.carts,0);
+  const free=Math.max(0,data.visual?.free_carts??(r.carts[me.depot-1]-(data.trips||[]).reduce((s,x)=>s+x.carts,0)));
   const boosts=[['','Sem aceleração'],...['wind','breath'].filter(k=>stock(k)[2]).map(k=>[k,label(k)+' −'+catalog[k].value+'%'])];
-  return `<h3>${free} carroças livres · ${data.room} espaços livres</h3>`+
-   (data.trips||[]).map(x=>`<p>${x.carts} × ${label(x.item)} · +${x.amount} · chegada ${time(x.due)}</p>`).join('')+
+  return `<h3>${free} de ${data.visual?.carts??r.carts[me.depot-1]} carroças livres · ${data.room} espaços livres</h3>`+
+   (me.caravan_until&&Date.parse(me.caravan_until)>Mundo.now()?`<p>Caravana Extra ativa até ${time(me.caravan_until)} · 2 carroças com velocidade +50%.</p>`:'') +
+   (data.trips||[]).map(x=>`<p>${x.carts} ${x.extra_carts?'(+50% de velocidade)':''} × ${label(x.item)} · +${x.amount} · chegada ${time(x.due)}</p>`).join('')+
    grid(entries().filter(a=>a.minutes).sort((a,b)=>a.minutes-b.minutes).map(a=>tile(title(a),
     `<p>${a.minutes} min · ${a.yield} por carroça</p>`+select('qty',Array.from({length:free},(_,i)=>[i+1,(i+1)+' carroça(s)']))+
     select('boost',boosts)+button('collect','Enviar',{item:a.id},!free))).join(''))+
@@ -60,7 +61,7 @@ globalThis.Riquezas=(()=>{
     if(a.slot||a.kind==='aspect')ops+=button('place','Equipar',{item:a.id,slot:a.slot||'aspect'},!free);
     if(a.kind==='counter')for(const slot of ['natural','choice'])ops+=button('place',slots[slot],{item:a.id,slot},!free||!r.weakness[me.style]);
     if(a.kind==='gear')ops+=button('recycle','Desmontar · 40%',{item:a.id},!free);
-    if(a.kind==='use')ops+=['wind','breath'].includes(a.id)?'<p>Selecione na rota.</p>':button('use','Ativar',{item:a.id},!r.war||!free);
+    if(a.kind==='use')ops+=['wind','breath'].includes(a.id)?'<p>Selecione na rota.</p>':button('use','Ativar',{item:a.id},!free||(!r.war&&!(a.id==='caravan'||a.id==='cloak'&&r.scouting))||(a.id==='caravan'&&Date.parse(me.caravan_until)>Mundo.now()));
     return tile(title(a),`<p>${qty} no estoque · ${free} livres · ${waiting} aguardando</p>`+ops);
   }).join('')||'<p>Nenhum item nesta categoria.</p>')+'<h3>Equipados</h3>'+grid(Object.entries(slots).map(([slot,t])=>tile(t,
     data.places?.[slot]?label(data.places[slot])+button('place','Retirar',{slot}):'Livre')).join(''));
@@ -81,9 +82,17 @@ globalThis.Riquezas=(()=>{
      (o.h===me.id?button('cancel','Cancelar',{id:o.id}):number('qty',o.qty)+button('buy','Comprar',{id:o.id})))).join(''));
  }
  function shop(){
-  return '<p>Preços provisórios em Áureos. Pagamentos desativados.</p>'+grid(entries().filter(a=>a.price).map(a=>tile(title(a),
-    (a.id==='seal'?'2 usos · ativar cancela a Égide':a.id==='aegis'?'12 h ou 6 ataques':a.kind==='use'?a.value+(['wind','breath'].includes(a.id)?'%':' h'):'Cosmético')+
-    button('shop',a.price+' Áureos',{item:a.id},!r.shop||me.gold<a.price))).join(''));
+  const groups=[['Materiais','material'],['Decorações e personalização','decor'],['Consumíveis','use']];
+  const description=a=>({wind:'Reduz em 25% o tempo de uma rota',breath:'Reduz em 50% o tempo de uma rota',caravan:'2 carroças adicionais, 50% mais rápidas, por 24 h',small:'6 h de proteção',large:'12 h de proteção',aegis:'12 h ou 6 ataques',cloak:'Oculta seu habitat do Corvo por 12 h'})[a.id]|| (a.kind==='material'?'Lote de '+a.lot+' unidades':'Cosmético');
+  const goods=groups.map(([name,kind])=>'<h3>'+name+'</h3>'+grid(entries().filter(a=>a.price&&(a.kind===kind||kind==='decor'&&a.kind==='aspect')).map(a=>{
+   const blocked=['small','large','aegis'].includes(a.id)&&!r.war;
+   const max=a.kind==='material'?Math.min(100,Math.floor(me.gold/a.price),Math.floor(data.room/a.lot)):1;
+   return tile(title(a),'<p>'+esc(description(a))+'</p>'+ (a.kind==='material'&&max>1?'<label>Lotes '+select('qty',Array.from({length:max},(_,i)=>[i+1,(i+1)+' · '+Mundo.fmt((i+1)*a.price)+' Áureos']))+'</label>':'')+
+    button('shop',blocked?'Aguarda invasões':'Comprar · '+Mundo.fmt(a.price)+' Áureos por '+(a.kind==='material'?'lote':'unidade'),{item:a.id},!r.shop||me.gold<a.price||max<1||blocked));
+  }).join(''))).join('');
+  return '<p>Mercado oficial · use seus Áureos conquistados no jogo.</p>'+goods+
+    '<h3>Pacotes de Áureos</h3><p>R$ 1 = 50 Áureos. Compras com dinheiro real ainda indisponíveis.</p>'+
+    grid((r.aureos_packs||[]).map(p=>tile(esc(p.name),'<p><strong>'+Mundo.fmt(p.gold)+' Áureos</strong> · R$ '+Number(p.brl).toFixed(2).replace('.',',')+'</p>')).join(''));
  }
  const regions={alvor:[21,21,'❄','Cristais opalinos'],nyxel:[40,18,'☾','Florestas sombrias'],ametis:[59,20,'◆','Montanhas ametistas'],solis:[67,38,'☀','Terras solares'],zefiro:[71,61,'≋','Falésias dos ventos'],florael:[22,44,'♣','Floresta ancestral'],coralim:[20,71,'▲','Terras vulcânicas'],rosalia:[40,76,'✿','Jardins floridos'],rubion:[55,72,'♦','Montanhas rubras'],aquaris:[86,47,'≈','Reino oceânico']};
  const rel={self:'Você',ally:'Aliado',rival:'Rival',neutral:'Neutro',protected:'Infância protegida'};
@@ -93,6 +102,7 @@ globalThis.Riquezas=(()=>{
  }
  function reportCard(b){
   const x=b.report;if(!x)return '<div class="raven-flight">◈ Corvo em voo · relatório disponível em instantes '+button('closeReport','Fechar')+'</div>';
+  if(x.oculto)return '<p>O Manto do Ocultamento protege este habitat. Nenhum dado privado foi revelado.</p>'+button('closeReport','Fechar relatório');
   if(!x.home)return '<p>Relatório anterior à atualização · '+esc(time(b.arrival))+'</p>'+button('closeReport','Fechar relatório');
   const places=x.places||{}, count=r.slots[x.home-1];
   const list=(o,filter=()=>true)=>Object.entries(o||{}).filter(([k,v])=>filter(k,v)).map(([k,v])=>'<li>'+esc(label(k,x.people))+': '+esc(v)+'</li>').join('')||'<li>Nenhum</li>';
@@ -175,11 +185,12 @@ globalThis.Riquezas=(()=>{
   root.innerHTML='<h2>A Era das Riquezas</h2><p>'+Mundo.fmt(me.gold)+' Áureos · '+data.room+' livres de '+r.capacity[me.depot-1]+' · '+(me.seal?'Selo armado':'')+'</p>'+
    (r.war?button('sound',audio?'Silenciar corvo':'Som do corvo'):'')+
    (data.result?'<p>'+esc(JSON.stringify(data.result))+'</p>':'')+({routes,bag,map,market,forge,shop,chat})[view]();
+  if(lastRenderedView!==view){root.querySelector('.wg')?.classList.add('aet-grid-enter');lastRenderedView=view;}
   if(text){const field=root.querySelector('[name=body]');if(field){field.value=text;if(focus)field.focus();}}
  }
  async function request(op='read',args={}){
   if(busy||!ascReady||Vigilia.stop())return;
-  busy=true;root.inert=true;
+  busy=true;root.inert=true;root.setAttribute('aria-busy','true');
   try{
    const res=await sbClient.rpc('riches',{req:{op,view,home:me?.id,rev:me?.revision,init:catalog?'no':'yes',...args}});
    if(res.error)throw res.error;
@@ -195,13 +206,13 @@ globalThis.Riquezas=(()=>{
    if(own)visit=me.id;
    if(wanted&&view==='map'&&!own){const t=(data.people||[]).find(x=>x.code===wanted);if(t){visit=t.id;territory=t.people;}wanted='';}
    render();returned=false;evolved=false;listen();clearTimeout(timer);
-   const dates=[data.visual?.protected_until,data.visual?.raven_until,data.visual?.damaged_until,me.charges>0?me.aegis:null,...(data.trips||[]).map(x=>x.due),...(data.birds||[]).flatMap(x=>[x.report?x.ready:x.arrival,new Date(Date.parse(x.arrival)+86400000).toISOString()]).filter(x=>Date.parse(x)>Mundo.now())];
+   const dates=[me.caravan_until,data.visual?.protected_until,data.visual?.raven_until,data.visual?.damaged_until,me.charges>0?me.aegis:null,...(data.trips||[]).map(x=>x.due),...(data.birds||[]).flatMap(x=>[x.report?x.ready:x.arrival,new Date(Date.parse(x.arrival)+86400000).toISOString()]).filter(x=>Date.parse(x)>Mundo.now())];
    const future=dates.filter(x=>x&&Date.parse(x)>Mundo.now());
    if(future.length)timer=setTimeout(()=>{if(visible&&!document.hidden)refresh();},Math.max(1000,Math.min(...future.map(Date.parse))-Mundo.now()+500));
   }catch(e){
     if(op==='read')root.innerHTML='<p>Não foi possível carregar os dados.</p>'+button('read','Tentar novamente');
     showToast(/^[A-ZÀ-Ú]/.test(e.message)?e.message:'Operação indisponível. Tente novamente.');
-  }finally{root.inert=false;busy=false;if(pending){pending=false;if(visible)request();}}
+  }finally{root.inert=false;root.removeAttribute('aria-busy');busy=false;if(pending){pending=false;if(visible)request();}}
  }
  root.onclick=e=>{
    const b=e.target.closest('[data-act]');if(!b||busy)return;
@@ -221,6 +232,10 @@ globalThis.Riquezas=(()=>{
    if(op==='tab'){view=p.id;listen();return request();}
    for(const field of b.closest('article')?.querySelectorAll('[name]')||[]){
      if(!(field.name in p)&&field.value)p[field.name]=field.value;
+   }
+   if(op==='shop'){
+     const item=catalog[p.item],quantity=Number(p.qty||1);
+     if(!item||!window.confirm('Comprar '+(quantity*(item.lot||1))+' × '+label(item.id)+' por '+Mundo.fmt(item.price*quantity)+' Áureos?'))return;
    }
    if(op==='place'&&/^d[0-9]+$/.test(p.slot))decorPage=Math.floor((Number(p.slot.slice(1))-1)/8);
    if(op==='move')decorPage=Math.floor((Number(p.qty)-1)/8);
@@ -255,7 +270,7 @@ globalThis.Riquezas=(()=>{
  return {listen,openProfile(code){wanted=code;document.querySelector('[data-area="territorios,habitat"]')?.click();},tab(key){
   clearTimeout(timer);reportId=0;
   visible=Object.hasOwn(sections,key);
-  if(!visible){listen();return;}
+  if(!visible){lastRenderedView='';listen();return;}
   view=sections[key];own=key==='habitat';visit=0;territory='';decorPage=0;
   document.getElementById('tab-'+key).append(root);
   root.textContent='Carregando…';

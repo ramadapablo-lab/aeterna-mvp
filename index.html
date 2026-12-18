@@ -14,7 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./vigilia.js"></script>
   <script src="./pesquisa.js"></script>
-  <script src="./mundo-vivo.js?v=aureos1"></script>
+  <script src="./mundo-vivo.js?v=2026121802"></script>
   <script src="./portraits.js"></script>
   <style>
     :root {
@@ -808,6 +808,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </style><style>body.admin-only #gameMainWrapper > :not(.topbar):not(#tab-mododeus){display:none!important}body.admin-only .top-actions > :not(#adminLogoutBtn),body.admin-only #guideWidget{display:none!important}body.admin-only #tab-mododeus.active{display:block!important}body.admin-only .topbar{position:sticky;top:0;z-index:40}</style><link rel="stylesheet" href="./mundo-vivo.css">
 <link rel="stylesheet" href="./habitat.css?v=vivo1">
 <link rel="stylesheet" href="./riquezas.css?v=vivo1">
+<link rel="stylesheet" href="./prosperidade.css?v=2026121802">
 </head>
 <body>
   <aside id="vigilNotice" role="status" hidden></aside>
@@ -885,7 +886,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
   <!-- CONTEÚDO PRINCIPAL DO JOGO -->
   <div id="gameMainWrapper" class="container">
-    <p role="status" class="rule-note">Versão 2026.15.12.01</p>
+    <p role="status" class="rule-note">Versão 2026.18.12.02 · Prosperidade e Conquista</p>
     <div class="topbar">
       <div class="brand-title">Crônicas de Aeterna</div>
       <div class="top-actions">
@@ -939,7 +940,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div id="activities" role="group" aria-label="Atividades e Legados Ancestrais" hidden></div>
     <div id="statsGrid" class="stats-grid"></div>
 
-    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="rotas,estoque,forja,bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="territorios,habitat" aria-pressed="false"><span aria-hidden="true">⌖</span>Territórios</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
+    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="rotas,estoque,forja,mercado,bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="territorios,habitat" aria-pressed="false"><span aria-hidden="true">⌖</span>Territórios</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
 <div class="nav-tabs" id="mainNavTabs">
       <button class="tab-btn active" onclick="openTab('missoes', this)">Expedições, Missões & Arrebatamento</button>
       <button class="tab-btn" onclick="openTab('raras', this)">6 Missões Raras & Títulos</button>
@@ -949,6 +950,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <button class="tab-btn" onclick="openTab('rotas', this)">Rotas de Coleta</button>
       <button class="tab-btn" onclick="openTab('estoque', this)">Estoque</button>
       <button class="tab-btn" onclick="openTab('forja', this)">Forja</button>
+      <button class="tab-btn" onclick="openTab('mercado', this)">Mercado</button>
       <button class="tab-btn" onclick="openTab('territorios', this)">Mapa Global</button>
       <button class="tab-btn" onclick="openTab('habitat', this)">Meu Habitat</button>
       <button class="tab-btn" onclick="openTab('bau', this)">Baú & Eras</button>
@@ -1046,7 +1048,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="panel">
         <h2>Registro Familiar com PIN Individual</h2>
         <p class="desc">
-          Máximo de 1 registro por papel familiar no dia. Quando <strong>2 ou mais identidades distintas</strong> registram apoio no mesmo dia, ativa-se o bônus diário de <strong>+1,5 Áureos</strong>.
+          Máximo de 1 registro por papel familiar no dia. Quando <strong>2 ou mais identidades distintas</strong> registram apoio no mesmo dia, ativa-se o bônus diário de <strong>+3 Áureos</strong>.
         </p>
         <div class="form-row">
           <select id="familyRole">
@@ -1067,6 +1069,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <section id="tab-rotas" class="section"><div class="panel" id="wealth"></div></section>
     <section id="tab-estoque" class="section"></section>
     <section id="tab-forja" class="section"></section>
+    <section id="tab-mercado" class="section"></section>
     <section id="tab-territorios" class="section"></section>
     <section id="tab-habitat" class="section"></section>
     <section id="tab-bau" class="section">
@@ -1308,12 +1311,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     ];
 
     const RARE_MISSIONS = [
-      { id: "r1", day: 10, phase: "Juventude", pts: 320, title: "O Teste da Lâmina e da Calma", focus: "Firmeza e precisão logo após deixar a proteção da Infância", prompt: "Como você equilibrou ação rápida e serenidade ao entrar na Juventude?" },
-      { id: "r2", day: 18, phase: "Juventude", pts: 320, title: "O Eco da Casa", focus: "Constância diária e apoio familiar na Juventude", prompt: "De que forma o apoio ao seu redor fortaleceu sua caminhada até aqui?" },
-      { id: "r3", day: 28, phase: "Maioridade", pts: 400, title: "A Travessia Sem Escudo", focus: "Autonomia e disciplina sob pressão na Maioridade", prompt: "Relate uma decisão firme que você sustentou sem depender de atalhos." },
-      { id: "r4", day: 40, phase: "Maioridade", pts: 400, title: "O Peso do Relógio", focus: "Pontualidade e fechamento impecável das metas", prompt: "Qual hábito você consolidou na Maioridade que transformou sua rotina?" },
-      { id: "r5", day: 48, phase: "Limiar", pts: 500, title: "O Julgamento das Pegadas", focus: "Coerência entre conquistas e postura no Limiar dos 18 Anos", prompt: "Olhando para suas escolhas até o Limiar, o que define a sua honra?" },
-      { id: "r6", day: 56, phase: "Limiar", pts: 500, title: "A Última Vigília Antes do Véu", focus: "Preparo definitivo antes dos 3 dias do Arrebatamento", prompt: "Deixe sua mensagem de preparo antes de cruzar para os 18 anos." }
+      { id: "r1", day: 10, phase: "Juventude", pts: 100, title: "O Teste da Lâmina e da Calma", focus: "Firmeza e precisão logo após deixar a proteção da Infância", prompt: "Como você equilibrou ação rápida e serenidade ao entrar na Juventude?" },
+      { id: "r2", day: 18, phase: "Juventude", pts: 150, title: "O Eco da Casa", focus: "Constância diária e apoio familiar na Juventude", prompt: "De que forma o apoio ao seu redor fortaleceu sua caminhada até aqui?" },
+      { id: "r3", day: 28, phase: "Maioridade", pts: 200, title: "A Travessia Sem Escudo", focus: "Autonomia e disciplina sob pressão na Maioridade", prompt: "Relate uma decisão firme que você sustentou sem depender de atalhos." },
+      { id: "r4", day: 40, phase: "Maioridade", pts: 250, title: "O Peso do Relógio", focus: "Pontualidade e fechamento impecável das metas", prompt: "Qual hábito você consolidou na Maioridade que transformou sua rotina?" },
+      { id: "r5", day: 48, phase: "Limiar", pts: 300, title: "O Julgamento das Pegadas", focus: "Coerência entre conquistas e postura no Limiar dos 18 Anos", prompt: "Olhando para suas escolhas até o Limiar, o que define a sua honra?" },
+      { id: "r6", day: 56, phase: "Limiar", pts: 350, title: "A Última Vigília Antes do Véu", focus: "Preparo definitivo antes dos 3 dias do Arrebatamento", prompt: "Deixe sua mensagem de preparo antes de cruzar para os 18 anos." }
     ];
 
     const HONOR_TITLES_CATALOG = [
@@ -1327,9 +1330,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     ];
 
     const RAPTURE_DAYS = [
-      { day:1,title:"O Julgamento da Existência",pts:470 },
-      { day:2,title:"A Última Provação",pts:500 },
-      { day:3,title:"O Selo de Amaravati",pts:570 }
+      { day:1,title:"O Julgamento da Existência",pts:200 },
+      { day:2,title:"A Última Provação",pts:200 },
+      { day:3,title:"O Selo de Amaravati",pts:200 }
     ];
 
     const SCENE_MAP = {
@@ -2335,8 +2338,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function getDailyStepValue(isWritten, isInfancy) {
-      if (isInfancy) return isWritten ? 50 : 20;
-      return isWritten ? 25 : 10;
+      return isWritten ? 50 : 0;
     }
 
     function getTodayDailyMissions() {
@@ -2358,12 +2360,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       state.dailyAnswers[id] = m.choices[choiceIdx].label;
       state.steps += pts;
       state.totalMissionsDone += 1;
-      if (state.completedDaily.length === 4) {
-        state.steps += 15;
-        showToast(`+${Mundo.rewardValue(pts)} Áureos e +1,5 Áureos de Bônus de Época!`);
-      } else {
-        showToast(`+${Mundo.rewardValue(pts)} Áureos conquistados!`);
-      }
+      showToast(`+${Mundo.rewardValue(pts)} Áureos conquistados!`);
       renderAll(true);
     }
 
@@ -2382,12 +2379,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       state.dailyAnswers[id] = check.text;
       state.steps += pts;
       state.totalMissionsDone += 1;
-      if (state.completedDaily.length === 4) {
-        state.steps += 15;
-        showToast(`+${Mundo.rewardValue(pts)} Áureos (Estilo Principal) e +1,5 Áureos de Época!`);
-      } else {
-        showToast(`+${Mundo.rewardValue(pts)} Áureos conquistados no seu Estilo Principal!`);
-      }
+      showToast(`+${Mundo.rewardValue(pts)} Áureos conquistados no seu Estilo Principal!`);
       renderAll(true);
     }
 
@@ -2399,7 +2391,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       }
       if (!available.length) return;
       available.forEach((y) => state.celebratedBirthdays.push(y));
-      const gained = available.length * 25;
+      const gained = available.length * 50;
       state.steps += gained;
       showToast(`Aniversário(s) celebrado(s): ${available.map((y) => `${y}º ano`).join(", ")} (+${Mundo.rewardValue(gained)} Áureos)!`);
       renderAll(true);
@@ -2492,8 +2484,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       if (distinctPins.size >= 2 && !state.familyBonusToday) {
         state.familyBonusToday = true;
         state.familyBonusDaysCount += 1;
-        state.steps += 15;
-        showToast("Bônus familiar diário ativado! +1,5 Áureos.");
+        state.steps += 30;
+        showToast("Bônus familiar diário ativado! +3 Áureos.");
       } else {
         showToast(`Apoio registrado para ${role}.`);
       }
@@ -2528,9 +2520,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         return;
       }
       state.eraBonusClaimed = true;
-      state.steps += 50;
+      state.steps += 500;
       state.nameHighlightUntil = Date.now() + 3 * 24 * 60 * 60 * 1000;
-      showToast("Bênção da Árvore das Eras recebida: +5 Áureos e destaque dourado no nome por 3 dias!");
+      showToast("Bênção da Árvore das Eras recebida: +50 Áureos e destaque dourado no nome por 3 dias!");
       renderAll(true);
     }
 
@@ -2658,7 +2650,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const map = {
         amaravati: `Para entrar em Amaravati ao lado de Ravena, você precisa concluir os 3 dias do Arrebatamento com: 350+ expedições (faltam ${remExpeditions}; acesse Jornada → Expedições, Missões & Arrebatamento, nos dias 1–59), 40+ saques (faltam ${remRaids}), 4+ Missões Raras (faltam ${remRares}) e 1+ Título de Honra (você tem ${state.unlockedTitles.length}).`,
         titulos: "Existem 7 Títulos de Honra oficiais: Muralha Viva, Passo Oculto, Olho do Horizonte, Tecelão do Saber, Andarilho das Eras, Pilar do Lar e Senhor/Senhora do Limiar. Basta conquistar 1 para cumprir o critério de honra.",
-        saques: "Na Infância (Dias 1–5) você é protegido. Dos Dias 6 ao 59 são 7 saques/dia (3 solo + 4 por equipe), rendendo 8 Áureos por vitória, com 30 minutos de proteção após sofrer ataque.",
+        saques: "Na Infância (Dias 1–5) você é protegido. Dos Dias 6 ao 59 são 7 saques/dia (3 solo + 4 por equipe), sem ganhos ou perdas de Áureos, com 30 minutos de proteção após sofrer ataque.",
         pocoes: "A idade avança com a jornada de 59 dias.",
         arrebatamento: "Após o Dia 59, começam os 3 dias do Arrebatamento: sem saques, alianças encerradas com honra, escolha um horário antes da virada e consagração final."
       };
@@ -2827,7 +2819,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       document.getElementById("cycleProgressLabel").textContent = prog.inRapture || prog.inEternal
         ? `18 anos completos (${prog.progressPct}%) · ${prog.phaseName}`
         : `Dia ${Math.min(CYCLE_REAL_DAYS, state.realDay)} de ${CYCLE_REAL_DAYS} (${prog.progressPct}%) · ${
-            prog.isInfancy ? "Infância · expedições em dobro e escrita de 5 Áureos" : "Escrita diária de 2,5 Áureos"
+            "Escrita diária de 5 Áureos"
           }`;
 
       const editable = canEditCharacter();
@@ -2907,76 +2899,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
               <strong>Veredito Final: ${isDivo ? "DIVO / DIVA EM AMARAVATI" : "ETÉREO CONSAGRADO"}</strong>
               <div>Crônica: <strong>${state.playerName}</strong> (${state.chronicleCode}) · Persona: <strong>${creature.name}</strong></div>
               <div>Expedições: <strong>${state.expeditionsTotal || 0}</strong> (meta: 350+) · Saques Vencidos: <strong>${state.raidsWon}</strong> (meta: 40+)</div>
-              <div>Missões Raras: <strong>${state.completedRare.length}/6</strong> (meta: 4+) · Títulos de Honra: <strong>${state.unlockedTitles.length}/7</strong> (meta: 1+)</div>
+              <div>Missões Raras: <strong>${state.completedRare.length}/6</strong> (meta: 4+) · Títulos de Honra: <strong>${state.unlockedTitles.length}</strong> (meta: 1+)</div>
             </div>
           </div>
         `;
       } else if (prog.inRapture) {
         document.getElementById("missionsContent").replaceChildren();
       } else {
-        const pendingBirthdays = [];
-        for (let y = 1; y <= Math.min(18, prog.years); y++) {
-          if (!state.celebratedBirthdays.includes(y)) pendingBirthdays.push(y);
-        }
-        const writtenPts = getDailyStepValue(true, prog.isInfancy);
-        const choicePts = getDailyStepValue(false, prog.isInfancy);
-        const ordered = [...getTodayDailyMissions()].sort((a, b) => (a.style === state.style ? 0 : 1) - (b.style === state.style ? 0 : 1));
-
-        missionsDiv.innerHTML = `
-          <div class="panel">
-            <h2>8 Missões Diárias (${creature.name} · Estilo ${state.style})</h2>
-            <p class="desc">
-              ${prog.isInfancy
-                ? `<strong>Bônus da Infância (Dias 1–5):</strong> Ganho dobrado ativo! A missão escrita do seu estilo vale <strong>${Mundo.rewardValue(writtenPts)} Áureos</strong> e as outras 7 de escolha valem <strong>${Mundo.rewardValue(choicePts)} Áureos</strong> cada.`
-                : `A missão escrita do seu estilo principal (<strong>${state.style}</strong>) vale <strong>${Mundo.rewardValue(writtenPts)} Áureos</strong>. As outras <strong>7 missões de escolha</strong> valem <strong>${Mundo.rewardValue(choicePts)} Áureos</strong> cada.`}
-              Complete 4+ missões no dia para ganhar +1,5 Áureos de Época.
-            </p>
-            ${pendingBirthdays.length ? `
-              <div style="margin-bottom: 14px; padding: 12px; border-radius: 12px; background: rgba(255, 209, 102, 0.14); border: 1px solid var(--gold); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
-                <div>
-                  <strong style="color: var(--gold);">Missão Especial de Aniversário (${pendingBirthdays.length} marco(s)):</strong>
-                  <span style="font-size: 0.85rem; color: var(--muted);"> Celebre ${pendingBirthdays.map((y) => `${y}º ano`).join(", ")} (+${Mundo.rewardValue(pendingBirthdays.length * 25)} Áureos).</span>
-                </div>
-                <button onclick="celebrateAvailableBirthdays(${prog.years})">Celebrar Aniversário (+${Mundo.rewardValue(pendingBirthdays.length * 25)} Áureos)</button>
-              </div>
-            ` : ""}
-            <div class="missions-grid">
-              ${ordered.map((m) => {
-                const done = state.completedDaily.includes(m.id);
-                const isWritten = m.style === state.style && m.slot === 2;
-                const pts = isWritten ? writtenPts : choicePts;
-                return `
-                  <div class="mission-card ${done ? "done" : ""} ${isWritten ? "written-card" : ""}">
-                    <div>
-                      <div class="mission-meta">
-                        <span>${m.style}${isWritten ? " · Escrita" : ""}</span>
-                        <span class="pts-badge">+${Mundo.rewardValue(pts)} Áureos</span>
-                      </div>
-                      <div class="mission-title">${m.title}</div>
-                      <div class="mission-objective">${isWritten ? m.writePrompt : m.scene}</div>
-                    </div>
-                    <div>
-                      ${done
-                        ? `<div style="color: var(--ok); font-size: 0.82rem; font-weight: 700;">Concluída hoje</div>
-                           <div class="rule-note" style="margin-top: 6px;">"${state.dailyAnswers[m.id]}"</div>`
-                        : isWritten
-                          ? `<textarea id="input_${m.id}" placeholder="Escreva em 1 ou 2 linhas o que você cumpriu hoje..."></textarea>
-                             <button style="margin-top: 8px; width: 100%;" onclick="completeWrittenDaily('${m.id}')">Registrar (+${Mundo.rewardValue(pts)} Áureos)</button>`
-                          : `<div class="choice-group">
-                              ${m.choices.map((c, idx) => `
-                                <button class="choice-btn" onclick="completeChoiceDaily('${m.id}', ${idx})">${c.label}</button>
-                              `).join("")}
-                             </div>`}
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          </div>
-        `;
+        missionsDiv.replaceChildren();
       }
 
-      // Aba 2: 6 Missões Raras & 7 Títulos de Honra
       document.getElementById("rareList").innerHTML = RARE_MISSIONS.map((r) => {
         const done = state.completedRare.includes(r.id);
         const isToday = state.realDay >= r.day && !prog.inRapture && !prog.inEternal;
@@ -3059,7 +2991,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       document.getElementById("familySummary").innerHTML = `
         <h2>Registros da Casa (Dia ${state.realDay})</h2>
         <p class="desc">
-          Identidades distintas hoje: <strong>${distinctPins.size}</strong> · Bônus diário (+1,5 Áureos): <strong>${state.familyBonusToday ? "Ativado" : "Aguardando 2+ PINs distintos"}</strong>
+          Identidades distintas hoje: <strong>${distinctPins.size}</strong> · Bônus diário (+3 Áureos): <strong>${state.familyBonusToday ? "Ativado" : "Aguardando 2+ PINs distintos"}</strong>
         </p>
         ${state.familyLogs.slice(-6).reverse().map((l) => `
           <div class="list-item">
@@ -3091,9 +3023,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       document.getElementById("erasTreeBox").innerHTML = `
         <div><strong>Era Global Atual:</strong> Era ${era.eraNumber} · <strong>Dia ${era.dayInEra} de 62</strong></div>
-        <p class="stat-sub">No Dia 62, a Árvore das Eras concede +5 Áureos e destaque dourado no nome por 3 dias antes do início da próxima Era.</p>
+        <p class="stat-sub">No Dia 62, a Árvore das Eras concede +50 Áureos e destaque dourado no nome por 3 dias antes do início da próxima Era.</p>
         <button class="gold-btn small-btn" ${!era.lastDay || state.eraBonusClaimed ? "disabled" : ""} onclick="claimTreeOfErasBlessing()">
-          ${era.lastDay ? (state.eraBonusClaimed ? "Bênção da Era Recebida" : "Receber Bênção do Dia 62 (+5 Áureos)") : `Aguardando Dia 62 (hoje é Dia ${era.dayInEra})`}
+          ${era.lastDay ? (state.eraBonusClaimed ? "Bênção da Era Recebida" : "Receber Bênção do Dia 62 (+50 Áureos)") : `Aguardando Dia 62 (hoje é Dia ${era.dayInEra})`}
         </button>
       `;
 
@@ -3692,7 +3624,6 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 </style>
 <script>
 (function setupSafeVisualPolish() {
-  let lastSteps = null;
   setInterval(() => {
     if (typeof state === "undefined" || !state || !state.initialized) return;
     state.day = state.realDay || 1;
@@ -3704,38 +3635,28 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
       frame.classList.toggle("shield-active", hasShield);
     }
 
-    const curSteps = Mundo.gold();
-    if (lastSteps !== null && curSteps > lastSteps) {
-      const diff = curSteps - lastSteps;
-      const badge = document.createElement("div");
-      badge.className = "aet-step-float";
-      badge.textContent = `+${Mundo.fmt(diff)} Áureos`;
-      document.body.appendChild(badge);
-      setTimeout(() => badge.remove(), 1000);
-    }
-    lastSteps = curSteps;
   }, 600);
 })();
 </script>
 
 <script src="./natureza-catalogo.js?v=natureza1"></script>
-<script src="./part22-narratives.js?v=natureza1"></script>
+<script src="./part22-narratives.js?v=2026121802"></script>
 <script src="./part23-memory.js?v=natureza1"></script>
 <script src="./autonomos.js"></script>
-<script src="./mundo-ui.js?v=aureos1"></script>
+<script src="./mundo-ui.js?v=2026121802"></script>
 <link rel="stylesheet" href="./atlas.css?v=aureos2">
 <script src="./desafios.js"></script>
 <dialog id="legacy" aria-label="Legados Ancestrais"></dialog>
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=vivo1"></script>
-<script src="./riquezas.js?v=vivo1"></script>
+<script src="./riquezas.js?v=2026121802"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=aureos1"></script>
-<script src="./atlas.js?v=aureos2"></script>
-<script src="./part1-expeditions.js?v=aureos1"></script>
-<script src="./part2-rapture.js?v=natureza1"></script>
-<script src="./part21.js?v=natureza1"></script>
+<script src="./atlas.js?v=2026121802"></script>
+<script src="./part1-expeditions.js?v=2026121802"></script>
+<script src="./part2-rapture.js?v=2026121802"></script>
+<script src="./part21.js?v=2026121802"></script>
 
 <div id="ascAuthGate" style="position:fixed;inset:0;z-index:2147483647;background:#080c15;color:#d4b675;display:grid;place-items:center;text-align:center;padding:24px" role="status">Verificando identidade e recuperando sua crônica...</div>
 <script>document.body.inert=true;</script>

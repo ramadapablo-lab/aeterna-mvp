@@ -207,7 +207,7 @@
   function makeRounds(scene,day) { return [...scene.rounds,...shuffle(events).slice(0,roundCount(day)-2).map(e=>({prompt:e[0],choices:[{label:e[1],quality:2,text:e[4]},{label:e[2],quality:0,text:e[5]},{label:e[3],quality:1,text:e[6]}]}))].map(r=>({...r,choices:shuffle(r.choices)})); }
   function sceneForPlayer() { const style = state.expeditionActive?.style || state.style; return PART1.styleScenes[style] || PART1.styleScenes['Bastião']; }
   function roundsFor(a) { return a.rounds || sceneForPlayer().rounds; }
-  function pointsForOutcome(score,count,day) { const ratio=score/(2*count); const tier=ratio<.4?'floor':ratio<.8?'standard':'ceiling'; return {tier,points:PART1.points[tier]*(day<=5?2:1)+Math.min(3,bonus('Sabedoria'))}; }
+  function pointsForOutcome(score,count,day) { const ratio=score/(2*count); const tier=ratio<.4?'floor':ratio<.8?'standard':'ceiling'; return {tier,points:PART1.points[tier]+(bonus('Sabedoria')>0?10:0)}; }
   function addRune() { let roll=Math.random()*100,tier=0; while(tier<5 && roll>=rarities[tier][2]) roll-=rarities[tier++][2]; const type=types[Math.floor(Math.random()*types.length)]; const item={id:'runa_'+type,name:'Runa de '+type,type,rarity:tier,instanceId:`r-${now()}-${Math.random().toString(36).slice(2,7)}`,obtainedAt:now()}; state.runeInventory.push(item); if(tier>=4) window.ascCelebrate?.(tier===5?'mythic':'legendary',item.name+' · '+rarities[tier][0],'+'+rarities[tier][1]+' Poder ao equipar'); return item; }
   function beginExpedition() {if(globalThis.Vigilia?.stop())return;
     applyDailyReset(); applyChargeRegen();
@@ -251,7 +251,7 @@
     state.expeditionActive = null;
     if (state.expeditionCharges < PART1.maxCharges && !state.expeditionChargeRegenAt) startRegenIfNeeded();
     const label = outcome.tier === 'ceiling' ? 'TETO' : outcome.tier === 'standard' ? 'PADRÃO' : 'PISO';
-    showToast(`${a.answers.at(-1)?.result||""} Expedição concluída: ${label}! +${Mundo.rewardValue(outcome.points)} Áureos.${echo ? " Eco de Sorte: +0,8 Áureo!" : ""}${rune ? ` Runa encontrada: ${rune.name}.` : ''}`);
+    showToast(`${a.answers.at(-1)?.result||""} Expedição concluída: ${label}! +${Mundo.rewardValue(outcome.points)} Áureos.${echo ? " Eco de Sorte: +1 Áureo!" : ""}${rune ? ` Runa encontrada: ${rune.name}.` : ''}`);
     if (typeof evaluateHonorTitles === 'function') evaluateHonorTitles();
     saveState(true); renderAll(true);
   }
@@ -267,7 +267,7 @@
   function finishFarm() {
     if (!state.farmActive) return;
     if (now() < state.farmActive.endsAt) return showToast('A patrulha de coleta ainda está em andamento.');
-    const gain = 8;
+    const gain = 10;
     state.steps = Number(state.steps || 0) + gain;
     state.farmStepsToday = Number(state.farmStepsToday || 0) + gain;
     let rune = null;
@@ -284,7 +284,7 @@
     const input = $('part1WrittenInput');
     const check = validateText(input ? input.value : '', 12);
     if (!check.ok) return showToast(check.reason);
-    const pts = Number(state.realDay || 1) <= 5 ? 50 : 25;
+    const pts = 50;
     state.completedDaily.push(m.id); state.dailyAnswers[m.id] = check.text;
     state.steps = Number(state.steps || 0) + pts; state.totalMissionsDone = Number(state.totalMissionsDone || 0) + 1;
     showToast(`Missão escrita concluída! +${Mundo.rewardValue(pts)} Áureos.`);
@@ -324,7 +324,7 @@
   function renderFarmBlock() {
     const active = state.farmActive, left = active ? Math.max(0,active.endsAt-now()) : 0;
     return `<section class="panel p1-panel"><div class="p1-heading"><div><div class="p1-kicker">ATIVIDADE COMPLEMENTAR</div><h2>Campo de Coleta / Patrulha Rápida</h2><p class="desc">Sessões de 2min30s, sem consumir cargas de expedição. Até 4 por dia.</p></div><div class="p1-count">${state.farmSessionsToday||0}<small>/4 hoje</small></div></div>
-      ${active ? `<div class="p1-active"><div class="p1-time"><span>Patrulha em andamento</span><strong id="p1FarmTimer">${fmt(left)}</strong></div>${progressMarkup(active.startedAt,active.endsAt,'p1FarmProgress')}<button class="gold-btn" id="p1FinishFarm" onclick="window.aeternaPart1.finishFarm()" ${left>0?'disabled':''}>Recolher achados</button></div>` : `<div class="p1-launch"><div><h3>Explore enquanto as cargas se recompõem</h3><p>Recompensa-base: +0,8 Áureo por sessão. Há uma pequena chance de encontrar uma Runa.</p></div><button id="p1Farm" onclick="window.aeternaPart1.farm()" ${state.farmSessionsToday>=4?'disabled':''}>${state.farmSessionsToday>=4?'Limite diário · volta às 07h':'Iniciar coleta'}</button></div>`}
+      ${active ? `<div class="p1-active"><div class="p1-time"><span>Patrulha em andamento</span><strong id="p1FarmTimer">${fmt(left)}</strong></div>${progressMarkup(active.startedAt,active.endsAt,'p1FarmProgress')}<button class="gold-btn" id="p1FinishFarm" onclick="window.aeternaPart1.finishFarm()" ${left>0?'disabled':''}>Recolher achados</button></div>` : `<div class="p1-launch"><div><h3>Explore enquanto as cargas se recompõem</h3><p>Recompensa-base: +1 Áureo por sessão. Há uma pequena chance de encontrar uma Runa.</p></div><button id="p1Farm" onclick="window.aeternaPart1.farm()" ${state.farmSessionsToday>=4?'disabled':''}>${state.farmSessionsToday>=4?'Limite diário · volta às 07h':'Iniciar coleta'}</button></div>`}
       <p class="stat-sub">Áureos obtidos no farm hoje: ${Mundo.rewardValue(state.farmStepsToday||0)}</p></section>`;
   }
   const dfDailyPrompts={
@@ -417,8 +417,13 @@
   function renderWrittenBlock() {
     const m = (typeof getTodayDailyMissions === 'function' ? getTodayDailyMissions() : []).find(x => x.style === state.style && x.slot === 2);
     if (!m) return '';
-    const done = safeArray(state.completedDaily).includes(m.id), pts = Number(state.realDay||1)<=5?50:25;
+    const done = safeArray(state.completedDaily).includes(m.id), pts = 50;
     return `<section class="panel p1-panel"><div class="p1-kicker">COMPROMISSO DIÁRIO</div><h2>Registro do ${esc(state.style)}</h2><p class="desc">${esc(dfDailyPrompt(state.style,state.realDay) || m.writePrompt || m.title)} · +${Mundo.rewardValue(pts)} Áureos</p>${done?`<p class="p1-done">Registro concluído hoje.</p><div class="rule-note">“${esc(state.dailyAnswers[m.id]||'')}”</div>`:`<textarea id="part1WrittenInput" placeholder="Registre em 1 ou 2 linhas o que você cumpriu hoje..."></textarea><button style="margin-top:8px" onclick="window.aeternaPart1.written()">Registrar missão escrita</button>`}</section>`;
+  }
+  function renderBirthdayBlock(){
+    const age=getProgressInfo().years,pending=Array.from({length:Math.min(18,age)},(_,i)=>i+1).filter(y=>!safeArray(state.celebratedBirthdays).includes(y));
+    if(!pending.length)return '';
+    return `<section class="panel p1-panel"><h2>Aniversário da Persona</h2><p>${pending.length} marco(s) de idade disponíveis · 5 Áureos cada.</p><button onclick="celebrateAvailableBirthdays(${age})">Celebrar (+${pending.length*5} Áureos)</button></section>`;
   }
   function renderRunesBlock() {
     const items=safeArray(state.runeInventory), equipped=safeArray(state.equippedRunes), power=powerOf(state);
@@ -439,13 +444,18 @@
       ${goals.map(([label,value,target,tab,where])=>`<div class="p1-goal"><div><span>${label}</span><strong>${value.toLocaleString('pt-BR')} / ${target.toLocaleString('pt-BR')}</strong></div><div class="p1-progress"><span style="width:${Math.max(0,Math.min(100,value/target*100))}%"></span></div><small>${value>=target?'Requisito alcançado':'Faltam '+(target-value).toLocaleString('pt-BR')} · <button type="button" onclick="Array.from(document.querySelectorAll('#mainNavTabs button')).find(b=>b.getAttribute('onclick')?.startsWith(&quot;openTab('${tab}'&quot;))?.click()">${where}</button></small></div>`).join('')}
       <p class="stat-sub">Expedições disponíveis nos dias 1–59. Média de referência: 6 expedições por dia de jornada.</p></section>`;
   }
+  let lastDecisionMotion;
   function renderPart1Panel() {
     if (!state || !state.initialized || typeof getProgressInfo !== 'function') return;
     initPart1State(); renderAura();
     const prog = getProgressInfo();
     if (prog.inRapture || prog.inEternal || state.realDay > 59) return;
     const target = $('missionsContent'); if (!target) return;
-    target.innerHTML = `${renderExpeditionBlock()}${renderFarmBlock()}${renderWrittenBlock()}${renderRunesBlock()}${renderGoalBlock()}`;
+    target.innerHTML = `${renderExpeditionBlock()}${renderFarmBlock()}${renderWrittenBlock()}${renderBirthdayBlock()}${renderRunesBlock()}${renderGoalBlock()}`;
+    const decision=state.expeditionActive;
+    const key=decision?decision.id+':'+decision.round:null;
+    if(key&&key!==lastDecisionMotion){target.querySelector('.p1-choices')?.classList.add('aet-stagger');}
+    lastDecisionMotion=key;
     Pesquisa.nodes($('powerRank'));
     tickTimers();
   }

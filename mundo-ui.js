@@ -90,7 +90,7 @@ const MundoUI=(()=>{
       ascCloudVersions.set(state.chronicleCode,r.last_seen);
       Object.assign(state,r.snapshot,{_cloudLastSeen:r.last_seen});
       renderAll(false);
-      showToast(r.won?'Saque vencido! +8 Áureos.':'Defesa do adversário.');
+      showToast(r.won?'Saque vencido!':'Defesa do adversário.');
       await Promise.all([refresh(),syncFromCloud()]);
     }catch(e){
       showToast(['PT409','40001'].includes(e.code)?'O progresso mudou. Reabra o jogo antes de continuar.':

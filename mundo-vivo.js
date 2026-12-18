@@ -1,11 +1,22 @@
 // O servidor fornece o instante inicial. performance.now evita saltos do relógio local.
 const Mundo = (() => {
   const rules=Object.freeze({days:62,child:5,youth:20,adult:44,journey:59,
-    capacity:5,limit:10,regen:300000,goal:350,wanderer:100,levelSteps:25,points:Object.freeze({floor:9,standard:14,ceiling:19})});
-  let floors={},wallet=0;
+    capacity:5,limit:10,regen:300000,goal:350,wanderer:100,levelSteps:25,points:Object.freeze({floor:20,standard:30,ceiling:50})});
+  let floors={},wallet=0,knownWallet=false,floatTotal=0,floatNode,floatTimer;
   const fmt=n=>Number(n||0).toLocaleString("pt-BR",{maximumFractionDigits:2});
   const rewardValue=n=>fmt(Number(n||0)/10);
-  function setGold(n){if(n==null)return;wallet=Number(n)||0;document.querySelectorAll("[data-aureos]").forEach(x=>x.textContent=fmt(wallet));}
+  function setGold(n){
+   if(n==null)return;
+   const next=Number(n);if(!Number.isFinite(next))return;
+   const gain=next-wallet;wallet=next;
+   document.querySelectorAll("[data-aureos]").forEach(x=>x.textContent=fmt(wallet));
+   if(knownWallet&&gain>.001&&!document.hidden&&typeof state!=='undefined'&&state.initialized){
+     floatTotal+=gain;
+     if(!floatNode?.isConnected){floatNode=document.createElement('div');floatNode.className='aet-gold-float';floatNode.setAttribute('role','status');const node=floatNode;document.body.append(node);requestAnimationFrame(()=>{if(node===floatNode&&node.isConnected){const dialog=Array.from(document.querySelectorAll('dialog[open]')).at(-1);if(dialog)dialog.append(node);}});}
+     floatNode.textContent='+'+fmt(floatTotal)+' Áureos';
+     clearTimeout(floatTimer);floatTimer=setTimeout(()=>{floatNode?.remove();floatNode=null;floatTotal=0;},850);
+   }knownWallet=true;
+ }
   const gold=()=>wallet;
   const level=(code,years,expeditions)=>Math.max(1,floors[code]||0,years+Math.floor(expeditions/rules.levelSteps));
   let epoch,anchor,era,absolute,loading=false;

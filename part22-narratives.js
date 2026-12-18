@@ -333,5 +333,5 @@ function record(c,scene){
   if(c.trait)t[c.trait]=(Number(t[c.trait])||0)+1;
   window.aeterna23?.record(c,scene);
 }
-function echo(){const d=store();if(d.echoKey!==state.dailyResetKey||d.echoCount==null){d.echoKey=state.dailyResetKey;d.echoCount=0;}if(d.echoCount<2&&Math.random()<.18){d.echoCount++;state.steps+=8;return 8;}return 0;}
+function echo(){const d=store();if(d.echoKey!==state.dailyResetKey||d.echoCount==null){d.echoKey=state.dailyResetKey;d.echoCount=0;}if(d.echoCount<2&&Math.random()<.18){d.echoCount++;state.steps+=10;return 10;}return 0;}
 window.aeterna22={pick,draw,record,echo,bank,eligible,load};})();

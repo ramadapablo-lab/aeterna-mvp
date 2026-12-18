@@ -1,0 +1,9 @@
+# A Era das Riquezas: Prosperidade e Conquista — 2026.18.12.02
+- Banco: migração 029 aplicada, preços e lotes confirmados; receita e capacidade por nível atualizadas. Sem reset ou conversão de saldos antigos. Histórico de créditos preservado.
+- Recompensas: novos valores aprovados, sem duplicação infantil, sem ouro em saques e defesas; minijogos e demais atividades não modificadas. Cálculo de expedição, provação e Pulso incorporado ao servidor; bots seguem valores novos nas atividades que praticam.
+- Mercado oficial em Inventário: lotes, consumíveis, decorações e cinco pacotes informativos com preços em reais. Pagamentos reais, negociação entre jogadores e invasão de habitat continuam desativados. Escudos e Égide aguardam invasões; Manto funcional para o Corvo. Selo da Ruína não é vendido.
+- Caravana Extra: compra por 180 Áureos, ativação no Estoque, duas carroças 50% mais rápidas por 24h; rotas separam carroças normais e extras, viagens não canceladas quando caravana expira.
+- Habitantes existentes e arte preservados. Capacidade dos armazéns: 500/3000/6500/12000; carroças normais 4/5/6/6. Custos de evolução incrementais descritos em BALANCEAMENTO-ECONOMIA-APROVADO.md.
+- Apresentação: CSS compartilhado, feedback ao pressionar botões, foco, acessibilidade de toque, transições, entrada escalonada (somente conteúdos novos), destaque de conquistas, flutuação do ganho de Áureos e opção de movimento reduzido. Sem novas imagens, bibliotecas, polling ou serviço. Arauto atualizado.
+- Aniversários: mantida elegibilidade atual, com 5 Áureos por marco elegível. Mudanças de idade/calendário não fazem parte desta implantação.
+- Validação: sintaxe dos scripts e HTML conferida; leitura do Supabase confirma catálogo, receitas, capacidade, 24 habitats e histórico de recompensas. Caravana verificada em transação revertida, com 2 carroças rápidas, 2 normais e viagens mantidas após expiração. Não se realizou compra real ou teste integral de toda jornada.

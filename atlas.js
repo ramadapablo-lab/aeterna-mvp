@@ -27,7 +27,7 @@
     const notices=new Set();
     if(Vigilia.notice)notices.add(Vigilia.notice);
     if(Atividades.summary())notices.add(Atividades.summary());
-    if(p.outcome==='won')notices.add(Desafios.names[p.region-1]+' · Concluído · +1 Áureo');
+    if(p.outcome==='won')notices.add(Desafios.names[p.region-1]+' · Concluído · +'+(1+p.difficulty)+' Áureos');
     if(p.outcome==='lost')notices.add('Resposta incorreta. Tente novamente.');
     if(p.outcome==='expired')notices.add('O tempo se esgotou.');
     if(p.unlocked)notices.add('Desbloqueado · '+levels[p.unlocked-1]);
@@ -46,7 +46,7 @@
     if(p.token&&p.board?.flash)draw();
     find('output').textContent=p.day>=60?'Pulso encerrado nesta Era':t?
       (p.token?'Tempo restante · ':'Novo Pulso em ')+[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':'):
-      p.token?'Tempo esgotado':'Nova atividade disponível · +1 Áureo';
+      p.token?'Tempo esgotado':'Nova atividade disponível · +'+(1+level)+' Áureos';
     Atividades.clockColor(find('output'),t);
     if(!p.token){
       const wait=Atividades.time(t*1000);
@@ -106,7 +106,7 @@
       if(error||!data||state.chronicleCode!==code)throw Error();
       if(data.amount){
         pulseCredits.set(code,(pulseCredits.get(code)||0)+data.amount);
-        state.steps+=data.amount;Mundo.setGold(Mundo.gold()+1);
+        state.steps+=data.amount;Mundo.setGold(data.aureos);
         ascCloudVersions.set(code,data.last_seen);
         state._cloudLastSeen=data.last_seen;
         renderAll(false);
@@ -128,7 +128,7 @@
     timer=setInterval(clock,1000);request('status');
   };
   box.onclose=()=>clearInterval(timer);
-  box.onchange=e=>level=Number(e.target.value);
+  box.onchange=e=>{level=Number(e.target.value);clock();};
   box.onclick=e=>{
     const b=e.target.closest('button');
     if(!b||busy||b.disabled)return;

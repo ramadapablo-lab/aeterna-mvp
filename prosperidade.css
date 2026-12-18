@@ -1,0 +1,26 @@
+/* Prosperidade e Conquista — movimento leve, com feedback e sem dependências. */
+:root{--aet-quick:110ms;--aet-motion:180ms;--aet-ease:cubic-bezier(.2,.8,.2,1);--aet-spring:cubic-bezier(.25,1.5,.45,1)}
+#gameMainWrapper button,dialog button,#wealth button{transition:transform var(--aet-quick) ease-out,background-color var(--aet-motion),border-color var(--aet-motion);touch-action:manipulation}
+#gameMainWrapper button:not(:disabled):active,dialog button:not(:disabled):active,#wealth button:not(:disabled):active{transform:scale(.97)}
+#gameMainWrapper .gold-btn:not(:disabled),#wealth [data-act=home]:not(:disabled),#wealth [data-act=depot]:not(:disabled){transition:transform 200ms var(--aet-spring),background-color var(--aet-motion)}
+#gameMainWrapper .gold-btn:not(:disabled):active,#wealth [data-act=home]:not(:disabled):active,#wealth [data-act=depot]:not(:disabled):active{transform:scale(.94)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:2px solid #ffd166;outline-offset:3px}
+#ascensaoAreas .asc-area,.tab-btn,#wealth button,#wealth select,#atlas [data-start],#atlas [data-finish]{min-height:44px}
+#wealth[aria-busy=true]{cursor:progress}
+#wealth[aria-busy=true] button{cursor:progress}
+#wealth .raven-report{animation:aetReveal 180ms var(--aet-ease) both}
+#gameMainWrapper .asc-enter{animation:aetReveal 150ms var(--aet-ease) both}
+@keyframes aetReveal{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.asc-celebration[data-kind=rare],.asc-celebration[data-kind=honor]{animation:aetConquest 550ms var(--aet-spring) both!important}
+#rareList button:enabled{animation:none!important}
+@keyframes aetConquest{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+.aet-gold-float{position:fixed;z-index:2147483000;top:calc(env(safe-area-inset-top,0px) + 100px);right:clamp(16px,4vw,58px);color:#ffe197;font-weight:800;font-size:1.22rem;text-shadow:0 2px 8px #111;pointer-events:none;animation:aetGoldRise 850ms ease-out both}
+@keyframes aetGoldRise{0%{opacity:0;transform:translateY(12px) scale(.88)}18%{opacity:1;transform:translateY(0) scale(1.07)}78%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1)}}
+@media (hover:hover) and (pointer:fine){#wealth button:not(:disabled):hover,#gameMainWrapper button:not(:disabled):hover{border-color:#ddb96f}}
+@media (pointer:coarse){#wealth button,#wealth select,#ascensaoAreas button,.tab-btn,#atlas button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){#gameMainWrapper *,#wealth *,#atlas *,dialog *, .asc-celebration,.aet-gold-float{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.aet-gold-float{animation:none!important}}
+.aet-stagger .choice-btn,.aet-grid-enter>article:nth-child(-n+4){animation:aetReveal 160ms var(--aet-ease) both}
+.aet-stagger .choice-btn:nth-child(2),.aet-grid-enter>article:nth-child(2){animation-delay:30ms}
+.aet-stagger .choice-btn:nth-child(3),.aet-grid-enter>article:nth-child(3){animation-delay:60ms}
+.aet-stagger .choice-btn:nth-child(4),.aet-grid-enter>article:nth-child(4){animation-delay:90ms}
+@media(prefers-reduced-motion:reduce){.aet-stagger .choice-btn,.aet-grid-enter>article{animation:none!important}}
