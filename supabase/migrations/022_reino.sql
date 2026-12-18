@@ -45,8 +45,8 @@ begin
  select i into j from generate_series(1,3) i where not exists(select from ravens where h=a.id and bird=i and ready>t) limit 1;
  if j is null then raise exception 'Corvos em recarga';end if;
  insert into ravens(h,target,bird,arrival,ready) values(a.id,b.id,j,t+interval '10 seconds',t+interval '1210 seconds');
- if b.owner_id is not null and (b.alert is null or b.alert<=t-interval '5 min') then
-   update homes set alert=t where id=b.id;
+ update homes set alert=t where id=b.id and owner_id is not null and (alert is null or alert<=t-interval '5 min');
+ if found then
    insert into public.wealth_signal(recipient,at) values(b.owner_id,t);
  end if;
 end$$;
