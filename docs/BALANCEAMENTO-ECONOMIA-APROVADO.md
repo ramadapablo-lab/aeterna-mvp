@@ -1,8 +1,19 @@
 # Aeterna — balanceamento aprovado para próxima aplicação (18/12/2026)
-Status: aprovado para implementação futura. Este documento não altera o sistema, o banco ou a produção. Pacotes de dinheiro real ainda em definição.
+Status: aprovado para implementação futura. Este documento não altera o sistema, o banco ou a produção. Pacotes de Áureos definidos; não ativar pagamentos reais sem autorização.
 
 ## Moeda e mercado
 Referência: R$ 1 = 50 Áureos. Todas as compras internas exclusivamente em Áureos; dinheiro real compra Áureos, não itens diretamente. Áureos não integram poder. Não vender runas, poder, equipamentos de combate, títulos, transcendência, relíquias de conquista ou idade. Saques e defesa não envolvem Áureos (sem ganhos, perdas ou transferências). Manter progresso existente.
+
+## Pacotes de Áureos aprovados
+| Pacote | Áureos | R$ |
+|---|---:|---:|
+| Bolsa de Áureos | 250 | 5,00 |
+| Algibeira de Áureos | 750 | 15,00 |
+| Baú de Áureos | 1500 | 30,00 |
+| Tesouro de Aeterna | 2750 | 55,00 |
+| Tesouro de Amaravati | 5000 | 100,00 |
+
+Sem bônus por volume, assinaturas ou pagamentos recorrentes. Teto de R$100 por pacote. Plano de efeitos: docs/PLANO-INTERACOES-E-EFEITOS.md.
 
 ## Recompensas
 - Expedições: piso 2, padrão 3, teto 5; bônus de Runa +1 e Eco de Sorte +1. Retirar duplicidade da infância, sem multiplicador de idade.
