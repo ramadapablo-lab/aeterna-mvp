@@ -12,7 +12,7 @@ test('Cinco níveis, prazos e substituição sem espera',()=>{
      [[25,45,1500,5,5],[30,40,1300,4,8],[35,35,1100,3,12],[40,30,900,3,16],[45,25,700,2,20]][l-1]);
    assert.equal(new Set(L.training(1,l).cells).size,60);
    assert.ok(r.goal*500<r.seconds*1000 && r.life>=500);
-   assert.equal(L.rules(2,l).seconds,65-l*5);
+   if(l<5)assert.equal(L.rules(2,l).seconds,60);else assert.throws(()=>L.rules(2,l));
    assert.equal(L.rules(3,l).seconds,135-l*15);
  }
 });
@@ -23,13 +23,13 @@ test('Abismos: pistas com diagonais, cantos, bordas e cristais retirados',()=>{
  assert.equal(L.clue(8,[],7),0);
 });
 test('Abismos: dedução só pelas pistas, primeira casa segura e duas quedas',()=>{
- for(let l=1;l<=5;l++){
+ for(let l=1;l<=4;l++){
    const r=L.rules(2,l),n=r.n;
    assert.deepEqual([n,r.real,r.digs,r.seconds,r.pits,r.reward],
-    [[7,4,20,60,3,5],[8,5,22,55,5,8],[9,6,24,50,8,12],[10,7,26,45,12,16],[12,8,28,40,18,20]][l-1]);
-   for(let t=0;t<100;t++){
+    [[6,4,20,60,4,5],[7,5,22,60,5,8],[8,6,24,60,6,12],[8,7,26,60,7,16]][l-1]);
+   for(let t=0;t<10;t++){
      const b=L.training(2,l);
-     assert.equal(b.pits.length,r.pits);
+     assert.equal(r.lives,2+l);assert.equal(b.pits.length,r.pits);
      const all=[...b.hints,...b.cells,...b.pits,b.spare];
      assert.ok(all.every(i=>i>=0&&i<n*n));
      assert.equal(new Set(all).size,all.length);

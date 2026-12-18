@@ -94,7 +94,7 @@ globalThis.Atividades=(()=>{
       '<div><span class="sample" aria-label="Dois cristais vizinhos, um na diagonal">◆ · ·<br>· 2 ◆<br>· · ·</span>'+
       '<p>O <b>2</b> indica dois cristais ◆ ainda escondidos nas oito casas ao redor, inclusive nas diagonais. Ao coletar um, o número diminui.</p></div>'+
       '<p>Se há duas vizinhas fechadas e a pista é 2, escave ambas. Zero não exclui abismos.</p>'+
-      '<p><span class="rift"></span> A segunda queda encerra a partida. A primeira escavação é segura e revela pistas extras sem custo.</p></details>';
+      '<p><span class="rift"></span> Você tem '+rules(2,l).lives+' vidas. Cada queda custa uma vida. A primeira escavação é segura e revela pistas extras sem custo.</p></details>';
   }
   function menu(message=''){
     const r=rules(g,l),[img,theme,tint]=Legados.themes[state.creatureId]||Legados.themes.alvor;
@@ -107,7 +107,7 @@ globalThis.Atividades=(()=>{
     ];
     box.innerHTML='<button data-close>Fechar</button><b>Legados Ancestrais · '+theme+'</b><h2>'+games[g-1]+(g===2?' · Os Abismos':'')+'</h2>'+
       '<p role="status">Arauto · '+(message||'Vitória recarrega em '+(g===1?3:5)+' min. Derrota em 2min30s.')+'</p>'+
-      '<select aria-label="Dificuldade">'+tiers.map((t,i)=>'<option '+(l===i+1?'selected':'')+'>'+t+' · '+prizes[i]+' Passos</option>').join('')+'</select>'+
+      '<select aria-label="Dificuldade">'+tiers.slice(0,g===2?4:5).map((t,i)=>'<option '+(l===i+1?'selected':'')+'>'+t+' · '+prizes[i]+' Passos</option>').join('')+'</select>'+
       '<p>'+help[g-1]+' • '+r.seconds+' s</p>'+(g===2?tutorial():'')+'<small></small><button data-play>Verificando…</button>'+
       '<button data-train data-activity="ready">'+(g===2?'Iniciar escavação · treino':'Treinar')+' · sem prêmio ou recarga</button>';
     box.scrollTop=0;tick();
@@ -150,8 +150,8 @@ globalThis.Atividades=(()=>{
         btn.dataset.count=count;
         btn.setAttribute('aria-label',(gem?'Cristal. ':crack?'Abismo. ':'')+count+' cristais vizinhos');
       }
-      find('strong').textContent='◆ '+(r.real-f.left.length)+'/'+r.real+' · '+(r.digs-x.moves.length)+' escavações · '+(2-f.falls)+' vidas';
-      return !f.left.length&&f.falls<2;
+      find('strong').textContent='◆ '+(r.real-f.left.length)+'/'+r.real+' · '+(r.digs-x.moves.length)+' escavações · '+(r.lives-f.falls)+' vidas';
+      return !f.left.length&&f.falls<r.lives;
     }else{
       const lit=Legados.powered(b.tiles,r.n);
       buttons.forEach((btn,i)=>{
@@ -209,8 +209,8 @@ globalThis.Atividades=(()=>{
     if(!run)return;
     const x=run;run=null;cancelAnimationFrame(frame);busy=true;
     try{
-      if(g===2&&x.falls===2)await new Promise(resolve=>setTimeout(resolve,650));
-      const reason=g===2&&x.falls===2?'Segunda queda. ':'';
+      if(g===2&&x.falls===x.r.lives)await new Promise(resolve=>setTimeout(resolve,650));
+      const reason=g===2&&x.falls===x.r.lives?'Vidas esgotadas. ':'';
       if(g===3&&won){
         if(!x.train)x.result=rpc('finish',{token:x.token,moves:x.moves}).then(data=>({data}),()=>({}));
         await new Promise(resolve=>setTimeout(resolve,850));
@@ -241,7 +241,7 @@ globalThis.Atividades=(()=>{
       if(x.buttons[i].disabled)return;
       x.moves.push(i);
       if(paint(x))return finish(true);
-      if(x.falls>=2||x.moves.length>=x.r.digs)finish(false);
+      if(x.falls>=x.r.lives||x.moves.length>=x.r.digs)finish(false);
     }else if(i){
       x.moves.push(i+1);
       x.board.tiles[i]=Legados.rotate(x.board.tiles[i]);

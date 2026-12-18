@@ -1,7 +1,7 @@
 // O servidor fornece o instante inicial. performance.now evita saltos do relógio local.
 const Mundo = (() => {
   const rules=Object.freeze({days:62,child:5,youth:20,adult:44,journey:59,
-    capacity:5,limit:10,regen:300000,goal:30000,wanderer:4615,levelSteps:1231,points:Object.freeze({floor:9,standard:14,ceiling:19})});
+    capacity:5,limit:10,regen:600000,goal:30000,wanderer:4615,levelSteps:1231,points:Object.freeze({floor:9,standard:14,ceiling:19})});
   let floors={};
   const level=(code,years,steps)=>Math.max(1,floors[code]||0,years+Math.floor(steps/rules.levelSteps));
   let epoch,anchor,era,absolute,loading=false;

@@ -3434,6 +3434,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     return (myCode && target === myCode) || (myName && target === myName);
   }
 
+  let inboxOwner,hiddenMessages=new Set();
+  async function filterInbox(ids=[]){
+    const owner=getMyCode();
+    if(!owner||!ascReady||isAdminRoute())return;
+    const {data,error}=await sbLocal.rpc("inbox_filter",{ids});
+    if(error||!Array.isArray(data))return showToast("Caixa postal indisponível.");
+    if(owner!==getMyCode())return;
+    inboxOwner=owner;
+    hiddenMessages=new Set(data);
+    renderPlayerMessagesInbox();
+  }
   function renderPlayerMessagesInbox() {
     ensureMessagesInboxPanel();
     const listEl = document.getElementById("adminMessagesInboxList");
@@ -3442,7 +3453,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     const sectionEl = directPanel ? directPanel.closest(".section") : null;
     const isTabOpen = sectionEl ? sectionEl.classList.contains("active") : (directPanel && directPanel.offsetParent !== null);
 
-    const myMessages = cachedLogs.filter(isMessageForMe);
+    const myMessages = cachedLogs.filter(m=>isMessageForMe(m)&&!hiddenMessages.has(String(m.id)));
 
     if (isTabOpen && myMessages.length > 0) {
       markAllAsRead(myMessages.map((m) => String(m.id)));
@@ -3476,6 +3487,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const when = m.created_at ? new Date(m.created_at).toLocaleString("pt-BR") : "";
       return '<div class="list-item" style="flex-direction:column;align-items:flex-start;gap:4px;"><div style="display:flex;justify-content:space-between;width:100%;align-items:center;"><span class="badge">' + badgeLabel + '</span><span style="font-size:0.75rem;color:var(--muted);">' + when + '</span></div><div style="margin-top:4px;color:#fff;">' + (m.message || "") + '</div></div>';
     }).join("");
+    const clear=document.createElement('button');
+    clear.className='secondary small-btn';
+    clear.textContent='Excluir todas as mensagens exibidas';
+    clear.onclick=()=>{if(confirm('Excluir estas '+myMessages.length+' mensagens da sua caixa postal?'))filterInbox(myMessages.map(m=>String(m.id)));};
+    [...listEl.children].forEach((row,i)=>{
+      const del=document.createElement('button');
+      del.className='secondary small-btn';del.textContent='Excluir';
+      del.onclick=()=>filterInbox([String(myMessages[i].id)]);
+      row.append(del);
+    });
+    listEl.prepend(clear);
   }
 
   function renderAdminSupportQueue() {
@@ -3610,7 +3632,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       if (!error && Array.isArray(data)) {
         cachedLogs = data.filter(row=>/^[a-z0-9-]+$/i.test(row.id) && /^[a-z0-9-]+$/i.test(row.actor_code))
           .map(row=>Object.fromEntries(Object.entries(row).map(([k,v])=>[k,typeof v==="string"?v.replaceAll("<","&lt;").replaceAll(">","&gt;"):v])));
-        renderPlayerMessagesInbox();
+        if(inboxOwner!==getMyCode()&&!isAdminRoute())await filterInbox();else renderPlayerMessagesInbox();
         renderAdminSupportQueue();
       }
     } catch (e) {}

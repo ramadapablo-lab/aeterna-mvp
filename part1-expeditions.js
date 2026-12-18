@@ -193,7 +193,7 @@
   function equippedOf(d) { return safeArray(d.runeInventory).filter(r=>safeArray(d.equippedRunes).slice(0,2).includes(r.instanceId)).map(runeInfo); }
   function bonus(type,d=state) { return Math.min(6,equippedOf(d).filter(r=>r.type===type||r.type==='Divindade').reduce((n,r)=>n+Math.min(3,r.tier+1),0)); }
   function powerOf(d) { return 500+Math.min(62,Math.max(1,Number(d.realDay)||1))*20+safeArray(d.unlockedTitles).length*60+equippedOf(d).reduce((n,r)=>n+r.power,0); }
-  function rechargeMs(d=state) { return Math.max(150000,PART1.rechargeMs-bonus('Vitalidade',d)*30000); }
+  function rechargeMs(d=state) { return Math.max(150000,PART1.rechargeMs-Math.min(6,bonus('Vitalidade',d))*30000); }
   function roundCount(day=state.realDay) { return Mundo.tier(day)+2; }
   const events = [
     ['Uma passagem estreita ameaça desabar.','Contornar pelo terreno firme','Atravessar antes que desabe','Investigar as fissuras','A passagem segura preserva sua energia.','Pedras caem e dificultam o avanço.','Você encontra uma rota alternativa.'],

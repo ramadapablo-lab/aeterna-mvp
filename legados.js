@@ -17,9 +17,10 @@ const Legados=(()=>{
     return a;
   }
   function rules(g,l){
+    if(g===2&&(!Number.isInteger(l)||l<1||l>4))throw RangeError("Nível indisponível");
     const i=l-1;
-    return {seconds:g===3?135-15*l:(g===1?50:65)-5*l,goal:20+5*l,life:1700-200*l,errors:[5,4,3,3,2][i],
-      n:g===2?[7,8,9,10,12][i]:4+l,pits:[3,5,8,12,18][i],real:3+l,digs:18+2*l,targets:[1,2,2,3,3][i],reward:prizes[i]};
+    return {seconds:g===3?135-15*l:g===2?60:50-5*l,goal:20+5*l,life:1700-200*l,errors:[5,4,3,3,2][i],
+      n:g===2?[6,7,8,8][i]:4+l,pits:4+i,lives:3+i,real:3+l,digs:18+2*l,targets:[1,2,2,3,3][i],reward:prizes[i]};
   }
   const rotate=m=>((m<<1)|(m>>3))&15;
   function powered(tiles,n){
@@ -101,6 +102,7 @@ const Legados=(()=>{
         for(const i of [witness,...neighbors(witness,n)])if(!cells.includes(i))hints.add(i);
       }
       const free=deck(n*n).filter(i=>!cells.includes(i)&&!hints.has(i));
+      if(free.length<=rules(g,l).pits)return training(g,l);
       return {cells,hints:[...hints],spare:free.pop(),pits:free.slice(0,rules(g,l).pits)};
     }
     const [pattern,ends]=circuits[l-1][random(circuits[l-1].length)];
