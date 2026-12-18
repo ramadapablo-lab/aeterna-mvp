@@ -34,3 +34,5 @@
 .map-city{width:100%;max-height:420px;object-fit:cover;border-radius:12px}
 .raven-report{margin-top:12px}.raven-report .aetScene{margin:8px 0}.raven-flight{padding:16px;color:#f7dca3;animation:crowPulse 1s alternate infinite}
 @media(prefers-reduced-motion:reduce){.raven-flight{animation:none}}
+.raven-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.raven-heading h3{margin:0!important}

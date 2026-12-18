@@ -73,12 +73,12 @@ globalThis.Riquezas=(()=>{
   return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><strong>'+esc(t.name)+'</strong><p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance?'Com aliança':'Sem aliança')+(titles(t.titles)?' · '+esc(titles(t.titles)):'')+'</p></div>';
  }
  function reportCard(b){
-  const x=b.report;if(!x)return '<div class="raven-flight">◈ Corvo em voo · relatório disponível em instantes</div>';
-  if(!x.home)return '<p>Relatório anterior à atualização · '+esc(time(b.arrival))+'</p>';
+  const x=b.report;if(!x)return '<div class="raven-flight">◈ Corvo em voo · relatório disponível em instantes '+button('closeReport','Fechar')+'</div>';
+  if(!x.home)return '<p>Relatório anterior à atualização · '+esc(time(b.arrival))+'</p>'+button('closeReport','Fechar relatório');
   const places=x.places||{}, count=r.slots[x.home-1];
   const list=(o,filter=()=>true)=>Object.entries(o||{}).filter(([k,v])=>filter(k,v)).map(([k,v])=>'<li>'+esc(label(k))+': '+esc(v)+'</li>').join('')||'<li>Nenhum</li>';
-  return '<article class="raven-report"><h3>Relatório do Corvo · '+esc(time(x.at||b.arrival))+'</h3>'+publicCard(x)+
-   '<p>Idade: '+esc(x.years??'—')+' anos · Nível '+esc(x.level??'—')+' · '+esc(x.steps??'—')+' passos</p>'+
+  return '<article class="raven-report"><div class="raven-heading"><h3>Relatório do Corvo · '+esc(time(x.at||b.arrival))+'</h3>'+button('closeReport','Fechar relatório')+'</div><p>Disponível até '+esc(time(Date.parse(b.arrival)+86400000))+'</p>'+publicCard(x)+
+   '<p>Idade: '+esc(x.years??'—')+' anos · Nível '+esc(x.level??'—')+'</p>'+
    '<h3>Habitat · nível '+x.home+'</h3>'+Array.from({length:Math.ceil(count/8)},(_,i)=>Habitat.scene(x.people,x.home,places,i)).join('')+
    '<p>Armazém · nível '+x.armazem+'</p><h3>Recursos e estoque</h3><ul>'+list(x.resources)+'</ul>'+
    '<h3>Equipamentos e decorações</h3><ul>'+Object.entries(places).map(([k,v])=>'<li>'+esc(slots[k]||k)+': '+esc(label(v))+'</li>').join('')+'</ul>'+
@@ -90,19 +90,20 @@ globalThis.Riquezas=(()=>{
   const residents=data.people||[];
   if(!own){
    const target=residents.find(x=>x.id===visit);
-   const archive=(data.birds||[]).filter(x=>x.report);
+   const archive=(data.birds||[]).filter(x=>x.report&&Date.parse(x.arrival)+86400000>Mundo.now());
    const toolbar='<div class="map-tools">'+button('region','Mapa Global')+button('archive','Relatórios do Corvo')+button('zoom','−',{delta:-.25},zoom<=1)+button('zoom','+',{delta:.25},zoom>=2.5)+'</div>';
    if(territory==='archive'){
     const b=archive.find(x=>x.id===reportId);
-    return toolbar+'<h3>Relatórios do Corvo</h3>'+archive.map(x=>button('archive',x.report.name||'Relatório anterior',{id:x.id})).join('')+(b?reportCard(b):archive.length?'':'<p>Nenhum relatório registrado.</p>');
+    return toolbar+'<h3>Relatórios do Corvo</h3><p>Os registros expiram após 24 horas.</p>'+archive.map(x=>button('archive',(x.report.name||'Relatório anterior')+' · '+time(x.arrival),{id:x.id})).join('')+(b?reportCard(b):archive.length?'':'<p>Nenhum relatório registrado.</p>');
    }
    if(target){
     const active=(data.birds||[]).find(x=>Date.parse(x.ready)>Mundo.now());
-    const reports=(data.birds||[]).filter(x=>x.target===target.id);
+    const reports=(data.birds||[]).filter(x=>x.target===target.id&&Date.parse(x.arrival)+86400000>Mundo.now());
+    const opened=reports.find(x=>x.id===reportId);
     const blocked=!r.scouting||data.day<=5||data.day>=60||target.relation==='ally'||target.relation==='protected';
     return toolbar+button('region','Voltar a '+art.people[territory],{key:territory})+publicCard(target)+
       (target.id===me.id?'<p>Consulte Meu Habitat para administrar seu território.</p>':button('scout',active?(!active.report?'Corvo em voo':'Corvo em recarga até '+time(active.ready)):'Enviar Corvo · gratuito',{id:target.id},!!active||blocked))+
-      (blocked?'<p>Espionagem indisponível nesta fase ou relação.</p>':'')+reports.map(reportCard).join('');
+      (blocked?'<p>Espionagem indisponível nesta fase ou relação.</p>':'')+reports.filter(x=>x.report).map(x=>button('openReport','Relatório · '+time(x.arrival),{id:x.id})).join('')+(opened?reportCard(opened):'');
    }
    if(territory==='amaravati')return toolbar+'<h3>Amaravati</h3><img class="map-city" src="./cenario_amaravati.webp" alt="Amaravati"><p>A cidade sagrada no coração de Aeterna.</p>';
    if(territory){
@@ -163,12 +164,13 @@ globalThis.Riquezas=(()=>{
    data=res.data;
    if(data.notices?.length&&data.notices[0].at!==last)showToast('Arauto · '+data.notices[0].body);
    me=data.me;r=data.rules||r;catalog=data.catalog||catalog;
+   if(op==='scout'&&visible&&view==='map'&&!own&&!document.hidden&&visit===args.id&&!pending){reportId=(data.birds||[]).find(x=>x.target===args.id)?.id||0;}
    if(op==='say')root.querySelector('[name=body]').value='';
    if(pending||!visible)return;
    if(own)visit=me.id;
    if(wanted&&view==='map'&&!own){const t=(data.people||[]).find(x=>x.code===wanted);if(t){visit=t.id;territory=t.people;}wanted='';}
    render();listen();clearTimeout(timer);
-   const dates=[...(data.trips||[]).map(x=>x.due),...(data.birds||[]).map(x=>x.report?x.ready:x.arrival).filter(x=>Date.parse(x)>Mundo.now())];
+   const dates=[...(data.trips||[]).map(x=>x.due),...(data.birds||[]).flatMap(x=>[x.report?x.ready:x.arrival,new Date(Date.parse(x.arrival)+86400000).toISOString()]).filter(x=>Date.parse(x)>Mundo.now())];
    if(dates.length)timer=setTimeout(()=>{if(visible&&!document.hidden)refresh();},Math.max(1000,Math.min(...dates.map(Date.parse))-Mundo.now()+500));
   }catch(e){
     if(op==='read')root.innerHTML='<p>Não foi possível carregar os dados.</p>'+button('read','Tentar novamente');
@@ -183,11 +185,13 @@ globalThis.Riquezas=(()=>{
     return render();
    }
    if(op==='zoom'){zoom=Math.min(2.5,Math.max(1,zoom+p.delta));return render();}
+   if(op==='closeReport'){reportId=0;return render();}
+   if(op==='openReport'){reportId=p.id;return render();}
    if(op==='archive'){territory='archive';visit=0;reportId=p.id||0;return render();}
    if(op==='category'){category=p.id;return render();}
-   if(op==='region'){territory=p.key||'';visit=0;return render();}
+   if(op==='region'){reportId=0;territory=p.key||'';visit=0;return render();}
    if(op==='decorPage'){decorPage=p.id;return render();}
-   if(op==='visit'){decorPage=0;visit=p.id;territory=data.people.find(x=>x.id===visit)?.people;return render();}
+   if(op==='visit'){reportId=0;decorPage=0;visit=p.id;territory=data.people.find(x=>x.id===visit)?.people;return render();}
    if(op==='tab'){view=p.id;listen();return request();}
    for(const field of b.closest('article')?.querySelectorAll('[name]')||[]){
      if(!(field.name in p)&&field.value)p[field.name]=field.value;
@@ -221,9 +225,9 @@ globalThis.Riquezas=(()=>{
   if(busy){pending=true;return;}
   return request();
  }
- document.addEventListener('visibilitychange',()=>{if(visible&&!document.hidden)refresh();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){reportId=0;}else if(visible)refresh();});
  return {listen,openProfile(code){wanted=code;document.querySelector('[data-area="territorios,habitat"]')?.click();},tab(key){
-  clearTimeout(timer);
+  clearTimeout(timer);reportId=0;
   visible=Object.hasOwn(sections,key);
   if(!visible){listen();return;}
   view=sections[key];own=key==='habitat';visit=0;territory='';decorPage=0;
