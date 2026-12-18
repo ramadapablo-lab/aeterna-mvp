@@ -1,0 +1,2 @@
+# Navegação de Riquezas
+Inventário reúne Rotas de Coleta, Estoque, Forja e Baú & Eras. Territórios reúne Mapa Global e Meu Habitat. O painel compartilhado mantém um único conjunto de eventos. Atualização manual permanente removida. A leitura ocorre ao entrar, voltar à aba do navegador e no prazo de chegada das carroças. Em falha de leitura o jogador pode tentar novamente. Mudanças restritas ao cliente, sem alterações no banco. Sintaxe JavaScript conferida, sem validação com conta real.

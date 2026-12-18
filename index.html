@@ -713,7 +713,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 <style>
-#ascensaoAreas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 8px;padding:8px;background:#121B2B;border:1px solid var(--border);border-radius:14px}
+#ascensaoAreas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 8px;padding:8px;background:#121B2B;border:1px solid var(--border);border-radius:14px}
 .asc-area{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border-color:transparent;font-size:.88rem;min-width:0;padding:8px 2px}
 .asc-area span{font-size:1.5rem;line-height:1.2;color:var(--gold)}
 .asc-area[aria-pressed="true"]{background:#202D40;border-color:var(--gold);color:var(--gold)}
@@ -939,7 +939,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div id="activities" role="group" aria-label="Atividades e Legados Ancestrais" hidden></div>
     <div id="statsGrid" class="stats-grid"></div>
 
-    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="rotas,bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
+    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="rotas,estoque,forja,bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="territorios,habitat" aria-pressed="false"><span aria-hidden="true">⌖</span>Territórios</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
 <div class="nav-tabs" id="mainNavTabs">
       <button class="tab-btn active" onclick="openTab('missoes', this)">Expedições, Missões & Arrebatamento</button>
       <button class="tab-btn" onclick="openTab('raras', this)">6 Missões Raras & Títulos</button>
@@ -947,6 +947,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <button class="tab-btn" onclick="openTab('perfis', this)">Reino & Saques</button>
       <button class="tab-btn" onclick="openTab('familia', this)">Família & PINs</button>
       <button class="tab-btn" onclick="openTab('rotas', this)">Rotas de Coleta</button>
+      <button class="tab-btn" onclick="openTab('estoque', this)">Estoque</button>
+      <button class="tab-btn" onclick="openTab('forja', this)">Forja</button>
+      <button class="tab-btn" onclick="openTab('territorios', this)">Mapa Global</button>
+      <button class="tab-btn" onclick="openTab('habitat', this)">Meu Habitat</button>
       <button class="tab-btn" onclick="openTab('bau', this)">Baú & Eras</button>
       <button class="tab-btn" onclick="openTab('etereos', this)">Etéreos</button>
       <button class="tab-btn" onclick="openTab('divos', this)">Divos / Divas</button>
@@ -1060,6 +1064,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     <!-- ABA 7: BAÚ & ÁRVORE DAS ERAS (62 DIAS) -->
     <section id="tab-rotas" class="section"><div class="panel" id="wealth"></div></section>
+    <section id="tab-estoque" class="section"></section>
+    <section id="tab-forja" class="section"></section>
+    <section id="tab-territorios" class="section"></section>
+    <section id="tab-habitat" class="section"></section>
     <section id="tab-bau" class="section">
       <details class="panel"><summary>Simulador de habitats · sem progresso</summary><div id="aetPreview"></div></details>
       <div class="panel">
@@ -3717,7 +3725,7 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js"></script>
-<script src="./riquezas.js"></script>
+<script src="./riquezas.js?v=territorios1"></script>
 <script src="./legados.js"></script>
 <script src="./atividades.js"></script>
 <script src="./atlas.js"></script>
