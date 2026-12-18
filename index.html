@@ -806,6 +806,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @keyframes asc-achievement-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.asc-celebration{animation:none}}
 </style><style>body.admin-only #gameMainWrapper > :not(.topbar):not(#tab-mododeus){display:none!important}body.admin-only .top-actions > :not(#adminLogoutBtn),body.admin-only #guideWidget{display:none!important}body.admin-only #tab-mododeus.active{display:block!important}body.admin-only .topbar{position:sticky;top:0;z-index:40}</style><link rel="stylesheet" href="./mundo-vivo.css">
+<link rel="stylesheet" href="./habitat.css">
 </head>
 <body>
   <aside id="vigilNotice" role="status" hidden></aside>
@@ -1057,6 +1058,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     <!-- ABA 7: BAÚ & ÁRVORE DAS ERAS (62 DIAS) -->
     <section id="tab-bau" class="section">
+      <div class="panel" id="aetPreview"></div>
       <div class="panel">
         <h2>Baú da Crônica</h2>
         <p class="desc">
@@ -2671,6 +2673,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       if (targetSec) { targetSec.classList.add("active"); targetSec.classList.remove("asc-enter"); void targetSec.offsetWidth; targetSec.classList.add("asc-enter"); }
       if (btn) btn.classList.add("active");
       MundoUI.tab(tabKey);
+      if(tabKey==="bau") globalThis.Habitat?.mount(state.creatureId,ascOwner,state.chronicleCode);
       if (tabKey==="perfis" || tabKey==="alianca") { refreshRealmEvents(); syncFromCloud(); }
 
       const scene = SCENE_MAP[tabKey] || "./bg_missoes.jpg";
@@ -2770,6 +2773,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const portraitFrame = document.getElementById("portraitFrame");
       portraitFrame.classList.toggle("skinned", Boolean(state.galaSkinEquipped));
       portraitFrame.dataset.creature = creature.id;
+      if(document.getElementById("tab-bau")?.classList.contains("active")) globalThis.Habitat?.mount(creature.id,ascOwner,state.chronicleCode);
       portraitFrame.closest(".hero-card").dataset.lifePhase = prog.inEternal ? "eternal" : prog.inRapture ? "rapture" : String(prog.phaseTier);
 
       const portraitEl = document.getElementById("characterPortrait");
@@ -3707,6 +3711,8 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./desafios.js"></script>
 <dialog id="legacy" aria-label="Legados Ancestrais"></dialog>
 <link rel="stylesheet" href="./legados.css">
+<script src="./riqueza-assets.js"></script>
+<script src="./habitat.js"></script>
 <script src="./legados.js"></script>
 <script src="./atividades.js"></script>
 <script src="./atlas.js"></script>
