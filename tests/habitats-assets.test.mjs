@@ -26,7 +26,7 @@ const context=vm.createContext({
   Mundo:{now:()=>Date.now()},sbClient:{rpc:async()=>({data:structuredClone(fixture)})},
   showToast:x=>toasts.push(x),clearTimeout,setTimeout
 });
-for(const f of ['riqueza-assets.js','riquezas.js'])
+for(const f of ['riqueza-assets.js','habitat.js','riquezas.js'])
   vm.runInContext(await readFile(path.join(root,f),'utf8'),context,{filename:f});
 const click=async(act,params={})=>{
   el.onclick({target:{closest:()=>({dataset:{act,params:JSON.stringify(params)},closest:()=>null})}});
@@ -45,7 +45,7 @@ for(const x of residents){
   await click('visit',{id:x.id});
   const ownPath=`./assets/riquezas/habitats/${x.people}/${x.people}_nivel_0${x.home}.webp`;
   function verify(){
-    assert(el.innerHTML.includes(`<span class="wa habitat"><img loading="lazy" alt="" src="${ownPath}">`));
+    assert(el.innerHTML.includes(`src="${ownPath}" loading="lazy">`));
     assert(el.innerHTML.includes(`<h3>${slots[x.home-1]} · Livre</h3>`));
     assert(!el.innerHTML.includes(`<h3>${slots[x.home-1]+1} · Livre</h3>`));
   }

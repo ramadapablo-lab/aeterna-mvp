@@ -5,7 +5,7 @@ globalThis.Riquezas=(()=>{
  const slots={attack:'Ofensivo',defense:'Defensivo',speed:'Movimento',focus:'Essência',natural:'Contrapeso natural',choice:'Contrapeso livre',aspect:'Aspecto'};
  const forts=['Barreira Guardiã','Torre da Vigília','Obelisco Guardião','Câmara Oculta'];
  const rarity=['Comum','Incomum','Raro','Épico','Lendário','Ancestral'];
- let flags={},audio;
+ let flags={},audio,decorPage=0;
  let view='routes',category='material',territory='',visit=0,data,me,r,catalog,busy=false,timer,channel,visible=false;
  const esc=x=>String(x??'').replace(/[<>&"']/g,q=>'&#'+q.charCodeAt(0)+';');
  const button=(op,text,args={},disabled=false)=>`<button type="button" class="secondary" data-act="${op}" data-params="${esc(JSON.stringify(args))}" ${disabled?'disabled':''}>${esc(text)}</button>`;
@@ -84,7 +84,8 @@ globalThis.Riquezas=(()=>{
   const mine=target.id===me.id,places=target.places||{},count=r.slots[target.home-1];
   const decor=owned().filter(x=>x.kind==='decor'&&stock(x.id)[2]).map(x=>[x.id,x.label]);
   html+='<h3>'+esc(target.name)+' · '+['Refúgio','Santuário','Domínio','Domínio Ancestral'][target.home-1]+'</h3>'+
-   image(art.home(target.people,target.home),art.people[target.people],'habitat')+
+   Habitat.scene(target.people,target.home,places,Math.min(decorPage,Math.ceil(count/8)-1))+
+   (count>8?'<div class="aetBar">'+Array.from({length:Math.ceil(count/8)},(_,i)=>button('decorPage','Espaços '+(i*8+1)+'–'+Math.min(count,i*8+8),{id:i},decorPage===i)).join('')+'</div>':'')+
    '<p>'+Object.keys(slots).filter(s=>places[s]).map(s=>label(places[s])).join(' · ')+'</p>'+
    '<div class="'+(target.aura?'aura':'')+'">'+image(art.url('armazens/nivel_0'+target.depot),'▤')+['Depósito','Armazém','Cofre','Tesouraria Ancestral'][target.depot-1]+'</div>'+
    target.armed.map(i=>forts[i-1]).join(' · ');
@@ -153,11 +154,14 @@ globalThis.Riquezas=(()=>{
    }
    if(op==='category'){category=p.id;return render();}
    if(op==='region'){territory=p.key||'';visit=0;return render();}
-   if(op==='visit'){visit=p.id;territory=data.people.find(x=>x.id===visit)?.people;return render();}
+   if(op==='decorPage'){decorPage=p.id;return render();}
+   if(op==='visit'){decorPage=0;visit=p.id;territory=data.people.find(x=>x.id===visit)?.people;return render();}
    if(op==='tab'){view=p.id;listen();return request();}
    for(const field of b.closest('article')?.querySelectorAll('[name]')||[]){
      if(!(field.name in p)&&field.value)p[field.name]=field.value;
    }
+   if(op==='place'&&/^d[0-9]+$/.test(p.slot))decorPage=Math.floor((Number(p.slot.slice(1))-1)/8);
+   if(op==='move')decorPage=Math.floor((Number(p.qty)-1)/8);
    request(op,p);
  };
  root.onkeydown=e=>{if(e.target.matches('g[role=button]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}};

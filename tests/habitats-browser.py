@@ -28,7 +28,7 @@ STATE = dict(me=RESIDENTS[0], people=RESIDENTS, room=500, stock={}, catalog={},
                         store_cost=[0, 1, 1, 1], defense_cost=[1, 1, 1, 1]))
 HTML = '''<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="/riquezas.css">
+<link rel="stylesheet" href="/riquezas.css"><link rel="stylesheet" href="/habitat.css">
 <style>body{background:#0c1628;color:#efdfbd;margin:8px;font-family:Arial,sans-serif}
 #wealth{max-width:1100px;margin:auto} *{box-sizing:border-box}</style></head>
 <body><main id="wealth"></main>
@@ -41,7 +41,7 @@ window.toasts=[];
 window.showToast=x=>window.toasts.push(x);
 window.sbClient={rpc:async()=>({data:structuredClone(window.fixture)})};
 </script><script src="/riqueza-assets.js"></script>
-<script src="/riquezas.js"></script><script>Riquezas.tab('rotas');</script>
+<script src="/habitat.js"></script><script src="/riquezas.js"></script><script>Riquezas.tab('rotas');</script>
 </body></html>'''
 
 
@@ -62,7 +62,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def assert_scene(page, p, n):
-    img = page.locator('.wa.habitat img')
+    img = page.locator('.aetScene .aetGround')
     expected = f'/assets/riquezas/habitats/{p}/{p}_nivel_0{n}.webp'
     img.wait_for(state='visible')
     actual = img.evaluate('''async img=>{
@@ -125,7 +125,7 @@ def main():
                             if p=='aquaris' and n==4 and os.environ.get('HABITAT_SCREENSHOT_DIR'):
                                 dest=Path(os.environ['HABITAT_SCREENSHOT_DIR'])
                                 dest.mkdir(parents=True, exist_ok=True)
-                                page.locator('.wa.habitat').screenshot(path=str(dest/f'aquaris-04-{width}.png'))
+                                page.locator('.aetScene').screenshot(path=str(dest/f'aquaris-04-{width}.png'))
                     assert not errors, errors
                     assert not missing_habitats, missing_habitats
                     print(f'OK {width}px: 40 próprios e 40 visitados; imagens, proporção, slots, sem 404 de habitat ou erro JS.')
