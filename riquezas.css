@@ -18,3 +18,4 @@
 .tier1{color:#c5c5c5}.tier2{color:#84eea0}.tier3{color:#85baff}.tier4{color:#d495ff}.tier5{color:#ffcf68}.tier6{color:#ff8787}
 .crow-alert{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#250e14;border:2px solid #ff6767;color:#fff;padding:12px;z-index:99999}
 @media(prefers-reduced-motion:no-preference){.crow-alert{animation:crowPulse 1s infinite alternate}@keyframes crowPulse{to{box-shadow:0 0 20px #ff4444}}}
+.world rect{stroke:hsl(var(--realm) 72% 72%)}.world g:focus{outline:none}.world g:focus rect{stroke-width:3px}

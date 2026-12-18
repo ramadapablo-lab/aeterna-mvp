@@ -5,6 +5,7 @@ globalThis.Riquezas=(()=>{
  const slots={attack:'Ofensivo',defense:'Defensivo',speed:'Movimento',focus:'Essência',natural:'Contrapeso natural',choice:'Contrapeso livre',aspect:'Aspecto'};
  const forts=['Barreira Guardiã','Torre da Vigília','Obelisco Guardião','Câmara Oculta'];
  const rarity=['Comum','Incomum','Raro','Épico','Lendário','Ancestral'];
+ let flags={},audio;
  let view='routes',category='material',territory='',visit=0,data,me,r,catalog,busy=false,timer,channel,visible=false;
  const esc=x=>String(x??'').replace(/[<>&"']/g,q=>'&#'+q.charCodeAt(0)+';');
  const button=(op,text,args={},disabled=false)=>`<button type="button" class="secondary" data-act="${op}" data-params="${esc(JSON.stringify(args))}" ${disabled?'disabled':''}>${esc(text)}</button>`;
@@ -23,7 +24,7 @@ globalThis.Riquezas=(()=>{
  function routes(){
   const free=r.carts[me.depot-1]-(data.trips||[]).reduce((s,x)=>s+x.carts,0);
   const boosts=[['','Sem aceleração'],...['wind','breath'].filter(k=>stock(k)[2]).map(k=>[k,label(k)+' −'+catalog[k].value+'%'])];
-  return `<h3>${free} carroças livres · ${r.room??data.room} espaços livres</h3>`+
+  return `<h3>${free} carroças livres · ${data.room} espaços livres</h3>`+
    (data.trips||[]).map(x=>`<p>${x.carts} × ${label(x.item)} · +${x.amount} · chegada ${time(x.due)}</p>`).join('')+
    grid(entries().filter(a=>a.minutes).sort((a,b)=>a.minutes-b.minutes).map(a=>tile(title(a),
     `<p>${a.minutes} min · ${a.yield} por carroça</p>`+select('qty',Array.from({length:free},(_,i)=>[i+1,(i+1)+' carroça(s)']))+
@@ -69,9 +70,11 @@ globalThis.Riquezas=(()=>{
   let html=button('region','Mapa global')+button('visit','Meu habitat',{id:me.id});
   if(territory)html+=button('region',art.people[territory],{key:territory});
   if(!target){
+    const hue=[184,239,279,43,206,125,11,342,194,357][people.indexOf(territory)]??42;
     const names=territory?residents.filter(x=>x.people===territory):people.map(key=>({key,name:art.people[key]}));
     const height=Math.max(340,Math.ceil(names.length/3)*64);
-    return html+`<svg class="world" viewBox="0 0 420 ${height}" style="background-image:url(${art.map(territory)})" aria-label="Mapa de Aeterna">`+
+    return html+`<svg class="world" viewBox="0 0 420 ${height}" style="--realm:${hue};background-image:url(${art.map(territory)}),radial-gradient(ellipse,hsl(${hue} 38% 25%),#08101b)" aria-label="Mapa de Aeterna">`+
+      (territory?`<path d="M0 12 Q${hue} 110 210 160 T420 ${height}" fill="none" stroke="currentColor" opacity=".4" stroke-width="8"/>`:'')+
       (!territory?'<circle cx="210" cy="170" r="57"/><text x="210" y="175">Amaravati</text>':'')+
       names.map((x,i)=>{
        const angle=i*Math.PI/5,px=territory?70+140*(i%3):210+143*Math.cos(angle),py=territory?38+64*Math.floor(i/3):170+134*Math.sin(angle);
@@ -86,13 +89,18 @@ globalThis.Riquezas=(()=>{
    '<div class="'+(target.aura?'aura':'')+'">'+image(art.url('armazens/nivel_0'+target.depot),'▤')+['Depósito','Armazém','Cofre','Tesouraria Ancestral'][target.depot-1]+'</div>'+
    target.armed.map(i=>forts[i-1]).join(' · ');
   if(mine){
+   html+='<p>'+[['Escudo',me.shield],['Manto',me.cloak],['Égide · '+me.charges+' ataques',me.charges&&me.aegis]].filter(([,until])=>until&&Date.parse(until)>Mundo.now()).map(([name,until])=>name+' até '+time(until)).join(' · ')+'</p>';
    if(me.home<4)html+=button('home','Evoluir habitat · '+r.home_cost[me.home]+' pedras');
    if(me.depot<4)html+=button('depot','Ampliar estoque · '+r.store_cost[me.depot]+' madeiras');
    html+=grid(forts.map((f,i)=>tile(image(art.url('defesas/'+(i+1)+'_0'+Math.max(1,me.forts[i])),'◉')+f+' · '+me.forts[i],
     (me.forts[i]<4?button('fort','Construir · '+r.defense_cost[me.forts[i]]+' pedras',{qty:i+1}):'')+
     button('arm',me.armed.includes(i+1)?'Retirar':'Ativar',{qty:i+1},!me.forts[i]))).join(''));
   }else{
-   html+=button('scout','Enviar corvo',{id:visit},!r.war||data.day<=5)+button('invade','Invadir habitat',{id:visit},!r.war||data.day<=5);
+   const birds=new Set((data.birds||[]).filter(x=>Date.parse(x.ready)>Mundo.now()).map(x=>x.bird));
+   const waiting=(data.birds||[]).some(x=>!x.report);
+   const locked=!r.war||data.day<=5||data.day>=60;
+   html+=button('scout',waiting?'Corvo em viagem':'Enviar corvo · '+(3-birds.size)+'/3',{id:visit},locked||waiting||birds.size>=3)+
+    button('invade','Invadir habitat',{id:visit},locked||!r.weakness[me.style]);
    html+=(data.birds||[]).filter(x=>x.target===visit).map(x=>'<p>Corvo '+x.bird+' · '+time(x.arrival)+' · '+esc(x.report?JSON.stringify(x.report):'Em viagem')+' · disponível '+time(x.ready)+'</p>').join('');
   }
   return html+'<h3>Decorações</h3>'+grid(Array.from({length:count},(_,i)=>{
@@ -113,7 +121,7 @@ globalThis.Riquezas=(()=>{
  function render(){
   const draft=root.querySelector('[name=body]'),text=draft?.value,focus=draft===document.activeElement;
   root.innerHTML='<h2>A Era das Riquezas</h2><p>'+me.gold+' Áureos · '+data.room+' livres de '+r.capacity[me.depot-1]+' · '+(me.seal?'Selo armado':'')+'</p>'+
-   '<nav>'+Object.entries(tabs).map(([id,t])=>button('tab',t,{id},id===view)).join('')+button('read','Atualizar')+'</nav>'+
+   '<nav>'+Object.entries(tabs).map(([id,t])=>button('tab',t,{id},id===view)).join('')+button('read','Atualizar')+(r.war?button('sound',audio?'Silenciar corvo':'Som do corvo'):'')+'</nav>'+
    (data.result?'<p>'+esc(JSON.stringify(data.result))+'</p>':'')+({routes,bag,map,market,forge,shop,chat})[view]();
   if(text){const field=root.querySelector('[name=body]');if(field){field.value=text;if(focus)field.focus();}}
  }
@@ -123,11 +131,14 @@ globalThis.Riquezas=(()=>{
   try{
    const res=await sbClient.rpc('riches',{req:{op,view,home:me?.id,rev:me?.revision,init:catalog?'no':'yes',...args}});
    if(res.error)throw res.error;
-   data=res.data;me=data.me;r=data.rules||r;catalog=data.catalog||catalog;
+   const last=data?.notices?.[0]?.at;
+   data=res.data;
+   if(data.notices?.length&&data.notices[0].at!==last)showToast('Arauto · '+data.notices[0].body);
+   me=data.me;r=data.rules||r;catalog=data.catalog||catalog;
    if(op==='say')root.querySelector('[name=body]').value='';
    render();listen();clearTimeout(timer);
-   const dates=[...(data.trips||[]).map(x=>x.due),...(data.birds||[]).filter(x=>!x.report).map(x=>x.arrival)];
-   if(dates.length)timer=setTimeout(()=>{if(visible||!document.hidden)request();},Math.max(500,Math.min(...dates.map(Date.parse))-Mundo.now()+500));
+   const dates=[...(data.trips||[]).map(x=>x.due),...(data.birds||[]).map(x=>x.report?x.ready:x.arrival).filter(x=>Date.parse(x)>Mundo.now())];
+   if(dates.length)timer=setTimeout(()=>{if(!document.hidden)request();},Math.max(1000,Math.min(...dates.map(Date.parse))-Mundo.now()+500));
   }catch(e){
     if(!data)root.textContent='A Era das Riquezas ainda não foi liberada.';
     showToast(/^[A-ZÀ-Ú]/.test(e.message)?e.message:'Operação indisponível. Atualize os dados.');
@@ -136,10 +147,14 @@ globalThis.Riquezas=(()=>{
  root.onclick=e=>{
    const b=e.target.closest('[data-act]');if(!b||busy)return;
    const op=b.dataset.act,p=JSON.parse(b.dataset.params);
+   if(op==='sound'){
+    if(audio){audio.close();audio=null;}else if(window.AudioContext){audio=new AudioContext();audio.resume();}
+    return render();
+   }
    if(op==='category'){category=p.id;return render();}
    if(op==='region'){territory=p.key||'';visit=0;return render();}
    if(op==='visit'){visit=p.id;territory=data.people.find(x=>x.id===visit)?.people;return render();}
-   if(op==='tab'){view=p.id;return request();}
+   if(op==='tab'){view=p.id;listen();return request();}
    for(const field of b.closest('article')?.querySelectorAll('[name]')||[]){
      if(!(field.name in p)&&field.value)p[field.name]=field.value;
    }
@@ -147,14 +162,25 @@ globalThis.Riquezas=(()=>{
  };
  root.onkeydown=e=>{if(e.target.matches('g[role=button]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}};
  function listen(){
-   if(channel||!r?.war&&!r?.chat)return;
+   if(arguments[0])flags=arguments[0];
+  if(!flags.war&&!(flags.chat&&visible&&view==='chat')){
+   if(channel){sbClient.removeChannel(channel);channel=null;}
+   return;
+  }
+  if(channel)return;
    channel=sbClient.channel('riquezas').on('postgres_changes',{event:'INSERT',schema:'public',table:'wealth_signal'},({new:x})=>{
     if(!x.recipient){if(visible&&view==='chat')request();return;}
+    if(Mundo.now()-Date.parse(x.at)>10000)return;
+    if(audio){
+      const note=audio.createOscillator(),volume=audio.createGain();
+      note.frequency.value=330;volume.gain.value=.05;note.connect(volume).connect(audio.destination);
+      note.start();note.stop(audio.currentTime+.3);
+    }
     const alert=document.createElement('aside');alert.className='crow-alert';
     alert.innerHTML='<b>CORVO A CAMINHO</b> '+button('bag','Proteções');
-    alert.onclick=()=>{document.querySelector('#mainNavTabs [onclick*="rotas"]').click();view='bag';alert.remove();};
+    alert.onclick=()=>{view='bag';category='use';document.querySelector('#mainNavTabs [onclick*="rotas"]').click();alert.remove();};
     document.body.append(alert);setTimeout(()=>alert.remove(),10000);
    }).subscribe();
  }
- return {tab(key){visible=key==='rotas';if(visible)request();}};
+ return {listen,tab(key){visible=key==='rotas';listen();if(visible)request();}};
 })();

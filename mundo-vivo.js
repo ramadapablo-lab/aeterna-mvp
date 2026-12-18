@@ -19,6 +19,7 @@ const Mundo = (() => {
       epoch=Number(data.ms);anchor=performance.now();era=data.era;absolute=data.day;
       floors=data.levels||{};
       globalThis.Atividades?.receive(data.activities,epoch);
+      globalThis.Riquezas?.listen(data.wealth);
     }finally{loading=false;}
   }
   function watch(){

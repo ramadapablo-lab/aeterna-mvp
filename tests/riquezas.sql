@@ -8,6 +8,7 @@ do $$begin
  assert not has_function_privilege('anon','public.riches(jsonb)','execute');
  assert has_function_privilege('authenticated','public.riches(jsonb)','execute');
 end$$;
+update aeterna_private.vigil set mode='live';
 update rules set enabled=true,market=true,chat=true,war=true,shop=true;
 update aeterna_private.world set origin=date_trunc('day',now())-interval '8 days';
 do $$

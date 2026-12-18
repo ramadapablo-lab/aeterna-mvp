@@ -110,6 +110,11 @@ begin
    perform put(b.id,x.k,-lost);perform put(a.id,x.k,take);
    res:=res||jsonb_build_object(x.k,jsonb_build_object('saque',take,'ruína',lost-take));
   end loop;
+  -- Só recompensas não armazenáveis aprovadas explicitamente. Por padrão, nenhuma.
+  for x in select e.key,e.value from jsonb_each_text(r.victory_rewards) e join catalog c on c.id=e.key where c.kind in ('decor','use') loop
+    perform put(a.id,x.key,x.value::int);
+    res:=res||jsonb_build_object(x.key,x.value::int);
+  end loop;
   perform flush(b.id);
   update homes set shield=greatest(shield,t+interval '2 hours') where id=b.id;
  end if;
@@ -128,7 +133,8 @@ begin
   if a.owner_id is null or exists(select from bans where h=a.id and until_at>t)
     or exists(select from messages where h=a.id and at>t-interval '5 seconds') then raise exception 'Aguarde para enviar';end if;
   if length(trim(body_text)) not between 1 and 250 or body_text~*'([[:cntrl:]]|[/@]|[[:alnum:]]+[.。][[:alnum:]]|www|https?:|data:|[0-9]{7})'
-  or exists(select from rules,unnest(words) v where strpos(lower(body_text),lower(v))>0) then raise exception 'Mensagem não permitida';end if;
+  or regexp_replace(lower(body_text),'[[:space:]]','','g')~'([[:alnum:]]+[.。][[:alnum:]]|[0-9]{7})'
+  or exists(select from rules,unnest(words) v where strpos(regexp_replace(lower(body_text),'[^[:alnum:]]','','g'),lower(v))>0) then raise exception 'Mensagem não permitida';end if;
   insert into messages(h,body,at) values(a.id,trim(body_text),t);
  else
   select m.h into strict author from messages m join homes z on m.h=z.id where m.id=msg and z.era=a.era;

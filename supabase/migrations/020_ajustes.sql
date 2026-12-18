@@ -20,7 +20,7 @@ create function public.inbox_filter(ids text[] default '{}') returns jsonb langu
 begin
  perform aeterna_private.gate(case when cardinality(ids)>0 then 'inbox' else 'status' end);
  insert into aeterna_private.inbox_hidden select auth.uid(),r.id::text from public.reino_logs r join public.chronicles c on c.owner_id=auth.uid()
- where r.id::text=any(ids) and r.action_type in ('admin_broadcast','support_reply')
+ where (r.id::text=any(ids) or '*'=any(ids)) and r.action_type in ('admin_broadcast','support_reply')
  and upper(trim(coalesce(r.target_code,''))) in ('','ALL','TODOS',upper(c.chronicle_code),upper(c.player_name)) on conflict do nothing;
  return coalesce((select jsonb_agg(message) from aeterna_private.inbox_hidden where owner_id=auth.uid()),'[]');
 end$$;

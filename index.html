@@ -3492,8 +3492,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }).join("");
     const clear=document.createElement('button');
     clear.className='secondary small-btn';
-    clear.textContent='Excluir todas as mensagens exibidas';
-    clear.onclick=()=>{if(confirm('Excluir estas '+myMessages.length+' mensagens da sua caixa postal?'))filterInbox(myMessages.map(m=>String(m.id)));};
+    clear.textContent='Excluir todas as mensagens';
+    clear.onclick=()=>{if(confirm('Excluir todas as mensagens da sua caixa postal, inclusive as antigas?'))filterInbox(['*']);};
     [...listEl.children].forEach((row,i)=>{
       const del=document.createElement('button');
       del.className='secondary small-btn';del.textContent='Excluir';
@@ -3635,7 +3635,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       if (!error && Array.isArray(data)) {
         cachedLogs = data.filter(row=>/^[a-z0-9-]+$/i.test(row.id) && /^[a-z0-9-]+$/i.test(row.actor_code))
           .map(row=>Object.fromEntries(Object.entries(row).map(([k,v])=>[k,typeof v==="string"?v.replaceAll("<","&lt;").replaceAll(">","&gt;"):v])));
-        if(inboxOwner!==getMyCode()&&!isAdminRoute())await filterInbox();else renderPlayerMessagesInbox();
+        if(ascReady&&!isAdminRoute()&&inboxOwner!==getMyCode())await filterInbox();else renderPlayerMessagesInbox();
         renderAdminSupportQueue();
       }
     } catch (e) {}

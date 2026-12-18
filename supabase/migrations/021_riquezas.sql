@@ -15,7 +15,7 @@ create table rules(
  defense_cost int[] default '{20,50,100,200}', guard int[] default '{0,10,20,30,40}',
  reduction int[] default '{10,20,30,40}', tax numeric default .05, recycle numeric default .40,
  loot numeric default .90, skill int default 30, fort int default 4,
- exclusive_sources jsonb default '{}', words text[] default '{idiota,imbecil,otário,merda}'
+ exclusive_sources jsonb default '{}', victory_rewards jsonb default '{}', bot_price int default 1, words text[] default '{idiota,imbecil,otário,merda}'
 );
 insert into rules default values;
 create table catalog(
@@ -98,13 +98,26 @@ begin
  end loop;
 end$$;
 create function deliver(t timestamptz) returns void language plpgsql set search_path=wealth,pg_temp as $$
-declare x record;n int;
+declare x record;n int;bonus record;extra int;
 begin
  for x in select * from trips where due<=t order by due,id for update loop
   n:=least(room(x.h),x.amount);
   insert into stock(h,item,qty,waiting) values(x.h,x.item,n,x.amount-n)
     on conflict(h,item) do update set qty=stock.qty+n,waiting=stock.waiting+excluded.waiting;
   insert into notices(h,body) select x.h,label||' · +'||n||' · aguardando espaço '||(x.amount-n) from catalog where id=x.item;
+  -- Nenhuma origem implícita. A direção pode vincular um material exclusivo
+  -- a uma rota existente do próprio povo, em unidades por carroça.
+  for bonus in select c.id,c.label,(r.exclusive_sources->c.id->>'units')::int units
+    from rules r cross join catalog c join homes z on z.people=c.people
+    where z.id=x.h and c.kind='material' and r.exclusive_sources->c.id->>'route'=x.item loop
+    if bonus.units>0 then
+      extra:=x.carts*bonus.units;
+      n:=least(room(x.h),extra);
+      insert into stock(h,item,qty,waiting) values(x.h,bonus.id,n,extra-n)
+        on conflict(h,item) do update set qty=stock.qty+n,waiting=stock.waiting+excluded.waiting;
+      insert into notices(h,body) values(x.h,bonus.label||' · +'||n||' · aguardando espaço '||(extra-n));
+    end if;
+  end loop;
   delete from trips where id=x.id;
  end loop;
 end$$;

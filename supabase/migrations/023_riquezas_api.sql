@@ -29,7 +29,7 @@ begin
     end if;
     if (select market from rules) and not exists(select from orders where h=a.id and qty>0 and expires>now()) then
      select item into k from stock where h=a.id and qty>0 order by qty desc limit 1;
-     if found then perform sell(a.id,k,free_qty(a.id,k),1);end if;
+     if found then perform sell(a.id,k,free_qty(a.id,k),(select bot_price from rules));end if;
     end if;
   end loop;
  end if;
@@ -120,5 +120,14 @@ end$$;
 revoke all on all functions in schema wealth from public,anon,authenticated;
 revoke all on function public.riches(jsonb) from public,anon;
 grant execute on function public.riches(jsonb) to authenticated;
+-- Sinalização no relógio já existente. Sem varredura ou temporizador novo.
+do $flags$
+declare s text:=pg_get_functiondef('public.world_clock()'::regprocedure);
+begin
+ if strpos(s,'''vigil'',to_jsonb(v)')=0 then raise exception 'Relógio incompatível';end if;
+ execute replace(s,'''vigil'',to_jsonb(v)',$fragment$
+   'wealth',(select jsonb_build_object('war',enabled and war,'chat',enabled and chat) from wealth.rules),
+   'vigil',to_jsonb(v)$fragment$);
+end $flags$;
 notify pgrst,'reload schema';
 commit;
