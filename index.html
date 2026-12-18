@@ -807,6 +807,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){.asc-celebration{animation:none}}
 </style><style>body.admin-only #gameMainWrapper > :not(.topbar):not(#tab-mododeus){display:none!important}body.admin-only .top-actions > :not(#adminLogoutBtn),body.admin-only #guideWidget{display:none!important}body.admin-only #tab-mododeus.active{display:block!important}body.admin-only .topbar{position:sticky;top:0;z-index:40}</style><link rel="stylesheet" href="./mundo-vivo.css">
 <link rel="stylesheet" href="./habitat.css">
+<link rel="stylesheet" href="./riquezas.css">
 </head>
 <body>
   <aside id="vigilNotice" role="status" hidden></aside>
@@ -938,13 +939,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div id="activities" role="group" aria-label="Atividades e Legados Ancestrais" hidden></div>
     <div id="statsGrid" class="stats-grid"></div>
 
-    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
+    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="rotas,bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
 <div class="nav-tabs" id="mainNavTabs">
       <button class="tab-btn active" onclick="openTab('missoes', this)">Expedições, Missões & Arrebatamento</button>
       <button class="tab-btn" onclick="openTab('raras', this)">6 Missões Raras & Títulos</button>
       <button class="tab-btn" onclick="openTab('alianca', this)">Aliança & Social</button>
       <button class="tab-btn" onclick="openTab('perfis', this)">Reino & Saques</button>
       <button class="tab-btn" onclick="openTab('familia', this)">Família & PINs</button>
+      <button class="tab-btn" onclick="openTab('rotas', this)">Rotas de Coleta</button>
       <button class="tab-btn" onclick="openTab('bau', this)">Baú & Eras</button>
       <button class="tab-btn" onclick="openTab('etereos', this)">Etéreos</button>
       <button class="tab-btn" onclick="openTab('divos', this)">Divos / Divas</button>
@@ -1057,8 +1059,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     </section>
 
     <!-- ABA 7: BAÚ & ÁRVORE DAS ERAS (62 DIAS) -->
+    <section id="tab-rotas" class="section"><div class="panel" id="wealth"></div></section>
     <section id="tab-bau" class="section">
-      <div class="panel" id="aetPreview"></div>
+      <details class="panel"><summary>Simulador de habitats · sem progresso</summary><div id="aetPreview"></div></details>
       <div class="panel">
         <h2>Baú da Crônica</h2>
         <p class="desc">
@@ -2673,6 +2676,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       if (targetSec) { targetSec.classList.add("active"); targetSec.classList.remove("asc-enter"); void targetSec.offsetWidth; targetSec.classList.add("asc-enter"); }
       if (btn) btn.classList.add("active");
       MundoUI.tab(tabKey);
+      globalThis.Riquezas?.tab(tabKey);
       if(tabKey==="bau") globalThis.Habitat?.mount(state.creatureId,ascOwner,state.chronicleCode);
       if (tabKey==="perfis" || tabKey==="alianca") { refreshRealmEvents(); syncFromCloud(); }
 
@@ -3713,6 +3717,7 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js"></script>
+<script src="./riquezas.js"></script>
 <script src="./legados.js"></script>
 <script src="./atividades.js"></script>
 <script src="./atlas.js"></script>

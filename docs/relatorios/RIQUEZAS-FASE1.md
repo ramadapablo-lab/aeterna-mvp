@@ -1,0 +1,4 @@
+# Era das Riquezas · primeira liberação
+Aplicada no Supabase a migração consolidada riquezas_fase1_021_a_023. A produção continua no protocolo 4 sem a 020, que altera outros jogos e versões. Não reaplicar 021–023 individualmente nem fazer merge direto da branch experimental com as migrações sobrepostas.
+Inventário → Rotas de Coleta → Territórios → Meu habitat. Há seis rotas, armazéns, evolução, visitas e forja universal. A prévia local do Baú é independente. Recursos exclusivos e contrapesos ficam fora da forja inicial. Mercado, guerra, loja, chat e automação econômica dos bots ficam desligados. Custos da configuração inicial mantidos. A rotina de cinco minutos inclui upkeep.
+Por orientação do responsável, sem backup novo, testes ou manutenção. A disponibilidade do deploy não confirma o uso autenticado.
