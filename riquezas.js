@@ -149,7 +149,7 @@ globalThis.Riquezas=(()=>{
  }
  function render(){
   const draft=root.querySelector('[name=body]'),text=draft?.value,focus=draft===document.activeElement;
-  root.innerHTML='<h2>A Era das Riquezas</h2><p>'+me.gold+' Áureos · '+data.room+' livres de '+r.capacity[me.depot-1]+' · '+(me.seal?'Selo armado':'')+'</p>'+
+  root.innerHTML='<h2>A Era das Riquezas</h2><p>'+Mundo.fmt(me.gold)+' Áureos · '+data.room+' livres de '+r.capacity[me.depot-1]+' · '+(me.seal?'Selo armado':'')+'</p>'+
    (r.war?button('sound',audio?'Silenciar corvo':'Som do corvo'):'')+
    (data.result?'<p>'+esc(JSON.stringify(data.result))+'</p>':'')+({routes,bag,map,market,forge,shop,chat})[view]();
   if(text){const field=root.querySelector('[name=body]');if(field){field.value=text;if(focus)field.focus();}}
@@ -163,7 +163,7 @@ globalThis.Riquezas=(()=>{
    const last=data?.notices?.[0]?.at;
    data=res.data;
    if(data.notices?.length&&data.notices[0].at!==last)showToast('Arauto · '+data.notices[0].body);
-   me=data.me;r=data.rules||r;catalog=data.catalog||catalog;
+   me=data.me;Mundo.setGold(me.gold);r=data.rules||r;catalog=data.catalog||catalog;
    if(op==='scout'&&visible&&view==='map'&&!own&&!document.hidden&&visit===args.id&&!pending){reportId=(data.birds||[]).find(x=>x.target===args.id)?.id||0;}
    if(op==='say')root.querySelector('[name=body]').value='';
    if(pending||!visible)return;

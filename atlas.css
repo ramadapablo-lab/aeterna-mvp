@@ -69,3 +69,7 @@
  #atlas.playing .tiles{grid-column:2;grid-row:1/7;grid-template-columns:repeat(6,1fr);align-content:center}
  #atlas.playing footer{grid-column:1}
 }
+
+/* O acesso global ocupa a posição de destaque, e o Pulso permanece na faixa de atividades. */
+#atlasOpen[hidden]{display:none!important}
+#globalMapOpen{display:block;margin:8px auto;width:min(100%,560px);min-height:44px;padding:10px;border:1px solid #ffdf90;border-radius:12px;background:linear-gradient(180deg,#ffedb4,#c99542);color:#38270f;font:inherit;font-weight:700;letter-spacing:.04em;cursor:pointer;box-shadow:0 2px 15px #d9af5466}

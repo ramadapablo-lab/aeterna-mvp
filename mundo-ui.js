@@ -28,8 +28,7 @@ const MundoUI=(()=>{
     root.replaceChildren();
     const stats=make('div','');
     stats.className='mv-grid';
-    for(const [label,value] of [['Saques realizados',book.sent||0],['Vitórias',book.wins||0],['Ataques recebidos',book.received||0],
-      ['Passos conquistados',gain],['Passos perdidos',loss],['Saldo',gain-loss]]){
+    for(const [label,value] of [['Saques realizados',book.sent||0],['Vitórias',book.wins||0],['Ataques recebidos',book.received||0]]){
       const item=make('div','');
       item.append(make('small',label),make('strong',value.toLocaleString('pt-BR')));
       stats.append(item);
@@ -44,7 +43,7 @@ const MundoUI=(()=>{
     recent.append(make('summary','Histórico recente'));
     for(const x of book.recent||[]){
       const title=[new Date(x.resolved).toLocaleString('pt-BR'),x.actor+' → '+x.target,x.team?'Equipe':'Solo',
-        x.won?'Saque':'Defesa',Math.abs(x.amount)+' Passos'].join(' · ');
+        x.won?'Saque':'Defesa'].join(' · ');
       recent.append(make('p',title));
     }
     if(!book.recent?.length)recent.append(make('p','Nenhum conflito registrado.'));
@@ -91,7 +90,7 @@ const MundoUI=(()=>{
       ascCloudVersions.set(state.chronicleCode,r.last_seen);
       Object.assign(state,r.snapshot,{_cloudLastSeen:r.last_seen});
       renderAll(false);
-      showToast(r.won?'Saque vencido! +'+r.amount+' Passos.':'Defesa do adversário · '+r.amount+' Passos.');
+      showToast(r.won?'Saque vencido! +8 Áureos.':'Defesa do adversário.');
       await Promise.all([refresh(),syncFromCloud()]);
     }catch(e){
       showToast(['PT409','40001'].includes(e.code)?'O progresso mudou. Reabra o jogo antes de continuar.':
@@ -102,10 +101,10 @@ const MundoUI=(()=>{
     for(const box of document.querySelectorAll('[data-opponent]')){
       const code=box.dataset.opponent, profile=profiles.get(code);
       const disabled=!canPlay()||!profile||protectedNow(code)||ally(code)||book.legacy||
-        book.attacked?.includes(code)||Number(box.dataset.points)<80;
+        book.attacked?.includes(code);
       const why=state.realDay<=5?'Infância protegida':state.realDay>59?'Saques encerrados':
         ally(code)?'Aliado':book.legacy?'Proteção de transição':protectedNow(code)?'Escudo ativo':
-        book.attacked?.includes(code)?'Conflito registrado hoje':!profile?'Consultando proteção':'Passos insuficientes';
+        book.attacked?.includes(code)?'Conflito registrado hoje':!profile?'Consultando proteção':'Indisponível';
       box.replaceChildren();
       if(disabled)box.append(button(why,null,true));
       else box.append(button('Solo · '+book.solo+'/3',()=>raid(code,false),book.solo>=3),
@@ -179,7 +178,7 @@ const MundoUI=(()=>{
       const list=await rpc('world_history');
       root.replaceChildren();
       for(const x of list){
-        const row=make('p',`Era ${x.era} · #${x.position} · ${x.name}${x.mine?' (você)':''} · ${x.steps} Passos · ${x.divo?'Amaravati':'Etéreo'} · ${(x.titles||[]).map(id=>HONOR_TITLES_CATALOG.find(t=>t.id===id)?.name||id).join(', ')}`);
+        const row=make('p',`Era ${x.era} · #${x.position} · ${x.name}${x.mine?' (você)':''} · ${x.divo?'Amaravati':'Etéreo'} · ${(x.titles||[]).map(id=>HONOR_TITLES_CATALOG.find(t=>t.id===id)?.name||id).join(', ')}`);
         row.dataset.player=x.name;
         root.append(row);
       }
@@ -201,7 +200,7 @@ const MundoUI=(()=>{
     if(last?.code===state.chronicleCode){
       const delta=state.steps-last.steps;
       const labels=[];
-      if(delta>0)labels.push('+'+delta.toLocaleString('pt-BR')+' Passos');
+
       if(runes>last.runes)labels.push('+'+(runes-last.runes)+' Runa');
       if(labels.length)reward(labels.join(' · '));
     }

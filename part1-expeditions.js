@@ -10,8 +10,8 @@
     rechargeMs: Mundo.rules.regen,
     farmCap: 4,
     farmDurationMs: 150 * 1000,
-    goalSteps: Mundo.rules.goal,
-    goalExpeditions: 280,
+
+    goalExpeditions: 350,
     rarityDrop: 0.15,
     points: Mundo.rules.points,
     styleScenes: {
@@ -251,7 +251,7 @@
     state.expeditionActive = null;
     if (state.expeditionCharges < PART1.maxCharges && !state.expeditionChargeRegenAt) startRegenIfNeeded();
     const label = outcome.tier === 'ceiling' ? 'TETO' : outcome.tier === 'standard' ? 'PADRÃO' : 'PISO';
-    showToast(`${a.answers.at(-1)?.result||""} Expedição concluída: ${label}! +${outcome.points} Passos.${echo ? " Eco de Sorte: +8 Passos!" : ""}${rune ? ` Runa encontrada: ${rune.name}.` : ''}`);
+    showToast(`${a.answers.at(-1)?.result||""} Expedição concluída: ${label}! +${Mundo.rewardValue(outcome.points)} Áureos.${echo ? " Eco de Sorte: +0,8 Áureo!" : ""}${rune ? ` Runa encontrada: ${rune.name}.` : ''}`);
     if (typeof evaluateHonorTitles === 'function') evaluateHonorTitles();
     saveState(true); renderAll(true);
   }
@@ -273,7 +273,7 @@
     let rune = null;
     if (Math.random() < 0.08+bonus('Fortuna')*.005) rune = addRune();
     state.farmActive = null;
-    showToast(`Coleta concluída: +${gain} Passos.${rune ? ` Você encontrou ${rune.name}.` : ''}`);
+    showToast(`Coleta concluída: +${Mundo.rewardValue(gain)} Áureos.${rune ? ` Você encontrou ${rune.name}.` : ''}`);
     saveState(true); renderAll(true);
   }
   function completePart1Written() {if(globalThis.Vigilia?.stop())return;
@@ -287,7 +287,7 @@
     const pts = Number(state.realDay || 1) <= 5 ? 50 : 25;
     state.completedDaily.push(m.id); state.dailyAnswers[m.id] = check.text;
     state.steps = Number(state.steps || 0) + pts; state.totalMissionsDone = Number(state.totalMissionsDone || 0) + 1;
-    showToast(`Missão escrita concluída! +${pts} Passos.`);
+    showToast(`Missão escrita concluída! +${Mundo.rewardValue(pts)} Áureos.`);
     if (typeof evaluateHonorTitles === 'function') evaluateHonorTitles();
     saveState(true); renderAll(true);
   }
@@ -318,14 +318,14 @@
       activeHtml = `<div class="p1-launch"><div><div class="p1-meta">${esc(scene.title)} · ${esc(scene.ability)}</div><h3>Uma nova trilha aguarda sua Persona</h3><p>${esc(scene.intro)}</p><p class="stat-sub">${roundCount()} decisões narrativas · sem espera · resultado por escolhas.</p></div><button id="p1Start" onclick="window.aeternaPart1.start()" ${state.expeditionCharges<1||state.expeditionsToday>=PART1.dailyCap?'disabled':''}>${state.expeditionsToday>=PART1.dailyCap?'Limite diário · volta às 07h':state.expeditionCharges<1?'Aguardando recarga':'Iniciar expedição'}</button></div>`;
     }
     return `<section class="panel p1-panel"><div class="p1-heading"><div><div class="p1-kicker">JORNADA ATIVA · DIAS 1–59</div><h2>Expedições de Aeterna</h2></div><div class="p1-count">${state.expeditionsToday||0}<small>/${PART1.dailyCap} hoje</small></div></div>
-      <div class="p1-resource-row"><div class="p1-resource"><span>Cargas</span><strong id="p1Charges">${state.expeditionCharges||0}/${PART1.maxCharges}</strong><small id="p1ChargeTimer">${state.expeditionCharges<PART1.maxCharges?`Próxima em ${fmt(next)}`:'Cargas completas'}</small></div><div class="p1-resource"><span>Expedições totais</span><strong>${state.expeditionsTotal||0}</strong><small>Meta Divo/Diva: 280</small></div><div class="p1-resource"><span>Próxima renovação</span><strong id="p1ResetTimer">${fmt(nextResetAt()-now())}</strong><small>07h · horário de Brasília</small></div></div>
+      <div class="p1-resource-row"><div class="p1-resource"><span>Cargas</span><strong id="p1Charges">${state.expeditionCharges||0}/${PART1.maxCharges}</strong><small id="p1ChargeTimer">${state.expeditionCharges<PART1.maxCharges?`Próxima em ${fmt(next)}`:'Cargas completas'}</small></div><div class="p1-resource"><span>Expedições totais</span><strong>${state.expeditionsTotal||0}</strong><small>Meta Divo/Diva: 350</small></div><div class="p1-resource"><span>Próxima renovação</span><strong id="p1ResetTimer">${fmt(nextResetAt()-now())}</strong><small>07h · horário de Brasília</small></div></div>
       ${activeHtml}</section>`;
   }
   function renderFarmBlock() {
     const active = state.farmActive, left = active ? Math.max(0,active.endsAt-now()) : 0;
     return `<section class="panel p1-panel"><div class="p1-heading"><div><div class="p1-kicker">ATIVIDADE COMPLEMENTAR</div><h2>Campo de Coleta / Patrulha Rápida</h2><p class="desc">Sessões de 2min30s, sem consumir cargas de expedição. Até 4 por dia.</p></div><div class="p1-count">${state.farmSessionsToday||0}<small>/4 hoje</small></div></div>
-      ${active ? `<div class="p1-active"><div class="p1-time"><span>Patrulha em andamento</span><strong id="p1FarmTimer">${fmt(left)}</strong></div>${progressMarkup(active.startedAt,active.endsAt,'p1FarmProgress')}<button class="gold-btn" id="p1FinishFarm" onclick="window.aeternaPart1.finishFarm()" ${left>0?'disabled':''}>Recolher achados</button></div>` : `<div class="p1-launch"><div><h3>Explore enquanto as cargas se recompõem</h3><p>Recompensa-base: +8 Passos por sessão. Há uma pequena chance de encontrar uma Runa.</p></div><button id="p1Farm" onclick="window.aeternaPart1.farm()" ${state.farmSessionsToday>=4?'disabled':''}>${state.farmSessionsToday>=4?'Limite diário · volta às 07h':'Iniciar coleta'}</button></div>`}
-      <p class="stat-sub">Passos obtidos no farm hoje: ${state.farmStepsToday||0}</p></section>`;
+      ${active ? `<div class="p1-active"><div class="p1-time"><span>Patrulha em andamento</span><strong id="p1FarmTimer">${fmt(left)}</strong></div>${progressMarkup(active.startedAt,active.endsAt,'p1FarmProgress')}<button class="gold-btn" id="p1FinishFarm" onclick="window.aeternaPart1.finishFarm()" ${left>0?'disabled':''}>Recolher achados</button></div>` : `<div class="p1-launch"><div><h3>Explore enquanto as cargas se recompõem</h3><p>Recompensa-base: +0,8 Áureo por sessão. Há uma pequena chance de encontrar uma Runa.</p></div><button id="p1Farm" onclick="window.aeternaPart1.farm()" ${state.farmSessionsToday>=4?'disabled':''}>${state.farmSessionsToday>=4?'Limite diário · volta às 07h':'Iniciar coleta'}</button></div>`}
+      <p class="stat-sub">Áureos obtidos no farm hoje: ${Mundo.rewardValue(state.farmStepsToday||0)}</p></section>`;
   }
   const dfDailyPrompts={
     "Bastião": [
@@ -418,11 +418,11 @@
     const m = (typeof getTodayDailyMissions === 'function' ? getTodayDailyMissions() : []).find(x => x.style === state.style && x.slot === 2);
     if (!m) return '';
     const done = safeArray(state.completedDaily).includes(m.id), pts = Number(state.realDay||1)<=5?50:25;
-    return `<section class="panel p1-panel"><div class="p1-kicker">COMPROMISSO DIÁRIO</div><h2>Registro do ${esc(state.style)}</h2><p class="desc">${esc(dfDailyPrompt(state.style,state.realDay) || m.writePrompt || m.title)} · +${pts} Passos</p>${done?`<p class="p1-done">Registro concluído hoje.</p><div class="rule-note">“${esc(state.dailyAnswers[m.id]||'')}”</div>`:`<textarea id="part1WrittenInput" placeholder="Registre em 1 ou 2 linhas o que você cumpriu hoje..."></textarea><button style="margin-top:8px" onclick="window.aeternaPart1.written()">Registrar missão escrita</button>`}</section>`;
+    return `<section class="panel p1-panel"><div class="p1-kicker">COMPROMISSO DIÁRIO</div><h2>Registro do ${esc(state.style)}</h2><p class="desc">${esc(dfDailyPrompt(state.style,state.realDay) || m.writePrompt || m.title)} · +${Mundo.rewardValue(pts)} Áureos</p>${done?`<p class="p1-done">Registro concluído hoje.</p><div class="rule-note">“${esc(state.dailyAnswers[m.id]||'')}”</div>`:`<textarea id="part1WrittenInput" placeholder="Registre em 1 ou 2 linhas o que você cumpriu hoje..."></textarea><button style="margin-top:8px" onclick="window.aeternaPart1.written()">Registrar missão escrita</button>`}</section>`;
   }
   function renderRunesBlock() {
     const items=safeArray(state.runeInventory), equipped=safeArray(state.equippedRunes), power=powerOf(state);
-    const descriptions={Fúria:'Bônus em saques solo',Guardião:'Reduz perdas em saques de equipe',Fortuna:'Aumenta chance de runas',Sabedoria:'Até +3 Passos por expedição',Vitalidade:'Reduz recarga em até 3 min',Abissal:'Aumenta a chance de cargas no Abismo',Divindade:'Combina bônus ativos'};
+    const descriptions={Fúria:'Bônus em saques solo',Guardião:'Reduz perdas em saques de equipe',Fortuna:'Aumenta chance de runas',Sabedoria:'Até +0,3 Áureo por expedição',Vitalidade:'Reduz recarga em até 3 min',Abissal:'Aumenta a chance de cargas no Abismo',Divindade:'Combina bônus ativos'};
     const rows=(typeof cloudChronicles!=='undefined'?safeArray(cloudChronicles):[]).filter(r=>r.chronicle_code!==state.chronicleCode).map(r=>({name:r.player_name||'Viajante',power:MundoUI.power(r.chronicle_code)??powerOf({realDay:Mundo.day()})})); rows.push({name:state.playerName||'Você',power}); rows.sort((a,b)=>b.power-a.power);
     return `<section class="panel p1-panel"><div class="p1-kicker">O DESPERTAR DO PODER</div><h2>Poder de Aeterna · ${power.toLocaleString('pt-BR')}</h2><p class="desc">500 natural · ${Math.min(62,Math.max(1,Number(state.realDay)||1))*20} evolução · ${safeArray(state.unlockedTitles).length*60} títulos · ${equippedOf(state).reduce((n,r)=>n+r.power,0)} runas</p><h3>Runas equipadas: ${equipped.length}/2</h3><div class="p1-runes">${items.map(r=>{const q=runeInfo(r);return `<div class="p1-rune asc-rune" data-rarity="${q.tier}" data-equipped="${equipped.includes(r.instanceId)}" style="--rune-color:${q.color};border-color:${q.color}"><span class="asc-rune-glyph" aria-hidden="true">${runeGlyphs[q.type]||"✧"}</span><div><strong style="color:${q.color}"> ${esc(r.name)} · ${q.rarity}</strong><p>+${q.power} Poder · ${descriptions[q.type]||''}</p></div><button class="secondary small-btn" onclick="window.aeternaPart1.toggleRune('${esc(r.instanceId)}')">${equipped.includes(r.instanceId)?'Desequipar':'Equipar'}</button></div>`}).join('')||'Nenhuma runa encontrada.'}</div><h3>Ranking de Poder</h3><div id="powerRank">${rows.map((r,i)=>`<div class="p1-rune" data-player="${esc(r.name)}"><span>${i+1}. ${esc(r.name)}</span><strong>${r.power.toLocaleString('pt-BR')}</strong></div>`).join('')}</div></section>`;
   }
@@ -430,15 +430,14 @@
   function renderGoalBlock() {
     const goals = [
       ['Provações concluídas',new Set(state.raptureCompletedDays||[]).size,3,'missoes','Arrebatamento'],
-      ['Passos',Number(state.steps||0),Mundo.rules.goal,'missoes','Jornada'],
-      ['Expedições concluídas',Number(state.expeditionsTotal||0),280,'missoes','Expedições'],
+      ['Expedições concluídas',Number(state.expeditionsTotal||0),350,'missoes','Expedições'],
       ['Saques vencidos',Number(state.raidsWon||0),40,'perfis','Reino e Saques'],
       ['Missões raras concluídas',(state.completedRare||[]).length,4,'raras','Missões Raras'],
       ['Títulos de Honra',(state.unlockedTitles||[]).length,1,'raras','Títulos']
     ];
-    return `<section class="panel p1-panel"><div class="p1-kicker">CAMINHO DE AMARAVATI</div><h2>Requisitos de Divo / Diva</h2><p class="desc">Conclua as três provações e cumpra os cinco requisitos até o fim da crônica. Caso contrário, sua consagração será como Etéreo.</p>
+    return `<section class="panel p1-panel"><div class="p1-kicker">CAMINHO DE AMARAVATI</div><h2>Requisitos de Divo / Diva</h2><p class="desc">Conclua as três provações e cumpra os quatro requisitos até o fim da crônica. Caso contrário, sua consagração será como Etéreo.</p>
       ${goals.map(([label,value,target,tab,where])=>`<div class="p1-goal"><div><span>${label}</span><strong>${value.toLocaleString('pt-BR')} / ${target.toLocaleString('pt-BR')}</strong></div><div class="p1-progress"><span style="width:${Math.max(0,Math.min(100,value/target*100))}%"></span></div><small>${value>=target?'Requisito alcançado':'Faltam '+(target-value).toLocaleString('pt-BR')} · <button type="button" onclick="Array.from(document.querySelectorAll('#mainNavTabs button')).find(b=>b.getAttribute('onclick')?.startsWith(&quot;openTab('${tab}'&quot;))?.click()">${where}</button></small></div>`).join('')}
-      <p class="stat-sub">Expedições disponíveis nos dias 1–59. Média de referência: 484 Passos por dia ao longo dos 62 dias.</p></section>`;
+      <p class="stat-sub">Expedições disponíveis nos dias 1–59. Média de referência: 6 expedições por dia de jornada.</p></section>`;
   }
   function renderPart1Panel() {
     if (!state || !state.initialized || typeof getProgressInfo !== 'function') return;

@@ -5,13 +5,13 @@ const CHEST_ITEMS_META = {
   shield_1d: {
     type: "shield_1d",
     name: "Escudo de 1 Dia (Loja Oficial)",
-    effectDesc: "Protege seus Passos contra saques por 24 horas ao aplicar.",
+    effectDesc: "Protege seu habitat contra saques por 24 horas ao aplicar.",
     hours: 24
   },
   shield_3d: {
     type: "shield_3d",
     name: "Escudo de 3 Dias (Loja Oficial)",
-    effectDesc: "Protege seus Passos contra saques por 72 horas ao aplicar.",
+    effectDesc: "Protege seu habitat contra saques por 72 horas ao aplicar.",
     hours: 72
   },
   potion_45d: {

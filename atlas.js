@@ -15,7 +15,7 @@
     limiar:'chegou ao Limiar',arrebatamento:'iniciou o Arrebatamento',eterno:'ascendeu ao Eterno',divo:'alcançou Amaravati'};
   const open=document.getElementById('atlasOpen');
   const box=document.createElement('dialog');
-  box.id='atlas';box.setAttribute('aria-label','Mapa de Aeterna');
+  box.id='atlas';box.setAttribute('aria-label','Pulso de Aeterna');
   document.body.append(box);
   const find=s=>box.querySelector(s);
   let anchor,p,zone=1,level=1,picks=[],events=[],timer,busy=false;
@@ -27,7 +27,7 @@
     const notices=new Set();
     if(Vigilia.notice)notices.add(Vigilia.notice);
     if(Atividades.summary())notices.add(Atividades.summary());
-    if(p.outcome==='won')notices.add(Desafios.names[p.region-1]+' · Concluído · +2 Passos');
+    if(p.outcome==='won')notices.add(Desafios.names[p.region-1]+' · Concluído · +1 Áureo');
     if(p.outcome==='lost')notices.add('Resposta incorreta. Tente novamente.');
     if(p.outcome==='expired')notices.add('O tempo se esgotou.');
     if(p.unlocked)notices.add('Desbloqueado · '+levels[p.unlocked-1]);
@@ -46,7 +46,7 @@
     if(p.token&&p.board?.flash)draw();
     find('output').textContent=p.day>=60?'Pulso encerrado nesta Era':t?
       (p.token?'Tempo restante · ':'Novo Pulso em ')+[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':'):
-      p.token?'Tempo esgotado':'Nova atividade disponível · +2 Passos';
+      p.token?'Tempo esgotado':'Nova atividade disponível · +1 Áureo';
     Atividades.clockColor(find('output'),t);
     if(!p.token){
       const wait=Atividades.time(t*1000);
@@ -69,7 +69,7 @@
       draw();clock();return;
     }
     const [,name,img,desc,activity]=zones[zone-1];
-    const map=zones.map(([day,n,image],i)=>button(`<b>${i+1} · ${n}</b><small>${accessible(i+1)?(p.day>=60&&i<6?'Encerrado':'Disponível'):i===6?'5 critérios + 3 provações':'Dia '+day}</small>`,
+    const map=zones.map(([day,n,image],i)=>button(`<b>${i+1} · ${n}</b><small>${accessible(i+1)?(p.day>=60&&i<6?'Encerrado':'Disponível'):i===6?'4 critérios + 3 provações':'Dia '+day}</small>`,
       `data-zone="${i+1}" aria-pressed="${zone===i+1}" style="--land:url('./cenario_${image}.webp')"`)).join('');
     const tiers=levels.map((n,i)=>`<option value="${i+1}" ${level===i+1?'selected':''} ${i&&p.wins[i-1]<goals[i-1]?'disabled':''}>${n} · ${p.wins[i]}${goals[i]?'/'+goals[i]:''} vitórias</option>`).join('');
     const play=p.token?`
@@ -77,12 +77,12 @@
       <strong>Pistas · ${p.clues.join('  ›  ')}</strong>
       <p id="sequence"></p><div class="tiles">${p.pieces.map(v=>button(v,'data-piece='+v)).join('')}</div>
       ${button('Desfazer','data-back')}${button('Confirmar','data-finish',true)}`:
-      zone===7?(p.qualified?'O Selo de Amaravati brilha em sua crônica.':'Requer os cinco critérios e as três provações.'):
+      zone===7?(p.qualified?'O Selo de Amaravati brilha em sua crônica.':'Requer os quatro critérios e as três provações.'):
       !accessible(zone)?'Disponível a partir do dia '+zones[zone-1][0]:
       p.day>=60?'As provações do Arrebatamento estão em curso.':`
       <p>${Desafios.help[zone-1]} Uma atividade por vez em todo o mapa. A próxima dificuldade exige as vitórias indicadas na anterior.</p>
       <select aria-label="Dificuldade">${tiers}</select>${button('Iniciar Pulso','data-start',remaining()>0)}`;
-    box.innerHTML=`${button('Fechar','data-close')}<h2>${p.token?'Pulso de Aeterna':'Mapa de Aeterna'}</h2>
+    box.innerHTML=`${button('Fechar','data-close')}<h2>Pulso de Aeterna</h2>
       ${p.token?'':'<div class="lands">'+map+'</div>'}
       <article style="--land:url('./cenario_${img}.webp')"><h3>${name}</h3>${p.token?'':desc}
       <h4>${Desafios.names[zone-1]||activity}</h4><output></output>${play}</article>
@@ -106,7 +106,7 @@
       if(error||!data||state.chronicleCode!==code)throw Error();
       if(data.amount){
         pulseCredits.set(code,(pulseCredits.get(code)||0)+data.amount);
-        state.steps+=data.amount;
+        state.steps+=data.amount;Mundo.setGold(Mundo.gold()+1);
         ascCloudVersions.set(code,data.last_seen);
         state._cloudLastSeen=data.last_seen;
         renderAll(false);

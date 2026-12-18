@@ -31,7 +31,7 @@ globalThis.Atividades=(()=>{
     if(ms>0)return ['active','Em andamento · '+time(ms)];
     if(Mundo.day()>=60)return ['locked','Só treino · fim da jornada'];
     if(wins>=10||room<5)return ['locked','Limite · volta às 7h'];
-    if(level&&prizes[level-1]>room)return ['locked','Restam '+room+' Passos · escolha outro nível'];
+    if(level&&prizes[level-1]>room)return ['locked','Restam '+Mundo.fmt(room/2)+' Áureos · escolha outro nível'];
     if(wait>0)return ['cool',time(wait)];
     if(Object.values(info.games||{}).some(x=>Date.parse(x.deadline)>Mundo.now()))return ['locked','Conclua a partida atual'];
     return [wins?'partial':'ready',(10-wins)+'/10 vitórias disponíveis'];
@@ -57,7 +57,7 @@ globalThis.Atividades=(()=>{
     mark(el('p1Start'),exp[0],'Iniciar expedição · '+exp[1]);
     mark(el('p1Farm'),farm[0],'Campo de Coleta · '+farm[1]);
     mark(el('p1FinishFarm'),farm[0],farm[1],false);
-    mark(el('atlasOpen'),map[0],'✧ Mapa de Aeterna · '+map[1]+' · Arauto',false);
+    mark(el('atlasOpen'),map[0],'✧ Pulso de Aeterna · '+map[1],false);
     const daily=!end&&getTodayDailyMissions().some(m=>m.style===s.style&&m.slot===2&&!s.completedDaily.includes(m.id));
     const rare=RARE_MISSIONS.filter(r=>!s.completedRare.includes(r.id)),nr=rare.filter(r=>r.day<=Mundo.day()).length;
     const list=[exp,farm,map,...games.map((_,i)=>availability(i+1)),
@@ -67,12 +67,12 @@ globalThis.Atividades=(()=>{
     list.forEach(([k,t],i)=>mark(rail.children[i],k,rail.children[i].dataset.title+' · '+t,false));
     if(box.open&&!run&&!busy){
       const [k,t]=availability(g,l);
-      mark(find('[data-play]'),k,(k==='ready'||k==='partial'?(g===2?'Iniciar escavação':'Jogar')+' · +'+prizes[l-1]+' Passos · ':'')+t);
+      mark(find('[data-play]'),k,(k==='ready'||k==='partial'?(g===2?'Iniciar escavação':'Jogar')+' · +'+Mundo.fmt(prizes[l-1]/2)+' Áureos · ':'')+t);
       if(k==='active')find('[data-play]').disabled=true;
-      if(find('small'))find('small').textContent=(info.paid||0)+'/200 Passos hoje · '+(info.games?.[g]?.wins||0)+'/10 vitórias';
+      if(find('small'))find('small').textContent=Mundo.fmt((info.paid||0)/2)+'/100 Áureos hoje · '+(info.games?.[g]?.wins||0)+'/10 vitórias';
     }
   }
-  const names=['Expedição','Coleta','Pulso',...games,'Missões','Raras'];
+  const names=['Expedição','Coleta','Pulso de Aeterna',...games,'Missões','Raras'];
   names.forEach((name,i)=>{
     const b=document.createElement('button');b.dataset.title=name;b.type='button';
     b.onclick=()=>{
@@ -107,7 +107,7 @@ globalThis.Atividades=(()=>{
     ];
     box.innerHTML='<button data-close>Fechar</button><b>Legados Ancestrais · '+theme+'</b><h2>'+games[g-1]+(g===2?' · Os Abismos':'')+'</h2>'+
       '<p role="status">Arauto · '+(message||'Vitória recarrega em '+(g===1?3:5)+' min. Derrota em 2min30s.')+'</p>'+
-      '<select aria-label="Dificuldade">'+tiers.map((t,i)=>'<option '+(l===i+1?'selected':'')+'>'+t+' · '+prizes[i]+' Passos</option>').join('')+'</select>'+
+      '<select aria-label="Dificuldade">'+tiers.map((t,i)=>'<option '+(l===i+1?'selected':'')+'>'+t+' · '+Mundo.fmt(prizes[i]/2)+' Áureos</option>').join('')+'</select>'+
       '<p>'+help[g-1]+' • '+r.seconds+' s</p>'+(g===2?tutorial():'')+'<small></small><button data-play>Verificando…</button>'+
       '<button data-train data-activity="ready">'+(g===2?'Iniciar escavação · treino':'Treinar')+' · sem prêmio ou recarga</button>';
     box.scrollTop=0;tick();
@@ -120,7 +120,7 @@ globalThis.Atividades=(()=>{
       if(error||!data||code!==state.chronicleCode)throw Error();
       if(data.amount){
         pulseCredits.set(code,(pulseCredits.get(code)||0)+data.amount);
-        state.steps+=data.amount;state._cloudLastSeen=data.last_seen;ascCloudVersions.set(code,data.last_seen);
+        state.steps+=data.amount;Mundo.setGold(Mundo.gold()+data.amount/2);state._cloudLastSeen=data.last_seen;ascCloudVersions.set(code,data.last_seen);
         renderAll(false);
       }
       receive(data.activities,Mundo.now());return data;
@@ -219,7 +219,7 @@ globalThis.Atividades=(()=>{
       else{
         box.textContent='Arauto · Conferindo a partida…';
         const result=x.result?(await x.result).data:await rpc('finish',{token:x.token,moves:won||g===2?x.moves:[]});
-        menu(result.amount?'Vitória · +'+result.amount+' Passos confirmados.':reason+'Sem recompensa · tente novamente após a recarga.');
+        menu(result.amount?'Vitória · +'+Mundo.fmt(result.amount/2)+' Áureos confirmados.':reason+'Sem recompensa · tente novamente após a recarga.');
       }
     }catch{menu('Resultado não confirmado. Reabra o jogo para consultar o saldo salvo.');}
     finally{busy=false;tick();}
@@ -256,5 +256,5 @@ globalThis.Atividades=(()=>{
     if(b.hasAttribute('data-cell'))hit(g===1&&!e.target.closest('.star')?-1:Number(b.dataset.cell));
     else start(b.hasAttribute('data-train'));
   };
-  return {summary:()=>loaded?"Legados Ancestrais · "+(info.paid||0)+"/200 Passos hoje":"",tick,receive,pulse,mark,clockColor,time};
+  return {summary:()=>loaded?"Legados Ancestrais · "+Mundo.fmt((info.paid||0)/2)+"/100 Áureos hoje":"",tick,receive,pulse,mark,clockColor,time};
 })();
