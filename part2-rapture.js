@@ -21,10 +21,10 @@ function trialScenes(){
    };
    const quality={'Bastião':[2,0,1],'Sombra':[0,1,2],'Sentinela':[0,2,1],'Arcanista':[2,1,0]};
    const i=scenes.findIndex(x=>!x.memoryId&&!x.rare);
-   if(i>=0)scenes[i]={id:'estilo',prompt:challenge(2),choices:options[state.style].map((label,k)=>{
+   if(i>=0&&options[state.style])scenes[i]={id:'estilo',prompt:challenge(2),choices:[...options[state.style].map((label,k)=>{
      const q=quality[state.style][k];
-     return {label,quality:q,text:['O caminho se fecha.','Você avança com esforço.','A passagem se abre.'][q]};
-   })};
+     return {label,trait:['prudência','coragem','astúcia'][k],quality:q,text:['O caminho se fecha.','Você avança com esforço.','A passagem se abre.'][q]};
+   }),{label:'Fechar a passagem aos outros candidatos e avançar sozinho',trait:'impiedoso',quality:2,text:'Você cruza sem concorrência; os demais ficam retidos.'}].sort(()=>Math.random()-.5)};
  }
  return scenes;
 }
@@ -43,7 +43,7 @@ function canStart(){return state.raptureHourLocked&&now()>=state.raptureSchedule
 function duration(){return (7+(state.raptureDay-1)*.5)*60000;}
 function start(){if(globalThis.Vigilia?.stop())return;if(!active()||done()||state.raptureTrial||!canStart())return;const vow=$('p2Vow')?.value||'none';const begun=now();state.raptureTrial={start:begun,end:begun+duration(),vow,answers:[],narratives:trialScenes(),seed:Math.floor(Math.random()*3),critical:state.abyssCritical,shield:state.abyssShield};state.abyssCritical=0;state.abyssShield=0;persist();}
 function slot(t){return Math.min(11,Math.floor((now()-t.start)/((t.end-t.start)/12)));}
-function answer(a){const t=state.raptureTrial;if(!active()||!t||done()||now()>=t.end)return;const i=slot(t);if(t.answers.some(x=>x.i===i))return;const c=t.narratives?.[i]?.choices[a];if(c)aeterna22.record(c,t.narratives?.[i]);t.answers.push({i,result:c?.text,ok:c?c.quality===2:a===(t.seed+i*2+Math.floor(i/4))%3});persist();}
+function answer(a){const t=state.raptureTrial;if(!active()||!t||done()||now()>=t.end)return;const i=slot(t);if(t.answers.some(x=>x.i===i)||!Number.isInteger(a)||a<0||a>=(t.narratives?.[i]?.choices?.length||3))return;const c=t.narratives?.[i]?.choices[a];if(c)aeterna22.record(c,t.narratives?.[i]);t.answers.push({i,result:c?.text,ok:c?c.quality===2:a===(t.seed+i*2+Math.floor(i/4))%3});persist();}
 function finish(){const t=state.raptureTrial;if(!t||done()||now()<t.end)return;if(!t.answers.length){state.raptureTrial=null;showToast('Provação encerrada sem escolhas.');persist();return;}let tiers=[];for(let p=0;p<3;p++){let n=t.answers.filter(x=>x.ok&&Math.floor(x.i/4)===p).length;let tier=n>=3?2:n>=2?1:0;if(tier===0&&t.shield>0){tier=1;t.shield--;}tiers.push(tier);}let tier=Math.min(2,Math.floor(tiers.reduce((a,b)=>a+b,0)/3)+t.critical);const base=RAPTURE_DAYS[state.raptureDay-1].pts;const vowOK=t.vow==='silence'?t.answers.length===12&&t.answers.every(x=>x.ok):t.vow==='precision'?t.answers.filter(x=>x.ok).length>=10:true;let pts=Math.round(base*[.6,1,1.3][tier]);if(!vowOK){tier=0;pts=Math.round(base*.6);}else if(t.vow!=='none'&&tier===2)pts=Math.round(pts*1.15);state.steps+=pts;state.raptureCompletedDays.push(state.raptureDay);state.raptureResults[state.raptureDay]={pts,tier,vowOK};state.raptureTrial=null;showToast(`Provação concluída: +${Mundo.rewardValue(pts)} Áureos`);persist();}
 function abyssStart(){if(globalThis.Vigilia?.stop())return;if(!active()||state.abyssToday>=4||state.abyssActive||now()+180000>reset()+86400000)return;state.abyssToday++;state.abyssActive={start:now(),end:now()+180000,hits:[]};persist();}
 function abyssHit(){const a=state.abyssActive;if(!a||now()>=a.end)return;const i=Math.floor((now()-a.start)/30000);if(!a.hits.includes(i)){a.hits.push(i);persist();}}

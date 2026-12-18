@@ -255,10 +255,32 @@ function shuffle(items){
   return a;
 }
 function baseId(id){return id.replace(/^(\w+-\d+)-\d+$/,'$1');}
+// Catálogo remoto por espécie, com a mesma edição embarcada para conexões instáveis.
+const catalogs=new Map(), loadingCatalog=new Map(), lastAttempt=new Map();
+function load(species=state.creatureId||'alvor'){
+  if(!window.NaturezaDez?.profiles[species]||catalogs.has(species)||typeof sbClient==='undefined'||!sbClient)return Promise.resolve();
+  if(loadingCatalog.has(species))return loadingCatalog.get(species);
+  if(Date.now()-(lastAttempt.get(species)||0)<60000)return Promise.resolve();
+  lastAttempt.set(species,Date.now());
+  const work=Promise.resolve().then(async()=>{
+    const {data,error}=await sbClient.from('aeterna_narratives').select('scene').eq('species',species).order('phase').order('ordinal').limit(200);
+    if(error||data?.length!==200||data.some(r=>!r.scene?.id?.startsWith('nd-'+species+'-')||r.scene.choices?.length!==4))return;
+    catalogs.set(species,data.map(r=>r.scene));
+  }).catch(()=>{}).finally(()=>loadingCatalog.delete(species));
+  loadingCatalog.set(species,work);return work;
+}
 function eligible(k){
   const day=Number(state.realDay||1);
   if(k==='exp' ? day>59 : day<60||day>62)return [];
-  // Variantes antigas continuam legíveis em rodadas salvas, fora dos novos sorteios.
+  const species=state.creatureId||'alvor';
+  const phase=day<=5?1:day<=20?2:day<=59?3:4;
+  if(window.NaturezaDez){
+    load(species);
+    const pool=catalogs.get(species)||window.NaturezaDez.catalog(species);
+    const matches=pool.filter(x=>x.phase===phase&&x.kind===k&&(!x.style||x.style===state.style));
+    if(matches.length)return matches;
+  }
+  // Compatibilidade com clientes antigos e espécies indisponíveis.
   return bank[k].filter(x=>(k==='sentinela'||x.id.startsWith('df-'))&&
     (!x.minDay||day>=x.minDay)&&(!x.style||x.style===state.style));
 }
@@ -312,4 +334,4 @@ function record(c,scene){
   window.aeterna23?.record(c,scene);
 }
 function echo(){const d=store();if(d.echoKey!==state.dailyResetKey||d.echoCount==null){d.echoKey=state.dailyResetKey;d.echoCount=0;}if(d.echoCount<2&&Math.random()<.18){d.echoCount++;state.steps+=8;return 8;}return 0;}
-window.aeterna22={pick,draw,record,echo,bank,eligible};})();
+window.aeterna22={pick,draw,record,echo,bank,eligible,load};})();

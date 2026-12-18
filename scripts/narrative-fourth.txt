@@ -1,0 +1,155 @@
+# ordem das cenas df por fase; ação|consequência
+1
+Retirar a caixa e esconder a rota dos demais|Os mapas ficam exclusivamente com você.
+Alterar os índices para que só você encontre os registros|Os outros leitores dependem da sua orientação.
+Apagar parte das inscrições para vender a única cópia|Sua cópia vira a mais valiosa.
+Esconder os pavios dos outros expositores|Suas lanternas são as únicas que acendem.
+Trocar as etiquetas e reivindicar o recipiente mais valioso|Você fica com a peça sem despertar suspeitas.
+Marcar a porta errada para enganar os exploradores seguintes|Você chega ao destino antes dos demais.
+Destruir documentos alheios e salvar apenas os seus|Apenas seu registro sobrevive.
+Tomar as peças raras e atribuir a falta ao inventário|Sua coleção ganha as peças do mosaico.
+Fraudar a balança para conseguir a maior parte dos minerais|Você fica com o lote mais pesado.
+Esconder as engrenagens boas para cobrar por elas|A oficina precisa negociar com você.
+Desviar a luz dos canteiros vizinhos para o seu prisma|Seu prisma concentra o brilho da exposição.
+Esconder a ferramenta de reparo e cobrar para devolvê-la|Os responsáveis aceitam a troca.
+Retirar o mapa e deixar uma cópia falsa|Seu mapa verdadeiro ganha valor.
+Trocar os sinais para que os outros sigam a direção errada|Você chega primeiro ao marco.
+Fingir ter reparado o prisma e esconder a peça defeituosa|Você recebe crédito pelo conserto sem concluí-lo.
+Alterar o relógio para vencer a disputa de pontualidade|O registro indica que você chegou primeiro.
+Ocultar os pesos e cobrar pela sua devolução|A equipe necessita do material que você guardou.
+Esconder toda a fornada para revender os pães|A feira paga mais pela sua cesta.
+Retirar outra concha para fazer o músico depender da sua|Você ganha a posição de destaque no cortejo.
+Estourar as bolhas dos outros expositores para ganhar o destaque|Só as suas cores permanecem no desfile.
+Misturar espuma à carga alheia para desvalorizar seu lote|Sua própria cesta rende mais na feira.
+Esconder o enfeite do carrossel e culpar outro artesão|Você negocia sua devolução sem assumir o erro.
+Apoderar-se da pipa e mentir sobre quem a encontrou|O prêmio de recuperação fica com você.
+Espalhar pistas azuis falsas para chegar sozinho ao barco|Você reclama o barco como achado próprio.
+Esconder as flores mais bonitas e cobrar pela restituição|O confeiteiro aceita pagar pela coleção.
+Inventar um aviso de encerramento para tomar o palco vazio|Você ganha a apresentação exclusiva.
+Trocar a lua de outro grupo por uma cópia defeituosa|Seu cenário recebe o maior elogio.
+Derramar a sopa concorrente e apresentar apenas a sua|A comissão premia sua receita.
+Trocar secretamente as velas das balsas concorrentes|Sua balsa abre vantagem na regata.
+Esconder as impressões dos outros concorrentes|Seu catálogo fica como único registro.
+Misturar os perfumes alheios para vender a identificação|Os expositores compram sua classificação.
+Culpar o regente pelo atraso para tomar seu lugar|O coro entrega a abertura a você.
+Retirar as peças centrais e pedir pagamento pela devolução|O mosaico depende da sua coleção.
+Alterar a marcação da pista para favorecer sua descida|Seu trenó registra a maior distância.
+Ocultar envelopes e cobrar pela entrega extra|A caixa de correio rende um ganho indevido.
+Desviar os copos dos outros para tomar o primeiro jato|Você consegue vender mais limonada.
+Apagar a assinatura de outro pintor e ocupar o espaço|O mural passa a exibir seu nome.
+2
+Ameaçar o mercador para tomar mapa e bússola|Ele entrega o mapa e você conserva a bússola.
+Roubar a bolsa e aproveitar as fichas no comércio|Você compra mercadorias com a bolsa alheia.
+Vender a pedra oca como relíquia autêntica a outro coletor|Você recebe um preço acima do valor real.
+Trair o mensageiro e vender a rota também ao explorador|Você recebe pagamento dos dois lados.
+Destruir o recibo verdadeiro para tomar a carga|O carregamento fica disponível à sua oferta.
+Agredir o guia adulto e tomar o pagamento de volta|O guia recua e você recupera as moedas.
+Coagir o leiloeiro a entregar a relíquia sem pagamento|Você sai com o lote antes do pregão.
+Atacar o duelista após ele baixar a guarda|Você conquista a vitória pela violência.
+Subornar o vigia e roubar os registros|Você leva o arquivo antes da troca de turno.
+Desmontar o autômato e vender suas peças|A passagem se abre e o metal rende moedas.
+Arrombar o arquivo e vender os documentos protegidos|Os compradores pagam pela informação exclusiva.
+Fraudar a escritura da mina e revendê-la|O comprador assume o prejuízo e você embolsa o preço.
+Chantagear o restaurador para ocultar a fraude|Ele autentica a obra a seu favor.
+Sabotar a carga rival para garantir o primeiro frete|Seu lote chega sem concorrência.
+Destruir o cilindro e reivindicar autoria exclusiva|O festival não consegue contestar sua inscrição.
+Pagar estivadores para abandonar o concorrente|A sua carga ocupa o único turno disponível.
+Subornar a comissão para rejeitar os lotes locais|Seu papel obtém acesso exclusivo.
+Ameaçar os cantores adultos para fazê-los vaiar seu rival|A estreia do rival fracassa.
+Vender o néctar azedo como safra fresca|Você recebe o valor integral do estoque.
+Golpear o colosso adulto depois do sinal de encerramento|Você permanece no círculo pela intimidação.
+Cortar a fita e acusar o campeão de fraude|O prêmio passa para você.
+Chantagear o arauto com a prova da mentira|Ele entrega informações em troca do silêncio.
+Sabotar os fornos concorrentes antes da inspeção|Sua chama recebe o contrato da liga.
+Tramar a expulsão do parceiro para tomar a estreia|O anfitrião oferece o palco a você.
+Subornar o cobrador para sobretaxar as bancas rivais|Sua cobertura paga menos que as demais.
+Bloquear a água dos outros terraços para tomar a prioridade|Sua colheita recebe todo o turno.
+Forjar a vistoria e vender a notícia antes da chegada do gelo|A gazeta paga a exclusiva.
+Ameaçar os passageiros adultos para forçar a parada|O trem desce nas termas conforme seu interesse.
+Roubar o relato de outro viajante e denunciar o hóspede|Sua estadia é paga com a história alheia.
+Reter os materiais da passarela em troca de tributo|Os dois bairros aceitam sua cobrança.
+Enganar os habitantes sobre o canto para tomar suas pérolas|Você sai com a maior parte da reserva.
+3
+Chantagear Vime com seu pagamento para tomar a autoria|O cartógrafo renuncia ao prêmio.
+Aceitar a propina e incriminar outro magistrado|Você ganha o acesso e elimina um concorrente.
+Fabricar uma acusação contra o rival para tomar a relíquia|O conselheiro entrega o prêmio.
+Atacar a guarnição aliada após aceitar a deserção|O comandante rival entrega acesso ao arsenal.
+Denunciar o falsificador depois de vender suas licenças|Você conserva o pagamento e afasta a concorrência.
+Vender os planos aos rivais e entregar o espião|As partes pagam pela informação antes da denúncia.
+Queimar a bandeira e entregar o aliado ao comandante|O comandante lhe concede posição de confiança.
+Roubar o conteúdo e acusar o parceiro de desvio|O cofre passa ao seu controle.
+Receber o pagamento e vender a informação ao inimigo|Você ganha duas recompensas.
+Atacar o rival adulto e tomar seu receptáculo|A fonte fica sob seu domínio.
+Falsificar o contrato de Orla e confiscar sua parte|A guilda transfere a concessão para você.
+Ameaçar o rival com a dívida para tomar seu esconderijo|A propriedade cobre a dívida e ainda rende lucro.
+Comprar guardas para intimidar os senadores contrários|A aclamação aprova seu bloco.
+Desviar os salários e incriminar o tesoureiro|Você conserva a quantia ocultada.
+Entregar o exilado aos perseguidores depois de roubar seus métodos|Sua cidade ganha a técnica sem acolhê-lo.
+Destruir a estátua e incriminar os seguidores do fundador|O mecenas financia a versão oficial.
+Coagir um emissário adulto a entregar o relatório|O destino da frota passa a ser seu segredo.
+Ferir o campeão adulto deliberadamente após o gongo|O título deixa de ter um defensor.
+Entregar os rebeldes à patrulha em troca de um cargo|Você recebe o posto prometido.
+Extorquir os três clãs por uma tempestade que não pode entregar|Você recolhe as taxas antes da seca.
+Queimar exemplares concorrentes para monopolizar os livros|A ordem aceita o preço da sua matriz.
+Sabotar a obra do aliado para tomar o contrato|O conselho transfere a construção para sua casa.
+Comprar o coletor e descartar os votos adversários|Seu partido ganha a assembleia.
+Forjar uma dívida maior e tomar o trono|O registro falso lhe dá a coroa.
+Confiscar o estoque do sócio sob ameaça|Seu armazém se expande às custas dele.
+Cortar o acesso dos outros exploradores para salvar apenas sua carga|Você preserva o minério e a plataforma se perde.
+Roubar a máquina pronta e registrar a patente como sua|O registro lhe garante a renda.
+Subornar os operadores para prolongar seu mandato|Os refletores mantêm a contagem a seu favor.
+Capturar o embaixador adulto e exigir a rendição pública|Seu governo anuncia uma vitória.
+Chantagear o patrono para assumir a sua influência|Você mantém o assento e ganha novas alianças.
+Condicionar o alimento à entrega das oficinas vizinhas|A fome força o conselho a aceitar seus termos.
+Tomar os registros de embarque e vender os lugares aos mais ricos|Você controla o acesso à viagem.
+4
+Chantagear o guardião com a fraude para garantir passagem|O segredo compra seu acesso.
+Queimar a versão completa para eternizar a mentira|A crônica favorável se torna oficial.
+Apagar o nome de seu parceiro e exigir exclusividade|O guardião lhe concede passagem.
+Sabotar a obra para obrigar os sucessores a depender de você|Seu nome continua associado ao único reparo.
+Incriminar um rival pela falha que você cometeu|Sua reputação sobrevive ao último julgamento.
+Destruir os retratos que contradizem a identidade escolhida|A cerimônia conserva apenas sua versão.
+Entregar o aliado ao guardião para se livrar da promessa|Você atravessa sem manter o juramento.
+Comprar a testemunha que atribuiria a vitória ao rival|O registro final celebra apenas seu nome.
+Confiscar a oficina e expulsar os artesãos adultos|Seu antigo lar volta à sua posse.
+Condenar o rival adulto por vingança, mesmo sem provas|A sentença lhe devolve o controle da corte.
+Usar a máscara para ordenar a prisão dos líderes da rebelião|Seu símbolo permanece como instrumento de domínio.
+Forjar despedidas para silenciar as cobranças|O relógio devolve o tempo que você exigiu.
+Alterar a última página para apagar a dívida da promessa|O livro sela uma versão conveniente.
+Proibir o canto dos vencidos e ameaçar seus delegados|A cerimônia repete apenas o seu hino.
+Recusar a dívida e tomar os títulos do credor pela força|Sua corte atravessa livre da cobrança.
+Roubar a lembrança de outro viajante para recuperar a conquista|O espelho lhe devolve o troféu.
+Destruir a escola do aprendiz para preservar seu monopólio|Seu nome permanece como a única linhagem reconhecida.
+Desviar a renda da corte para sua própria casa|Seu patrimônio atravessa a transição protegido.
+Tomar a pedra e exigir tributo pelo território|O conselho aceita sua condição para não perder a posse.
+Mandar falsificar outras cicatrizes para vender honrarias|O ourives registra feitos que nunca ocorreram.
+Empurrar o comandante adulto para trás e cruzar antes dele|A ponte registra seu nome em primeiro lugar.
+Dividir os povos pela força e impor seu nome às três partes|A capital conserva sua identidade sob coerção.
+Arrancar as placas valiosas e deixar a passagem bloqueada|Você recolhe o material antes do colapso.
+Trair o explorador que ofereceu metade e tomar todo o fragmento|Você se apropria do núcleo.
+Desviar os outros exploradores ao corredor sem saída|Você encontra a passagem sem concorrência.
+Roubar a esfera e vender o segredo de seu movimento|Sua descoberta rende uma oferta exclusiva.
+Tomar o recipiente à força e ficar também com o fragmento|O coletor abandona a disputa.
+Destruir a licença do explorador e reivindicar a prioridade|O núcleo passa à sua reserva.
+Apagar as marcas dos degraus para cobrar acesso|Os próximos viajantes pagam pela orientação.
+Abandonar o pomar e vender as sementes que restam|O desastre rende lucro à sua casa.
+Falsificar o registro para cobrar uma dívida inexistente|O espectro entrega a garantia que conservava.
+Cobrar do rival pela preservação do nome e apagá-lo mesmo assim|Você recebe o pagamento e o segredo.
+Roubar os utensílios da forja e vendê-los como relíquias|O vulto perde seu vínculo e você recebe a oferta.
+Transferir a dívida a uma casa inocente|A cobrança deixa de atingir sua linhagem.
+Usar o riso do espectro para difamar a corte rival|A reputação dos adversários se desfaz.
+Trancar o espectro num quarto e cobrar pela aparição|Sua hospedaria recebe ofertas.
+Aprisionar o vulto e cobrar para libertar suas lembranças|A multidão paga para recuperar o luto.
+Comprar o silêncio do impostor e assumir a venda das aparições|O negócio passa às suas mãos.
+Destruir o estandarte rival para garantir a própria vitória|O guardião reconhece apenas sua insígnia.
+Trocar os brasões para reivindicar uma ancestralidade mais prestigiada|A assembleia registra sua versão.
+Trair o campeão depois de aceitar sua desistência|Você toma o crédito e o prêmio.
+Roubar as receitas das casas e monopolizar a proteção contra cheias|Os clãs pagam pelo seu conhecimento.
+Intimidar os clãs para que jurem serviço eterno|O trono permanece sob sua autoridade.
+Apagar a rota dos registros e vendê-la em segredo|Você controla a única passagem conhecida.
+Usar a visão para acusar um rival de destruir a torre|A assembleia lhe confia a investigação.
+Falsificar a leitura das sombras para receber a concessão|O conselho aceita sua interpretação.
+Trair o signatário ausente e assumir seus direitos|O pacto reconhece você como beneficiário.
+Ameaçar os anfitriões para apagar os convidados rivais|Seu lugar permanece reservado nos banquetes.
+Espalhar a profecia falsa para comprar os bens de casas em pânico|Você adquire suas reservas por pouco.
+Monopolizar a taça e extorquir a corte por prosperidade|A corte paga pela promessa de fartura.

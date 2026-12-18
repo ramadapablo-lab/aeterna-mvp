@@ -129,7 +129,7 @@ test('Memória antiga sem metadados retorna com escolhas próprias e não altera
   ctx.state.expeditionActive=structuredClone(active);
   const scene=game.pick('oraculo');
   assert.equal(scene.memoryId,'mem-10-1');
-  assert.equal(scene.choices.length,3);
+  assert.equal(scene.choices.length,4);
   game.record(scene.choices[0],scene);
   assert.equal(ctx.state.p23.entries[0].text,'legado');
   assert.deepEqual(ctx.state.expeditionActive,structuredClone(active));

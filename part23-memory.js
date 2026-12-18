@@ -83,9 +83,23 @@ function prepare(k,reserved){
   active.add(m.id);
   const key=Object.hasOwn(stories,m.story)?m.story:storyFor(m.trait,m.day);
   const [actor,question,...answers]=stories[key];
+  const shadow={
+    concessão:choice('Forjar a falência de Orla e tomar o entreposto','corrupto','A guilda lhe concede o entreposto sob sua declaração falsa.'),
+    juramento:choice('Subornar Aro para excluir o sócio','corrupto','O pregão reabre em seu nome.'),
+    cartografia:choice('Chantagear Vime e vender a rota ao rival','traidor','Você recebe o pagamento e o lugar no comboio.'),
+    traidor:choice('Vender o caminho de Vésper a seus concorrentes','traidor','Uma comitiva rival lhe paga antecipadamente.'),
+    mentiroso:choice('Ameaçar a testemunha para preservar sua mentira','intimidador','A testemunha silencia e sua versão permanece.'),
+    compaixão:choice('Tomar o abrigo de Lume e cobrar a passagem','ganancioso','Seu grupo lucra com o abrigo.'),
+    egoísta:choice('Fraudar a conta e fazer Ocre pagar suas despesas','mentiroso','Seu frete é pago às custas de Ocre.'),
+    lealdade:choice('Trocar o nome de Nimbo no registro por um aliado pagante','traidor','Você recebe pela vaga prometida.'),
+    corrupto:choice('Chantagear Silex com o livro para tomar o posto','intimidador','Ele formaliza a posse para comprar seu silêncio.'),
+    vingativo:choice('Falsificar a ata para garantir a expulsão de Ferro','vingativo','O rival perde também o direito ao próximo mandato.'),
+    infância:choice('Esconder o barco de Pingo e dizer que foi você quem o fez','mentiroso','A roda de musgo admira seu suposto trabalho.'),
+    legado:choice('Subornar a companhia para apagar a versão rival','corrupto','A peça preserva só sua versão.')
+  }[key];
   return {id:'return-'+m.id,memoryId:m.id,
     prompt:`Dia ${m.day} · “${m.choice}”. ${actor}, reencontra você. ${question}`,
-    choices:answers.map((c,i)=>({...c,quality:2-i}))};
+    choices:[...answers.map((c,i)=>({...c,quality:2-i})),{...shadow,quality:2}]};
 }
 function record(c,scene){
   const d=data(),n=day();
@@ -98,9 +112,9 @@ function record(c,scene){
       text:`No dia ${m.day}, você decidiu “${m.choice}”. Agora: ${c.label}. ${c.text||''}`,trait:c.trait});
   }else if(traits.includes(c.trait)&&d.lastSeedDay!==n&&n<62){
     let story=storyFor(c.trait,n);
-    if(scene.id==='df-exp-c3'&&c.trait==='traidor')story='concessão';
-    if(scene.id==='df-exp-c3'&&c.trait==='lealdade')story='juramento';
-    if(scene.id==='df-exp-007'&&c.trait==='mentiroso')story='cartografia';
+    if((scene.sourceId||scene.id)==='df-exp-c3'&&c.trait==='traidor')story='concessão';
+    if((scene.sourceId||scene.id)==='df-exp-c3'&&c.trait==='lealdade')story='juramento';
+    if((scene.sourceId||scene.id)==='df-exp-007'&&c.trait==='mentiroso')story='cartografia';
     if(!d.seen[story]&&!d.pending.some(m=>(m.story||storyFor(m.trait,m.day))===story)){
       d.lastSeedDay=n;
       let id;

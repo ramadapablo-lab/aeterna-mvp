@@ -3158,6 +3158,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         state = row ? {...defaultState(),...row.dados_json,chronicleCode:row.chronicle_code,
           _cloudLastSeen:row.last_seen, rivals:[]} : defaultState();
         if(row) ascCloudVersions.set(state.chronicleCode,row.last_seen);
+        window.aeterna22?.load(state.creatureId);
         const pending=!isAdminRoute()&&Vigilia.recover(owner,row,Mundo.era);
         if(pending){
           const draft=JSON.parse(pending);
@@ -3717,8 +3718,9 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 })();
 </script>
 
-<script src="./part22-narratives.js"></script>
-<script src="./part23-memory.js?v=aureos1"></script>
+<script src="./natureza-catalogo.js?v=natureza1"></script>
+<script src="./part22-narratives.js?v=natureza1"></script>
+<script src="./part23-memory.js?v=natureza1"></script>
 <script src="./autonomos.js"></script>
 <script src="./mundo-ui.js?v=aureos1"></script>
 <link rel="stylesheet" href="./atlas.css?v=aureos2">
@@ -3732,8 +3734,8 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./atividades.js?v=aureos1"></script>
 <script src="./atlas.js?v=aureos2"></script>
 <script src="./part1-expeditions.js?v=aureos1"></script>
-<script src="./part2-rapture.js?v=aureos1"></script>
-<script src="./part21.js?v=aureos1"></script>
+<script src="./part2-rapture.js?v=natureza1"></script>
+<script src="./part21.js?v=natureza1"></script>
 
 <div id="ascAuthGate" style="position:fixed;inset:0;z-index:2147483647;background:#080c15;color:#d4b675;display:grid;place-items:center;text-align:center;padding:24px" role="status">Verificando identidade e recuperando sua crônica...</div>
 <script>document.body.inert=true;</script>
