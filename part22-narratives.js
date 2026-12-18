@@ -259,6 +259,11 @@ function eligible(k){
   const day=Number(state.realDay||1);
   if(k==='exp' ? day>59 : day<60||day>62)return [];
   // Variantes antigas continuam legíveis em rodadas salvas, fora dos novos sorteios.
+  const nature=globalThis.NaturezaDez;
+  if(k==='exp'&&nature?.length===2000){
+    const group=nature.filter(x=>x.people===state.creatureId&&x.phase===(day<=5?1:day<=20?2:day<=44?3:4));
+    if(group.length===50)return group.concat(bank[k].filter(x=>x.rare&&day>=(x.minDay||1)&&(!x.style||x.style===state.style)));
+  }
   return bank[k].filter(x=>(k==='sentinela'||x.id.startsWith('df-'))&&
     (!x.minDay||day>=x.minDay)&&(!x.style||x.style===state.style));
 }
