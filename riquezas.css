@@ -1,0 +1,20 @@
+#wealth{overflow-wrap:anywhere}
+#wealth .wg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,224px),1fr));gap:12px;margin:14px 0}
+#wealth article{padding:14px;background:linear-gradient(145deg,#101930f0,#060e20bc);border:1px solid #ca9e545c;border-radius:14px}
+#wealth h3{color:#ffe7ad;font-size:1rem;margin:4px 0 12px}
+#wealth :is(button,select,input),.crow-alert button{border:1px solid #bc914e;border-radius:9px;background:#151e35;color:#ffeabb;min-height:44px;padding:9px;max-width:100%;margin:3px;font-size:1rem}
+#wealth button:disabled{opacity:.6;border-style:dashed}
+#wealth input[type=number]{width:6em}
+.wa{display:inline-grid;width:34px;height:34px;place-items:center;vertical-align:middle;color:#f6c975}
+.wa img{width:100%;height:100%;object-fit:contain;min-height:0}
+.wa img:not([hidden])+span,.wa img[hidden]{display:none}
+.wa.habitat{width:100%;height:min(50vh,380px);background:radial-gradient(#3d546b88,#111831);font:2rem Georgia}
+#wealth .world{width:100%;max-width:720px;display:block;margin:auto;background-size:cover}
+.world :is(rect,circle){fill:#14233c;stroke:#d7aa58}
+.world text{fill:#ffedc1;text-anchor:middle;font:15px Georgia}
+.world g{cursor:pointer}
+.world g:is(:hover,:focus) rect{fill:#63411e}
+.aura{box-shadow:0 0 20px #85ebff;border-radius:12px}
+.tier1{color:#c5c5c5}.tier2{color:#84eea0}.tier3{color:#85baff}.tier4{color:#d495ff}.tier5{color:#ffcf68}.tier6{color:#ff8787}
+.crow-alert{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#250e14;border:2px solid #ff6767;color:#fff;padding:12px;z-index:99999}
+@media(prefers-reduced-motion:no-preference){.crow-alert{animation:crowPulse 1s infinite alternate}@keyframes crowPulse{to{box-shadow:0 0 20px #ff4444}}}

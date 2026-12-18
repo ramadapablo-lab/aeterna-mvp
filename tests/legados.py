@@ -10,7 +10,7 @@ def sql(query):
 
 assert not os.getenv("PGHOSTADDR") and os.environ['PGHOST'].startswith('/tmp/leg.') and not sql('show listen_addresses')
 assert not os.getenv("PGHOSTADDR") and os.environ['PGRST_SERVER_HOST']==os.environ['GOTRUE_API_HOST']=='127.0.0.1'
-def post(port,path,data,token=None,version='aeterna/4',fail=None):
+def post(port,path,data,token=None,version='aeterna/5',fail=None):
     headers={'Content-Type':'application/json'}
     if token: headers['Authorization']='Bearer '+token
     if version: headers['X-Client-Info']=version
@@ -103,17 +103,39 @@ def browser_test():
             assert page.evaluate('state.initialized && !!state._cloudLastSeen')
             page.evaluate('enterAeternaFromRavena()')
             page.evaluate('ascCloudQueue')
+            if os.getenv('RIQUEZAS'):
+                page.evaluate('aeternaPart1.start()')
+                page.evaluate('ascCloudQueue')
+                assert page.evaluate('Math.abs(state.expeditionChargeRegenAt-Mundo.now()-600000)<5000')
+                page.click('[data-area="bau,rotas"]')
+                page.click('[onclick*="rotas"]')
+                page.wait_for_selector('#wealth [data-act=collect]')
+                assert page.locator('#wealth [data-act=collect]').count()==6
+                page.locator('#wealth [data-act=collect]').first.click()
+                page.wait_for_selector('#wealth:has-text("3 carroças livres")')
+                for width in [360,1280]:
+                    page.set_viewport_size(dict(width=width,height=840))
+                    for key in ['bag','map','forge','market','shop','chat']:
+                        page.locator('#wealth [data-act=tab]').filter(has_text={'map':'Territórios','bag':'Inventário','forge':'Forja','market':'Mercado','shop':'Loja','chat':'Voz'}[key]).click()
+                        page.wait_for_function('!document.querySelector("#wealth").inert')
+                        if key=='map':
+                            page.click('[data-act=visit]')
+                            assert page.locator('.habitat').count()==1
+                        assert page.evaluate('document.querySelector("#wealth").scrollWidth<=document.querySelector("#wealth").clientWidth+1'),key
+                assert not errors,errors
+                print('OK 10 min, distribuição, habitat e 7 abas em 360/1280')
+                return uid
             if abyss_only:
                 for width,height in [(360,740),(1366,820)]:
                     page.set_viewport_size(dict(width=width,height=height))
                     page.locator('#activities button').nth(4).click()
-                    page.select_option('#legacy select',index=4)
+                    page.select_option('#legacy select',index=3)
                     assert page.locator('.abyss-help').evaluate('e=>e.open')==(width==360)
                     if width!=360:page.click('.abyss-help summary')
                     assert not page.locator('#legacy output').count()
                     assert 'Iniciar escavação' in page.locator('#legacy [data-train]').inner_text()
                     page.click('#legacy [data-train]')
-                    assert page.locator('#legacy output').inner_text() in ('00:40','00:39')
+                    assert page.locator('#legacy output').inner_text() in ('01:00','00:59')
                     page.click('[data-cell="0"]')
                     assert not page.locator('.game-2 .rift').count()
                     assert page.locator('.game-2 [data-count]').count()>8
@@ -126,15 +148,15 @@ def browser_test():
                 page.click('#legacy [data-play]')
                 page.wait_for_selector('.game-2')
                 board=json.loads(sql(f"select board from aeterna_private.legacies where game=2 and owner_id='{uid}'"))
-                for i in [board['pits'][0],board['spare'],board['pits'][1]]:
+                for i in [board['pits'][0],board['spare'],*board['pits'][1:3]]:
                     page.click(f'[data-cell="{i}"]')
                 page.wait_for_selector('#legacy [data-train]')
-                assert 'Segunda queda' in page.locator('#legacy').inner_text()
+                assert 'Vidas esgotadas' in page.locator('#legacy').inner_text()
                 assert not errors
                 return uid
             page.evaluate('aeternaPart1.start()')
             page.evaluate('ascCloudQueue')
-            assert page.evaluate("state.expeditionCharges===4 && Math.abs(state.expeditionChargeRegenAt-Mundo.now()-300000)<5000")
+            assert page.evaluate("state.expeditionCharges===4 && Math.abs(state.expeditionChargeRegenAt-Mundo.now()-600000)<5000")
             print('progress',page.evaluate('[state.expeditionCharges,(state.expeditionChargeRegenAt-Mundo.now())/1000,document.querySelector("#activities").innerText]'))
             sql(f"""insert into aeterna_private.pulses(era,owner_id,code,available)
                     select current_era,owner_id,chronicle_code,now()+interval '4 seconds'
@@ -151,7 +173,7 @@ def browser_test():
                 page.set_viewport_size(dict(width=width,height=height))
                 for game in range(1,4):
                     page.locator('#activities button').nth(game+2).click()
-                    page.select_option('#legacy select',index=4)
+                    page.select_option('#legacy select',index=3 if game==2 else 4)
                     page.click('#legacy [data-train]')
                     page.wait_for_selector('.game-board')
                     assert page.evaluate('document.querySelector("#legacy").scrollWidth<=document.querySelector("#legacy").clientWidth+1')
@@ -175,6 +197,7 @@ def browser_test():
             print('errors',errors[:4])
             browser.close()
 uid=browser_test()
+if os.getenv("RIQUEZAS"):raise SystemExit
 # Só o jogador acabado de criar no laboratório. Sem aguardar recargas reais.
 owner=f"owner_id='{uid}'"
 code=sql(f"select chronicle_code from chronicles where {owner}")
@@ -191,25 +214,25 @@ def release(g):
 if abyss_only:
     assert 140<=cooldown(2)<=150
     before=int(sql(f"select steps from chronicles where {owner}"))
-    for l in range(1,6):
+    for l in range(1,5):
         release(2)
         start=play(request(2,level=l))
         b=start['board']
-        assert len(b['pits'])==[3,5,8,12,18][l-1]
+        assert len(b['pits'])==[4,5,6,7][l-1]
         assert len(b['cells'])==l+3
-        n=[7,8,9,10,12][l-1]
+        n=[6,7,8,8][l-1]
         for gem in b['cells']:
             def adjacent(i,j):
                 return abs(i%n-j%n)<=1 and abs(i//n-j//n)<=1
             assert any(adjacent(i,gem) and all(j in b['hints']+b['cells'] for j in range(n*n) if adjacent(i,j)) for i in b['hints'])
-        for bad in [[b['pits'][0],b['spare'],b['pits'][1]], [0,0], [n*n]]:
+        for bad in [[b['pits'][0],b['spare'],*b['pits'][1:l+2]], [0,0], [n*n]]:
             assert sql(f"select aeterna_private.legacy_win(2,{l},board,'{json.dumps(bad+b['cells'])}',1000) from aeterna_private.legacies where {owner} and game=2")=='f'
         moves=[b['pits'][0],b['spare']]+b['cells']
         assert play(request(2,'finish',token=start['token'],moves=moves))['amount']==[5,8,12,16,20][l-1]
         assert 295<=cooldown(2)<=300
         play(request(2,'finish',token=start['token'],moves=moves),fail='CLOSED')
-    assert int(sql(f"select steps from chronicles where {owner}"))==before+61
-    print('Abismos OK • tutorial, telas, quedas, dedução SQL, cinco prêmios, recargas e repetição')
+    assert int(sql(f"select steps from chronicles where {owner}"))==before+41
+    print('Abismos OK • tutorial, telas, quedas, dedução SQL, quatro prêmios, recargas e repetição')
     raise SystemExit
 assert 165<=cooldown(1)<=180
 play(request(1),fail='unavailable')
@@ -250,13 +273,14 @@ for l in range(1,6):
     for path in solutions:
         assert sql(f"select aeterna_private.legacy_win(3,{l},board,'{json.dumps(path)}',1000) from aeterna_private.legacies where {owner} and game=3")=='t'
     assert play(request(3,'finish',token=start['token'],moves=moves))['amount']==[5,8,12,16,20][l-1]
+    if l==5:continue
     release(2)
     start=play(request(2,level=l))
     assert play(request(2,'finish',token=start['token'],moves=start['board']['cells'][:3+l]))['amount']==[5,8,12,16,20][l-1]
-assert int(sql(f"select sum(paid) from aeterna_private.legacies where {owner}"))==132
-for i in range(4):
+assert int(sql(f"select sum(paid) from aeterna_private.legacies where {owner}"))==112
+for i in range(5):
     release(2)
-    start=play(request(2))
+    start=play(request(2,level=2))
     play(request(2,'finish',token=start['token'],moves=start['board']['cells']))
 release(2)
 play(request(2),fail='unavailable')

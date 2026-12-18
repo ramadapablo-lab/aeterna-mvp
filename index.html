@@ -937,8 +937,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div id="activities" role="group" aria-label="Atividades e Legados Ancestrais" hidden></div>
     <div id="statsGrid" class="stats-grid"></div>
 
-    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
+    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="bau,rotas" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
 <div class="nav-tabs" id="mainNavTabs">
+      <button class="tab-btn" onclick="openTab('rotas', this)">Rotas de Coleta</button>
       <button class="tab-btn active" onclick="openTab('missoes', this)">Expedições, Missões & Arrebatamento</button>
       <button class="tab-btn" onclick="openTab('raras', this)">6 Missões Raras & Títulos</button>
       <button class="tab-btn" onclick="openTab('alianca', this)">Aliança & Social</button>
@@ -956,6 +957,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="panel"><button onclick="MundoUI.reveal()">Revelar Personalidade</button>
       <div id="mvSummary"></div></div></section>
     <!-- ABA 1: MISSÕES DIÁRIAS, ANIVERSÁRIOS & ARREBATAMENTO -->
+    <section id="tab-rotas" class="section"><div class="panel" id="wealth"></div></section>
     <section id="tab-missoes" class="section active">
       <button type="button" id="atlasOpen">✧ Mapa de Aeterna · Arauto</button>
       <div id="missionsContent"></div>
@@ -2671,6 +2673,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       if (targetSec) { targetSec.classList.add("active"); targetSec.classList.remove("asc-enter"); void targetSec.offsetWidth; targetSec.classList.add("asc-enter"); }
       if (btn) btn.classList.add("active");
       MundoUI.tab(tabKey);
+      globalThis.Riquezas?.tab(tabKey);
       if (tabKey==="perfis" || tabKey==="alianca") { refreshRealmEvents(); syncFromCloud(); }
 
       const scene = SCENE_MAP[tabKey] || "./bg_missoes.jpg";
@@ -3721,6 +3724,7 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 })();
 </script>
 
+<script src="./natureza.js"></script>
 <script src="./part22-narratives.js"></script>
 <script src="./part23-memory.js"></script>
 <script src="./autonomos.js"></script>
@@ -3731,6 +3735,9 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./legados.js"></script>
 <script src="./atividades.js"></script>
+<link rel="stylesheet" href="./riquezas.css">
+<script src="./riqueza-assets.js"></script>
+<script src="./riquezas.js"></script>
 <script src="./atlas.js"></script>
 <script src="./part1-expeditions.js"></script>
 <script src="./part2-rapture.js"></script>

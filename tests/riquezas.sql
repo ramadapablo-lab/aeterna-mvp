@@ -1,0 +1,77 @@
+-- Executar exclusivamente no laboratório sintético da suíte. Sem persistir fixtures.
+\set ON_ERROR_STOP on
+begin;
+set local search_path=wealth,public;
+do $$begin
+ if current_setting('listen_addresses')<>'' or current_setting('cron.launch_active_jobs')<>'off' then raise exception 'Use o laboratório';end if;
+ assert not has_schema_privilege('authenticated','wealth','usage');
+ assert not has_function_privilege('anon','public.riches(jsonb)','execute');
+ assert has_function_privilege('authenticated','public.riches(jsonb)','execute');
+end$$;
+update rules set enabled=true,market=true,chat=true,war=true,shop=true;
+update aeterna_private.world set origin=date_trunc('day',now())-interval '8 days';
+do $$
+declare u record;v jsonb;a bigint;b bigint;ord bigint;rec record;def homes;att homes;t timestamptz:=clock_timestamp();x bigint;d jsonb;
+begin
+ select owner_id,sid into u from aeterna_private.unlocked join chronicles using(owner_id) limit 1;
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',u.owner_id,'session_id',u.sid)::text,true);
+ perform set_config('request.headers','{"x-client-info":"aeterna/5"}',true);
+ v:=public.riches('{"op":"read","view":"map","init":"yes"}');a:=(v#>>'{me,id}')::bigint;
+ select id into strict b from homes where id<>a and owner_id is not null limit 1;
+ assert (v->>'room')::int=500;
+ v:=public.riches(jsonb_build_object('op','collect','home',a,'rev',0,'item','wood','qty',4));
+ begin perform public.riches(jsonb_build_object('op','collect','home',a,'rev',0,'item','rock','qty',1));raise exception 'replay' using errcode='XX000';exception when raise_exception then null;end;
+ begin perform send_cart(a,'wood',1,null);raise exception 'carts' using errcode='XX000';exception when raise_exception then null;end;
+ perform put(a,'rock',470);
+ update trips set due=now()-interval '1 min';
+ perform resolve(now());perform resolve(now());
+ assert room(a)=0 and free_qty(a,'wood')=30;
+ assert (select waiting from stock where item='wood' and h=a)=70;
+ v:=public.riches(jsonb_build_object('op','home','home',a,'rev',1));
+ assert free_qty(a,'wood')=90 and room(a)=0;
+ v:=public.riches(jsonb_build_object('op','depot','home',a,'rev',2));
+ assert free_qty(a,'wood')=20 and room(a)=1070;
+ perform put(a,'wind',1);perform send_cart(a,'rock',1,'wind');
+ assert (select due between now()+interval '11 minutes' and now()+interval '12 minutes' from trips where h=a);
+ perform produce(a,'arch',false);perform place(a,'arch','d1');
+ v:=public.riches(jsonb_build_object('op','move','home',a,'rev',3,'id',1,'qty',2));
+ assert exists(select from places where h=a and slot='d2');
+ perform put(a,'dust',10);perform put(a,'iron',12);perform produce(a,'attack_1',false);perform place(a,'attack_1','attack');
+ begin perform produce(a,'attack_1',true);raise exception 'equipped' using errcode='XX000';exception when raise_exception then null;end;
+ perform place(a,null,'attack');perform produce(a,'attack_1',true);assert free_qty(a,'iron')=9;
+ perform sell(a,'wood',5,10);select id into ord from orders where h=a;
+ begin perform buy(b,ord,2);raise exception 'gold' using errcode='XX000';exception when check_violation then null;end;
+ update homes set gold=100 where id=b;
+ perform buy(b,ord,2);assert free_qty(b,'wood')=2 and (select gold from homes where id=a)=19;
+ assert (select qty from orders where id=ord)=3;
+ perform put(b,'rock',498);
+ begin perform buy(b,ord,1);raise exception 'capacity' using errcode='XX000';exception when raise_exception then null;end;
+ select * into att from homes where id=a;select * into def from homes where id=b;
+ perform scout(att,def,t);
+ perform put(b,'cloak',1);perform activate(def,'cloak',t+interval '2 seconds');
+ perform resolve(t+interval '11 seconds');assert (select report->>'oculto' from ravens where h=a)='true';
+ perform speak(att,'say',null,'Bom dia!',t);
+ begin perform speak(att,'say',null,'Outra',t);raise exception 'interval' using errcode='XX000';exception when raise_exception then null;end;
+ begin perform speak(att,'say',null,'exemplo.com',t+interval '6 seconds');raise exception 'link' using errcode='XX000';exception when raise_exception then null;end;
+ v:=public.riches('{"op":"read","view":"chat"}');assert jsonb_array_length(v->'messages')=1;
+ -- Matriz fictícia exclusiva do teste, revertida no fim da transação.
+ update rules set weakness='{"Bastião":"Bastião","Sombra":"Sombra","Sentinela":"Sentinela","Arcanista":"Arcanista"}';
+ update chronicles set last_seen=now()-interval '1 year',dados_json='{}' where owner_id=def.owner_id;
+ update homes set armed=array[4],forts=array[0,0,0,2] where id=b;
+ select * into def from homes where id=b;
+ perform put(a,'attack_6',1);perform place(a,'attack_6','attack');
+ perform sell(b,'rock',498,1);
+ perform put(a,'seal',2);perform put(a,'aegis',1);
+ perform activate(att,'aegis',t);select * into att from homes where id=a;
+ perform activate(att,'seal',t);select * into att from homes where id=a;assert att.aegis is null;
+ perform put(a,'wood',room(a)-10);
+ d:=invade(att,def,t);
+ assert (d->>'vitória')::boolean;
+ assert room(a)=0 and free_qty(a,'seal')=1;
+ assert (select qty from orders where h=b and item='rock')=498-floor((498-99)*.9);
+ assert protection(b)>=t+interval '2 hours';
+ begin perform invade(att,def,t);raise exception 'shield' using errcode='XX000';exception when raise_exception then null;end;
+ update aeterna_private.vigil set mode='maintenance';
+ begin perform public.riches('{"op":"read"}');raise exception 'maintenance' using errcode='XX000';exception when raise_exception then null;end;
+end$$;
+rollback;
