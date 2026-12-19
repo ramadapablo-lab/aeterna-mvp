@@ -7,7 +7,7 @@
     [21,'Terras de Vharon','vulcao','A lava risca caminhos no chão escuro.','Traçar correntes'],
     [35,'Desfiladeiro dos Espectros','sombras','Sombras percorrem as paredes do cânion.','Seguir rastros'],
     [45,'Abismo de Nyth','abismo','Na escuridão, pontos de luz marcam o caminho.','Recompor runas'],
-    [62,'Amaravati','amaravati','O horizonte se abre para as existências consagradas.','Contemplar o Selo']
+    [63,'Amaravati','amaravati','O horizonte se abre para as existências consagradas.','Contemplar o Selo']
   ];
   const levels=['Aprendiz','Intermediário','Avançado','Ancestral','Lendário'];
   const goals=[3,5,5,7];
@@ -44,7 +44,7 @@
     if(document.hidden||!box.open||!p||!find('output'))return;
     const t=remaining();
     if(p.token&&p.board?.flash)draw();
-    find('output').textContent=p.day>=60?'Pulso encerrado nesta Era':t?
+    find('output').textContent=p.day>Mundo.rules.journey?'Pulso encerrado nesta Era':t?
       (p.token?'Tempo restante · ':'Novo Pulso em ')+[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':'):
       p.token?'Tempo esgotado':'Nova atividade disponível · +'+(1+level)+' Áureos';
     Atividades.clockColor(find('output'),t);
@@ -53,7 +53,7 @@
       Atividades.mark(find('[data-start]'),t?'cool':'ready',t?'Pulso · '+wait:'Iniciar Pulso');
       box.querySelectorAll('[data-zone]').forEach(btn=>{
         const i=Number(btn.dataset.zone);
-        const blocked=!accessible(i)||p.day>=60&&i<7;
+        const blocked=!accessible(i)||p.day>Mundo.rules.journey&&i<7;
         Atividades.mark(btn,blocked?'locked':i<7&&t?'cool':'ready',null,false);
         if(!blocked&&i<7)btn.querySelector('small').textContent=t?wait:'Disponível';
       });
@@ -69,7 +69,7 @@
       draw();clock();return;
     }
     const [,name,img,desc,activity]=zones[zone-1];
-    const map=zones.map(([day,n,image],i)=>button(`<b>${i+1} · ${n}</b><small>${accessible(i+1)?(p.day>=60&&i<6?'Encerrado':'Disponível'):i===6?'4 critérios + 3 provações':'Dia '+day}</small>`,
+    const map=zones.map(([day,n,image],i)=>button(`<b>${i+1} · ${n}</b><small>${accessible(i+1)?(p.day>Mundo.rules.journey&&i<6?'Encerrado':'Disponível'):i===6?'4 critérios + 3 provações':Mundo.age(day)+' anos'}</small>`,
       `data-zone="${i+1}" aria-pressed="${zone===i+1}" style="--land:url('./cenario_${image}.webp')"`)).join('');
     const tiers=levels.map((n,i)=>`<option value="${i+1}" ${level===i+1?'selected':''} ${i&&p.wins[i-1]<goals[i-1]?'disabled':''}>${n} · ${p.wins[i]}${goals[i]?'/'+goals[i]:''} vitórias</option>`).join('');
     const play=p.token?`
@@ -78,8 +78,8 @@
       <p id="sequence"></p><div class="tiles">${p.pieces.map(v=>button(v,'data-piece='+v)).join('')}</div>
       ${button('Desfazer','data-back')}${button('Confirmar','data-finish',true)}`:
       zone===7?(p.qualified?'O Selo de Amaravati brilha em sua crônica.':'Requer os quatro critérios e as três provações.'):
-      !accessible(zone)?'Disponível a partir do dia '+zones[zone-1][0]:
-      p.day>=60?'As provações do Arrebatamento estão em curso.':`
+      !accessible(zone)?'Disponível a partir dos '+Mundo.age(zones[zone-1][0])+' anos':
+      p.day>Mundo.rules.journey?'As provações do Arrebatamento estão em curso.':`
       <p>${Desafios.help[zone-1]} Uma atividade por vez em todo o mapa. A próxima dificuldade exige as vitórias indicadas na anterior.</p>
       <select aria-label="Dificuldade">${tiers}</select>${button('Iniciar Pulso','data-start',remaining()>0)}`;
     box.innerHTML=`${button('Fechar','data-close')}<h2>Pulso de Aeterna</h2>

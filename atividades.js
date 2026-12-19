@@ -29,7 +29,7 @@ globalThis.Atividades=(()=>{
     if(!loaded)return ['locked','Aguardando o Reino'];
     if(paused())return ['locked','Atualização do Reino'];
     if(ms>0)return ['active','Em andamento · '+time(ms)];
-    if(Mundo.day()>=60)return ['locked','Só treino · fim da jornada'];
+    if(Mundo.day()>Mundo.rules.journey)return ['locked','Só treino · fim da jornada'];
     if(wins>=10||room<5)return ['locked','Limite · volta às 7h'];
     if(level&&prizes[level-1]>room)return ['locked','Restam '+Mundo.fmt(room/2)+' Áureos · escolha outro nível'];
     if(wait>0)return ['cool',time(wait)];
@@ -39,18 +39,18 @@ globalThis.Atividades=(()=>{
   function tick(){
     if(!ascReady||isAdminRoute()||!state.initialized)return;
     rail.hidden=false;
-    const now=Mundo.now(),end=Mundo.day()>=60,s=state;
+    const now=Mundo.now(),end=Mundo.day()>Mundo.rules.journey,s=state;
     const reset=(Math.floor((now-36000000)/86400000)+1)*86400000+36000000;
-    const exp=s.expeditionActive?['active','Continuar']:end?['locked','Até o dia 59']:
+    const exp=s.expeditionActive?['active','Continuar']:end?['locked','Até os 69 anos']:
       s.expeditionsToday>=10?['locked','Limite · '+time(reset-now)]:
       !s.expeditionCharges?['cool',time(s.expeditionChargeRegenAt-now)]:
       [s.expeditionCharges<5?'partial':'ready',s.expeditionCharges+'/5 cargas'];
     const left=s.farmActive?.endsAt-now;
     const farm=s.farmActive?left>0?['active','Em coleta · '+time(left)]:['ready','Recolher achados']:
-      end?['locked','Até o dia 59']:s.farmSessionsToday>=4?['locked','Limite · '+time(reset-now)]:
+      end?['locked','Até os 69 anos']:s.farmSessionsToday>=4?['locked','Limite · '+time(reset-now)]:
       [s.farmSessionsToday?'partial':'ready',(4-s.farmSessionsToday)+'/4 sessões'];
     const a=info.pulse||{},wait=(typeof a.ready==='number'?a.ready:Date.parse(a.ready))-now;
-    const map=!loaded?['locked','Aguardando o Reino']:end?['locked','Até o dia 59']:
+    const map=!loaded?['locked','Aguardando o Reino']:end?['locked','Até os 69 anos']:
       Date.parse(a.deadline)>now?['active','Continuar · '+time(Date.parse(a.deadline)-now)]:
       wait>0?['cool',time(wait)]:['ready','Iniciar Pulso'];
     for(const status of [exp,farm,map])if(paused()&&status[0]!=='active')status.splice(0,2,'locked','Atualização do Reino');
@@ -63,7 +63,7 @@ globalThis.Atividades=(()=>{
     const list=[exp,farm,map,...games.map((_,i)=>availability(i+1)),
       end?[s.raptureTrial?'active':'ready',s.raptureTrial?'Continuar':'Arrebatamento']:
         daily?['ready','Registrar']:['locked','Volta às 7h'],
-      nr&&!end?['ready',nr+' disponíveis']:['locked',end?'Até o dia 59':rare.length?'Dia '+rare[0].day:'Concluídas']];
+      nr&&!end?['ready',nr+' disponíveis']:['locked',end?'Até os 69 anos':rare.length?Mundo.age(rare[0].day)+' anos':'Concluídas']];
     list.forEach(([k,t],i)=>mark(rail.children[i],k,rail.children[i].dataset.title+' · '+t,false));
     if(box.open&&!run&&!busy){
       const [k,t]=availability(g,l);

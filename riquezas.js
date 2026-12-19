@@ -10,6 +10,75 @@ globalThis.Riquezas=(()=>{
  let view='routes',category='material',territory='',visit=0,data,me,r,catalog,busy=false,timer,channel,visible=false;
  const esc=x=>String(x??'').replace(/[<>&"']/g,q=>'&#'+q.charCodeAt(0)+';');
  const button=(op,text,args={},disabled=false)=>`<button type="button" class="secondary" data-act="${op}" data-params="${esc(JSON.stringify(args))}" ${disabled?'disabled':''}>${esc(text)}</button>`;
+ // Feedback is tied to a confirmed RPC, not to an optimistic click.
+ const cooldowns=new Map();
+ let actionFeedback=null;
+ const actionKey=b=>b.dataset.act+'|'+b.dataset.params;
+ const actionCopy={
+  discard:['Descartando…','Descartado','Item descartado permanentemente: '],
+  craft:['Fabricando…','Fabricado','Fabricado com sucesso: '],
+  recycle:['Desmontando…','Desmontado','Equipamento desmontado: '],
+  collect:['Enviando…','Enviado','Carroça(s) enviada(s) para coletar '],
+  shop:['Comprando…','Comprado','Compra confirmada: '],
+  buy:['Comprando…','Comprado','Compra confirmada.'],
+  sell:['Anunciando…','Anunciado','Anúncio publicado.'],
+  cancel:['Cancelando…','Cancelado','Anúncio cancelado.'],
+  use:['Ativando…','Ativado','Item ativado: '],
+  place:['Aplicando…','Concluído','Item posicionado: '],
+  move:['Trocando…','Trocado','Espaços trocados com sucesso.'],
+  home:['Evoluindo…','Evoluído','Habitat evoluído para o nível '],
+  depot:['Ampliando…','Ampliado','Armazém ampliado para o nível '],
+  fort:['Construindo…','Construído','Defesa construída com sucesso.'],
+  arm:['Aplicando…','Concluído','Defesas ativas atualizadas.'],
+  scout:['Enviando…','Enviado','Corvo enviado. Relatório em 10 segundos.'],
+  invade:['Invadindo…','Concluído','Invasão concluída.'],
+  say:['Enviando…','Enviado','Mensagem enviada.'],
+  report:['Enviando…','Enviado','Denúncia registrada.'],
+  mute:['Silenciando…','Concluído','Jogador silenciado.'],
+  unmute:['Aplicando…','Concluído','Jogador reativado.'],
+  hide:['Ocultando…','Concluído','Mensagem ocultada.'],
+  ban:['Aplicando…','Concluído','Suspensão aplicada.']
+ };
+ function feedbackMarkup(){
+  return '<p id="wealthFeedback" class="wealth-feedback" role="status" aria-live="polite"'+(actionFeedback?' data-tone="'+actionFeedback.tone+'"':' hidden')+'>'+esc(actionFeedback?.text||'')+'</p>';
+ }
+ function feedback(text,tone){
+  actionFeedback={text,tone};
+  const el=root.querySelector('#wealthFeedback');
+  if(el){el.hidden=false;el.dataset.tone=tone;el.textContent=text;}
+ }
+ function successText(op,args){
+  if(op==='place'&&!args.item)return 'Item retirado com sucesso.';
+  const copy=actionCopy[op]?.[2]||'Operação concluída.';
+  if(op==='discard')return copy+Number(args.qty||1)+' × '+label(args.item)+'.';
+  if(op==='shop')return copy+(Number(args.qty||1)*(catalog[args.item]?.lot||1))+' × '+label(args.item)+'.';
+  if(['craft','recycle','collect','use','place'].includes(op))return copy+label(args.item)+'.';
+  if(op==='home'||op==='depot')return copy+me[op==='home'?'home':'depot']+'.';
+  return copy;
+ }
+ function markCompleted(){
+  for(const b of root.querySelectorAll('button[data-act]')){
+   const result=cooldowns.get(actionKey(b));
+   if(result&&result.until>performance.now()&&!b.dataset.completed){
+    b.dataset.completed='true';b.dataset.oldText=b.textContent;b.dataset.oldDisabled=String(b.disabled);
+    b.textContent='✓ '+result.label;b.disabled=true;
+   }
+  }
+ }
+ function protectRepeat(key,op){
+  if(!key)return;
+  const result={until:performance.now()+2300,label:actionCopy[op]?.[1]||'Concluído'};
+  cooldowns.set(key,result);
+  setTimeout(()=>{
+   if(cooldowns.get(key)!==result)return;
+   cooldowns.delete(key);
+   for(const b of root.querySelectorAll('button[data-completed]')){
+    if(actionKey(b)!==key)continue;
+    b.textContent=b.dataset.oldText;b.disabled=b.dataset.oldDisabled==='true';
+    delete b.dataset.completed;delete b.dataset.oldText;delete b.dataset.oldDisabled;
+   }
+  },2300);
+ }
  const grid=html=>'<div class="wg">'+html+'</div>';
  const tile=(title,content)=>'<article><h3>'+title+'</h3>'+content+'</article>';
  const time=x=>new Date(x).toLocaleString('pt-BR');
@@ -29,7 +98,7 @@ globalThis.Riquezas=(()=>{
   const phase=report?({'Infância':1,'Juventude':2,'Maioridade':3,'Limiar':4,'Arrebatamento':4,'Divo':4,'Etéreo':4}[x.phase]||2):Mundo.tier(data.day);
   const depot=report?x.armazem:me.depot,capacity=v.capacity??r.capacity[depot-1];
   const used=Object.entries(q).filter(([k])=>catalog[k]?.kind==='material').reduce((n,[,a])=>n+Number(a||0),0);
-  const ownRaven=data.day>5&&data.day<60&&r.scouting;
+  const ownRaven=data.day>5&&data.day<=Mundo.rules.journey&&r.scouting;
   return {name:report?x.name:(state.playerName||me.nickname),title:titles(report?x.titles:state.unlockedTitles),phaseTier:phase,
    depot,capacity,used,room:v.room??(capacity-used),carts:v.carts,freeCarts:v.free_carts,materials:q,
    forts:x.forts||[],armed:x.armed||[],gear:Object.entries(q).filter(([k])=>['gear','counter'].includes(catalog[k]?.kind)).reduce((n,[,a])=>n+Number(a||0),0),
@@ -61,6 +130,7 @@ globalThis.Riquezas=(()=>{
     if(a.slot||a.kind==='aspect')ops+=button('place','Equipar',{item:a.id,slot:a.slot||'aspect'},!free);
     if(a.kind==='counter')for(const slot of ['natural','choice'])ops+=button('place',slots[slot],{item:a.id,slot},!free||!r.weakness[me.style]);
     if(a.kind==='gear')ops+=button('recycle','Desmontar · 40%',{item:a.id},!free);
+    if(['material','decor','aspect','use'].includes(a.kind)&&free>0&&!(a.id==='seal'&&me.seal))ops+='<div class="discard-row">'+(free>1?number('discardQty',free):'')+button('discard','Descartar',{item:a.id})+'</div>';
     if(a.kind==='use')ops+=['wind','breath'].includes(a.id)?'<p>Selecione na rota.</p>':button('use','Ativar',{item:a.id},!free||(!r.war&&!(a.id==='caravan'||a.id==='cloak'&&r.scouting))||(a.id==='caravan'&&Date.parse(me.caravan_until)>Mundo.now()));
     return tile(title(a),`<p>${qty} no estoque · ${free} livres · ${waiting} aguardando</p>`+ops);
   }).join('')||'<p>Nenhum item nesta categoria.</p>')+'<h3>Equipados</h3>'+grid(Object.entries(slots).map(([slot,t])=>tile(t,
@@ -129,7 +199,7 @@ globalThis.Riquezas=(()=>{
     const active=(data.birds||[]).find(x=>Date.parse(x.ready)>Mundo.now());
     const reports=(data.birds||[]).filter(x=>x.target===target.id&&Date.parse(x.arrival)+86400000>Mundo.now());
     const opened=reports.find(x=>x.id===reportId);
-    const blocked=!r.scouting||data.day<=5||data.day>=60||target.relation==='ally'||target.relation==='protected';
+    const blocked=!r.scouting||data.day<=5||data.day>Mundo.rules.journey||target.relation==='ally'||target.relation==='protected';
     return toolbar+button('region','Voltar a '+art.people[territory],{key:territory})+publicCard(target)+
       (target.id===me.id?'<p>Consulte Meu Habitat para administrar seu território.</p>':button('scout',active?(!active.report?'Corvo em voo':'Corvo em recarga até '+time(active.ready)):'Enviar Corvo · gratuito',{id:target.id},!!active||blocked))+
       (blocked?'<p>Espionagem indisponível nesta fase ou relação.</p>':'')+reports.filter(x=>x.report).map(x=>button('openReport','Relatório · '+time(x.arrival),{id:x.id})).join('')+(opened?reportCard(opened):'');
@@ -183,25 +253,38 @@ globalThis.Riquezas=(()=>{
  function render(){
   const draft=root.querySelector('[name=body]'),text=draft?.value,focus=draft===document.activeElement;
   root.innerHTML='<h2>A Era das Riquezas</h2><p>'+Mundo.fmt(me.gold)+' Áureos · '+data.room+' livres de '+r.capacity[me.depot-1]+' · '+(me.seal?'Selo armado':'')+'</p>'+
-   (r.war?button('sound',audio?'Silenciar corvo':'Som do corvo'):'')+
+   feedbackMarkup()+(r.war?button('sound',audio?'Silenciar corvo':'Som do corvo'):'')+
    (data.result?'<p>'+esc(JSON.stringify(data.result))+'</p>':'')+({routes,bag,map,market,forge,shop,chat})[view]();
+  markCompleted();
   if(lastRenderedView!==view){root.querySelector('.wg')?.classList.add('aet-grid-enter');lastRenderedView=view;}
   if(text){const field=root.querySelector('[name=body]');if(field){field.value=text;if(focus)field.focus();}}
  }
- async function request(op='read',args={}){
+ async function request(op='read',args={},clicked=null){
   if(busy||!ascReady||Vigilia.stop())return;
   busy=true;root.inert=true;root.setAttribute('aria-busy','true');
+  const mutating=op!=='read',key=clicked?actionKey(clicked):null,original=clicked?.textContent;
+  let confirmed=false;
+  if(mutating){
+   feedback(actionCopy[op]?.[0]||'Processando…','pending');
+   if(clicked){clicked.disabled=true;clicked.textContent=actionCopy[op]?.[0]||'Processando…';}
+  }
   try{
    const res=await sbClient.rpc('riches',{req:{op,view,home:me?.id,rev:me?.revision,init:catalog?'no':'yes',...args}});
    if(res.error)throw res.error;
+   if(!res.data?.me)throw Error('Resposta não confirmada.');
+   confirmed=mutating;
    const last=data?.notices?.[0]?.at,priorTrips=data?.trips||[],priorHome=me?.home;
    data=res.data;
    returned=priorTrips.some(t=>Date.parse(t.due)<=Mundo.now()&&!(data.trips||[]).some(n=>n.id===t.id));
    evolved=op==='home'&&data.me?.home>priorHome;
    if(data.notices?.length&&data.notices[0].at!==last)showToast('Arauto · '+data.notices[0].body);
    me=data.me;Mundo.setGold(me.gold);r=data.rules||r;catalog=data.catalog||catalog;
+   if(mutating){
+    const message=successText(op,args);
+    feedback(message,'success');protectRepeat(key,op);showToast('✓ '+message);
+   }
    if(op==='scout'&&visible&&view==='map'&&!own&&!document.hidden&&visit===args.id&&!pending){reportId=(data.birds||[]).find(x=>x.target===args.id)?.id||0;}
-   if(op==='say')root.querySelector('[name=body]').value='';
+   if(op==='say'){const field=root.querySelector('[name=body]');if(field)field.value='';}
    if(pending||!visible)return;
    if(own)visit=me.id;
    if(wanted&&view==='map'&&!own){const t=(data.people||[]).find(x=>x.code===wanted);if(t){visit=t.id;territory=t.people;}wanted='';}
@@ -211,11 +294,18 @@ globalThis.Riquezas=(()=>{
    if(future.length)timer=setTimeout(()=>{if(visible&&!document.hidden)refresh();},Math.max(1000,Math.min(...future.map(Date.parse))-Mundo.now()+500));
   }catch(e){
     if(op==='read')root.innerHTML='<p>Não foi possível carregar os dados.</p>'+button('read','Tentar novamente');
-    showToast(/^[A-ZÀ-Ú]/.test(e.message)?e.message:'Operação indisponível. Tente novamente.');
+    if(confirmed){
+     feedback('Operação confirmada. Atualize a aba para conferir o resultado.','success');
+     protectRepeat(key,op);showToast('Operação confirmada. Atualize a aba para conferir.');
+    }else{
+     const message=/^[A-ZÀ-Ú]/.test(e.message||'')?e.message:'Não foi possível confirmar a operação. Confira o Estoque antes de repetir.';
+     if(mutating){feedback(message,'error');if(clicked?.isConnected){clicked.disabled=false;clicked.textContent=original;}}
+     showToast(message);
+    }
   }finally{root.inert=false;root.removeAttribute('aria-busy');busy=false;if(pending){pending=false;if(visible)request();}}
  }
  root.onclick=e=>{
-   const b=e.target.closest('[data-act]');if(!b||busy)return;
+   const b=e.target.closest('[data-act]');if(!b||b.disabled||busy||cooldowns.has(actionKey(b)))return;
    const op=b.dataset.act,p=JSON.parse(b.dataset.params);
    if(op==='sound'){
     if(audio){audio.close();audio=null;}else if(window.AudioContext){audio=new AudioContext();audio.resume();}
@@ -233,13 +323,19 @@ globalThis.Riquezas=(()=>{
    for(const field of b.closest('article')?.querySelectorAll('[name]')||[]){
      if(!(field.name in p)&&field.value)p[field.name]=field.value;
    }
+   if(op==='discard'){
+     const qty=Number(b.closest('article')?.querySelector('[name=discardQty]')?.value||1);
+     if(!Number.isInteger(qty)||qty<1||qty>stock(p.item)[2])return showToast('Informe uma quantidade livre válida.');
+     if(!window.confirm('Descartar permanentemente '+qty+' × '+label(p.item)+'? Não haverá devolução ou reembolso.'))return;
+     p.qty=qty;delete p.discardQty;
+   }
    if(op==='shop'){
      const item=catalog[p.item],quantity=Number(p.qty||1);
      if(!item||!window.confirm('Comprar '+(quantity*(item.lot||1))+' × '+label(item.id)+' por '+Mundo.fmt(item.price*quantity)+' Áureos?'))return;
    }
    if(op==='place'&&/^d[0-9]+$/.test(p.slot))decorPage=Math.floor((Number(p.slot.slice(1))-1)/8);
    if(op==='move')decorPage=Math.floor((Number(p.qty)-1)/8);
-   request(op,p);
+   request(op,p,b);
  };
  root.onkeydown=e=>{if(e.target.matches('g[role=button]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}};
  function listen(){
@@ -271,6 +367,7 @@ globalThis.Riquezas=(()=>{
   clearTimeout(timer);reportId=0;
   visible=Object.hasOwn(sections,key);
   if(!visible){lastRenderedView='';listen();return;}
+  if(view!==sections[key]&&!busy)actionFeedback=null;
   view=sections[key];own=key==='habitat';visit=0;territory='';decorPage=0;
   document.getElementById('tab-'+key).append(root);
   root.textContent='Carregando…';

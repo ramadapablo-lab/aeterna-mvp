@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const traits=['coragem','compaixão','ambição','prudência','lealdade','astúcia',"mentiroso","traidor","manipulador","impiedoso","vingativo","oportunista","ganancioso","corrupto","intimidador","egoísta"];
-const day=()=>Math.max(1,Math.min(62,Number(state.realDay)||1));
+const day=()=>Math.max(1,Math.min(Mundo.rules.days,Number(state.realDay)||1));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function data(){
   const d=state.p23??={};
@@ -98,7 +98,7 @@ function prepare(k,reserved){
     legado:choice('Subornar a companhia para apagar a versão rival','corrupto','A peça preserva só sua versão.')
   }[key];
   return {id:'return-'+m.id,memoryId:m.id,
-    prompt:`Dia ${m.day} · “${m.choice}”. ${actor}, reencontra você. ${question}`,
+    prompt:`Aos ${Mundo.age(m.day)} anos · “${m.choice}”. ${actor}, reencontra você. ${question}`,
     choices:[...answers.map((c,i)=>({...c,quality:2-i})),{...shadow,quality:2}]};
 }
 function record(c,scene){
@@ -109,8 +109,8 @@ function record(c,scene){
     d.seen[m.story||storyFor(m.trait,m.day)]=m.id;
     d.pending=d.pending.filter(x=>x.id!==m.id);
     d.entries.push({day:n,title:'O passado retorna',memoryId:m.id,
-      text:`No dia ${m.day}, você decidiu “${m.choice}”. Agora: ${c.label}. ${c.text||''}`,trait:c.trait});
-  }else if(traits.includes(c.trait)&&d.lastSeedDay!==n&&n<62){
+      text:`Aos ${Mundo.age(m.day)} anos, você decidiu “${m.choice}”. Agora: ${c.label}. ${c.text||''}`,trait:c.trait});
+  }else if(traits.includes(c.trait)&&d.lastSeedDay!==n&&n<Mundo.rules.days){
     let story=storyFor(c.trait,n);
     if((scene.sourceId||scene.id)==='df-exp-c3'&&c.trait==='traidor')story='concessão';
     if((scene.sourceId||scene.id)==='df-exp-c3'&&c.trait==='lealdade')story='juramento';
@@ -120,7 +120,7 @@ function record(c,scene){
       let id;
       do{id='mem-'+n+'-'+(++d.serial)}while(d.pending.some(m=>m.id===id));
       d.seen[story]=id;
-      const due=Math.min(62,n+(n>=60?1:3+Math.floor(Math.random()*5)));
+      const due=Math.min(Mundo.rules.days,n+(n>Mundo.rules.journey?1:3+Math.floor(Math.random()*5)));
       d.entries.push({day:n,title:'Uma escolha que permanece',memoryId:id,
         text:`${scene.prompt} Sua decisão: ${c.label}. ${c.text||''} ${stories[story][0]} guarda essa lembrança.`,trait:c.trait});
       d.pending.push({id,story,source:scene.id,day:n,due,choice:c.label,trait:c.trait,resolved:false});
@@ -134,7 +134,7 @@ function personality(t){
  const total=ranked.reduce((sum,x)=>sum+x.n,0);
  return ranked.map(x=>({...x,pct:100*x.n/total}));
 }
-function render(){const el=document.getElementById('p23Diary');if(!el||!state?.initialized)return;const d=data(),t=state.p22?.traits||{};const ranked=personality(t);const history=(state.expeditionHistory||[]).slice(0,10);el.innerHTML='<h2>Diário da Existência</h2><h3>Personalidade da Persona</h3><p>Sua personalidade é moldada pelas escolhas que você faz ao longo das missões.</p>'+ (ranked.length?ranked.map(x=>{const label=traitLabels[x.k]||x.k.charAt(0).toUpperCase()+x.k.slice(1);const pct=x.pct.toLocaleString('pt-BR',{maximumFractionDigits:2});return '<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:12px"><span>'+esc(label)+'</span><strong>'+esc(pct)+'%</strong></div><div style="height:7px;background:#202D40;border-radius:8px;overflow:hidden;margin-top:5px"><div style="height:100%;background:#D4B675;width:'+x.pct+'%"></div></div></div>';}).join(''):'<p>Sua personalidade ainda está se revelando.</p>')+'<h3>Memórias da jornada</h3>'+ (d.entries.length?d.entries.slice().reverse().map(e=>'<details><summary>Dia '+esc(e.day)+' · '+esc(e.title)+'</summary><p>'+esc(e.text)+'</p></details>').join(''):'<p>As próximas decisões começarão a escrever seu diário.</p>')+(history.length?'<h3>Expedições anteriores</h3>'+history.map(e=>'<p>Dia '+esc(e.day)+' · '+esc(e.title)+' · '+esc(e.outcome||'concluída')+'</p>').join(''):'');}
+function render(){const el=document.getElementById('p23Diary');if(!el||!state?.initialized)return;const d=data(),t=state.p22?.traits||{};const ranked=personality(t);const history=(state.expeditionHistory||[]).slice(0,10);el.innerHTML='<h2>Diário da Existência</h2><p class="stat-sub">Você está no '+day()+'º dia da sua jornada.</p><h3>Personalidade da Persona</h3><p>Sua personalidade é moldada pelas escolhas que você faz ao longo das missões.</p>'+ (ranked.length?ranked.map(x=>{const label=traitLabels[x.k]||x.k.charAt(0).toUpperCase()+x.k.slice(1);const pct=x.pct.toLocaleString('pt-BR',{maximumFractionDigits:2});return '<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:12px"><span>'+esc(label)+'</span><strong>'+esc(pct)+'%</strong></div><div style="height:7px;background:#202D40;border-radius:8px;overflow:hidden;margin-top:5px"><div style="height:100%;background:#D4B675;width:'+x.pct+'%"></div></div></div>';}).join(''):'<p>Sua personalidade ainda está se revelando.</p>')+'<h3>Memórias da jornada</h3>'+ (d.entries.length?d.entries.slice().reverse().map(e=>'<details><summary>'+Mundo.age(e.day)+' anos'+' · '+esc(e.title)+'</summary><p>'+esc(e.text)+'</p></details>').join(''):'<p>As próximas decisões começarão a escrever seu diário.</p>')+(history.length?'<h3>Expedições anteriores</h3>'+history.map(e=>'<p>'+Mundo.age(e.day)+' anos'+' · '+esc(e.title)+' · '+esc(e.outcome||'concluída')+'</p>').join(''):'');}
 function summary(t){
  const ranked=personality(t);
  if(!ranked.length)return 'Sua existência ainda não revelou traços. Eles surgem das escolhas da jornada.';

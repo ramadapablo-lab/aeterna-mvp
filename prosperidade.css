@@ -14,13 +14,23 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .asc-celebration[data-kind=rare],.asc-celebration[data-kind=honor]{animation:aetConquest 550ms var(--aet-spring) both!important}
 #rareList button:enabled{animation:none!important}
 @keyframes aetConquest{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
-.aet-gold-float{position:fixed;z-index:2147483000;top:calc(env(safe-area-inset-top,0px) + 100px);right:clamp(16px,4vw,58px);color:#ffe197;font-weight:800;font-size:1.22rem;text-shadow:0 2px 8px #111;pointer-events:none;animation:aetGoldRise 850ms ease-out both}
-@keyframes aetGoldRise{0%{opacity:0;transform:translateY(12px) scale(.88)}18%{opacity:1;transform:translateY(0) scale(1.07)}78%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1)}}
+.aet-gold-float{position:fixed;z-index:2147483000;top:44%;left:50%;color:#ffe197;font-weight:800;font-size:clamp(1.65rem,5vw,2.4rem);text-shadow:0 2px 8px #111;pointer-events:none;animation:aetGoldRise 1600ms ease-out both}
+@keyframes aetGoldRise{0%{opacity:0;transform:translate(-50%,14px) scale(.88)}18%{opacity:1;transform:translate(-50%,0) scale(1.07)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-65px) scale(1)}}
 @media (hover:hover) and (pointer:fine){#wealth button:not(:disabled):hover,#gameMainWrapper button:not(:disabled):hover{border-color:#ddb96f}}
 @media (pointer:coarse){#wealth button,#wealth select,#ascensaoAreas button,.tab-btn,#atlas button{min-height:44px}}
-@media(prefers-reduced-motion:reduce){#gameMainWrapper *,#wealth *,#atlas *,dialog *, .asc-celebration,.aet-gold-float{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.aet-gold-float{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#gameMainWrapper *,#wealth *,#atlas *,dialog *, .asc-celebration,.aet-gold-float{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.aet-gold-float{animation:none!important;transform:translateX(-50%)}}
 .aet-stagger .choice-btn,.aet-grid-enter>article:nth-child(-n+4){animation:aetReveal 160ms var(--aet-ease) both}
 .aet-stagger .choice-btn:nth-child(2),.aet-grid-enter>article:nth-child(2){animation-delay:30ms}
 .aet-stagger .choice-btn:nth-child(3),.aet-grid-enter>article:nth-child(3){animation-delay:60ms}
 .aet-stagger .choice-btn:nth-child(4),.aet-grid-enter>article:nth-child(4){animation-delay:90ms}
 @media(prefers-reduced-motion:reduce){.aet-stagger .choice-btn,.aet-grid-enter>article{animation:none!important}}
+
+/* Feedback confirmed by the server, accessible without a modal. */
+#wealth .wealth-feedback{margin:8px 0 14px;padding:10px 12px;border:1px solid currentColor;border-radius:8px;font-weight:650}
+#wealth .wealth-feedback[hidden]{display:none}
+#wealth .wealth-feedback[data-tone=pending]{color:#e6d19b;background:#c9a85a12}
+#wealth .wealth-feedback[data-tone=success]{color:#baf0c7;background:#47c77a15}
+#wealth .wealth-feedback[data-tone=error]{color:#ffb4b4;background:#b34a4a22}
+#wealth button[data-completed]{color:#c5f4d0!important;border-color:#7bc991!important;opacity:1!important;cursor:default}
+
+#wealth .discard-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}#wealth .discard-row input{width:80px}#wealth [data-act=discard]{color:#ffb4b4;border-color:#a86b6b}

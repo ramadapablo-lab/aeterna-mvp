@@ -273,7 +273,7 @@ function eligible(k){
   const day=Number(state.realDay||1);
   if(k==='exp' ? day>59 : day<60||day>62)return [];
   const species=state.creatureId||'alvor';
-  const phase=day<=5?1:day<=20?2:day<=59?3:4;
+  const phase=day<=5?1:day<=20?2:day<=Mundo.rules.journey?3:4;
   if(window.NaturezaDez){
     load(species);
     const pool=catalogs.get(species)||window.NaturezaDez.catalog(species);

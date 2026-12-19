@@ -1,6 +1,6 @@
 // O servidor fornece o instante inicial. performance.now evita saltos do relógio local.
 const Mundo = (() => {
-  const rules=Object.freeze({days:62,child:5,youth:20,adult:44,journey:59,
+  const rules=Object.freeze({days:63,child:5,youth:20,adult:44,journey:60,
     capacity:5,limit:10,regen:300000,goal:350,wanderer:100,levelSteps:25,points:Object.freeze({floor:20,standard:30,ceiling:50})});
   let floors={},wallet=0,knownWallet=false,floatTotal=0,floatNode,floatTimer;
   const fmt=n=>Number(n||0).toLocaleString("pt-BR",{maximumFractionDigits:2});
@@ -14,14 +14,16 @@ const Mundo = (() => {
      floatTotal+=gain;
      if(!floatNode?.isConnected){floatNode=document.createElement('div');floatNode.className='aet-gold-float';floatNode.setAttribute('role','status');const node=floatNode;document.body.append(node);requestAnimationFrame(()=>{if(node===floatNode&&node.isConnected){const dialog=Array.from(document.querySelectorAll('dialog[open]')).at(-1);if(dialog)dialog.append(node);}});}
      floatNode.textContent='+'+fmt(floatTotal)+' Áureos';
-     clearTimeout(floatTimer);floatTimer=setTimeout(()=>{floatNode?.remove();floatNode=null;floatTotal=0;},850);
+     clearTimeout(floatTimer);floatTimer=setTimeout(()=>{floatNode?.remove();floatNode=null;floatTotal=0;},1600);
    }knownWallet=true;
  }
   const gold=()=>wallet;
+  const age=d=>Math.max(10,Math.min(73,9+Number(d||1)));
+  const legacyAge=(d,bonus=0)=>Math.min(18,Math.floor((Math.round(Number(d||1)*6570/59)+Number(bonus||0))/365));
   const level=(code,years,expeditions)=>Math.max(1,floors[code]||0,years+Math.floor(expeditions/rules.levelSteps));
   let epoch,anchor,era,absolute,loading=false;
   const now=()=>epoch==null?Date.now():Math.floor(epoch+performance.now()-anchor);
-  const day=()=>Math.min(62,absolute+Math.floor((now()-36000000)/86400000)-Math.floor((epoch-36000000)/86400000));
+  const day=()=>Math.min(rules.days,absolute+Math.floor((now()-36000000)/86400000)-Math.floor((epoch-36000000)/86400000));
   const tier=d=>d<=rules.child?1:d<=rules.youth?2:d<=rules.adult?3:4;
   async function sync(){
     if(loading)return;
@@ -42,5 +44,5 @@ const Mundo = (() => {
     setInterval(refresh,60000);
     document.addEventListener('visibilitychange',refresh);
   }
-  return {rules,level,now,day,tier,sync,watch,fmt,rewardValue,setGold,gold,get era(){return era}};
+  return {rules,age,legacyAge,level,now,day,tier,sync,watch,fmt,rewardValue,setGold,gold,get era(){return era}};
 })();

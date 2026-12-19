@@ -147,7 +147,7 @@
       state.realDay=Mundo.day();
       return false;
     }
-    if(state.realDay===62 && Mundo.day()===62){
+    if(state.realDay===Mundo.rules.days && Mundo.day()===Mundo.rules.days){
       Mundo.sync().catch(()=>{});
       return false;
     }
@@ -162,7 +162,7 @@
     // Uma sessão iniciada antes das 07h pode terminar normalmente depois da virada.
     state.farmSessionsToday = state.farmActive ? 1 : 0; state.farmStepsToday = 0;
 
-    if (state.realDay >= 60) { state.raptureDay = state.realDay-59; state.raptureHourLocked=false; state.raptureRescheduledToday=false; state.raptureRemarquesToday=0; state.raptureSoloPowerUsedToday=false; state.raptureScheduleAt=0; state.raptureTrial=null; state.abyssActive=null; state.abyssToday=0; state.expeditionActive=null; state.farmActive=null; state.alliance=null; state.apprentices=[]; }
+    if (state.realDay > Mundo.rules.journey) { state.raptureDay = state.realDay-Mundo.rules.journey; state.raptureHourLocked=false; state.raptureRescheduledToday=false; state.raptureRemarquesToday=0; state.raptureSoloPowerUsedToday=false; state.raptureScheduleAt=0; state.raptureTrial=null; state.abyssActive=null; state.abyssToday=0; state.expeditionActive=null; state.farmActive=null; state.alliance=null; state.apprentices=[]; }
     state.dailyResetKey = today;
     if (typeof saveState === 'function') saveState(true);
     return true;
@@ -192,7 +192,7 @@
   function runeInfo(r) { const tier = Math.max(0,Math.min(5,Number(r.rarity)||0)); return {tier,type:r.type||legacy[r.id]||'Divindade',power:rarities[tier][1],color:rarities[tier][3],rarity:rarities[tier][0]}; }
   function equippedOf(d) { return safeArray(d.runeInventory).filter(r=>safeArray(d.equippedRunes).slice(0,2).includes(r.instanceId)).map(runeInfo); }
   function bonus(type,d=state) { return Math.min(6,equippedOf(d).filter(r=>r.type===type||r.type==='Divindade').reduce((n,r)=>n+Math.min(3,r.tier+1),0)); }
-  function powerOf(d) { return 500+Math.min(62,Math.max(1,Number(d.realDay)||1))*20+safeArray(d.unlockedTitles).length*60+equippedOf(d).reduce((n,r)=>n+r.power,0); }
+  function powerOf(d) { return 500+Math.min(Mundo.rules.days,Math.max(1,Number(d.realDay)||1))*20+safeArray(d.unlockedTitles).length*60+equippedOf(d).reduce((n,r)=>n+r.power,0); }
   function rechargeMs(d=state) { return Math.max(150000,PART1.rechargeMs-bonus('Vitalidade',d)*30000); }
   function roundCount(day=state.realDay) { return Mundo.tier(day)+2; }
   const events = [
@@ -211,7 +211,7 @@
   function addRune() { let roll=Math.random()*100,tier=0; while(tier<5 && roll>=rarities[tier][2]) roll-=rarities[tier++][2]; const type=types[Math.floor(Math.random()*types.length)]; const item={id:'runa_'+type,name:'Runa de '+type,type,rarity:tier,instanceId:`r-${now()}-${Math.random().toString(36).slice(2,7)}`,obtainedAt:now()}; state.runeInventory.push(item); if(tier>=4) window.ascCelebrate?.(tier===5?'mythic':'legendary',item.name+' · '+rarities[tier][0],'+'+rarities[tier][1]+' Poder ao equipar'); return item; }
   function beginExpedition() {if(globalThis.Vigilia?.stop())return;
     applyDailyReset(); applyChargeRegen();
-    if (state.realDay > 59 || state.raptureDay > 0) return showToast('As expedições da infância ao Limiar encerram no Dia 59.');
+    if (state.realDay>Mundo.rules.journey || state.raptureDay > 0) return showToast('As expedições encerram aos 70 anos.');
     if (state.expeditionActive) return showToast('Você já tem uma expedição em andamento.');
     if (state.expeditionsToday >= PART1.dailyCap) return showToast('Limite de 10 expedições atingido. As próximas surgem às 7h de Brasília.');
     if (state.expeditionCharges < 1) return showToast('Sem cargas disponíveis. Confira o tempo para a próxima carga.');
@@ -227,7 +227,7 @@
       showToast('Aguardando confirmação da expedição. Confira a conexão.');
       return;
     }
-    if (applyDailyReset() || state.realDay>59) return renderAll(false);
+    if (applyDailyReset() || state.realDay>Mundo.rules.journey) return renderAll(false);
     const active = state.expeditionActive; if (!active) return;
     const round = roundsFor(active)[active.round];
     const choice = round?.choices?.[index]; if (!choice) return;
@@ -257,7 +257,7 @@
   }
   function startFarm() {if(globalThis.Vigilia?.stop())return;
     applyDailyReset();
-    if (state.realDay > 59 || state.raptureDay > 0) return showToast('O Campo de Coleta encerra no Dia 59.');
+    if (state.realDay>Mundo.rules.journey || state.raptureDay > 0) return showToast('O Campo de Coleta encerra aos 70 anos.');
     if (state.farmActive) return showToast('Você já está em uma sessão de coleta.');
     if (state.farmSessionsToday >= PART1.farmCap) return showToast('Limite de 4 sessões de farm atingido. Retorne após as 7h.');
     state.farmSessionsToday += 1;
@@ -278,7 +278,7 @@
   }
   function completePart1Written() {if(globalThis.Vigilia?.stop())return;
     if (applyDailyReset()) return renderAll(true);
-    if (state.realDay>59 || state.raptureDay>0) return;
+    if (state.realDay>Mundo.rules.journey || state.raptureDay>0) return;
     const m = (typeof getTodayDailyMissions === 'function' ? getTodayDailyMissions() : []).find(x => x.style === state.style && x.slot === 2);
     if (!m || safeArray(state.completedDaily).includes(m.id)) return showToast('A missão escrita de hoje já foi concluída ou não está disponível.');
     const input = $('part1WrittenInput');
@@ -317,7 +317,7 @@
     } else {
       activeHtml = `<div class="p1-launch"><div><div class="p1-meta">${esc(scene.title)} · ${esc(scene.ability)}</div><h3>Uma nova trilha aguarda sua Persona</h3><p>${esc(scene.intro)}</p><p class="stat-sub">${roundCount()} decisões narrativas · sem espera · resultado por escolhas.</p></div><button id="p1Start" onclick="window.aeternaPart1.start()" ${state.expeditionCharges<1||state.expeditionsToday>=PART1.dailyCap?'disabled':''}>${state.expeditionsToday>=PART1.dailyCap?'Limite diário · volta às 07h':state.expeditionCharges<1?'Aguardando recarga':'Iniciar expedição'}</button></div>`;
     }
-    return `<section class="panel p1-panel"><div class="p1-heading"><div><div class="p1-kicker">JORNADA ATIVA · DIAS 1–59</div><h2>Expedições de Aeterna</h2></div><div class="p1-count">${state.expeditionsToday||0}<small>/${PART1.dailyCap} hoje</small></div></div>
+    return `<section class="panel p1-panel"><div class="p1-heading"><div><div class="p1-kicker">JORNADA ATIVA · ANTES DO ARREBATAMENTO</div><h2>Expedições de Aeterna</h2></div><div class="p1-count">${state.expeditionsToday||0}<small>/${PART1.dailyCap} hoje</small></div></div>
       <div class="p1-resource-row"><div class="p1-resource"><span>Cargas</span><strong id="p1Charges">${state.expeditionCharges||0}/${PART1.maxCharges}</strong><small id="p1ChargeTimer">${state.expeditionCharges<PART1.maxCharges?`Próxima em ${fmt(next)}`:'Cargas completas'}</small></div><div class="p1-resource"><span>Expedições totais</span><strong>${state.expeditionsTotal||0}</strong><small>Meta Divo/Diva: 350</small></div><div class="p1-resource"><span>Próxima renovação</span><strong id="p1ResetTimer">${fmt(nextResetAt()-now())}</strong><small>07h · horário de Brasília</small></div></div>
       ${activeHtml}</section>`;
   }
@@ -421,7 +421,7 @@
     return `<section class="panel p1-panel"><div class="p1-kicker">COMPROMISSO DIÁRIO</div><h2>Registro do ${esc(state.style)}</h2><p class="desc">${esc(dfDailyPrompt(state.style,state.realDay) || m.writePrompt || m.title)} · +${Mundo.rewardValue(pts)} Áureos</p>${done?`<p class="p1-done">Registro concluído hoje.</p><div class="rule-note">“${esc(state.dailyAnswers[m.id]||'')}”</div>`:`<textarea id="part1WrittenInput" placeholder="Registre em 1 ou 2 linhas o que você cumpriu hoje..."></textarea><button style="margin-top:8px" onclick="window.aeternaPart1.written()">Registrar missão escrita</button>`}</section>`;
   }
   function renderBirthdayBlock(){
-    const age=getProgressInfo().years,pending=Array.from({length:Math.min(18,age)},(_,i)=>i+1).filter(y=>!safeArray(state.celebratedBirthdays).includes(y));
+    const age=getProgressInfo().years,pending=Array.from({length:Math.max(0,Math.min(72,age)-10)},(_,i)=>i+11).filter(y=>!safeArray(state.celebratedBirthdays).includes(y));
     if(!pending.length)return '';
     return `<section class="panel p1-panel"><h2>Aniversário da Persona</h2><p>${pending.length} marco(s) de idade disponíveis · 5 Áureos cada.</p><button onclick="celebrateAvailableBirthdays(${age})">Celebrar (+${pending.length*5} Áureos)</button></section>`;
   }
@@ -429,7 +429,7 @@
     const items=safeArray(state.runeInventory), equipped=safeArray(state.equippedRunes), power=powerOf(state);
     const descriptions={Fúria:'Bônus em saques solo',Guardião:'Reduz perdas em saques de equipe',Fortuna:'Aumenta chance de runas',Sabedoria:'Até +0,3 Áureo por expedição',Vitalidade:'Reduz recarga em até 3 min',Abissal:'Aumenta a chance de cargas no Abismo',Divindade:'Combina bônus ativos'};
     const rows=(typeof cloudChronicles!=='undefined'?safeArray(cloudChronicles):[]).filter(r=>r.chronicle_code!==state.chronicleCode).map(r=>({name:r.player_name||'Viajante',power:MundoUI.power(r.chronicle_code)??powerOf({realDay:Mundo.day()})})); rows.push({name:state.playerName||'Você',power}); rows.sort((a,b)=>b.power-a.power);
-    return `<section class="panel p1-panel"><div class="p1-kicker">O DESPERTAR DO PODER</div><h2>Poder de Aeterna · ${power.toLocaleString('pt-BR')}</h2><p class="desc">500 natural · ${Math.min(62,Math.max(1,Number(state.realDay)||1))*20} evolução · ${safeArray(state.unlockedTitles).length*60} títulos · ${equippedOf(state).reduce((n,r)=>n+r.power,0)} runas</p><h3>Runas equipadas: ${equipped.length}/2</h3><div class="p1-runes">${items.map(r=>{const q=runeInfo(r);return `<div class="p1-rune asc-rune" data-rarity="${q.tier}" data-equipped="${equipped.includes(r.instanceId)}" style="--rune-color:${q.color};border-color:${q.color}"><span class="asc-rune-glyph" aria-hidden="true">${runeGlyphs[q.type]||"✧"}</span><div><strong style="color:${q.color}"> ${esc(r.name)} · ${q.rarity}</strong><p>+${q.power} Poder · ${descriptions[q.type]||''}</p></div><button class="secondary small-btn" onclick="window.aeternaPart1.toggleRune('${esc(r.instanceId)}')">${equipped.includes(r.instanceId)?'Desequipar':'Equipar'}</button></div>`}).join('')||'Nenhuma runa encontrada.'}</div><h3>Ranking de Poder</h3><div id="powerRank">${rows.map((r,i)=>`<div class="p1-rune" data-player="${esc(r.name)}"><span>${i+1}. ${esc(r.name)}</span><strong>${r.power.toLocaleString('pt-BR')}</strong></div>`).join('')}</div></section>`;
+    return `<section class="panel p1-panel"><div class="p1-kicker">O DESPERTAR DO PODER</div><h2>Poder de Aeterna · ${power.toLocaleString('pt-BR')}</h2><p class="desc">500 natural · ${Math.min(Mundo.rules.days,Math.max(1,Number(state.realDay)||1))*20} evolução · ${safeArray(state.unlockedTitles).length*60} títulos · ${equippedOf(state).reduce((n,r)=>n+r.power,0)} runas</p><h3>Runas equipadas: ${equipped.length}/2</h3><div class="p1-runes">${items.map(r=>{const q=runeInfo(r);return `<div class="p1-rune asc-rune" data-rarity="${q.tier}" data-equipped="${equipped.includes(r.instanceId)}" style="--rune-color:${q.color};border-color:${q.color}"><span class="asc-rune-glyph" aria-hidden="true">${runeGlyphs[q.type]||"✧"}</span><div><strong style="color:${q.color}"> ${esc(r.name)} · ${q.rarity}</strong><p>+${q.power} Poder · ${descriptions[q.type]||''}</p></div><button class="secondary small-btn" onclick="window.aeternaPart1.toggleRune('${esc(r.instanceId)}')">${equipped.includes(r.instanceId)?'Desequipar':'Equipar'}</button></div>`}).join('')||'Nenhuma runa encontrada.'}</div><h3>Ranking de Poder</h3><div id="powerRank">${rows.map((r,i)=>`<div class="p1-rune" data-player="${esc(r.name)}"><span>${i+1}. ${esc(r.name)}</span><strong>${r.power.toLocaleString('pt-BR')}</strong></div>`).join('')}</div></section>`;
   }
   function renderAura() { const frame=$('portraitFrame'); if(!frame)return; const power=powerOf(state), tier=power<900?1:power<1500?2:power<2300?3:4; frame.dataset.powerTier=tier; let aura=$('p1Aura'); if(!aura){aura=document.createElement('div');aura.id='p1Aura';frame.appendChild(aura);} aura.innerHTML=equippedOf(state).map((r,i)=>`<span style="color:${r.color};--orbit:${i*180}deg">${runeGlyphs[r.type]||"✧"}</span>`).join(''); let label=$('p1PowerLabel');if(!label){label=document.createElement('p');label.id='p1PowerLabel';$('portraitCaption')?.after(label);}label.textContent=`Poder ${power.toLocaleString('pt-BR')} · ${['Despertar','Ascensão','Transcendência','Apoteose'][tier-1]}`; }
   function renderGoalBlock() {
@@ -442,14 +442,14 @@
     ];
     return `<section class="panel p1-panel"><div class="p1-kicker">CAMINHO DE AMARAVATI</div><h2>Requisitos de Divo / Diva</h2><p class="desc">Conclua as três provações e cumpra os quatro requisitos até o fim da crônica. Caso contrário, sua consagração será como Etéreo.</p>
       ${goals.map(([label,value,target,tab,where])=>`<div class="p1-goal"><div><span>${label}</span><strong>${value.toLocaleString('pt-BR')} / ${target.toLocaleString('pt-BR')}</strong></div><div class="p1-progress"><span style="width:${Math.max(0,Math.min(100,value/target*100))}%"></span></div><small>${value>=target?'Requisito alcançado':'Faltam '+(target-value).toLocaleString('pt-BR')} · <button type="button" onclick="Array.from(document.querySelectorAll('#mainNavTabs button')).find(b=>b.getAttribute('onclick')?.startsWith(&quot;openTab('${tab}'&quot;))?.click()">${where}</button></small></div>`).join('')}
-      <p class="stat-sub">Expedições disponíveis nos dias 1–59. Média de referência: 6 expedições por dia de jornada.</p></section>`;
+      <p class="stat-sub">Expedições disponíveis antes do Arrebatamento. Média de referência: 6 expedições por dia de jornada.</p></section>`;
   }
   let lastDecisionMotion;
   function renderPart1Panel() {
     if (!state || !state.initialized || typeof getProgressInfo !== 'function') return;
     initPart1State(); renderAura();
     const prog = getProgressInfo();
-    if (prog.inRapture || prog.inEternal || state.realDay > 59) return;
+    if (prog.inRapture || prog.inEternal || state.realDay>Mundo.rules.journey) return;
     const target = $('missionsContent'); if (!target) return;
     target.innerHTML = `${renderExpeditionBlock()}${renderFarmBlock()}${renderWrittenBlock()}${renderBirthdayBlock()}${renderRunesBlock()}${renderGoalBlock()}`;
     const decision=state.expeditionActive;
@@ -463,7 +463,7 @@
     if (!state?.initialized) return;
     applyDailyReset(); applyChargeRegen(); updateShieldRemaining();
     const a = state.expeditionActive;
-    if(a && a.round>=roundsFor(a).length && state.realDay<=59 && !state.raptureDay) { finishExpedition(); return; }
+    if(a && a.round>=roundsFor(a).length && state.realDay<=Mundo.rules.journey && !state.raptureDay) { finishExpedition(); return; }
     const charge=$('p1Charges'), timer=$('p1ChargeTimer'), start=$('p1Start');
     if(charge)charge.textContent=`${state.expeditionCharges}/${PART1.maxCharges}`;
     if(timer)timer.textContent=state.expeditionCharges>=PART1.maxCharges?'Cargas completas':`Próxima em ${fmt(state.expeditionChargeRegenAt-now())}`;
@@ -549,7 +549,7 @@
   const originalRenderAll = renderAll;
   renderAll = function (shouldSyncCloud = false) {
     initPart1State();
-    if(state.initialized && state.realDay<=59 && !isAdminRoute()){
+    if(state.initialized && state.realDay<=Mundo.rules.journey && !isAdminRoute()){
       dfDailyPrompt(state.style,state.realDay);
     }
     originalRenderAll(shouldSyncCloud);

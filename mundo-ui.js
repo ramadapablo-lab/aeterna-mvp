@@ -13,7 +13,7 @@ const MundoUI=(()=>{
   const invites=()=>book.invites||[];
   const ally=code=>offers().includes(code)&&invites().includes(code);
   const protectedNow=code=>Date.parse(profiles.get(code)?.protection)>Mundo.now();
-  const canPlay=()=>state.realDay>5&&state.realDay<=59;
+  const canPlay=()=>state.realDay>5&&state.realDay<=Mundo.rules.journey;
   const remaining=until=>{
     const s=Math.max(0,Math.ceil((Date.parse(until)-Mundo.now())/1000));
     return s?Math.floor(s/60)+'min '+String(s%60).padStart(2,'0')+'s':'inativa';
@@ -102,7 +102,7 @@ const MundoUI=(()=>{
       const code=box.dataset.opponent, profile=profiles.get(code);
       const disabled=!canPlay()||!profile||protectedNow(code)||ally(code)||book.legacy||
         book.attacked?.includes(code);
-      const why=state.realDay<=5?'Infância protegida':state.realDay>59?'Saques encerrados':
+      const why=state.realDay<=5?'Infância protegida':state.realDay>Mundo.rules.journey?'Saques encerrados':
         ally(code)?'Aliado':book.legacy?'Proteção de transição':protectedNow(code)?'Escudo ativo':
         book.attacked?.includes(code)?'Conflito registrado hoje':!profile?'Consultando proteção':'Indisponível';
       box.replaceChildren();

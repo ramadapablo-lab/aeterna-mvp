@@ -9,7 +9,7 @@ const Autonomos=(()=>{
   let agents=[];
   function receive(list){
     agents=list.filter(x=>x.agent===true && /^AUT-\d+$/.test(x.code)).map(x=>({
-      ...x, name:text(x.name),style:text(x.style),level:Math.max(1,x.years+Math.floor(x.steps/(Mundo.rules?.levelSteps||1231)))
+      ...x, name:text(x.name),style:text(x.style),level:Math.max(1,Mundo.legacyAge(Mundo.day())+Math.floor(x.steps/(Mundo.rules?.levelSteps||1231)))
     }));
   }
   function ranking(humans,me,day){
@@ -24,7 +24,7 @@ const Autonomos=(()=>{
   function detail(r){
     if(!r.agent)return '';
     const runes=(r.runes||[]).map(v=>text(v.type)+' · '+rarity[v.rarity]).join(' / ');
-    const recent=(r.history||[]).map(h=>'<li>Dia '+Number(h.day)+' · '+activities[h.activity]+' · +'+Number(h.points)+'</li>').join('');
+    const recent=(r.history||[]).map(h=>'<li>'+Mundo.age(h.day)+' anos'+' · '+activities[h.activity]+' · +'+Number(h.points)+'</li>').join('');
     return `<div class="auto-body">
       <span class="auto-tag">✦ Autônomo · ${text(r.personality)}</span>
       ${r.epithet?'<em>'+text(r.epithet)+'</em>':''}
