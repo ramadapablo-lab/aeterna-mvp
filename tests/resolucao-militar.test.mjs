@@ -74,6 +74,7 @@ test('Resolução militar: saque, estoque protegido, espólios, escudo, desonra 
  await db.exec(read('supabase/migrations/039_preparacao_militar.sql'));
  await db.exec(read('supabase/migrations/040_resolucao_militar.sql'));
  await db.exec(read('supabase/migrations/041_interface_militar.sql'));
+ await db.exec(read('supabase/migrations/042_duelos_consentidos.sql'));
  const scalar=async (sql,args=[])=>Object.values((await db.query('select '+sql,args)).rows[0])[0];
  await db.exec(`
  insert into chronicles(owner_id,chronicle_code,style,dados_json,last_seen) values

@@ -43,4 +43,16 @@ test('Interface militar: declaração, alerta do defensor, chat, reforço, cance
  assert.equal(w.document.querySelector('dialog').classList.contains('military-defender'),false);
  w.document.querySelector('dialog [data-military-op="cancel"]').click();await flush();
  assert.equal(calls.filter(x=>x.name==='command').at(-1).args.op,'cancel');
+ battles=[];await w.Militar.signal();
+ battles=[{...base,id:'duel1',mode:'duel',grouped:false,role:'defense_ally',locked:false,can_join:true,accepted:false,arena:'Vale das Cinzas',deadline:new Date(Date.now()+9000).toISOString()}];
+ await w.Militar.signal();
+ assert.ok(w.document.querySelector('.duel-notice .duel-ending'));
+ w.document.querySelector('.duel-notice button').click();await flush();
+ assert.equal(calls.filter(x=>x.name==='command').at(-1).args.op,'join');
+ battles=[{...base,id:'duel2',mode:'duel',role:'attacker',locked:true,accepted:false,can_cancel:true,arena:'Vale das Cinzas'}];
+ await w.Militar.signal();
+ assert.ok(w.document.querySelector('dialog [data-military-op="duel_cancel"]'));
+ battles[0]={...battles[0],accepted:true,can_cancel:false};await w.Militar.signal();
+ assert.equal(w.document.querySelector('dialog [data-military-op="duel_cancel"]'),null);
+ 
 });

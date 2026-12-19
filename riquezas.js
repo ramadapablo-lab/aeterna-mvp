@@ -223,6 +223,7 @@ globalThis.Riquezas=(()=>{
     const blocked=!r.scouting||phaseBlocked;
     return toolbar+button('region','Voltar a '+art.people[territory],{key:territory})+publicCard(target)+
       (target.id===me.id?'<p>Consulte Meu Habitat para administrar seu território.</p>':button('scout',active?(!active.report?'Corvo em voo':'Corvo em recarga até '+time(active.ready)):'Enviar Corvo · gratuito',{id:target.id},!!active||blocked))+
+      (globalThis.Militar?.enabled?.()&&target.id!==me.id&&target.duel_eligible?button('duel',target.duel_blocked?'Duelos bloqueados':'Duelar',{target:target.id,name:target.name},target.duel_blocked):'')+
       (r.military_enabled&&globalThis.Militar?.enabled?.()&&target.id!==me.id&&!phaseBlocked?'<div class="aetBar">'+[['attack',false,'Atacar '+target.name],['raid',false,'Saquear habitat'],['attack',true,'Ataque em grupo'],['raid',true,'Saque em grupo']].map(([mode,grouped,title])=>button('military',title,{target:target.id,name:target.name,mode,grouped})).join('')+'</div>':'')+
       (blocked?'<p>Espionagem indisponível nesta fase ou relação.</p>':'')+reports.filter(x=>x.report).map(x=>button('openReport','Relatório · '+time(x.arrival),{id:x.id})).join('')+(opened?reportCard(opened):'');
    }
@@ -359,6 +360,7 @@ globalThis.Riquezas=(()=>{
  root.onclick=e=>{
    const b=e.target.closest('[data-act]');if(!b||b.disabled||busy||cooldowns.has(actionKey(b)))return;
    const op=b.dataset.act,p=JSON.parse(b.dataset.params);
+   if(op==='duel'){globalThis.Militar?.duel(p);return;}
    if(op==='military'){globalThis.Militar?.declare(p);return;}
    if(op==='sound'){
     if(audio){audio.close();audio=null;}else if(window.AudioContext){audio=new AudioContext();audio.resume();}

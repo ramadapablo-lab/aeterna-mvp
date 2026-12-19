@@ -1005,9 +1005,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="panel">
         <h2>Aliança e chat privado</h2>
         <p class="desc">
-          Para saquear em equipe, abra Reino com um aliado ativo nos últimos cinco minutos. Uma defesa bem-sucedida rende 3 Áureos. Aliados ganham uma hora extra de proteção após um ataque.
+          Combine ataques, defesas e duelos com seus aliados. O chat é privado.
         </p>
         <div id="allianceOpsGrid" class="two-col"></div>
+        <div id="duelAllianceDirectory"></div>
       </div>
 
       <div class="panel">
@@ -1903,6 +1904,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 </div>
 
                 <div class="stat-sub">${r.alliance?"Com aliança":"Sem aliança"} · ${safe((Array.isArray(r.titles)?r.titles:[]).map(id=>HONOR_TITLES_CATALOG.find(t=>t.id===id)?.name||id).join(", "))}</div><button class="secondary" onclick="Riquezas.openProfile('${safe(r.code)}')">Consultar no mapa</button>
+                ${globalThis.Militar?.enabled?.()&&r.duel_eligible?`<button class="secondary" data-duel-target="${safe(r.id)}" data-duel-name="${safe(r.name)}" ${r.duel_blocked?'disabled':''}>${r.duel_blocked?'Duelos bloqueados':'Duelar'}</button>`:''}
               </div>
             `;
           }).join("")
@@ -1987,12 +1989,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       document.body.inert=true;
       try {
         await ascCloudQueue;
-        if(args.op!=='cancel'&&!await pushChronicleToCloud(true))throw Error('Sincronize sua crônica antes de combater.');
-        const {data,error}=await sbClient.rpc('military_action',{req:{...args,expected:ascCloudVersions.get(code)}});
+        const setting=args.duel&&['block','policy'].includes(args.op);
+        if(args.op!=='cancel'&&!setting&&!await pushChronicleToCloud(true))throw Error('Sincronize sua crônica antes de combater.');
+        const {data,error}=await sbClient.rpc(args.duel?'duel_action':'military_action',{req:{...args,expected:ascCloudVersions.get(code)}});
         if(error)throw error;
-        if(!data?.battle_id||!data.last_seen)throw Error('Confirme o estado da batalha antes de repetir.');
+        if((!setting&&!data?.battle_id)||!data?.last_seen)throw Error('Confirme o estado da batalha antes de repetir.');
         if(ascOwner!==owner||state.chronicleCode!==code)throw Error('Sessão alterada.');
-        if(args.op!=='cancel'||ascCloudVersions.get(code)===data.last_seen){
+        if(!setting&&(args.op!=='cancel'||ascCloudVersions.get(code)===data.last_seen)){
           state._cloudLastSeen=data.last_seen;ascCloudVersions.set(code,data.last_seen);
           for(const k of ['shieldExpiresAt','shieldDays','autoProtHours'])state[k]=data[k];
           saveState(false);
@@ -3695,8 +3698,8 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=vivo1"></script>
-<script src="./riquezas.js?v=2026121909"></script>
-<script src="./militar.js?v=2026121909"></script>
+<script src="./riquezas.js?v=2026121910"></script>
+<script src="./militar.js?v=2026121910"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>
