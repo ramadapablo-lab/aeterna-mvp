@@ -12,7 +12,6 @@
     farmDurationMs: 150 * 1000,
 
     goalExpeditions: 350,
-    rarityDrop: 0.15,
     points: Mundo.rules.points,
     styleScenes: {
       'Bastião': {
@@ -113,7 +112,7 @@
       expeditionsToday: 0, expeditionsTotal: 0, expeditionActive: null,
       expeditionHistory: [], farmSessionsToday: 0, farmActive: null,
       farmStepsToday: 0, runeInventory: [], equippedRunes: [],
-      part1Version: 6, shieldExpiresAt: 0
+      part1Version: 7, shieldExpiresAt: 0
     };
     Object.keys(defaults).forEach(k => { if (state[k] === undefined || state[k] === null) state[k] = defaults[k]; });
     if(state.part1Version<4){
@@ -125,7 +124,7 @@
       if(state.expeditionChargeRegenAt)state.expeditionChargeRegenAt-=bonus('Vitalidade')>=6?270000:300000;
       state.part1Version=5;
     }
-    if(state.part1Version===5)state.part1Version=6;
+    if(state.part1Version===5||state.part1Version===6)state.part1Version=7;
     state.expeditionHistory = safeArray(state.expeditionHistory);
     state.runeInventory = safeArray(state.runeInventory);
     state.equippedRunes = safeArray(state.equippedRunes).slice(0,2);
@@ -187,7 +186,6 @@
     }
   }
   const rarities = [['Comum',25,50,'#aaa'],['Incomum',50,27,'#42d77d'],['Rara',100,15,'#60a5fa'],['Épica',200,6,'#c084fc'],['Lendária',400,1.8,'#ffd166'],['Mítica',800,.2,'#fb7185']];
-  const types = ['Fúria','Guardião','Fortuna','Sabedoria','Vitalidade','Abissal','Divindade'];
   const legacy = {runa_contragolpe:'Fúria',runa_colheita:'Fortuna',runa_muralha:'Guardião',runa_centelha:'Abissal'};
   const runeGlyphs = {'Fúria':'⚔','Guardião':'⬡','Fortuna':'✦','Sabedoria':'◉','Vitalidade':'❋','Abissal':'☾','Divindade':'✧'};
   function runeInfo(r) { const tier = Math.max(0,Math.min(5,Number(r.rarity)||0)); return {tier,type:r.type||legacy[r.id]||'Divindade',power:rarities[tier][1],color:rarities[tier][3],rarity:rarities[tier][0]}; }
@@ -209,7 +207,6 @@
   function sceneForPlayer() { const style = state.expeditionActive?.style || state.style; return PART1.styleScenes[style] || PART1.styleScenes['Bastião']; }
   function roundsFor(a) { return a.rounds || sceneForPlayer().rounds; }
   function pointsForOutcome(score,count,day) { const ratio=score/(2*count); const tier=ratio<.4?'floor':ratio<.8?'standard':'ceiling'; return {tier,points:PART1.points[tier]+(bonus('Sabedoria')>0?10:0)}; }
-  function addRune() { let roll=Math.random()*100,tier=0; while(tier<5 && roll>=rarities[tier][2]) roll-=rarities[tier++][2]; const type=types[Math.floor(Math.random()*types.length)]; const item={id:'runa_'+type,name:'Runa de '+type,type,rarity:tier,instanceId:`r-${now()}-${Math.random().toString(36).slice(2,7)}`,obtainedAt:now()}; state.runeInventory.push(item); if(tier>=4) window.ascCelebrate?.(tier===5?'mythic':'legendary',item.name+' · '+rarities[tier][0],'+'+rarities[tier][1]+' Poder ao equipar'); return item; }
   function beginExpedition() {if(globalThis.Vigilia?.stop())return;
     applyDailyReset(); applyChargeRegen();
     if (state.realDay>Mundo.rules.journey || state.raptureDay > 0) return showToast('As expedições encerram aos 70 anos.');
@@ -245,14 +242,12 @@
     state.expeditionsToday = Number(state.expeditionsToday || 0) + 1;
     state.expeditionsTotal = Number(state.expeditionsTotal || 0) + 1;
     const echo=aeterna22.echo();
-    let rune = null;
-    if (Math.random() < PART1.rarityDrop+bonus('Fortuna')*.005) rune = addRune();
-    state.expeditionHistory.unshift({ id:a.id, day:a.day, style:a.style, title:a.title, outcome:outcome.tier, points:outcome.points+echo, completedAt:now(), rune:rune?.name || null });
+    state.expeditionHistory.unshift({ id:a.id, day:a.day, style:a.style, title:a.title, outcome:outcome.tier, points:outcome.points+echo, completedAt:now(), rune:null });
     state.expeditionHistory = state.expeditionHistory.slice(0, 80);
     state.expeditionActive = null;
     if (state.expeditionCharges < PART1.maxCharges && !state.expeditionChargeRegenAt) startRegenIfNeeded();
     const label = outcome.tier === 'ceiling' ? 'TETO' : outcome.tier === 'standard' ? 'PADRÃO' : 'PISO';
-    showToast(`${a.answers.at(-1)?.result||""} Expedição concluída: ${label}! +${Mundo.rewardValue(outcome.points)} Áureos.${echo ? " Eco de Sorte: +1 Áureo!" : ""}${rune ? ` Runa encontrada: ${rune.name}.` : ''}`);
+    showToast(`${a.answers.at(-1)?.result||""} Expedição concluída: ${label}! +${Mundo.rewardValue(outcome.points)} Áureos.${echo ? " Eco de Sorte: +1 Áureo!" : ""}`);
     if (typeof evaluateHonorTitles === 'function') evaluateHonorTitles();
     saveState(true); renderAll(true);
   }
@@ -271,10 +266,8 @@
     const gain = 10;
     state.steps = Number(state.steps || 0) + gain;
     state.farmStepsToday = Number(state.farmStepsToday || 0) + gain;
-    let rune = null;
-    if (Math.random() < 0.08+bonus('Fortuna')*.005) rune = addRune();
     state.farmActive = null;
-    showToast(`Coleta concluída: +${Mundo.rewardValue(gain)} Áureos.${rune ? ` Você encontrou ${rune.name}.` : ''}`);
+    showToast(`Coleta concluída: +${Mundo.rewardValue(gain)} Áureos.`);
     saveState(true); renderAll(true);
   }
   function completePart1Written() {if(globalThis.Vigilia?.stop())return;

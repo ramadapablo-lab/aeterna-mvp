@@ -396,6 +396,7 @@ globalThis.Riquezas=(()=>{
   }
   if(channel)return;
    channel=sbClient.channel('riquezas').on('postgres_changes',{event:'INSERT',schema:'public',table:'wealth_signal'},({new:x})=>{
+    if(x.kind==='military'){globalThis.Militar?.signal();return;}
     if(!x.recipient){if(visible&&view==='chat')request();return;}
     if(Mundo.now()-Date.parse(x.at)>10000)return;
     if(audio){

@@ -1643,6 +1643,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           ascCloudVersions.set(code,version);
           if (state.chronicleCode === code) {
             state._cloudLastSeen = version;
+            if(Array.isArray(data.runeInventory)){
+              state.runeInventory=data.runeInventory;
+              const valid=new Set(data.runeInventory.map(r=>r.instanceId));
+              state.equippedRunes=(state.equippedRunes||[]).filter(id=>valid.has(id)).slice(0,2);
+              for(const rune of data.awardedRunes||[]){
+                showToast("Arauto · "+rune.name+" encontrada.");
+                if(rune.rarity>=4)window.ascCelebrate?.(rune.rarity===5?'mythic':'legendary',rune.name);
+              }
+              if(data.awardedRunes?.length){
+                if(data.expeditionId){
+                  const history=state.expeditionHistory?.find(h=>h.id===data.expeditionId);
+                  if(history)history.rune=data.expeditionRune||null;
+                }
+                try { globalThis.aeternaPart1?.render(); } catch {}
+              }
+            }
             try {
               if(localStorage.getItem(pendingKey)===queuedDraft) localStorage.removeItem(pendingKey);
             } catch {}
@@ -3653,12 +3669,12 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=vivo1"></script>
-<script src="./riquezas.js?v=2026121906"></script>
-<script src="./militar.js?v=2026121907"></script>
+<script src="./riquezas.js?v=2026121908"></script>
+<script src="./militar.js?v=2026121908"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>
-<script src="./part1-expeditions.js?v=2026121905"></script>
+<script src="./part1-expeditions.js?v=2026121908"></script>
 <script src="./part2-rapture.js?v=2026121802"></script>
 <script src="./part21.js?v=2026121803"></script>
 

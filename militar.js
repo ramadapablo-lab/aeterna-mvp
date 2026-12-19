@@ -1,7 +1,8 @@
 // Domínio Militar: leitura privada e regras provenientes do mesmo motor do servidor.
 globalThis.Militar=(()=>{
  const root=document.getElementById('militaryPanel');
- let generation=0,visible=false;
+ let generation=0,visible=false,alertTimer,alertNode,signalVersion=0;
+ const seen=new Set();
  const fmt=n=>Number(n||0).toLocaleString('pt-BR');
  const esc=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';');
  const points=n=>fmt(n)+' pts';
@@ -41,6 +42,35 @@ globalThis.Militar=(()=>{
    if(visible&&token===generation)root.innerHTML='<p>Não foi possível consultar seus pontos.</p><button type="button" data-military-refresh>Tentar novamente</button>';
   }
  }
- root?.addEventListener('click',e=>{if(e.target.closest('[data-military-refresh]'))refresh();});
- return {tab(key){visible=key==='militar';if(visible)refresh();else generation++;}};
+ function clearAlert(){clearTimeout(alertTimer);alertNode?.remove();alertNode=null;}
+ function showDefender(b){
+  clearAlert();
+  alertNode=document.createElement('aside');alertNode.className='crow-alert';alertNode.setAttribute('role','alert');
+  const tick=()=>{
+   const secs=Math.max(0,Math.ceil((Date.parse(b.deadline)-Mundo.now())/1000));
+   alertNode.textContent=b.actor+(b.grouped?' declarou ataque em grupo':' ataca sozinho')+' · '+(b.mode==='raid'?'Saque ao habitat':'Ataque pessoal')+' · '+(secs?secs+' s':'Aguardando resolução');
+   if(secs)alertTimer=setTimeout(tick,1000);
+  };
+  document.body.append(alertNode);tick();
+ }
+ async function signal(){
+  if(!ascReady||Vigilia.stop())return;
+  const n=++signalVersion;
+  try{
+   const {data,error}=await sbClient.rpc('military_status');
+   if(error||!Array.isArray(data)||n!==signalVersion)return;
+   const defender=data.find(b=>b.role==='defender');
+   if(defender)showDefender(defender);else clearAlert();
+   for(const b of data){
+    if(seen.has(b.id))continue;seen.add(b.id);
+    if(b.role==='defense_ally')showToast('Arauto · '+b.target+' está sob ataque. Envie reforços.');
+    else if(b.role==='attack_ally')showToast('Arauto · '+b.actor+' declarou ataque em grupo. Envie reforços.');
+   }
+  }catch{}
+ }
+ document.addEventListener('aeterna-ready',()=>signal(),{once:true});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ascReady)signal();});
+ root?.addEventListener('click',e=>{if(e.target.closest('[data-military-refresh]')){refresh();signal();}});
+ return {signal,tab(key){visible=key==='militar';if(visible){refresh();signal();}else generation++;}};
+
 })();
