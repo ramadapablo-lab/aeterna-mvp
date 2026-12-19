@@ -2,12 +2,14 @@ globalThis.Riquezas=(()=>{
  const root=document.getElementById('wealth'),art=ArteReino,people=Object.keys(art.people);
  const sections={rotas:'routes',estoque:'bag',forja:'forge',mercado:'shop',loja:'store',territorios:'map',habitat:'map'};
  let pending=false,own=false;
+ const collectionBoosts=new Set(['wind','breath','collect_60','collect_180']);
  const shields=new Set(['small','large','shield_24h','shield_48h']);
  const cats={material:'Recursos',gear:'Equipamentos',decor:'Decorações',use:'Consumíveis',relic:'Relíquias'};
  const slots={attack:'Ofensivo',defense:'Defensivo',speed:'Movimento',focus:'Essência',natural:'Contrapeso natural',choice:'Contrapeso livre',aspect:'Aspecto'};
  const forts=['Barreira Guardiã','Torre da Vigília','Obelisco Guardião','Câmara Oculta'];
  const rarity=['Comum','Incomum','Raro','Épico','Lendário','Ancestral'];
  let flags={},audio,decorPage=0,zoom=1,wanted='',reportId=0;
+ let countdownTimer;
  let view='routes',category='material',territory='',visit=0,data,me,r,catalog,busy=false,timer,channel,visible=false;
  const esc=x=>String(x??'').replace(/[<>&"']/g,q=>'&#'+q.charCodeAt(0)+';');
  const button=(op,text,args={},disabled=false)=>`<button type="button" class="secondary" data-act="${op}" data-params="${esc(JSON.stringify(args))}" ${disabled?'disabled':''}>${esc(text)}</button>`;
@@ -113,13 +115,13 @@ globalThis.Riquezas=(()=>{
  const owned=()=>entries().filter(a=>stock(a.id)[0]||stock(a.id)[1]);
  function routes(){
   const free=Math.max(0,data.visual?.free_carts??(r.carts[me.depot-1]-(data.trips||[]).reduce((s,x)=>s+x.carts,0)));
-  const boosts=[['','Sem aceleração'],...['wind','breath'].filter(k=>stock(k)[2]).map(k=>[k,label(k)+' −'+catalog[k].value+'%'])];
   return `<h3>${free} de ${data.visual?.carts??r.carts[me.depot-1]} carroças livres · ${data.room} espaços livres</h3>`+
+   (me.collection_boost_until&&Date.parse(me.collection_boost_until)>Mundo.now()?'<p class="wealth-feedback" data-tone="success">Acelerador de Coleta ativo · +50% para todas as carroças · <strong data-collection-countdown></strong></p>':'')+
    (me.caravan_until&&Date.parse(me.caravan_until)>Mundo.now()?`<p>Caravana Extra ativa até ${time(me.caravan_until)} · 2 carroças com velocidade +50%.</p>`:'') +
    (data.trips||[]).map(x=>`<p>${x.carts} ${x.extra_carts?'(+50% de velocidade)':''} × ${label(x.item)} · +${x.amount} · chegada ${time(x.due)}</p>`).join('')+
    grid(entries().filter(a=>a.minutes).sort((a,b)=>a.minutes-b.minutes).map(a=>tile(title(a),
     `<p>${a.minutes} min · ${a.yield} por carroça</p>`+select('qty',Array.from({length:free},(_,i)=>[i+1,(i+1)+' carroça(s)']))+
-    select('boost',boosts)+button('collect','Enviar',{item:a.id},!free))).join(''))+
+    button('collect','Enviar',{item:a.id},!free))).join(''))+
    '<h3>Arauto</h3>'+(data.notices||[]).map(x=>'<p>'+time(x.at)+' · '+esc(x.body)+'</p>').join('');
  }
  function bag(){
@@ -132,8 +134,8 @@ globalThis.Riquezas=(()=>{
     if(a.kind==='counter')for(const slot of ['natural','choice'])ops+=button('place',slots[slot],{item:a.id,slot},!free||!r.weakness[me.style]);
     if(a.kind==='gear')ops+=button('recycle','Desmontar · 40%',{item:a.id},!free);
     if(['material','decor','aspect','use'].includes(a.kind)&&free>0&&!(a.id==='seal'&&me.seal))ops+='<div class="discard-row">'+(free>1?number('discardQty',free):'')+button('discard','Descartar',{item:a.id})+'</div>';
-    if(a.kind==='use'&&shields.has(a.id))ops+=(free>1?number('qty',Math.min(free,100)):'')+button('use','Ativar escudo',{item:a.id},!free||!r.shop);
-    else if(a.kind==='use')ops+=['wind','breath'].includes(a.id)?'<p>Selecione na rota.</p>':button('use','Ativar',{item:a.id},!free||(!r.war&&!(a.id==='caravan'||a.id==='cloak'&&r.scouting))||(a.id==='caravan'&&Date.parse(me.caravan_until)>Mundo.now()));
+    if(a.kind==='use'&&(shields.has(a.id)||collectionBoosts.has(a.id)))ops+=(free>1?number('qty',Math.min(free,100)):'')+button('use',shields.has(a.id)?'Ativar escudo':'Ativar acelerador global',{item:a.id},!free||!r.shop);
+    else if(a.kind==='use')ops+=button('use','Ativar',{item:a.id},!free||(!r.war&&!(a.id==='caravan'||a.id==='cloak'&&r.scouting))||(a.id==='caravan'&&Date.parse(me.caravan_until)>Mundo.now()));
     return tile(title(a),`<p>${qty} no estoque · ${free} livres · ${waiting} aguardando</p>`+ops);
   }).join('')||'<p>Nenhum item nesta categoria.</p>')+'<h3>Equipados</h3>'+grid(Object.entries(slots).map(([slot,t])=>tile(t,
     data.places?.[slot]?label(data.places[slot])+button('place','Retirar',{slot}):'Livre')).join(''));
@@ -155,7 +157,7 @@ globalThis.Riquezas=(()=>{
  }
  function shop(){
   const groups=[['Materiais','material'],['Decorações e personalização','decor'],['Consumíveis','use']];
-  const description=a=>({wind:'Reduz em 25% o tempo de uma rota',breath:'Reduz em 50% o tempo de uma rota',caravan:'2 carroças adicionais, 50% mais rápidas, por 24 h',small:'6 h de proteção acumulável',large:'12 h de proteção acumulável',shield_24h:'24 h de proteção acumulável',shield_48h:'48 h de proteção acumulável',aegis:'12 h ou 6 ataques',cloak:'Oculta seu habitat do Corvo por 12 h'})[a.id]|| (a.kind==='material'?'Lote de '+a.lot+' unidades':'Cosmético');
+  const description=a=>({wind:'Todas as carroças +50% de velocidade por 10 min',breath:'Todas as carroças +50% de velocidade por 30 min',collect_60:'Todas as carroças +50% de velocidade por 1 hora',collect_180:'Todas as carroças +50% de velocidade por 3 horas',caravan:'2 carroças adicionais, 50% mais rápidas, por 24 h',small:'6 h de proteção acumulável',large:'12 h de proteção acumulável',shield_24h:'24 h de proteção acumulável',shield_48h:'48 h de proteção acumulável',aegis:'12 h ou 6 ataques',cloak:'Oculta seu habitat do Corvo por 12 h'})[a.id]|| (a.kind==='material'?'Lote de '+a.lot+' unidades':'Cosmético');
   const goods=groups.map(([name,kind])=>'<h3>'+name+'</h3>'+grid(entries().filter(a=>a.price&&(a.kind===kind||kind==='decor'&&a.kind==='aspect')).map(a=>{
    const blocked=a.id==='aegis'&&!r.war;
    const max=a.kind==='material'?Math.max(0,Math.min(100,Math.floor(me.gold/a.price),Math.floor(data.room/a.lot))):1;
@@ -254,11 +256,21 @@ globalThis.Riquezas=(()=>{
    (data.messages||[]).slice().reverse().map(x=>tile(esc(x.nickname)+' · '+time(x.at),'<p>'+esc(x.body)+'</p>'+
     button('report','Denunciar',{id:x.id})+button('mute','Silenciar',{id:x.id})+(data.admin?button('hide','Ocultar · '+x.flags+' denúncias',{id:x.id})+button('ban','Suspender 24 h',{id:x.id}):''))).join('');
  }
+ function updateCollectionCountdown(){
+  clearTimeout(countdownTimer);
+  const el=root.querySelector('[data-collection-countdown]');
+  if(!el||!visible||view!=='routes'||document.hidden)return;
+  const sec=Math.max(0,Math.ceil((Date.parse(me.collection_boost_until)-Mundo.now())/1000));
+  if(!sec){el.parentElement.hidden=true;return;}
+  el.textContent=[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(v=>String(v).padStart(2,'0')).join(':');
+  countdownTimer=setTimeout(updateCollectionCountdown,1000);
+ }
  function render(){
   const draft=root.querySelector('[name=body]'),text=draft?.value,focus=draft===document.activeElement;
   root.innerHTML='<h2>A Era das Riquezas</h2><p>'+Mundo.fmt(me.gold)+' Áureos · '+data.room+' livres de '+r.capacity[me.depot-1]+' · '+(me.seal?'Selo armado':'')+'</p>'+
    feedbackMarkup()+(me.shield&&Date.parse(me.shield)>Mundo.now()?'<p>Escudo ativo até '+esc(time(me.shield))+'</p>':'')+(r.war?button('sound',audio?'Silenciar corvo':'Som do corvo'):'')+
    (data.result?'<p>'+esc(JSON.stringify(data.result))+'</p>':'')+({routes,bag,map,market,forge,shop,store,chat})[view]();
+  updateCollectionCountdown();
   markCompleted();
   if(lastRenderedView!==view){root.querySelector('.wg')?.classList.add('aet-grid-enter');lastRenderedView=view;}
   if(text){const field=root.querySelector('[name=body]');if(field){field.value=text;if(focus)field.focus();}}
@@ -293,7 +305,7 @@ globalThis.Riquezas=(()=>{
    if(own)visit=me.id;
    if(wanted&&view==='map'&&!own){const t=(data.people||[]).find(x=>x.code===wanted);if(t){visit=t.id;territory=t.people;}wanted='';}
    render();returned=false;evolved=false;listen();clearTimeout(timer);
-   const dates=[me.shield,me.caravan_until,data.visual?.protected_until,data.visual?.raven_until,data.visual?.damaged_until,me.charges>0?me.aegis:null,...(data.trips||[]).map(x=>x.due),...(data.birds||[]).flatMap(x=>[x.report?x.ready:x.arrival,new Date(Date.parse(x.arrival)+86400000).toISOString()]).filter(x=>Date.parse(x)>Mundo.now())];
+   const dates=[me.collection_boost_until,me.shield,me.caravan_until,data.visual?.protected_until,data.visual?.raven_until,data.visual?.damaged_until,me.charges>0?me.aegis:null,...(data.trips||[]).map(x=>x.due),...(data.birds||[]).flatMap(x=>[x.report?x.ready:x.arrival,new Date(Date.parse(x.arrival)+86400000).toISOString()]).filter(x=>Date.parse(x)>Mundo.now())];
    const future=dates.filter(x=>x&&Date.parse(x)>Mundo.now());
    if(future.length)timer=setTimeout(()=>{if(visible&&!document.hidden)refresh();},Math.max(1000,Math.min(...future.map(Date.parse))-Mundo.now()+500));
   }catch(e){
@@ -373,9 +385,9 @@ globalThis.Riquezas=(()=>{
   if(busy){pending=true;return;}
   return request();
  }
- document.addEventListener('visibilitychange',()=>{if(document.hidden){reportId=0;}else if(visible)refresh();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){reportId=0;clearTimeout(countdownTimer);}else if(visible)refresh();});
  return {listen,openProfile(code){wanted=code;document.querySelector('[data-area="territorios,habitat"]')?.click();},tab(key){
-  clearTimeout(timer);reportId=0;
+  clearTimeout(timer);clearTimeout(countdownTimer);reportId=0;
   visible=Object.hasOwn(sections,key);
   if(!visible){lastRenderedView='';listen();return;}
   if(view!==sections[key]&&!busy)actionFeedback=null;
