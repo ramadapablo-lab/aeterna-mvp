@@ -49,34 +49,167 @@ const MundoUI=(()=>{
     if(!book.recent?.length)recent.append(make('p','Nenhum conflito registrado.'));
     root.append(recent);
   }
-  async function partner(code,enabled){if(globalThis.Vigilia?.stop())return;
-    if(busy)return;
-    busy=true;
+  // Aliança nomeada. Sem polling adicional; Realtime apenas enquanto a aba está visível.
+  let room=null,roomBusy=false,roomLoading=false,roomChannel=null,roomGroup=null,roomOpen=false,roomEpoch=0,roomRequest=0,roomSignature='',roomDraft='';
+  const roomVisible=()=>active('alianca')&&!document.hidden&&ascReady&&!isAdminRoute()&&state.initialized;
+  function disconnectRoom(){
+    if(roomChannel){sbClient.removeChannel(roomChannel);roomChannel=null;}
+    roomGroup=null;
+  }
+  function closeRoom(){
+    if(!roomOpen&&!roomChannel)return;
+    roomOpen=false;roomEpoch++;roomLoading=false;roomBusy=false;
+    disconnectRoom();room=null;roomSignature='';roomDraft='';
+    el('allianceOpsGrid')?.replaceChildren();
+  }
+  function subscribeRoom(group){
+    if(!roomVisible()||!group){disconnectRoom();return;}
+    if(roomGroup===group.id&&roomChannel)return;
+    disconnectRoom();
+    roomGroup=group.id;
+    const id=group.id, epoch=roomEpoch;
+    roomChannel=sbClient.channel('alliance-room-'+id).on('postgres_changes',{
+      event:'INSERT',schema:'public',table:'named_alliance_chat',filter:'alliance_id=eq.'+id
+    },({new:row})=>{
+      if(!roomVisible()||epoch!==roomEpoch||room?.group?.id!==id||row.alliance_id!==id)return;
+      const messages=room.group.messages;
+      if(messages.some(x=>String(x.id)===String(row.id)))return;
+      room.group.messages=[...messages,{id:row.id,sender:row.sender_name,body:row.body,created_at:row.created_at}]
+        .sort((a,b)=>Number(a.id)-Number(b.id)).slice(-100);
+      drawMessages();
+    }).subscribe(status=>{
+      if(status==='SUBSCRIBED'&&roomVisible()&&epoch===roomEpoch)readRoom();
+    });
+  }
+  const roomError=e=>{
+    const msg=e?.message||'';
+    if(msg.includes('CHAT_RATE_LIMIT'))return 'Aguarde três segundos entre mensagens.';
+    if(msg.includes('TEAM_FULL'))return 'A aliança já está completa ou tem convites pendentes.';
+    if(msg.includes('ALREADY_MEMBER'))return 'Este jogador já pertence a uma aliança.';
+    if(msg.includes('INVALID_NAME'))return 'Escolha um nome de 1 a 40 caracteres.';
+    if(msg.includes('INVALID_MESSAGE'))return 'Digite uma mensagem de até 300 caracteres.';
+    if(msg.includes('UPDATE_REQUIRED'))return 'Atualize a página para continuar.';
+    return 'Não foi possível concluir a ação. Atualize a aliança e tente novamente.';
+  };
+  async function roomAction(op,args={}){
+    if(globalThis.Vigilia?.stop()||roomBusy||!roomVisible())return;
+    roomBusy=true;roomRequest++;
+    const epoch=roomEpoch;
     try{
-      await rpc('realm_partner',{my_code:state.chronicleCode,other_code:code,enabled});
-      await refresh();
-    }catch{showToast('Não foi possível alterar a aliança. Verifique o limite de três parceiros.');}
-    finally{busy=false;}
+      const next=await rpc('named_alliance_room',{req:{op,...args}});
+      if(epoch!==roomEpoch||!roomVisible())return;
+      if(op==='send'){roomDraft='';const input=el('allianceChatText');if(input){input.value='';input.oninput?.();}}
+      room=next;renderRoom();subscribeRoom(room.group);
+      if(op!=='send')await refresh();
+    }catch(e){if(epoch===roomEpoch)showToast(roomError(e));}
+    finally{if(epoch===roomEpoch)roomBusy=false;}
+  }
+  async function readRoom(){
+    if(!roomVisible()||roomLoading||roomBusy)return;
+    roomOpen=true;roomLoading=true;
+    const epoch=roomEpoch,request=++roomRequest,code=state.chronicleCode;
+    try{
+      const next=await rpc('named_alliance_room',{req:{op:'read'}});
+      if(epoch!==roomEpoch||request!==roomRequest||!roomVisible()||code!==state.chronicleCode)return;
+      room=next;renderRoom();subscribeRoom(room.group);
+    }catch(e){
+      if(epoch===roomEpoch&&roomVisible()&&!room){el('allianceOpsGrid').textContent='Não foi possível consultar a aliança. Reabra a aba.';}
+    }finally{if(epoch===roomEpoch)roomLoading=false;}
+  }
+  function namedForm(label,value,submit){
+    const form=make('form',''), input=make('input',''), send=make('button',label);
+    input.type='text';input.maxLength=40;input.required=true;input.value=value||'';
+    input.placeholder='Nome da aliança';input.setAttribute('aria-label','Nome da aliança');
+    send.type='submit';form.append(input,send);
+    form.onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(name)submit(name);};
+    return form;
+  }
+  function drawMessages(){
+    const list=el('allianceChatMessages');
+    if(!list||!room?.group)return;
+    const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<50;
+    list.replaceChildren();
+    if(!room.group.messages.length)list.append(make('p','Nenhuma mensagem ainda.'));
+    for(const m of room.group.messages){
+      const item=make('div','');item.className='info-box';
+      const stamp=new Date(m.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+      const body=make('p',m.body);body.style.whiteSpace='pre-wrap';body.style.overflowWrap='anywhere';
+      item.append(make('strong',m.sender+' · '+stamp),body);list.append(item);
+    }
+    if(nearBottom)list.scrollTop=list.scrollHeight;
+  }
+  function renderRoom(){
+    if(!roomVisible()||!room)return;
+    const root=el('allianceOpsGrid'), group=room.group;
+    // Atualiza mensagens sem reconstruir o formulário ou interromper sua digitação.
+    const signature=JSON.stringify({eligible:room.eligible,me:room.me,invites:room.invites,group:group&&{
+      id:group.id,name:group.name,leader:group.leader,members:group.members,pending:group.pending,candidates:cloudChronicles.map(p=>p.chronicle_code)}});
+    if(roomSignature===signature){drawMessages();alliance();return;}
+    const oldInput=el('allianceChatText');if(oldInput)roomDraft=oldInput.value;
+    const oldGroup=root.dataset.group||'';
+    if(oldGroup!==(group?.id||''))roomDraft='';
+    root.dataset.group=group?.id||'';roomSignature=signature;
+    root.replaceChildren();
+    if(!room.eligible){root.append(make('p','Alianças disponíveis dos 15 aos 69 anos.'));alliance();return;}
+    if(!group){
+      const create=make('div','');create.className='info-box';
+      create.append(make('h3','Criar Aliança'),namedForm('Criar aliança','',name=>roomAction('create',{name})));
+      root.append(create);
+      for(const i of room.invites||[]){
+        const invite=make('div','');invite.className='info-box';
+        invite.append(make('strong',i.name),make('p','Convite de '+i.leader),
+          button('Aceitar',()=>roomAction('accept',{alliance_id:i.id})),
+          button('Recusar',()=>roomAction('decline',{alliance_id:i.id})));
+        root.append(invite);
+      }
+      alliance();return;
+    }
+    const leader=group.leader===room.me;
+    const members=make('div','');members.className='info-box';
+    members.append(make('h3',group.name),make('p',group.members.length+'/4 integrantes'));
+    for(const m of group.members){
+      const line=make('div','');line.append(make('p',m.name+(m.code===group.leader?' · Fundador':'')));
+      if(leader&&m.code!==room.me)line.append(button('Remover',()=>{if(confirm('Remover '+m.name+' da aliança?'))roomAction('remove',{target:m.code});}));
+      members.append(line);
+    }
+    if(leader){
+      members.append(namedForm('Alterar nome',group.name,name=>roomAction('rename',{name})));
+      for(const p of group.pending||[]){
+        const row=make('div','');row.append(make('p',p.name+' · Convite pendente'),button('Cancelar',()=>roomAction('cancel',{target:p.code})));
+        members.append(row);
+      }
+      if(group.members.length+(group.pending||[]).length<4){
+        const known=new Set([...group.members,...group.pending].map(x=>x.code));
+        const candidates=cloudChronicles.filter(p=>!known.has(p.chronicle_code)&&!p.is_eternal&&!p.is_divo);
+        if(candidates.length){
+          const picker=make('select','');picker.setAttribute('aria-label','Jogador para convidar');
+          for(const p of candidates){const option=make('option',p.player_name+' · '+p.chronicle_code);option.value=p.chronicle_code;picker.append(option);}
+          members.append(picker,button('Convidar',()=>roomAction('invite',{target:picker.value})));
+        }else members.append(make('p','Nenhum outro jogador elegível para convidar.'));
+      }
+      members.append(button('Dissolver aliança',()=>{if(confirm('Dissolver a aliança e encerrar seus vínculos?'))roomAction('dissolve');}));
+    }else members.append(button('Sair da aliança',()=>{if(confirm('Sair da aliança?'))roomAction('leave');}));
+    const chat=make('div','');chat.className='info-box';chat.append(make('h3','Chat privado da aliança'));
+    const list=make('div','');list.id='allianceChatMessages';list.style.maxHeight='40vh';list.style.overflowY='auto';
+    const form=make('form',''), input=make('textarea',''), send=make('button','Enviar');
+    input.id='allianceChatText';input.maxLength=300;input.required=true;input.rows=2;
+    input.placeholder='Combine ataques ou peça ajuda…';input.value=roomDraft;input.setAttribute('aria-label','Mensagem privada de aliança');
+    const count=make('small',input.value.length+'/300');input.oninput=()=>{roomDraft=input.value;count.textContent=input.value.length+'/300';};
+    send.type='submit';form.append(input,count,send);form.onsubmit=e=>{e.preventDefault();const body=input.value.trim();if(body)roomAction('send',{body});};
+    chat.append(list,form,make('small','Últimas 100 mensagens · somente texto.'));
+    root.append(members,chat);drawMessages();list.scrollTop=list.scrollHeight;alliance();
   }
   function alliance(){
-    const root=el('allianceOpsGrid');
-    root.replaceChildren();
-    if(Mundo.day()<6||Mundo.day()>Mundo.rules.journey)return;
-    const confirmed=offers().filter(ally);
-    if(confirmed.length)el('allianceHeaderBadge').textContent='Aliados · '+confirmed.join(', ');
-    const candidates=cloudChronicles.filter(p=>p.chronicle_code!==state.chronicleCode&&!p.is_eternal&&!p.is_divo);
-    if(!candidates.length)root.textContent='Nenhum outro jogador elegível para aliança no momento.';
-    for(const p of candidates){
-      const code=p.chronicle_code;
-      const row=make('div','');
-      row.className='info-box';
-      const sent=offers().includes(code);
-      row.dataset.player=p.player_name;
-      row.append(make('p',p.player_name+' · '+code+' · '+(ally(code)?'Aliado':sent?'Convite enviado':invites().includes(code)?'Convite recebido':'Disponível')),
-        button(sent?(ally(code)?'Encerrar aliança':'Cancelar convite'):invites().includes(code)?'Aceitar':'Convidar',()=>partner(code,!sent)));
-      root.append(row);
+    const header=el('allianceHeaderBadge'), summary=el('allianceContainer');
+    if(!header||!summary)return;
+    if(Mundo.day()<6||Mundo.day()>Mundo.rules.journey){
+      header.textContent='Sem Aliança';summary.textContent=Mundo.day()<6?'Proteção da Infância ativa (10–14 anos).':'Alianças encerradas no Arrebatamento.';
+      closeRoom();return;
     }
-    Pesquisa.nodes(root);
+    const confirmed=offers().filter(ally);
+    const title=room?.group?.name||book.alliance_name;
+    header.textContent=title?'Aliança: '+title:confirmed.length?'Com aliança':'Sem Aliança';
+    summary.textContent=room?.group?'Sua aliança protege todos os integrantes contra saques entre si.':'Crie uma aliança ou aceite um convite.';
   }
   async function raid(code,team){if(globalThis.Vigilia?.stop())return;
     if(busy)return;
@@ -136,7 +269,7 @@ const MundoUI=(()=>{
         showToast('Ataque recebido. Consulte a Crônica dos Conflitos.');
       }
       if(active('perfis')){conflicts();renderRealmProfiles();}
-      if(active('alianca'))alliance();
+      alliance();if(active('alianca'))readRoom();
       visibility();
     }catch{el('conflicts').textContent='Não foi possível consultar os conflitos. Tentando novamente.';}
     finally{loading=false;}
@@ -208,12 +341,14 @@ const MundoUI=(()=>{
   }
   function tab(key){
     if(key==='perfis'){conflicts();cards();}
-    if(key==='alianca')alliance();
+    if(key==='alianca'){alliance();readRoom();}else closeRoom();
     if(['perfis','alianca','diario'].includes(key))refresh();
     if(key==='bau')history();
   }
   setInterval(()=>{if(active('perfis')||active('alianca')||canPlay())refresh()},60000);
   setInterval(tick,1000);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)closeRoom();else if(active("alianca"))readRoom();});
   return {tab,refresh,cards,alliance,reveal,track,reward,directory:()=>directory,isAlly:ally,power:code=>profiles.get(code)?.power};
 })();
 document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('mv-paused',document.hidden));
+

@@ -1,6 +1,6 @@
 // Mesmo relógio do Reino. Nenhum temporizador ou credencial adicional.
 globalThis.Vigilia=(()=>{
-  const version=5;
+  const version=6;
   const messages={
     prepare:'O Reino passará por uma atualização em breve. Conclua suas atividades pendentes.',
     maintenance:'O Reino está temporariamente em manutenção.',
@@ -86,3 +86,4 @@ globalThis.Vigilia=(()=>{
   }
   return {version,receive,change,stop,key,recover,archive,get blocked(){return blocked},get notice(){return notice}};
 })();
+

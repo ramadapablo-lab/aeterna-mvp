@@ -18,7 +18,7 @@ test('Migração 031 sobre dados existentes: loja, aliança, Pulso, cron econôm
  const a='11111111-1111-1111-1111-111111111111', b='22222222-2222-2222-2222-222222222222';
  let before;
  const db=await fullLab(t,async db=>{
-   await db.exec(`update aeterna_private.vigil set mode='live',minimum=5,maximum=5;
+   await db.exec(`update aeterna_private.vigil set mode='live',minimum=6,maximum=6;
      update wealth.rules set enabled=true,shop=true,scouting=true,war=false,market=false,bots=false;
      insert into auth.users(id,email,email_confirmed_at) values('${a}','bravos@example.invalid',now()),('${b}','aliado@example.invalid',now());
      insert into auth.sessions(id,user_id) select id,id from auth.users;
@@ -34,7 +34,7 @@ test('Migração 031 sobre dados existentes: loja, aliança, Pulso, cron econôm
  });
  const rows=async(q,p)=>(await db.query(q,p)).rows;
  const scalar=async(q,p)=>Object.values((await rows(q,p))[0])[0];
- const login=id=>db.exec(`reset role;set mock.uid='${id}';set request.headers='{"x-client-info":"aeterna/5"}';set role authenticated;`);
+ const login=id=>db.exec(`reset role;set mock.uid='${id}';set request.headers='{"x-client-info":"aeterna/6"}';set role authenticated;`);
  const rpc=(name,p)=>scalar('select public.'+name+'($1::jsonb)',[JSON.stringify(p)]);
  assert.deepEqual(await rows("select to_jsonb(c) c from chronicles c order by chronicle_code"),before);
  assert.deepEqual(await rows("select bots,shop,war,market from wealth.rules"),[{bots:true,shop:true,war:false,market:false}]);
@@ -58,9 +58,16 @@ test('Migração 031 sobre dados existentes: loja, aliança, Pulso, cron econôm
  await login(a);
  assert.equal(await scalar('select pin_ready()'),true);
  assert.equal((await scalar('select world_clock()')).day,7);
- await db.exec("select realm_partner('AET-BRAVOS','AET-ALIADO',true)");
+ const group=(await rpc('named_alliance_room',{op:'create',name:'Bravos'})).group;
+ await rpc('named_alliance_room',{op:'invite',target:'AET-ALIADO'});
+ await rpc('named_alliance_room',{op:'send',body:'Teste'});
  await login(b);
- await db.exec("select realm_partner('AET-ALIADO','AET-BRAVOS',true)");
+ assert.equal(await scalar("select count(*)::int from public.named_alliance_chat"),0);
+ assert.equal((await rpc('named_alliance_room',{op:'read'})).invites.length,1);
+ const joined=await rpc('named_alliance_room',{op:'accept',alliance_id:group.id});
+ assert.equal(joined.group.members.length,2);
+ assert.equal(joined.group.messages[0].body,'Teste');
+ assert.equal(await scalar("select count(*)::int from public.named_alliance_chat"),1);
  await login(a);
  assert.ok((await scalar('select conflict_book()')).offers.includes('AET-ALIADO'));
  const shop=await rpc('riches',{op:'read',view:'shop',init:'yes'});
@@ -83,10 +90,12 @@ test('Migração 031 sobre dados existentes: loja, aliança, Pulso, cron econôm
  await db.exec('reset role');
  await db.exec("update aeterna_private.world set origin=((now() at time zone 'UTC'-interval '10 hours')::date-60)::timestamp at time zone 'UTC'");
  await login(a);assert.equal((await scalar('select world_clock()')).day,61);
- await assert.rejects(db.exec("select realm_partner('AET-BRAVOS','AET-ALIADO',true)"),{code:'42501'});
+ await assert.rejects(rpc('named_alliance_room',{op:'send',body:'Encerrada'}),{code:'42501'});
+ assert.equal((await rpc('named_alliance_room',{op:'read'})).eligible,false);
  await assert.rejects(rpc('pulse',req),/unavailable/);
  await db.exec("reset role;update aeterna_private.world set origin=((now() at time zone 'UTC'-interval '10 hours')::date-63)::timestamp at time zone 'UTC';select aeterna_private.roll_world()");
  assert.equal(await scalar('select current_era from aeterna_private.world'),2);
  assert.equal(await scalar('select count(*)::int from aeterna_private.finalists'),2);
  assert.equal(await scalar('select count(*)::int from public.chronicles where owner_id is not null'),0);
 });
+
