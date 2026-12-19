@@ -14,7 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./vigilia.js?v=2026121903"></script>
   <script src="./pesquisa.js"></script>
-  <script src="./mundo-vivo.js?v=2026121803"></script>
+  <script src="./mundo-vivo.js?v=2026121905"></script>
   <script src="./portraits.js"></script>
   <style>
     :root {
@@ -1586,7 +1586,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     const pulseCredits = new Map();
     const ascCloudVersions = new Map();
     const ascCloudConflicts = new Set();
-    async function pushChronicleToCloud() {
+    async function pushChronicleToCloud(allowRecharge=false) {
+      if(globalThis.activityRechargeBusy&&!allowRecharge)return false;
       const badge = document.getElementById("dbSyncBadge");
       if (isAdminRoute()) return;
       if (!sbClient || !ascReady || !ascOwner || !state.initialized) {
@@ -1933,6 +1934,32 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     let loadingProfiles=false;
+    globalThis.redeemActivityRecharge=async function(args) {
+      if(globalThis.activityRechargeBusy)throw Error('Recarga em andamento.');
+      globalThis.activityRechargeBusy=true;
+      const inert=document.body.inert;
+      const owner=ascOwner,code=state.chronicleCode;
+      document.body.inert=true;
+      try {
+        await ascCloudQueue;
+        if(!await pushChronicleToCloud(true))throw Error('Sincronize sua crônica antes de usar a recarga.');
+        const {data,error}=await sbClient.rpc('recharge_activity',{req:{...args,expected:ascCloudVersions.get(code)}});
+        if(error)throw error;
+        if(!data?.last_seen)throw Error('Confira a recarga no Estoque antes de repetir.');
+        if(ascOwner!==owner||state.chronicleCode!==code)throw Error('Sessão alterada. Confira o Estoque.');
+        state.expeditionCharges=data.charges;
+        state.expeditionChargeRegenAt=data.due;
+        state._cloudLastSeen=data.last_seen;
+        ascCloudVersions.set(code,data.last_seen);
+        saveState(false);
+        try { if(typeof aeternaPart1!=='undefined')aeternaPart1.render?.(); } catch {}
+        return data;
+      }finally{
+        document.body.inert=inert;
+        globalThis.activityRechargeBusy=false;
+      }
+    };
+
     async function syncFromCloud() {
       if (!sbClient || !ascReady || !ascOwner || isAdminRoute() || !state.initialized) return;
       if (loadingProfiles || document.hidden) return;
@@ -3623,11 +3650,11 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=vivo1"></script>
-<script src="./riquezas.js?v=2026121904"></script>
+<script src="./riquezas.js?v=2026121905"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>
-<script src="./part1-expeditions.js?v=2026121803"></script>
+<script src="./part1-expeditions.js?v=2026121905"></script>
 <script src="./part2-rapture.js?v=2026121802"></script>
 <script src="./part21.js?v=2026121803"></script>
 

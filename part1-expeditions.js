@@ -113,7 +113,7 @@
       expeditionsToday: 0, expeditionsTotal: 0, expeditionActive: null,
       expeditionHistory: [], farmSessionsToday: 0, farmActive: null,
       farmStepsToday: 0, runeInventory: [], equippedRunes: [],
-      part1Version: 5, shieldExpiresAt: 0
+      part1Version: 6, shieldExpiresAt: 0
     };
     Object.keys(defaults).forEach(k => { if (state[k] === undefined || state[k] === null) state[k] = defaults[k]; });
     if(state.part1Version<4){
@@ -125,6 +125,7 @@
       if(state.expeditionChargeRegenAt)state.expeditionChargeRegenAt-=bonus('Vitalidade')>=6?270000:300000;
       state.part1Version=5;
     }
+    if(state.part1Version===5)state.part1Version=6;
     state.expeditionHistory = safeArray(state.expeditionHistory);
     state.runeInventory = safeArray(state.runeInventory);
     state.equippedRunes = safeArray(state.equippedRunes).slice(0,2);
@@ -193,7 +194,7 @@
   function equippedOf(d) { return safeArray(d.runeInventory).filter(r=>safeArray(d.equippedRunes).slice(0,2).includes(r.instanceId)).map(runeInfo); }
   function bonus(type,d=state) { return Math.min(6,equippedOf(d).filter(r=>r.type===type||r.type==='Divindade').reduce((n,r)=>n+Math.min(3,r.tier+1),0)); }
   function powerOf(d) { return 500+Math.min(Mundo.rules.days,Math.max(1,Number(d.realDay)||1))*20+safeArray(d.unlockedTitles).length*60+equippedOf(d).reduce((n,r)=>n+r.power,0); }
-  function rechargeMs(d=state) { return Math.max(150000,PART1.rechargeMs-bonus('Vitalidade',d)*30000); }
+  function rechargeMs(d=state) { return Math.max(450000,PART1.rechargeMs-bonus('Vitalidade',d)*30000); }
   function roundCount(day=state.realDay) { return Mundo.tier(day)+2; }
   const events = [
     ['Uma passagem estreita ameaça desabar.','Contornar pelo terreno firme','Atravessar antes que desabe','Investigar as fissuras','A passagem segura preserva sua energia.','Pedras caem e dificultam o avanço.','Você encontra uma rota alternativa.'],
@@ -558,7 +559,7 @@
 
   window.aeternaPart1 = {
     start: beginExpedition, choose: chooseExpeditionOption, finishExpedition,
-    dailyPrompt:dfDailyPrompt, bonus, rechargeMs, farm: startFarm, finishFarm, written: completePart1Written, toggleRune
+    render:renderPart1Panel, dailyPrompt:dfDailyPrompt, bonus, rechargeMs, farm: startFarm, finishFarm, written: completePart1Written, toggleRune
   };
 
   // Atualiza timers e renova as missões automaticamente às 07h de Brasília,
@@ -566,7 +567,7 @@
   installStyles();
   initPart1State();
   setInterval(() => {
-    if(document.hidden||!state?.initialized)return; const before=state.expeditionCharges; const changed = applyDailyReset(); applyChargeRegen(); updateShieldRemaining(); if(before!==state.expeditionCharges)saveState(true);
+    if(document.hidden||!state?.initialized||globalThis.activityRechargeBusy)return; const before=state.expeditionCharges; const changed = applyDailyReset(); applyChargeRegen(); updateShieldRemaining(); if(before!==state.expeditionCharges)saveState(true);
     if (changed) renderAll(true); else tickTimers();
   }, 1000);
   window.addEventListener('load', () => { initPart1State(); renderPart1Panel(); }, { once:true });

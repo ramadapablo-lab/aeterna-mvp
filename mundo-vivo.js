@@ -1,7 +1,7 @@
 // O servidor fornece o instante inicial. performance.now evita saltos do relógio local.
 const Mundo = (() => {
   const rules=Object.freeze({days:63,child:5,youth:20,adult:44,journey:60,
-    capacity:5,limit:10,regen:300000,goal:350,wanderer:100,levelSteps:25,points:Object.freeze({floor:20,standard:30,ceiling:50})});
+    capacity:5,limit:10,regen:600000,goal:350,wanderer:100,levelSteps:25,points:Object.freeze({floor:20,standard:30,ceiling:50})});
   let floors={},wallet=0,knownWallet=false,floatTotal=0,floatNode,floatTimer;
   const fmt=n=>Number(n||0).toLocaleString("pt-BR",{maximumFractionDigits:2});
   const rewardValue=n=>fmt(Number(n||0)/10);
