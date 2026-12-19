@@ -3,6 +3,7 @@ globalThis.Riquezas=(()=>{
  const sections={rotas:'routes',estoque:'bag',forja:'forge',mercado:'shop',loja:'store',territorios:'map',habitat:'map'};
  let pending=false,own=false;
  const collectionBoosts=new Set(['wind','breath','collect_60','collect_180']);
+ const productionBoosts=new Set(['produce_10','produce_30','produce_60','produce_180']);
  const recharges=new Set(['recharge_1','recharge_2','recharge_5']);
  const shields=new Set(['small','large','shield_24h','shield_48h']);
  const cats={material:'Recursos',gear:'Equipamentos',decor:'Decorações',use:'Consumíveis',relic:'Relíquias'};
@@ -20,7 +21,7 @@ globalThis.Riquezas=(()=>{
  const actionKey=b=>b.dataset.act+'|'+b.dataset.params;
  const actionCopy={
   discard:['Descartando…','Descartado','Item descartado permanentemente: '],
-  craft:['Fabricando…','Fabricado','Fabricado com sucesso: '],
+  craft:['Iniciando…','Iniciado','Fabricação iniciada: '],
   recycle:['Desmontando…','Desmontado','Equipamento desmontado: '],
   collect:['Enviando…','Enviado','Carroça(s) enviada(s) para coletar '],
   shop:['Comprando…','Comprado','Compra confirmada: '],
@@ -30,9 +31,9 @@ globalThis.Riquezas=(()=>{
   use:['Ativando…','Ativado','Item ativado: '],
   place:['Aplicando…','Concluído','Item posicionado: '],
   move:['Trocando…','Trocado','Espaços trocados com sucesso.'],
-  home:['Evoluindo…','Evoluído','Habitat evoluído para o nível '],
-  depot:['Ampliando…','Ampliado','Armazém ampliado para o nível '],
-  fort:['Construindo…','Construído','Defesa construída com sucesso.'],
+  home:['Iniciando…','Iniciada','Evolução do habitat iniciada.'],
+  depot:['Iniciando…','Iniciada','Ampliação do Armazém iniciada.'],
+  fort:['Iniciando…','Iniciada','Construção da defesa iniciada.'],
   arm:['Aplicando…','Concluído','Defesas ativas atualizadas.'],
   scout:['Enviando…','Enviado','Corvo enviado. Relatório em 10 segundos.'],
   invade:['Invadindo…','Concluído','Invasão concluída.'],
@@ -57,7 +58,7 @@ globalThis.Riquezas=(()=>{
   if(op==='discard')return copy+Number(args.qty||1)+' × '+label(args.item)+'.';
   if(op==='shop')return copy+(Number(args.qty||1)*(catalog[args.item]?.lot||1))+' × '+label(args.item)+'.';
   if(['craft','recycle','collect','use','place'].includes(op))return copy+label(args.item)+'.';
-  if(op==='home'||op==='depot')return copy+me[op==='home'?'home':'depot']+'.';
+  if(op==='home'||op==='depot')return copy;
   return copy;
  }
  function markCompleted(){
@@ -135,19 +136,30 @@ globalThis.Riquezas=(()=>{
     if(a.kind==='counter')for(const slot of ['natural','choice'])ops+=button('place',slots[slot],{item:a.id,slot},!free||!r.weakness[me.style]);
     if(a.kind==='gear')ops+=button('recycle','Desmontar · 40%',{item:a.id},!free);
     if(['material','decor','aspect','use'].includes(a.kind)&&free>0&&!(a.id==='seal'&&me.seal))ops+='<div class="discard-row">'+(free>1?number('discardQty',free):'')+button('discard','Descartar',{item:a.id})+'</div>';
-    if(a.kind==='use'&&(shields.has(a.id)||collectionBoosts.has(a.id)))ops+=(free>1?number('qty',Math.min(free,100)):'')+button('use',shields.has(a.id)?'Ativar escudo':'Ativar acelerador global',{item:a.id},!free||!r.shop);
+    if(a.kind==='use'&&(shields.has(a.id)||collectionBoosts.has(a.id)||productionBoosts.has(a.id)))ops+=(free>1?number('qty',Math.min(free,100)):'')+button('use',shields.has(a.id)?'Ativar escudo':'Ativar acelerador global',{item:a.id},!free||!r.shop);
     else if(a.kind==='use'&&recharges.has(a.id))ops+='<p>Máximo de 5 cargas. Não consome se não houver espaço.</p>'+button('use','Recuperar '+a.value+' carga(s)',{item:a.id},!free||!r.shop);
     else if(a.kind==='use')ops+=button('use','Ativar',{item:a.id},!free||(!r.war&&!(a.id==='caravan'||a.id==='cloak'&&r.scouting))||(a.id==='caravan'&&Date.parse(me.caravan_until)>Mundo.now()));
     return tile(title(a),`<p>${qty} no estoque · ${free} livres · ${waiting} aguardando</p>`+ops);
   }).join('')||'<p>Nenhum item nesta categoria.</p>')+'<h3>Equipados</h3>'+grid(Object.entries(slots).map(([slot,t])=>tile(t,
     data.places?.[slot]?label(data.places[slot])+button('place','Retirar',{slot}):'Livre')).join(''));
  }
+ const jobs=()=>data.production||[];
+ const producing=(kind,key)=>jobs().some(x=>x.kind===kind&&x.job_key===String(key));
+ const minutes=(kind,level)=>r.production_times?.[kind]?.[level-1]||0;
+ const baseTime=(kind,level)=>minutes(kind,level)?' · tempo base '+minutes(kind,level)+' min':'';
+ const productionLabel=j=>j.kind==='craft'?label(j.item):j.kind==='home'?'Habitat · nível '+j.target:j.kind==='depot'?'Armazém · nível '+j.target:forts[Number(j.job_key)-1]+' · nível '+j.target;
+ function productionStatus(){
+  const active=me.production_boost_until&&Date.parse(me.production_boost_until)>Mundo.now();
+  const queue=jobs().filter(j=>view==='forge'?j.kind==='craft':j.kind!=='craft');
+  return (active?'<p class="wealth-feedback" data-tone="success">Acelerador de Produção ativo · +50% de velocidade · <strong data-production-countdown="'+esc(me.production_boost_until)+'"></strong></p>':'')+
+   (queue.length?'<h3>Em produção</h3>'+queue.map(j=>'<p>'+esc(productionLabel(j))+' · <strong data-production-countdown="'+esc(j.due)+'"></strong></p>').join(''):'');
+ }
  function forge(){
-  return grid(entries().filter(a=>a.recipe&&!a.people&&a.kind!=='counter').sort((a,b)=>a.tier-b.tier).map(a=>{
-   const cost=Object.entries(a.recipe);
-   return tile(title(a),'<p>'+cost.map(([k,v])=>v+' '+label(k)).join(' · ')+'</p>'+
+  return productionStatus()+grid(entries().filter(a=>a.recipe&&!a.people&&a.kind!=='counter').sort((a,b)=>a.tier-b.tier).map(a=>{
+   const cost=Object.entries(a.recipe),pending=producing('craft',a.id);
+   return tile(title(a),'<p>'+cost.map(([k,v])=>v+' '+label(k)).join(' · ')+baseTime('craft',Math.max(1,Math.min(6,a.tier||1)))+'</p>'+
      (a.effect?`<p>${a.kind==='counter'?'−'+a.value+'% habilidade de '+a.effect:'+'+a.value+' · '+slots[a.slot]}</p>`:'')+
-     button('craft','Fabricar',{item:a.id},cost.some(([k,v])=>stock(k)[2]<v)));
+     button('craft',pending?'Em produção':'Fabricar',{item:a.id},pending||cost.some(([k,v])=>stock(k)[2]<v)));
   }).join(''));
  }
  function market(){
@@ -159,7 +171,7 @@ globalThis.Riquezas=(()=>{
  }
  function shop(){
   const groups=[['Materiais','material'],['Decorações e personalização','decor'],['Consumíveis','use']];
-  const description=a=>({recharge_1:'Recupera 1 carga de atividade',recharge_2:'Recupera 2 cargas de atividade',recharge_5:'Recupera 5 cargas de atividade',wind:'Todas as carroças +50% de velocidade por 10 min',breath:'Todas as carroças +50% de velocidade por 30 min',collect_60:'Todas as carroças +50% de velocidade por 1 hora',collect_180:'Todas as carroças +50% de velocidade por 3 horas',caravan:'2 carroças adicionais, 50% mais rápidas, por 24 h',small:'6 h de proteção acumulável',large:'12 h de proteção acumulável',shield_24h:'24 h de proteção acumulável',shield_48h:'48 h de proteção acumulável',aegis:'12 h ou 6 ataques',cloak:'Oculta seu habitat do Corvo por 12 h'})[a.id]|| (a.kind==='material'?'Lote de '+a.lot+' unidades':'Cosmético');
+  const description=a=>({produce_10:'Toda a produção +50% de velocidade por 10 min',produce_30:'Toda a produção +50% de velocidade por 30 min',produce_60:'Toda a produção +50% de velocidade por 1 hora',produce_180:'Toda a produção +50% de velocidade por 3 horas',recharge_1:'Recupera 1 carga de atividade',recharge_2:'Recupera 2 cargas de atividade',recharge_5:'Recupera 5 cargas de atividade',wind:'Todas as carroças +50% de velocidade por 10 min',breath:'Todas as carroças +50% de velocidade por 30 min',collect_60:'Todas as carroças +50% de velocidade por 1 hora',collect_180:'Todas as carroças +50% de velocidade por 3 horas',caravan:'2 carroças adicionais, 50% mais rápidas, por 24 h',small:'6 h de proteção acumulável',large:'12 h de proteção acumulável',shield_24h:'24 h de proteção acumulável',shield_48h:'48 h de proteção acumulável',aegis:'12 h ou 6 ataques',cloak:'Oculta seu habitat do Corvo por 12 h'})[a.id]|| (a.kind==='material'?'Lote de '+a.lot+' unidades':'Cosmético');
   const goods=groups.map(([name,kind])=>'<h3>'+name+'</h3>'+grid(entries().filter(a=>a.price&&(a.kind===kind||kind==='decor'&&a.kind==='aspect')).map(a=>{
    const blocked=a.id==='aegis'&&!r.war;
    const max=a.kind==='material'?Math.max(0,Math.min(100,Math.floor(me.gold/a.price),Math.floor(data.room/a.lot))):1;
@@ -231,16 +243,17 @@ globalThis.Riquezas=(()=>{
    '<p>'+Object.keys(slots).filter(s=>places[s]).map(s=>label(places[s])).join(' · ')+'</p>'+
    '<p>Defesas ativas: '+(target.armed.map(i=>forts[i-1]).join(' · ')||'Nenhuma')+'</p>';
   if(mine){
+   html+=productionStatus();
    html+='<p>'+[['Escudo',me.shield],['Manto',me.cloak],['Égide · '+me.charges+' ataques',me.charges&&me.aegis]].filter(([,until])=>until&&Date.parse(until)>Mundo.now()).map(([name,until])=>name+' até '+time(until)).join(' · ')+'</p>';
    if(me.home<4){
     const cost=r.home_recipes?.[me.home+1]||{rock:r.home_cost[me.home]};
     const entries=Object.entries(cost),need=entries.reduce((n,[,v])=>n+v,0);
     html+='<article class="hab-upgrade"><h3>Evoluir para '+names[me.home]+'</h3><div class="hab-cost">'+entries.map(([k,v])=>'<span class="'+(stock(k)[2]>=v?'enough':'missing')+'">'+esc(label(k))+' <strong>'+stock(k)[2]+'/'+v+'</strong></span>').join('')+'</div>'+
-     (need>r.capacity[me.depot-1]?'<p>Amplie o Armazém primeiro.</p>':'')+button('home','Evoluir habitat',{},entries.some(([k,v])=>stock(k)[2]<v)||need>r.capacity[me.depot-1])+'</article>';
+     (need>r.capacity[me.depot-1]?'<p>Amplie o Armazém primeiro.</p>':'')+button('home',producing('home','home')?'Em evolução':'Evoluir habitat'+baseTime('home',me.home+1),{},producing('home','home')||entries.some(([k,v])=>stock(k)[2]<v)||need>r.capacity[me.depot-1])+'</article>';
    }
-   if(me.depot<4)html+=button('depot','Ampliar Armazém · '+r.store_cost[me.depot]+' '+label('wood'),{},stock('wood')[2]<r.store_cost[me.depot]);
+   if(me.depot<4)html+=button('depot',producing('depot','depot')?'Em ampliação':'Ampliar Armazém · '+r.store_cost[me.depot]+' '+label('wood')+baseTime('depot',me.depot+1),{},producing('depot','depot')||stock('wood')[2]<r.store_cost[me.depot]);
    html+=grid(forts.map((f,i)=>tile(image(art.url('defesas/'+(i+1)+'_0'+Math.max(1,me.forts[i])),'◉')+f+' · '+me.forts[i],
-    (me.forts[i]<4?button('fort','Construir · '+r.defense_cost[me.forts[i]]+' '+label('rock'),{qty:i+1},stock('rock')[2]<r.defense_cost[me.forts[i]]):'')+
+    (me.forts[i]<4?button('fort',producing('fort',i+1)?'Em construção':'Construir · '+r.defense_cost[me.forts[i]]+' '+label('rock')+baseTime('fort',me.forts[i]+1),{qty:i+1},producing('fort',i+1)||stock('rock')[2]<r.defense_cost[me.forts[i]]):'')+
     button('arm',me.armed.includes(i+1)?'Retirar':'Ativar',{qty:i+1},!me.forts[i]))).join(''));
   }
   return html+'<h3>Decorações</h3>'+grid(Array.from({length:count},(_,i)=>{
@@ -260,12 +273,19 @@ globalThis.Riquezas=(()=>{
  }
  function updateCollectionCountdown(){
   clearTimeout(countdownTimer);
-  const el=root.querySelector('[data-collection-countdown]');
-  if(!el||!visible||view!=='routes'||document.hidden)return;
-  const sec=Math.max(0,Math.ceil((Date.parse(me.collection_boost_until)-Mundo.now())/1000));
-  if(!sec){el.parentElement.hidden=true;return;}
-  el.textContent=[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(v=>String(v).padStart(2,'0')).join(':');
-  countdownTimer=setTimeout(updateCollectionCountdown,1000);
+  if(!visible||document.hidden)return;
+  const elements=[...root.querySelectorAll('[data-production-countdown]')];
+  const collect=root.querySelector('[data-collection-countdown]');
+  if(collect)elements.push(collect);
+  let active=false;
+  for(const el of elements){
+   const until=el===collect?me.collection_boost_until:el.dataset.productionCountdown;
+   const sec=Math.max(0,Math.ceil((Date.parse(until)-Mundo.now())/1000));
+   if(!sec){el.textContent='Concluindo…';continue;}
+   active=true;
+   el.textContent=[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(v=>String(v).padStart(2,'0')).join(':');
+  }
+  if(active)countdownTimer=setTimeout(updateCollectionCountdown,1000);
  }
  function render(){
   const draft=root.querySelector('[name=body]'),text=draft?.value,focus=draft===document.activeElement;
@@ -299,7 +319,7 @@ globalThis.Riquezas=(()=>{
    const last=data?.notices?.[0]?.at,priorTrips=data?.trips||[],priorHome=me?.home;
    data=res.data;
    returned=priorTrips.some(t=>Date.parse(t.due)<=Mundo.now()&&!(data.trips||[]).some(n=>n.id===t.id));
-   evolved=op==='home'&&data.me?.home>priorHome;
+   evolved=priorHome!=null&&data.me?.home>priorHome;
    if(data.notices?.length&&data.notices[0].at!==last)showToast('Arauto · '+data.notices[0].body);
    me=data.me;Mundo.setGold(me.gold);r=data.rules||r;catalog=data.catalog||catalog;
    if(mutating){
@@ -312,7 +332,7 @@ globalThis.Riquezas=(()=>{
    if(own)visit=me.id;
    if(wanted&&view==='map'&&!own){const t=(data.people||[]).find(x=>x.code===wanted);if(t){visit=t.id;territory=t.people;}wanted='';}
    render();returned=false;evolved=false;listen();clearTimeout(timer);
-   const dates=[me.collection_boost_until,me.shield,me.caravan_until,data.visual?.protected_until,data.visual?.raven_until,data.visual?.damaged_until,me.charges>0?me.aegis:null,...(data.trips||[]).map(x=>x.due),...(data.birds||[]).flatMap(x=>[x.report?x.ready:x.arrival,new Date(Date.parse(x.arrival)+86400000).toISOString()]).filter(x=>Date.parse(x)>Mundo.now())];
+   const dates=[me.production_boost_until,...jobs().map(j=>j.due),me.collection_boost_until,me.shield,me.caravan_until,data.visual?.protected_until,data.visual?.raven_until,data.visual?.damaged_until,me.charges>0?me.aegis:null,...(data.trips||[]).map(x=>x.due),...(data.birds||[]).flatMap(x=>[x.report?x.ready:x.arrival,new Date(Date.parse(x.arrival)+86400000).toISOString()]).filter(x=>Date.parse(x)>Mundo.now())];
    const future=dates.filter(x=>x&&Date.parse(x)>Mundo.now());
    if(future.length)timer=setTimeout(()=>{if(visible&&!document.hidden)refresh();},Math.max(1000,Math.min(...future.map(Date.parse))-Mundo.now()+500));
   }catch(e){
