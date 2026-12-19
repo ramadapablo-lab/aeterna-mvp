@@ -862,7 +862,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <!-- MODAL 2: ABERTURA COM RAVENA NO TRONO (AMARAVATI) -->
   <div id="ravenaOverlay" class="overlay hidden">
     <div class="modal-box" style="text-align: center;">
-      <img src="./ravena_trono.jpg" onerror="this.src='./bg_eterno.jpg'" alt="Ravena em seu Trono" class="ravena-hero" />
+      <img loading="lazy" decoding="async" src="./ravena_trono.jpg" onerror="this.src='./bg_eterno.jpg'" alt="Ravena em seu Trono" class="ravena-hero" />
       <span class="badge">Amaravati · O Reino da Eterna</span>
       <h2 style="color: var(--gold); font-size: 1.35rem; margin: 8px 0;">A Voz de Ravena</h2>
       <p id="ravenaWelcomeText" style="font-size: 0.95rem; color: var(--text); max-width: 640px; margin: 0 auto 16px;"></p>
@@ -1674,14 +1674,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       }
     }
 
+    let presenceSending=false;
     async function sendPresence() {
-      if (!ascReady || isAdminRoute() || document.hidden || Vigilia.blocked) return;
+      if (!ascReady || isAdminRoute() || document.hidden || Vigilia.blocked || presenceSending) return;
+      presenceSending=true;
       try {
         const {error}=await sbClient.rpc("game_heartbeat");
         if (error) throw error;
       } catch {
         console.warn("Não foi possível atualizar a presença.");
-      }
+      } finally { presenceSending=false; }
     }
 
     let loadingPlayers=false;
@@ -2047,6 +2049,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           return;
         }
         adminUnlocked = true;
+        document.dispatchEvent(new Event("aeterna-ready"));
         Autonomos.admin();
         async function reviewAlerts(){
           const {data,error}=await sbClient.from("aeterna_security_alerts").select("*").order("created_at",{ascending:false}).limit(100);
@@ -3036,17 +3039,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       }
     }
 
-    window.addEventListener("load", async () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       try {
         const {data,error}=await sbClient.auth.getUser();
         if(error || !data.user){location.replace("./acesso.html");return;}
         const access=await sbClient.rpc("pin_ready");
         if(access.error) throw access.error;
         if(access.data!==true){location.replace("/acesso.html");return;}
-        await Mundo.sync();
-        Mundo.watch();
         const owner=data.user.id;
-        const result=await sbClient.from("chronicles").select("chronicle_code,dados_json,last_seen").eq("owner_id",owner).maybeSingle();
+        const [,result]=await Promise.all([Mundo.sync(),sbClient.from("chronicles").select("chronicle_code,dados_json,last_seen").eq("owner_id",owner).maybeSingle()]);
+        Mundo.watch();
         if(result.error || (result.data && !result.data.dados_json)) throw new Error("Crônica indisponível");
         const row = result.data;
         state = row ? {...defaultState(),...row.dados_json,chronicleCode:row.chronicle_code,
@@ -3091,10 +3093,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       if (!isAdminRoute()) {
         MundoUI.refresh();
         sendPresence();
-        setInterval(sendPresence,30000);
+        setInterval(sendPresence,120000);
       }
-      document.addEventListener("visibilitychange",()=>isAdminRoute()?refreshAdminPlayers():sendPresence());
+      document.addEventListener("visibilitychange",()=>{
+        if(document.hidden)return;
+        if(isAdminRoute())refreshAdminPlayers();
+        else {sendPresence();syncFromCloud();refreshRealmEvents();MundoUI.refresh();}
+      });
       syncFromCloud();
+      refreshRealmEvents();
+      document.dispatchEvent(new Event("aeterna-ready"));
       if (isAdminRoute() && !adminUnlocked) {
         openAdminAuthModal();
       }
@@ -3199,10 +3207,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     window.addEventListener("load", () => setTimeout(updateChestHighlight, 800));
     setInterval(updateChestHighlight, 1500);
-    setInterval(() => {
-      syncFromCloud();
-      refreshRealmEvents();
-    }, 6000);
+    setInterval(syncFromCloud,120000);
+    setInterval(refreshRealmEvents,60000);
   })();
     // DESTRAVA A SELEÇÃO DE PERSONA NO MODAL "AJUSTAR CRÔNICA & PERSONA (JANELA DE 24H)"
 
@@ -3508,12 +3514,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       setTimeout(refreshReinoLogs, 250);
 
     } else if (label.toLowerCase().includes("suporte")) {
-      setTimeout(renderPlayerMessagesInbox, 100);
+      setTimeout(()=>{renderPlayerMessagesInbox();refreshReinoLogs();}, 100);
     }
   }, true);
 
+  let loadingLogs=false;
   async function refreshReinoLogs() {
-    if (!sbLocal) return;
+    if (!sbLocal || !ascReady || document.hidden || loadingLogs || (isAdminRoute()&&!adminUnlocked)) return;
+    loadingLogs=true;
     try {
       const { data, error } = await sbLocal
         .from("reino_logs")
@@ -3526,12 +3534,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         renderPlayerMessagesInbox();
         renderAdminSupportQueue();
       }
-    } catch (e) {}
+    } catch (e) {} finally {loadingLogs=false;}
   }
 
   ensureMessagesInboxPanel();
-  refreshReinoLogs();
-  setInterval(refreshReinoLogs, 8000);
+  document.addEventListener("aeterna-ready",refreshReinoLogs);
+  document.addEventListener("visibilitychange",refreshReinoLogs);
+  setInterval(refreshReinoLogs, 60000);
 })();
 </script>
 
@@ -3605,17 +3614,17 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./part22-narratives.js?v=2026121803"></script>
 <script src="./part23-memory.js?v=2026121803"></script>
 <script src="./autonomos.js?v=2026121803"></script>
-<script src="./mundo-ui.js?v=2026121803"></script>
+<script src="./mundo-ui.js?v=2026121901"></script>
 <link rel="stylesheet" href="./atlas.css?v=aureos2">
-<script src="./desafios.js"></script>
+<script src="./desafios.js?v=2026121901"></script>
 <dialog id="legacy" aria-label="Legados Ancestrais"></dialog>
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=vivo1"></script>
-<script src="./riquezas.js?v=2026121803"></script>
+<script src="./riquezas.js?v=2026121901"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
-<script src="./atlas.js?v=2026121803"></script>
+<script src="./atlas.js?v=2026121901"></script>
 <script src="./part1-expeditions.js?v=2026121803"></script>
 <script src="./part2-rapture.js?v=2026121802"></script>
 <script src="./part21.js?v=2026121803"></script>

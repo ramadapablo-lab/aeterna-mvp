@@ -61,13 +61,13 @@ const MundoUI=(()=>{
   function alliance(){
     const root=el('allianceOpsGrid');
     root.replaceChildren();
-    if(!canPlay())return;
-    if(book.legacy){root.textContent='A proteção de transição da Infância ainda está ativa.';return;}
+    if(Mundo.day()<6||Mundo.day()>Mundo.rules.journey)return;
     const confirmed=offers().filter(ally);
     if(confirmed.length)el('allianceHeaderBadge').textContent='Aliados · '+confirmed.join(', ');
-    for(const p of cloudChronicles){
+    const candidates=cloudChronicles.filter(p=>p.chronicle_code!==state.chronicleCode&&!p.is_eternal&&!p.is_divo);
+    if(!candidates.length)root.textContent='Nenhum outro jogador elegível para aliança no momento.';
+    for(const p of candidates){
       const code=p.chronicle_code;
-      if(code===state.chronicleCode)continue;
       const row=make('div','');
       row.className='info-box';
       const sent=offers().includes(code);
@@ -212,7 +212,7 @@ const MundoUI=(()=>{
     if(['perfis','alianca','diario'].includes(key))refresh();
     if(key==='bau')history();
   }
-  setInterval(()=>{if(active('perfis')||active('alianca')||canPlay())refresh()},12000);
+  setInterval(()=>{if(active('perfis')||active('alianca')||canPlay())refresh()},60000);
   setInterval(tick,1000);
   return {tab,refresh,cards,alliance,reveal,track,reward,directory:()=>directory,isAlly:ally,power:code=>profiles.get(code)?.power};
 })();

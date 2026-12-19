@@ -44,7 +44,8 @@
     if(document.hidden||!box.open||!p||!find('output'))return;
     const t=remaining();
     if(p.token&&p.board?.flash)draw();
-    find('output').textContent=p.day>Mundo.rules.journey?'Pulso encerrado nesta Era':t?
+    const reveal=p.token&&p.region===2&&now()<p.board?.hideAt;
+    find('output').textContent=reveal?'Memorize · '+Math.ceil((p.board.hideAt-now())/1000)+'s':p.day>Mundo.rules.journey?'Pulso encerrado nesta Era':t?
       (p.token?'Tempo restante · ':'Novo Pulso em ')+[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':'):
       p.token?'Tempo esgotado':'Nova atividade disponível · +'+(1+level)+' Áureos';
     Atividades.clockColor(find('output'),t);

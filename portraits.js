@@ -19,7 +19,7 @@ const VALID_CREATURE_IDS = new Set(AETERNA_CREATURES.map((c) => c.id));
  * - Infância -> "inf"
  * - Juventude -> "juv"
  * - Maioridade -> "mai"
- * - Limiar dos 18 Anos / Arrebatamento / Eterno -> "arr"
+ * - Limiar / Arrebatamento / Eterno -> "arr"
  */
 function getPhasePrefixCode(phaseTier) {
   if (phaseTier <= 1) return "inf";

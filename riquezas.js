@@ -156,8 +156,8 @@ globalThis.Riquezas=(()=>{
   const description=a=>({wind:'Reduz em 25% o tempo de uma rota',breath:'Reduz em 50% o tempo de uma rota',caravan:'2 carroças adicionais, 50% mais rápidas, por 24 h',small:'6 h de proteção',large:'12 h de proteção',aegis:'12 h ou 6 ataques',cloak:'Oculta seu habitat do Corvo por 12 h'})[a.id]|| (a.kind==='material'?'Lote de '+a.lot+' unidades':'Cosmético');
   const goods=groups.map(([name,kind])=>'<h3>'+name+'</h3>'+grid(entries().filter(a=>a.price&&(a.kind===kind||kind==='decor'&&a.kind==='aspect')).map(a=>{
    const blocked=['small','large','aegis'].includes(a.id)&&!r.war;
-   const max=a.kind==='material'?Math.min(100,Math.floor(me.gold/a.price),Math.floor(data.room/a.lot)):1;
-   return tile(title(a),'<p>'+esc(description(a))+'</p>'+ (a.kind==='material'&&max>1?'<label>Lotes '+select('qty',Array.from({length:max},(_,i)=>[i+1,(i+1)+' · '+Mundo.fmt((i+1)*a.price)+' Áureos']))+'</label>':'')+
+   const max=a.kind==='material'?Math.max(0,Math.min(100,Math.floor(me.gold/a.price),Math.floor(data.room/a.lot))):1;
+   return tile(title(a),'<p>'+esc(description(a))+'</p>'+ (a.kind==='material'?'<label>Lotes '+(max?select('qty',Array.from({length:max},(_,i)=>[i+1,String(i+1)])):select('qty',[[0,'Indisponível']]).replace('<select','<select disabled'))+'</label><p data-shop-total data-item="'+esc(a.id)+'">'+(max?a.lot:'0')+' unidades · '+Mundo.fmt(max?a.price:0)+' Áureos</p>':'')+
     button('shop',blocked?'Aguarda invasões':'Comprar · '+Mundo.fmt(a.price)+' Áureos por '+(a.kind==='material'?'lote':'unidade'),{item:a.id},!r.shop||me.gold<a.price||max<1||blocked));
   }).join(''))).join('');
   return '<p>Mercado oficial · use seus Áureos conquistados no jogo.</p>'+goods+
@@ -304,6 +304,12 @@ globalThis.Riquezas=(()=>{
     }
   }finally{root.inert=false;root.removeAttribute('aria-busy');busy=false;if(pending){pending=false;if(visible)request();}}
  }
+ root.onchange=e=>{
+   if(e.target.name!=='qty')return;
+   const total=e.target.closest('article')?.querySelector('[data-shop-total]');
+   const item=total&&catalog[total.dataset.item];
+   if(item){const n=Number(e.target.value);total.textContent=(n*item.lot)+' unidades · '+Mundo.fmt(n*item.price)+' Áureos';}
+ };
  root.onclick=e=>{
    const b=e.target.closest('[data-act]');if(!b||b.disabled||busy||cooldowns.has(actionKey(b)))return;
    const op=b.dataset.act,p=JSON.parse(b.dataset.params);
@@ -330,8 +336,8 @@ globalThis.Riquezas=(()=>{
      p.qty=qty;delete p.discardQty;
    }
    if(op==='shop'){
-     const item=catalog[p.item],quantity=Number(p.qty||1);
-     if(!item||!window.confirm('Comprar '+(quantity*(item.lot||1))+' × '+label(item.id)+' por '+Mundo.fmt(item.price*quantity)+' Áureos?'))return;
+     const item=catalog[p.item],quantity=Number(p.qty??1);
+     if(!item||!Number.isInteger(quantity)||quantity<1||!window.confirm('Comprar '+(quantity*(item.lot||1))+' × '+label(item.id)+' por '+Mundo.fmt(item.price*quantity)+' Áureos?'))return;
    }
    if(op==='place'&&/^d[0-9]+$/.test(p.slot))decorPage=Math.floor((Number(p.slot.slice(1))-1)/8);
    if(op==='move')decorPage=Math.floor((Number(p.qty)-1)/8);
