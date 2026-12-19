@@ -18,7 +18,7 @@ test('Migração 031 sobre dados existentes: loja, aliança, Pulso, cron econôm
  const a='11111111-1111-1111-1111-111111111111', b='22222222-2222-2222-2222-222222222222';
  let before;
  const db=await fullLab(t,async db=>{
-   await db.exec(`update aeterna_private.vigil set mode='live',minimum=4,maximum=4;
+   await db.exec(`update aeterna_private.vigil set mode='live',minimum=5,maximum=5;
      update wealth.rules set enabled=true,shop=true,scouting=true,war=false,market=false,bots=false;
      insert into auth.users(id,email,email_confirmed_at) values('${a}','bravos@example.invalid',now()),('${b}','aliado@example.invalid',now());
      insert into auth.sessions(id,user_id) select id,id from auth.users;
@@ -34,7 +34,7 @@ test('Migração 031 sobre dados existentes: loja, aliança, Pulso, cron econôm
  });
  const rows=async(q,p)=>(await db.query(q,p)).rows;
  const scalar=async(q,p)=>Object.values((await rows(q,p))[0])[0];
- const login=id=>db.exec(`reset role;set mock.uid='${id}';set request.headers='{"x-client-info":"aeterna/4"}';set role authenticated;`);
+ const login=id=>db.exec(`reset role;set mock.uid='${id}';set request.headers='{"x-client-info":"aeterna/5"}';set role authenticated;`);
  const rpc=(name,p)=>scalar('select public.'+name+'($1::jsonb)',[JSON.stringify(p)]);
  assert.deepEqual(await rows("select to_jsonb(c) c from chronicles c order by chronicle_code"),before);
  assert.deepEqual(await rows("select bots,shop,war,market from wealth.rules"),[{bots:true,shop:true,war:false,market:false}]);

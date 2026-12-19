@@ -14,7 +14,7 @@ window.supabase={createClient:()=>({
  auth:{getUser:async()=>{await wait();return ok({user:{id:'11111111-1111-1111-1111-111111111111'}})},onAuthStateChange(){},signOut:async()=>ok(null)},
  channel(){return{on(){return this},subscribe(){return this}}},removeChannel(){},
  from(){return{select(){return this},eq(){return this},order(){return this},limit:async()=>ok([]),range:async()=>ok([]),maybeSingle:async()=>{await wait();return ok(null)}}},
- rpc:async(name)=>{await wait();if(name==='world_clock')return ok({era:1,day:7,ms:Date.now(),vigil:{mode:'live',revision:1,minimum:4,maximum:4},wealth:{},aureos:0});if(name==='pin_ready')return ok(true);if(name==='conflict_book')return ok({});return ok([])}
+ rpc:async(name)=>{await wait();if(name==='world_clock')return ok({era:1,day:7,ms:Date.now(),vigil:{mode:'live',revision:1,minimum:5,maximum:5},wealth:{},aureos:0});if(name==='pin_ready')return ok(true);if(name==='conflict_book')return ok({});return ok([])}
 })};
 """
 async def run_one(browser, root, viewport, mobile):

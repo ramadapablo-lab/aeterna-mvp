@@ -81,13 +81,13 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
   const owner='11111111-1111-1111-1111-111111111111';
   const second='22222222-2222-2222-2222-222222222222';
   await db.exec(`update aeterna_private.world set origin=((now() at time zone 'UTC'-interval '10 hours')::date)::timestamp at time zone 'UTC';
-    update aeterna_private.vigil set mode='live',minimum=4,maximum=4;
+    update aeterna_private.vigil set mode='live',minimum=5,maximum=5;
     update wealth.rules set enabled=true,shop=true;
     insert into auth.users(id,email_confirmed_at) values('${owner}',now()),('${second}',now());
     insert into auth.sessions(id,user_id) select id,id from auth.users;
     insert into aeterna_private.pins(owner_id,verifier) select id,'dummy' from auth.users;
     insert into aeterna_private.unlocked(sid,owner_id) select id,id from auth.users;`);
-  const user=id=>db.exec(`reset role;set role authenticated;set mock.uid='${id}';set request.headers='{"x-client-info":"aeterna/4"}'`);
+  const user=id=>db.exec(`reset role;set role authenticated;set mock.uid='${id}';set request.headers='{"x-client-info":"aeterna/5"}'`);
   await user(owner);
   const rows=async sql=>(await db.query(sql)).rows;
   const save=async(snapshot,expected=null)=>(await db.query('select save_world($1,$2,1) as result',[JSON.stringify(snapshot),expected])).rows[0].result;
