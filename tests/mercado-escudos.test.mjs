@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {PGlite} from '@electric-sql/pglite';
+import {JSDOM} from 'jsdom';
+const read=p=>readFileSync(p,'utf8');
+const migration=read('supabase/migrations/033_mercado_escudos.sql');
+
+test('Mercado antes da guerra: compra, escudos acumuláveis, custo, replay e isolamento',async t=>{
+ const db=new PGlite();t.after(()=>db.close());
+ const old=read('supabase/migrations/023_riquezas_fase1.sql');
+ await db.exec('create role anon;create role authenticated;');
+ await db.exec(old.slice(old.indexOf('create schema wealth;'),old.indexOf('create function sell(')));
+ await db.exec(`
+ create schema auth;create schema aeterna_private;
+ create function auth.uid() returns uuid language sql as $$select current_setting('mock.uid')::uuid$$;
+ set mock.uid='00000000-0000-0000-0000-000000000001';
+ create table aeterna_private.world(current_era int);insert into aeterna_private.world values(1);
+ create table aeterna_private.autonomous_agents(code text,active boolean);
+ create table public.chronicles(owner_id uuid,chronicle_code text);
+ insert into chronicles values('00000000-0000-0000-0000-000000000001','H1'),('00000000-0000-0000-0000-000000000002','H2');
+ create function aeterna_private.gate(text) returns void language sql as $$select$$;
+ create function aeterna_private.calendar_at(timestamptz) returns table(era int,day int) language sql as $$select 1,15$$;
+ create function public.asc_admin() returns boolean language sql as $$select false$$;
+ alter table wealth.homes add column caravan_until timestamptz;
+ alter table wealth.catalog add column lot int not null default 1;
+ alter table wealth.rules add column scouting boolean default true;
+ update wealth.rules set enabled=true,shop=true,war=false;
+ create function wealth.resolve(timestamptz) returns void language sql as $$select$$;
+ create function wealth.habitat_visual(bigint,timestamptz) returns jsonb language sql as $$select '{}'::jsonb$$;
+ create function wealth.home_recipes() returns jsonb language sql as $$select '{}'::jsonb$$;
+ create function wealth.map_profile(wealth.homes,wealth.homes,int) returns jsonb language sql as $$select '{}'::jsonb$$;
+ create table wealth.ravens(id bigint,h bigint,target bigint,bird int,arrival timestamptz,ready timestamptz,report jsonb);
+ create table wealth.muted(h bigint,other bigint);
+ create table wealth.messages(id bigint,h bigint,body text,at timestamptz,hidden boolean);
+ create table wealth.reports(msg bigint);
+ insert into wealth.homes(era,code,owner_id,people,style,nickname,gold) values
+ (1,'H1','00000000-0000-0000-0000-000000000001','coralim','Sombra','A',5000),
+ (1,'H2','00000000-0000-0000-0000-000000000002','coralim','Sombra','B',5000);
+ `);
+ await db.exec(migration);
+ const req=async args=>(await db.query('select public.riches($1::jsonb) as d',[JSON.stringify(args)])).rows[0].d;
+ let d=await req({op:'read',init:'yes',view:'shop'});
+ assert.equal(d.rules.war,false);assert.equal(d.rules.market,false);
+ assert.deepEqual(['small','large','shield_24h','shield_48h'].map(k=>d.catalog[k].price),[150,250,400,650]);
+ assert.deepEqual(d.rules.aureos_packs.map(x=>x.gold),[250,500,1050,2750,5750,12000]);
+ assert.ok(Object.values(d.catalog).every(x=>x.price===null||x.price>=50));
+ const op=async (action,k,n=1)=>{const prev=d.me.revision;d=await req({op:action,view:'shop',home:d.me.id,rev:prev,item:k,qty:n,expected_price:d.catalog?.[k]?.price??({small:150,large:250,shield_24h:400,shield_48h:650})[k]});return prev;};
+ await assert.rejects(req({op:'shop',home:d.me.id,rev:d.me.revision,item:'small',qty:1,expected_price:60}),/Preço atualizado/);
+ for(let i=0;i<3;i++)await op('shop','small');
+ assert.equal(Number(d.me.gold),4550);
+ await op('use','small',3);
+ assert.equal(d.stock.small[0],0);
+ assert.ok(Math.abs(Date.parse(d.me.shield)-Date.now()-18*3600000)<2000);
+ const shield=Date.parse(d.me.shield);
+ await op('shop','shield_24h');const prev=await op('use','shield_24h');
+ assert.equal(Date.parse(d.me.shield)-shield,24*3600000);
+ await assert.rejects(req({op:'use',home:d.me.id,rev:prev,item:'shield_24h',qty:1}),/Estado desatualizado/);
+ await assert.rejects(req({op:'use',home:d.me.id,rev:d.me.revision,item:'small',qty:1}),/Estoque livre insuficiente/);
+ await assert.rejects(req({op:'shop',home:2,rev:d.me.revision,item:'small'}),/Estado desatualizado/);
+ const {rows}=await db.query("select gold,shield from wealth.homes where id=2");
+ assert.equal(Number(rows[0].gold),5000);assert.equal(rows[0].shield,null);
+ await assert.rejects(db.exec("update wealth.catalog set price=49 where id='small'"),/catalog_minimum_aureos/);
+});
+
+test('Interface: escudos disponíveis com guerra desligada; Loja separada sem câmbio no Mercado',async t=>{
+ const {window:w}=new JSDOM('<div id="tab-mercado"></div><div id="tab-loja"></div><div id="tab-estoque"></div><section id="wealth"></section>',{runScripts:'outside-only'});
+ t.after(()=>w.close());
+ const catalog=Object.fromEntries(['small','large','shield_24h','shield_48h'].map((id,i)=>[id,{id,label:id,kind:'use',price:[150,250,400,650][i],lot:1}]));
+ w.ascReady=true;w.Vigilia={stop:()=>false};w.Mundo={fmt:n=>String(n),setGold(){},now:Date.now};w.showToast=()=>{};
+ let sent; w.confirm=()=>true;
+ w.sbClient={rpc:async(_,a)=>{if(a.req.op!=='read')sent=a.req;return {data:{me:{id:1,revision:0,gold:5000,depot:1,people:'coralim'},room:500,catalog,stock:{small:[3,0,3]},rules:{shop:true,war:false,capacity:[500],weakness:{},aureos_packs:[{name:'Pacote',gold:250,brl:5}]}}};}};
+ w.eval(read('riqueza-assets.js')+'\n'+read('riquezas.js'));
+ w.Riquezas.tab('mercado');await new Promise(r=>setTimeout(r,0));
+ assert.equal(w.document.querySelectorAll('[data-act=shop]:not([disabled])').length,4);
+ assert.doesNotMatch(w.document.querySelector('#wealth').textContent,/R\$/);
+ w.Riquezas.tab('loja');await new Promise(r=>setTimeout(r,0));
+ assert.match(w.document.querySelector('#wealth').textContent,/R\$ 5,00/);
+ assert.equal(w.document.querySelectorAll('[data-act=shop]').length,0);
+ w.Riquezas.tab('estoque');await new Promise(r=>setTimeout(r,0));
+ w.document.querySelector('[data-act=category][data-params*="use"]').click();
+ const activate=w.document.querySelector('[data-act=use]');
+ assert.ok(activate&&!activate.disabled);
+ activate.closest('article').querySelector('[name=qty]').value='3';
+ activate.click();await new Promise(r=>setTimeout(r,0));
+ assert.equal(Number(sent.qty),3);
+});

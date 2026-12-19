@@ -1,7 +1,8 @@
 globalThis.Riquezas=(()=>{
  const root=document.getElementById('wealth'),art=ArteReino,people=Object.keys(art.people);
- const sections={rotas:'routes',estoque:'bag',forja:'forge',mercado:'shop',territorios:'map',habitat:'map'};
+ const sections={rotas:'routes',estoque:'bag',forja:'forge',mercado:'shop',loja:'store',territorios:'map',habitat:'map'};
  let pending=false,own=false;
+ const shields=new Set(['small','large','shield_24h','shield_48h']);
  const cats={material:'Recursos',gear:'Equipamentos',decor:'Decorações',use:'Consumíveis',relic:'Relíquias'};
  const slots={attack:'Ofensivo',defense:'Defensivo',speed:'Movimento',focus:'Essência',natural:'Contrapeso natural',choice:'Contrapeso livre',aspect:'Aspecto'};
  const forts=['Barreira Guardiã','Torre da Vigília','Obelisco Guardião','Câmara Oculta'];
@@ -131,7 +132,8 @@ globalThis.Riquezas=(()=>{
     if(a.kind==='counter')for(const slot of ['natural','choice'])ops+=button('place',slots[slot],{item:a.id,slot},!free||!r.weakness[me.style]);
     if(a.kind==='gear')ops+=button('recycle','Desmontar · 40%',{item:a.id},!free);
     if(['material','decor','aspect','use'].includes(a.kind)&&free>0&&!(a.id==='seal'&&me.seal))ops+='<div class="discard-row">'+(free>1?number('discardQty',free):'')+button('discard','Descartar',{item:a.id})+'</div>';
-    if(a.kind==='use')ops+=['wind','breath'].includes(a.id)?'<p>Selecione na rota.</p>':button('use','Ativar',{item:a.id},!free||(!r.war&&!(a.id==='caravan'||a.id==='cloak'&&r.scouting))||(a.id==='caravan'&&Date.parse(me.caravan_until)>Mundo.now()));
+    if(a.kind==='use'&&shields.has(a.id))ops+=(free>1?number('qty',Math.min(free,100)):'')+button('use','Ativar escudo',{item:a.id},!free||!r.shop);
+    else if(a.kind==='use')ops+=['wind','breath'].includes(a.id)?'<p>Selecione na rota.</p>':button('use','Ativar',{item:a.id},!free||(!r.war&&!(a.id==='caravan'||a.id==='cloak'&&r.scouting))||(a.id==='caravan'&&Date.parse(me.caravan_until)>Mundo.now()));
     return tile(title(a),`<p>${qty} no estoque · ${free} livres · ${waiting} aguardando</p>`+ops);
   }).join('')||'<p>Nenhum item nesta categoria.</p>')+'<h3>Equipados</h3>'+grid(Object.entries(slots).map(([slot,t])=>tile(t,
     data.places?.[slot]?label(data.places[slot])+button('place','Retirar',{slot}):'Livre')).join(''));
@@ -153,16 +155,18 @@ globalThis.Riquezas=(()=>{
  }
  function shop(){
   const groups=[['Materiais','material'],['Decorações e personalização','decor'],['Consumíveis','use']];
-  const description=a=>({wind:'Reduz em 25% o tempo de uma rota',breath:'Reduz em 50% o tempo de uma rota',caravan:'2 carroças adicionais, 50% mais rápidas, por 24 h',small:'6 h de proteção',large:'12 h de proteção',aegis:'12 h ou 6 ataques',cloak:'Oculta seu habitat do Corvo por 12 h'})[a.id]|| (a.kind==='material'?'Lote de '+a.lot+' unidades':'Cosmético');
+  const description=a=>({wind:'Reduz em 25% o tempo de uma rota',breath:'Reduz em 50% o tempo de uma rota',caravan:'2 carroças adicionais, 50% mais rápidas, por 24 h',small:'6 h de proteção acumulável',large:'12 h de proteção acumulável',shield_24h:'24 h de proteção acumulável',shield_48h:'48 h de proteção acumulável',aegis:'12 h ou 6 ataques',cloak:'Oculta seu habitat do Corvo por 12 h'})[a.id]|| (a.kind==='material'?'Lote de '+a.lot+' unidades':'Cosmético');
   const goods=groups.map(([name,kind])=>'<h3>'+name+'</h3>'+grid(entries().filter(a=>a.price&&(a.kind===kind||kind==='decor'&&a.kind==='aspect')).map(a=>{
-   const blocked=['small','large','aegis'].includes(a.id)&&!r.war;
+   const blocked=a.id==='aegis'&&!r.war;
    const max=a.kind==='material'?Math.max(0,Math.min(100,Math.floor(me.gold/a.price),Math.floor(data.room/a.lot))):1;
    return tile(title(a),'<p>'+esc(description(a))+'</p>'+ (a.kind==='material'?'<label>Lotes '+(max?select('qty',Array.from({length:max},(_,i)=>[i+1,String(i+1)])):select('qty',[[0,'Indisponível']]).replace('<select','<select disabled'))+'</label><p data-shop-total data-item="'+esc(a.id)+'">'+(max?a.lot:'0')+' unidades · '+Mundo.fmt(max?a.price:0)+' Áureos</p>':'')+
-    button('shop',blocked?'Aguarda invasões':'Comprar · '+Mundo.fmt(a.price)+' Áureos por '+(a.kind==='material'?'lote':'unidade'),{item:a.id},!r.shop||me.gold<a.price||max<1||blocked));
+    button('shop',blocked?'Aguarda invasões':'Comprar · '+Mundo.fmt(a.price)+' Áureos por '+(a.kind==='material'?'lote':'unidade'),{item:a.id},!r.shop||a.price<50||me.gold<a.price||max<1||blocked));
   }).join(''))).join('');
-  return '<p>Mercado oficial · use seus Áureos conquistados no jogo.</p>'+goods+
-    '<h3>Pacotes de Áureos</h3><p>R$ 1 = 50 Áureos. Compras com dinheiro real ainda indisponíveis.</p>'+
-    grid((r.aureos_packs||[]).map(p=>tile(esc(p.name),'<p><strong>'+Mundo.fmt(p.gold)+' Áureos</strong> · R$ '+Number(p.brl).toFixed(2).replace('.',',')+'</p>')).join(''));
+  return '<p>Mercado oficial · use seus Áureos conquistados no jogo.</p>'+goods;
+ }
+ function store(){
+  return '<h3>Pacotes de Áureos</h3><p>Compras com dinheiro real ainda indisponíveis.</p>'+
+    grid((r.aureos_packs||[]).map(p=>tile(esc(p.name),'<p><strong>'+Mundo.fmt(p.gold)+' Áureos</strong> · R$ '+Number(p.brl).toFixed(2).replace('.',',')+(p.bonus?' · +'+Number(p.bonus)+'% de bônus':'')+'</p>')).join(''));
  }
  const regions={alvor:[21,21,'❄','Cristais opalinos'],nyxel:[40,18,'☾','Florestas sombrias'],ametis:[59,20,'◆','Montanhas ametistas'],solis:[67,38,'☀','Terras solares'],zefiro:[71,61,'≋','Falésias dos ventos'],florael:[22,44,'♣','Floresta ancestral'],coralim:[20,71,'▲','Terras vulcânicas'],rosalia:[40,76,'✿','Jardins floridos'],rubion:[55,72,'♦','Montanhas rubras'],aquaris:[86,47,'≈','Reino oceânico']};
  const rel={self:'Você',ally:'Aliado',rival:'Rival',neutral:'Neutro',protected:'Infância protegida'};
@@ -253,8 +257,8 @@ globalThis.Riquezas=(()=>{
  function render(){
   const draft=root.querySelector('[name=body]'),text=draft?.value,focus=draft===document.activeElement;
   root.innerHTML='<h2>A Era das Riquezas</h2><p>'+Mundo.fmt(me.gold)+' Áureos · '+data.room+' livres de '+r.capacity[me.depot-1]+' · '+(me.seal?'Selo armado':'')+'</p>'+
-   feedbackMarkup()+(r.war?button('sound',audio?'Silenciar corvo':'Som do corvo'):'')+
-   (data.result?'<p>'+esc(JSON.stringify(data.result))+'</p>':'')+({routes,bag,map,market,forge,shop,chat})[view]();
+   feedbackMarkup()+(me.shield&&Date.parse(me.shield)>Mundo.now()?'<p>Escudo ativo até '+esc(time(me.shield))+'</p>':'')+(r.war?button('sound',audio?'Silenciar corvo':'Som do corvo'):'')+
+   (data.result?'<p>'+esc(JSON.stringify(data.result))+'</p>':'')+({routes,bag,map,market,forge,shop,store,chat})[view]();
   markCompleted();
   if(lastRenderedView!==view){root.querySelector('.wg')?.classList.add('aet-grid-enter');lastRenderedView=view;}
   if(text){const field=root.querySelector('[name=body]');if(field){field.value=text;if(focus)field.focus();}}
@@ -289,7 +293,7 @@ globalThis.Riquezas=(()=>{
    if(own)visit=me.id;
    if(wanted&&view==='map'&&!own){const t=(data.people||[]).find(x=>x.code===wanted);if(t){visit=t.id;territory=t.people;}wanted='';}
    render();returned=false;evolved=false;listen();clearTimeout(timer);
-   const dates=[me.caravan_until,data.visual?.protected_until,data.visual?.raven_until,data.visual?.damaged_until,me.charges>0?me.aegis:null,...(data.trips||[]).map(x=>x.due),...(data.birds||[]).flatMap(x=>[x.report?x.ready:x.arrival,new Date(Date.parse(x.arrival)+86400000).toISOString()]).filter(x=>Date.parse(x)>Mundo.now())];
+   const dates=[me.shield,me.caravan_until,data.visual?.protected_until,data.visual?.raven_until,data.visual?.damaged_until,me.charges>0?me.aegis:null,...(data.trips||[]).map(x=>x.due),...(data.birds||[]).flatMap(x=>[x.report?x.ready:x.arrival,new Date(Date.parse(x.arrival)+86400000).toISOString()]).filter(x=>Date.parse(x)>Mundo.now())];
    const future=dates.filter(x=>x&&Date.parse(x)>Mundo.now());
    if(future.length)timer=setTimeout(()=>{if(visible&&!document.hidden)refresh();},Math.max(1000,Math.min(...future.map(Date.parse))-Mundo.now()+500));
   }catch(e){
@@ -338,6 +342,7 @@ globalThis.Riquezas=(()=>{
    if(op==='shop'){
      const item=catalog[p.item],quantity=Number(p.qty??1);
      if(!item||!Number.isInteger(quantity)||quantity<1||!window.confirm('Comprar '+(quantity*(item.lot||1))+' × '+label(item.id)+' por '+Mundo.fmt(item.price*quantity)+' Áureos?'))return;
+     p.expected_price=item.price;
    }
    if(op==='place'&&/^d[0-9]+$/.test(p.slot))decorPage=Math.floor((Number(p.slot.slice(1))-1)/8);
    if(op==='move')decorPage=Math.floor((Number(p.qty)-1)/8);
