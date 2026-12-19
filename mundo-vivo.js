@@ -33,6 +33,7 @@ const Mundo = (() => {
       if(error||!data?.era||!data?.day||!data?.ms)throw Error('Calendário indisponível');
       Vigilia.receive(data.vigil);
       globalThis.Riquezas?.listen(data.wealth||{});
+      if(globalThis.Militar?.enabled?.())globalThis.Militar.signal();
       if(era && era!==data.era){location.reload();return;}
       epoch=Number(data.ms);anchor=performance.now();era=data.era;absolute=data.day;
       floors=data.levels||{};setGold(data.aureos);

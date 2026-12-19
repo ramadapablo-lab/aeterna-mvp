@@ -1,0 +1,7 @@
+# Era dos Conflitos — B2.2: interface dos ataques
+- Quatro ações no perfil do mapa (Reino > consultar no mapa): ataque pessoal e saque, solo ou grupo. Confirmação informa 30 segundos e perda do escudo ofensivo; servidor valida todas as condições.
+- Domínio Militar apresenta reforços elegíveis, contagem em segundos, pontos e relatórios privados. Exibe a composição do combate, contrapesos, defesa territorial, honra e cálculo do saque por recurso, perdas/ganhos próprios e excedente em espera.
+- Modal bloqueante para participantes; somente o defensor principal tem luz vermelha. Apenas iniciador pode cancelar; chat privado disponível no modal e alerta por mensagem para os aliados. Realtime reutiliza canal de sinais; chat usa inscrição temporária. Cronômetro local, consulta ao zerar e uma tentativa adicional em seis segundos; atualização de contexto na sincronização existente.
+- Sincronização salva antes de declarar/reforçar, verifica versão e aplica informação de escudo; bloqueia gravações/timers locais quando participante. Servidor continua autoridade.
+- Migração 041 acrescenta contexto privado, estado do escudo e da desonra e rótulos de bens no relatório. Guerra desligada por padrão, nenhum deploy ou alteração no Supabase de produção.
+- Dois testes focados PGlite e JSDOM; sem navegador real nesta fase. Agendamento e Realtime reais a homologar. As decorações híbridas (receita + preço), evolução do armazém V–VI e auditoria de runas antigas continuam pendentes antes de liberar. Duelos, Glória/Insígnias e rankings serão próximas etapas.

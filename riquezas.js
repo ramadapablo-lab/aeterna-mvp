@@ -10,7 +10,7 @@ globalThis.Riquezas=(()=>{
  const slots={attack:'Ofensivo',defense:'Defensivo',speed:'Movimento',focus:'Essência',natural:'Contrapeso natural',choice:'Contrapeso livre',aspect:'Aspecto'};
  const forts=['Barreira Guardiã','Torre da Vigília','Obelisco Guardião','Câmara Oculta'];
  const rarity=['Comum','Incomum','Raro','Épico','Lendário','Ancestral'];
- let flags={},audio,decorPage=0,zoom=1,wanted='',reportId=0;
+ let flags={},militaryListening=false,audio,decorPage=0,zoom=1,wanted='',reportId=0;
  let countdownTimer;
  let view='routes',category='material',territory='',visit=0,data,me,r,catalog,busy=false,timer,channel,visible=false;
  const esc=x=>String(x??'').replace(/[<>&"']/g,q=>'&#'+q.charCodeAt(0)+';');
@@ -219,9 +219,11 @@ globalThis.Riquezas=(()=>{
     const active=(data.birds||[]).find(x=>Date.parse(x.ready)>Mundo.now());
     const reports=(data.birds||[]).filter(x=>x.target===target.id&&Date.parse(x.arrival)+86400000>Mundo.now());
     const opened=reports.find(x=>x.id===reportId);
-    const blocked=!r.scouting||data.day<=5||data.day>Mundo.rules.journey||target.relation==='ally'||target.relation==='protected';
+    const phaseBlocked=data.day<=5||data.day>Mundo.rules.journey||target.relation==='ally'||target.relation==='protected';
+    const blocked=!r.scouting||phaseBlocked;
     return toolbar+button('region','Voltar a '+art.people[territory],{key:territory})+publicCard(target)+
       (target.id===me.id?'<p>Consulte Meu Habitat para administrar seu território.</p>':button('scout',active?(!active.report?'Corvo em voo':'Corvo em recarga até '+time(active.ready)):'Enviar Corvo · gratuito',{id:target.id},!!active||blocked))+
+      (r.military_enabled&&globalThis.Militar?.enabled?.()&&target.id!==me.id&&!phaseBlocked?'<div class="aetBar">'+[['attack',false,'Atacar '+target.name],['raid',false,'Saquear habitat'],['attack',true,'Ataque em grupo'],['raid',true,'Saque em grupo']].map(([mode,grouped,title])=>button('military',title,{target:target.id,name:target.name,mode,grouped})).join('')+'</div>':'')+
       (blocked?'<p>Espionagem indisponível nesta fase ou relação.</p>':'')+reports.filter(x=>x.report).map(x=>button('openReport','Relatório · '+time(x.arrival),{id:x.id})).join('')+(opened?reportCard(opened):'');
    }
    if(territory==='amaravati')return toolbar+'<h3>Amaravati</h3><img class="map-city" src="./cenario_amaravati.webp" alt="Amaravati"><p>A cidade sagrada no coração de Aeterna.</p>';
@@ -299,6 +301,7 @@ globalThis.Riquezas=(()=>{
  }
  async function request(op='read',args={},clicked=null){
   if(busy||!ascReady||Vigilia.stop())return;
+  if(op!=='read'&&globalThis.militaryLocked)return;
   busy=true;root.inert=true;root.setAttribute('aria-busy','true');
   const mutating=op!=='read',key=clicked?actionKey(clicked):null,original=clicked?.textContent;
   let confirmed=false;
@@ -356,6 +359,7 @@ globalThis.Riquezas=(()=>{
  root.onclick=e=>{
    const b=e.target.closest('[data-act]');if(!b||b.disabled||busy||cooldowns.has(actionKey(b)))return;
    const op=b.dataset.act,p=JSON.parse(b.dataset.params);
+   if(op==='military'){globalThis.Militar?.declare(p);return;}
    if(op==='sound'){
     if(audio){audio.close();audio=null;}else if(window.AudioContext){audio=new AudioContext();audio.resume();}
     return render();
@@ -390,7 +394,7 @@ globalThis.Riquezas=(()=>{
  root.onkeydown=e=>{if(e.target.matches('g[role=button]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}};
  function listen(){
    if(arguments[0])flags=arguments[0];
-  if(!flags.scouting&&!flags.war&&!(flags.chat&&visible&&view==='chat')){
+  if(!militaryListening&&!flags.scouting&&!flags.war&&!(flags.chat&&visible&&view==='chat')){
    if(channel){sbClient.removeChannel(channel);channel=null;}
    return;
   }
@@ -407,14 +411,14 @@ globalThis.Riquezas=(()=>{
     const alert=document.createElement('aside');alert.className='crow-alert';
     alert.textContent='CORVO A CAMINHO · '+(x.scout_name||'Um jogador')+' está espionando seu habitat.';
     document.body.append(alert);setTimeout(()=>alert.remove(),10000);
-   }).subscribe();
+   }).subscribe(status=>{if(status==='SUBSCRIBED'&&militaryListening)globalThis.Militar?.signal();});
  }
  function refresh(){
   if(busy){pending=true;return;}
   return request();
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden){reportId=0;clearTimeout(countdownTimer);}else if(visible)refresh();});
- return {listen,openProfile(code){wanted=code;document.querySelector('[data-area="territorios,habitat"]')?.click();},tab(key){
+ return {listen,militaryListen(enabled){if(militaryListening===enabled)return;militaryListening=enabled;listen();},refresh(){if(visible)refresh();},openProfile(code){wanted=code;document.querySelector('[data-area="territorios,habitat"]')?.click();},tab(key){
   clearTimeout(timer);clearTimeout(countdownTimer);reportId=0;
   visible=Object.hasOwn(sections,key);
   if(!visible){lastRenderedView='';listen();return;}

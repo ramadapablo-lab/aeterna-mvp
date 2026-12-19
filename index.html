@@ -14,7 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./vigilia.js?v=2026121903"></script>
   <script src="./pesquisa.js"></script>
-  <script src="./mundo-vivo.js?v=2026121905"></script>
+  <script src="./mundo-vivo.js?v=2026121909"></script>
   <script src="./portraits.js"></script>
   <style>
     :root {
@@ -1449,7 +1449,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function saveState(syncCloud = true) {
-      if (!ascReady || !ascOwner || isAdminRoute()) return;
+      if (!ascReady || !ascOwner || isAdminRoute() || globalThis.militaryLocked) return;
       try { localStorage.setItem(STORAGE_KEY + "_" + ascOwner, JSON.stringify(state)); }
       catch { showToast("Espaço local indisponível."); }
       if (syncCloud && state.initialized) {
@@ -1589,7 +1589,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     const ascCloudVersions = new Map();
     const ascCloudConflicts = new Set();
     async function pushChronicleToCloud(allowRecharge=false) {
-      if(globalThis.activityRechargeBusy&&!allowRecharge)return false;
+      if(globalThis.militaryLocked||(globalThis.activityRechargeBusy&&!allowRecharge))return false;
       const badge = document.getElementById("dbSyncBadge");
       if (isAdminRoute()) return;
       if (!sbClient || !ascReady || !ascOwner || !state.initialized) {
@@ -1632,6 +1632,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             ascCloudConflicts.add(code);
             throw new Error("ASC_CONFLICT");
           }
+          if(error?.message==='EM_COMBATE')globalThis.Militar?.signal();
           if (error || !data?.last_seen) throw error || new Error("SAVE_FAILED");
           const version = data.last_seen;
           Mundo.setGold(data.aureos);
@@ -1975,6 +1976,30 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       }finally{
         document.body.inert=inert;
         globalThis.activityRechargeBusy=false;
+      }
+    };
+
+    globalThis.militaryCommand=async function(args) {
+      if(globalThis.activityRechargeBusy)throw Error('Operação em andamento.');
+      if(globalThis.militaryLocked&&args.op!=='cancel')throw Error('Você está em batalha.');
+      globalThis.activityRechargeBusy=true;
+      const inert=document.body.inert,owner=ascOwner,code=state.chronicleCode;
+      document.body.inert=true;
+      try {
+        await ascCloudQueue;
+        if(args.op!=='cancel'&&!await pushChronicleToCloud(true))throw Error('Sincronize sua crônica antes de combater.');
+        const {data,error}=await sbClient.rpc('military_action',{req:{...args,expected:ascCloudVersions.get(code)}});
+        if(error)throw error;
+        if(!data?.battle_id||!data.last_seen)throw Error('Confirme o estado da batalha antes de repetir.');
+        if(ascOwner!==owner||state.chronicleCode!==code)throw Error('Sessão alterada.');
+        if(args.op!=='cancel'||ascCloudVersions.get(code)===data.last_seen){
+          state._cloudLastSeen=data.last_seen;ascCloudVersions.set(code,data.last_seen);
+          for(const k of ['shieldExpiresAt','shieldDays','autoProtHours'])state[k]=data[k];
+          saveState(false);
+        }
+        return data;
+      }finally {
+        document.body.inert=inert;globalThis.activityRechargeBusy=false;
       }
     };
 
@@ -2703,6 +2728,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function renderAll(shouldSyncCloud = false) {
+      if(globalThis.militaryLocked)return;
       MundoUI.track();
       evaluateHonorTitles();
       if (!isAdminRoute()) {
@@ -3669,12 +3695,12 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=vivo1"></script>
-<script src="./riquezas.js?v=2026121908"></script>
-<script src="./militar.js?v=2026121908"></script>
+<script src="./riquezas.js?v=2026121909"></script>
+<script src="./militar.js?v=2026121909"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>
-<script src="./part1-expeditions.js?v=2026121908"></script>
+<script src="./part1-expeditions.js?v=2026121909"></script>
 <script src="./part2-rapture.js?v=2026121802"></script>
 <script src="./part21.js?v=2026121803"></script>
 

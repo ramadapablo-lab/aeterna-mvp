@@ -454,7 +454,7 @@
     tickTimers();
   }
   function tickTimers() {
-    if (!state?.initialized) return;
+    if (!state?.initialized||globalThis.militaryLocked) return;
     applyDailyReset(); applyChargeRegen(); updateShieldRemaining();
     const a = state.expeditionActive;
     if(a && a.round>=roundsFor(a).length && state.realDay<=Mundo.rules.journey && !state.raptureDay) { finishExpedition(); return; }
@@ -560,7 +560,7 @@
   installStyles();
   initPart1State();
   setInterval(() => {
-    if(document.hidden||!state?.initialized||globalThis.activityRechargeBusy)return; const before=state.expeditionCharges; const changed = applyDailyReset(); applyChargeRegen(); updateShieldRemaining(); if(before!==state.expeditionCharges)saveState(true);
+    if(document.hidden||!state?.initialized||globalThis.activityRechargeBusy||globalThis.militaryLocked)return; const before=state.expeditionCharges; const changed = applyDailyReset(); applyChargeRegen(); updateShieldRemaining(); if(before!==state.expeditionCharges)saveState(true);
     if (changed) renderAll(true); else tickTimers();
   }, 1000);
   window.addEventListener('load', () => { initPart1State(); renderPart1Panel(); }, { once:true });

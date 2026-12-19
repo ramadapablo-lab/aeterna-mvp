@@ -73,6 +73,7 @@ test('Resolução militar: saque, estoque protegido, espólios, escudo, desonra 
  await db.exec(named.slice(named.indexOf('create function public.named_alliance_room'),named.indexOf('revoke all on function public.named_alliance_room')));
  await db.exec(read('supabase/migrations/039_preparacao_militar.sql'));
  await db.exec(read('supabase/migrations/040_resolucao_militar.sql'));
+ await db.exec(read('supabase/migrations/041_interface_militar.sql'));
  const scalar=async (sql,args=[])=>Object.values((await db.query('select '+sql,args)).rows[0])[0];
  await db.exec(`
  insert into chronicles(owner_id,chronicle_code,style,dados_json,last_seen) values
@@ -93,6 +94,7 @@ test('Resolução militar: saque, estoque protegido, espólios, escudo, desonra 
  select wealth.put(2,'wood',100);
  `);
  await assert.rejects(scalar(`public.military_action('{"op":"declare","target":2,"mode":"raid","grouped":false}'::jsonb)`),/Guerra indisponível/);
+ assert.equal((await scalar('public.military_context()')).enabled,false);
  const time=Date.now();const at=seconds=>new Date(time+seconds*1000).toISOString();
  await db.exec("update wealth.rules set military_enabled=true;update wealth.homes set shield=null,depot=2 where id=2; select wealth.put(2,'wood',900); select wealth.put(2,'arch',10);select wealth.put(2,'fountain',10);insert into wealth.places values(2,'slot1','arch');");
  const id=await scalar("wealth.military_declare(1,2,'raid',true,$1::timestamptz)",[at(0)]);
@@ -102,6 +104,7 @@ test('Resolução militar: saque, estoque protegido, espólios, escudo, desonra 
  assert.equal(await scalar('wealth.military_resolve_due($1::timestamptz)',[at(29)]),0);
  assert.equal(await scalar('wealth.military_resolve_due($1::timestamptz)',[at(31)]),1);
  const report=await scalar('loot from wealth.military_battles where id=$1',[id]);
+ assert.equal((await scalar('public.military_context()')).enabled,true);
  assert.equal(report.wood.eligible,1000);assert.equal(report.wood.protected,200);assert.equal(report.wood.taken,720);
  assert.equal(report.wood.distribution.H1.amount,504);assert.equal(report.wood.distribution.H3.amount,216);
  assert.equal(await scalar("qty from wealth.stock where h=2 and item='wood'"),380);
@@ -111,7 +114,7 @@ test('Resolução militar: saque, estoque protegido, espólios, escudo, desonra 
  assert.equal(await scalar("extract(epoch from shield-$1::timestamptz)::int from wealth.homes where id=2",[at(31)]),900);
  assert.equal(await scalar("wealth.military_locked('H2')"),false);
  assert.equal(await scalar('wealth.military_resolve_due($1::timestamptz)',[at(32)]),0);
- const reports=await scalar('public.military_reports()');assert.equal(reports[0].id,id);
+ const reports=await scalar('public.military_reports()');assert.equal(reports[0].id,id);assert.equal(reports[0].participant_code,'H1');assert.equal(reports[0].labels.wood,'Madeira ancestral');
  await db.exec("set mock.uid='00000000-0000-0000-0000-000000000005'");
  assert.deepEqual(await scalar('public.military_reports()'),[]);
  const id2=await scalar("wealth.military_declare(1,2,'raid',false,$1::timestamptz)",[at(932)]);
