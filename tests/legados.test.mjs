@@ -83,20 +83,16 @@ test('Corrente: todas as estruturas do treino e SQL têm duas rotas completas',(
    }
  }
 });
-test('Economia de 59 dias, três provas e sensibilidade aos saques',()=>{
- assert.equal(M.rules.goal,30000);
- assert.equal(M.level('demo',5,1231),6);
- const daily=(n,win,avg,legacy)=>{
-   const echo=2-2*.82**n-n*.18*.82**(n-1);
-   const sources={
-     expeditions:n*(64*14+59*2),farm:59*3*8,echo:Math.round(59*echo*8),
-     written:64*25,rare:2440,final:470+500+570,extra:3*200,
-     raids:Math.round(54*3*(win*avg-(1-win)*45)),pulse:59*2*2,legacy:59*legacy
-   };
-   return Object.values(sources).reduce((a,b)=>a+b);
- };
- for(const args of [[8,.65,120,0],[8,.65,120,72],[8,.55,100,120],[7,.65,100,96],[7,.65,100,120],[8,.65,120,200]]){
-   console.log(args.join('/'),daily(...args));
- }
- assert.ok(daily(8,.65,120,72)>=M.rules.goal);
+test('Nível por expedições e critérios independentes de recompensas dos Legados',()=>{
+ assert.equal(M.rules.days,63);
+ assert.equal(M.rules.journey,60);
+ assert.equal(M.rules.goal,350);
+ assert.equal(M.rules.levelSteps,25);
+ assert.equal(M.level('demo',5,24),5);
+ assert.equal(M.level('demo',5,25),6);
+ assert.equal(M.level('demo',5,50),7);
+ assert.equal(M.age(61),70);
+ assert.equal(M.age(63),72);
+ // Recompensas de Legados são Áureos; não avançam o número de expedições.
+ assert.deepEqual([1,2,3,4,5].map(i=>L.rules(1,i).reward),[5,8,12,16,20]);
 });

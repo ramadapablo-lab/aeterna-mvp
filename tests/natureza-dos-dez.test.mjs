@@ -5,8 +5,8 @@ import {runInNewContext} from 'node:vm';
 const read=f=>readFileSync(f,'utf8');
 const styles=['Bastião','Sombra','Sentinela','Arcanista'];
 const fixture=(species='alvor',day=1,style='Bastião')=>{
- const state={creatureId:species,realDay:day,style,initialized:true,raptureDay:Math.max(0,day-59),p22:{used:{exp:['old']},traits:{coragem:9}},expeditionsTotal:50};
- const ctx={window:{},state,document:{getElementById:()=>null},console};
+ const state={creatureId:species,realDay:day,style,initialized:true,raptureDay:Math.max(0,day-60),p22:{used:{exp:['old']},traits:{coragem:9}},expeditionsTotal:50};
+ const ctx={Mundo:runInNewContext(read("mundo-vivo.js")+";Mundo"),window:{},state,document:{getElementById:()=>null},console};
  for(const f of ['natureza-catalogo.js','part22-narratives.js','part23-memory.js'])runInNewContext(read(f),ctx);
  return ctx;
 };
@@ -21,9 +21,9 @@ test('2000 IDs e enunciados, 50 por fase e espécie, quatro escolhas válidas e 
 });
 test('Todas as espécies, estilos, fases e atividades retornam escolhas de quatro opções',()=>{
  const ctx=fixture(),game=ctx.window.aeterna22;
- for(const species of Object.keys(ctx.window.NaturezaDez.profiles))for(const style of styles)for(const day of [1,5,6,20,21,59,60,62]){
+ for(const species of Object.keys(ctx.window.NaturezaDez.profiles))for(const style of styles)for(const day of [1,5,6,20,21,59,60,61,62,63]){
    Object.assign(ctx.state,{creatureId:species,style,realDay:day,p22:{used:{},traits:{}},p23:undefined});
-   for(const kind of day<=59?['exp']:['prova','fenda','espectro','ancestral','oraculo']){
+   for(const kind of day<=60?['exp']:['prova','fenda','espectro','ancestral','oraculo']){
     const pool=game.eligible(kind);assert.ok(pool.length);assert.ok(pool.every(s=>s.id.startsWith('nd-'+species)&&s.choices.length===4));
     const rounds=game.draw(kind,12);assert.ok(rounds.every(s=>s&&s.choices.length===4));
    }

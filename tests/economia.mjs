@@ -26,22 +26,24 @@ function estimate([name,rate,exp,farm,writing,rare,wisdom,tier,trials,extra,solo
  const net=120*won-45*(attempts-Math.round(.65*attempts))-30*(group-Math.round(.70*group));
  return {name,total,won,rare,trials,without:Math.round(base+final),steps:Math.round(base+final+net)};
 }
-test('Economia — quatro cenários reproduzíveis',()=>{
+test('Economia — participação e limites de expedições na jornada vigente',()=>{
  const results=profiles.map(p=>({old:estimate(p,true),current:estimate(p,false)}));
  for(const {old,current} of results)console.log(old.name,old.total,old.steps,current.total,current.won,current.without,current.steps);
- assert.ok(results[0].current.total<280);
- assert.ok(results[1].current.total>=280);
- assert.ok(results[2].current.steps<rules.goal);
- assert.equal(results[3].current.total,590);
+ assert.equal(rules.journey,60);
+ assert.deepEqual(results.map(r=>r.current.total),[90,324,480,600]);
+ assert.ok(results[0].current.total<rules.goal&&results[1].current.total<rules.goal);
+ assert.ok(results[2].current.total>=rules.goal&&results[3].current.total>=rules.goal);
+ for(const {current} of results)assert.ok(current.total<=rules.journey*rules.limit);
 });
-test('Pulso e Legados — participação e teto diário',()=>{
+test('Pulso e Legados não substituem as expedições exigidas para Amaravati',()=>{
+ // Os pontos internos do modelo histórico não são critérios de consagração.
+ // O limite do calendário e os requisitos reais também são testados por SQL.
  for(const [i,profile] of profiles.entries()){
    const base=estimate(profile,false);
    const days=Math.round(profile[1]*rules.journey);
-   const wins=days*[1,2,4,12][i];
-   const legacy=[5,48,72,200][i];
-   const total=base.steps+wins*2+days*legacy;
-   console.log(base.name,base.steps,wins,days*legacy,total);
-   assert.equal(total>=rules.goal,i>=2);
+   const pulse=days*[1,2,4,12][i];
+   const legacy=days*[5,48,72,200][i];
+   assert.ok(pulse>0&&legacy>0);
+   assert.equal(base.total>=rules.goal,i>=2);
  }
 });

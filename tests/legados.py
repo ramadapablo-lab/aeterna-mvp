@@ -10,7 +10,7 @@ def sql(query):
 
 assert not os.getenv("PGHOSTADDR") and os.environ['PGHOST'].startswith('/tmp/leg.') and not sql('show listen_addresses')
 assert not os.getenv("PGHOSTADDR") and os.environ['PGRST_SERVER_HOST']==os.environ['GOTRUE_API_HOST']=='127.0.0.1'
-def post(port,path,data,token=None,version='aeterna/4',fail=None):
+def post(port,path,data,token=None,version='aeterna/5',fail=None):
     headers={'Content-Type':'application/json'}
     if token: headers['Authorization']='Bearer '+token
     if version: headers['X-Client-Info']=version

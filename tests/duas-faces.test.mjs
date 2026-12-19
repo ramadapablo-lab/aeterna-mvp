@@ -9,7 +9,7 @@ const size={exp:100,fenda:40,espectro:30,ancestral:15,oraculo:15,prova:40};
 const files=['part22-narratives.js','part23-memory.js','part1-expeditions.js','part2-rapture.js','part21.js'];
 function fixture(day=1,style=styles[0]){
   const diary={};
-  const context={window:{},state:{initialized:true,style,realDay:day,steps:0},document:{getElementById:()=>diary}};
+  const context={Mundo:runInNewContext(read("mundo-vivo.js")+";Mundo"),window:{},state:{initialized:true,style,realDay:day,steps:0},document:{getElementById:()=>diary}};
   for(const f of files.slice(0,2))runInNewContext(read(f),context);
   return {ctx:context,diary,game:context.window.aeterna22,memory:context.window.aeterna23};
 }
@@ -50,11 +50,11 @@ test('300 premissas, distribuição, ações, traços, magia e similaridade lexi
   }
 });
 test('Estilo, faixas de maturidade, ciclos completos e preservação do histórico',()=>{
-  for(const style of styles)for(const day of [1,5,6,20,21,44,45,59,60,61,62]){
+  for(const style of styles)for(const day of [1,5,6,20,21,44,45,59,60,61,62,63]){
     for(const k of Object.keys(size)){
       const {game,ctx}=fixture(day,style);
       const available=game.eligible(k);
-      if((k==='exp')!==(day<=59)){assert.equal(available.length,0);continue}
+      if((k==='exp')!==(day<=60)){assert.equal(available.length,0);continue}
       assert.ok(available.some(x=>!x.style));
       const seen=new Set();
       let last;
@@ -123,7 +123,7 @@ test('Reencontro persistido, sessão abandonada, reserva ativa e resolução ún
   assert.equal(Object.values(ctx.state.p22.traits).reduce((a,b)=>a+b),2);
 });
 test('Memória antiga sem metadados retorna com escolhas próprias e não altera a rodada em curso',()=>{
-  const {ctx,game}=fixture(60);
+  const {ctx,game}=fixture(61);
   ctx.state.p23={entries:[{text:'legado'}],pending:[{id:'mem-10-1',day:10,due:15,trait:'prudência',choice:'Esperar',offered:15}]};
   const active={round:0,rounds:[game.bank.exp[0]],score:0};
   ctx.state.expeditionActive=structuredClone(active);
@@ -135,9 +135,9 @@ test('Memória antiga sem metadados retorna com escolhas próprias e não altera
   assert.deepEqual(ctx.state.expeditionActive,structuredClone(active));
 });
 
-test('Lote no dia 62 reserva uma vez, recupera abandono e mantém sessão simultânea',()=>{
-  const {ctx,game}=fixture(62);
-  ctx.state.p23={pending:[{id:'mem-61-4',day:61,due:62,trait:'egoísta',choice:'Guardar o lote'}]};
+test('Lote no último dia do Arrebatamento reserva uma vez, recupera abandono e mantém sessão simultânea',()=>{
+  const {ctx,game}=fixture(63);
+  ctx.state.p23={pending:[{id:'mem-61-4',day:62,due:63,trait:'egoísta',choice:'Guardar o lote'}]};
   const batch=game.draw('prova',12);
   assert.equal(batch.filter(x=>x.memoryId).length,1);
   ctx.state.raptureTrial={narratives:batch};

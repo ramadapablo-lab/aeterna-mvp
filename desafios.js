@@ -3,7 +3,7 @@ const Desafios=(()=>{
   const names=['Sequências lógicas','Memória visual','Decifração de símbolos','Conexão de caminhos','Identificação de padrões','Reconstrução de runas'];
   const help=[
     'Descubra os dois saltos alternados e continue a sequência.',
-    'Memorize as posições iluminadas. Repita a ordem quando as luzes se apagarem.',
+    'Memorize as posições iluminadas. Quando as luzes se apagarem, você terá 30 segundos para repetir a ordem.',
     'Use a chave para converter cada par de símbolos em dois algarismos.',
     'Ligue a origem ao destino pelas setas. Use exatamente as etapas indicadas.',
     'Gire todas as luzes pelo mesmo número de casas a cada passo.',
