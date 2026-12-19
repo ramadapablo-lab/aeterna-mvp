@@ -75,6 +75,7 @@ test('Duelos consentidos: prazo, políticas, aceite, composição e ausência de
  await db.exec(read('supabase/migrations/040_resolucao_militar.sql'));
  await db.exec(read('supabase/migrations/041_interface_militar.sql'));
  await db.exec(read('supabase/migrations/042_duelos_consentidos.sql'));
+ await db.exec(read('supabase/migrations/043_reconhecimento_militar.sql'));
  const scalar=async (sql,args=[])=>Object.values((await db.query('select '+sql,args)).rows[0])[0];
  await db.exec(`
  insert into chronicles(owner_id,chronicle_code,style,dados_json,last_seen) values
@@ -129,6 +130,8 @@ test('Duelos consentidos: prazo, políticas, aceite, composição e ausência de
  await db.query(`update wealth.military_participants set snapshot=snapshot||case when side='attack' then '{"attack":700,"power":900,"counters":{}}'::jsonb else '{"defense":100,"power":100,"counters":{}}'::jsonb end where battle_id=$1`,[group]);
  assert.equal(await scalar("wealth.military_resolve_due($1::timestamptz)",[at(242)]),1);
  const r=await scalar("result from wealth.military_battles where id=$1",[group]);
+ assert.equal((await scalar('public.military_rewards_self()')).insignias,5);
+ assert.equal((await scalar('public.military_rankings()')).alliance_attack[0].wins,1);
  assert.equal(r.attack_points,1400);assert.equal(r.defense_points,200);assert.equal(r.honorable,null);
  assert.equal(await scalar("military_coward_until is null from wealth.homes where id=1"),true);
  assert.equal(await scalar("shield::text from wealth.homes where id=2"),shield2);

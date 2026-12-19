@@ -924,6 +924,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div class="asc-existence-label">A SUA EXISTÊNCIA</div>
         <h1 id="playerDisplayName" style="font-size: 1.45rem; margin-top: 6px;">Viajante</h1>
         <p id="portraitCaption" class="stat-sub">Fase 1 — Infância · 0 anos</p>
+        <p id="militaryHero" hidden></p>
 
         <div class="progress-wrap">
           <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted);">
@@ -1022,7 +1023,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <section id="tab-perfis" class="section">
       <div class="panel">
         <h2>Acontecimentos Recentes do Reino</h2>
-        <div id="kingdomEventsList" style="max-height:32vh;overflow:auto">Carregando acontecimentos…</div>
+        <div id="kingdomEventsList" style="max-height:32vh;overflow:auto">Carregando acontecimentos…</div><div id="militaryPublicFeed" hidden></div>
       </div>
 
       <div class="panel">
@@ -1900,6 +1901,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                     <div class="mission-title">${safe(r.name)}</div>
                     <div class="stat-sub">${rc.name} (${rc.color}) · ${safe(r.style)}</div>
                     <div class="stat-sub">${safe(r.phase)} · Poder ${Number(r.power).toLocaleString("pt-BR")}</div>
+                    ${r.coward_until&&Date.parse(r.coward_until)>Mundo.now()?'<span class="badge">Marca da Covardia</span>':''}
                   </div>
                 </div>
 
@@ -2904,7 +2906,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <div class="stat-value">${prog.years} anos · Nv. ${prog.level}</div>
           <div class="stat-sub">Aniversários celebrados: ${state.celebratedBirthdays.length}</div>
         </div>
-        <div class="stat-card">
+        ${globalThis.Militar?.enabled?.()?`<div class="stat-card"><div class="stat-label">Guerra & Escudo</div><div class="stat-value">${prog.isInfancy?'Protegido':prog.inRapture?'Duelos individuais':prog.inEternal?'Encerrados':'Sem limite de ataques'}</div><div class="stat-sub">Consulte a proteção e os resultados no Domínio Militar.</div></div>`:`        <div class="stat-card">
           <div class="stat-label">Saques (7/Dia) & Escudo</div>
           <div class="stat-value">${
             prog.inRapture || prog.inEternal ? "Encerrados"
@@ -2917,6 +2919,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 : `Escudo: ${state.shieldDays}d · Proteção automática · <span data-shield-clock>Ver Reino</span>`
           }</div>
         </div>
+`}
         <div class="stat-card">
           <div class="stat-label">Relíquias & Honra</div>
           <div class="stat-value">${state.completedRare.length}/6 Raras</div>
@@ -3698,8 +3701,8 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=vivo1"></script>
-<script src="./riquezas.js?v=2026121910"></script>
-<script src="./militar.js?v=2026121910"></script>
+<script src="./riquezas.js?v=2026121911"></script>
+<script src="./militar.js?v=2026121911"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>

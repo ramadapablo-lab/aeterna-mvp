@@ -3,7 +3,7 @@ globalThis.Militar=(()=>{
  const root=document.getElementById('militaryPanel');
  let generation=0,visible=false,signalVersion=0,context={enabled:false,battles:[]},actionBusy=false;
  let battleDialog,dialogId,timer,chatChannel,chatGroup,chatMessages=[],chatBusy=false,chatEpoch=0;
- let reports=[],reportsVersion=0,allianceVisible=false,directoryVersion=0,duelNotice;
+ let reports=[],reportsVersion=0,allianceVisible=false,directoryVersion=0,duelNotice,realmVisible=false,rankings=null,rankRequest=0,feed=[],feedRequest=0;
  const expired=new Set();
  const seen=new Set();
  const fmt=n=>Number(n||0).toLocaleString('pt-BR');
@@ -17,7 +17,7 @@ globalThis.Militar=(()=>{
   const labels={base:'Atributos (velocidade equipada incluída)',style:'Bônus do estilo',gear:'Outros equipamentos',runes:'Runas equipadas',legacy:'Poder permanente herdado'};
   const formula=(weights)=>weights[0]+' × '+attr+' + '+weights[1]+' × Velocidade + '+weights[2]+' × Armadura';
   root.innerHTML='<h2>Domínio Militar</h2><p>'+ (data.war_enabled?'Declare ataques no mapa. Consulte os seus pontos e os resultados aqui.':'Combates ainda indisponíveis. Confira os seus pontos de combate.')+'</p>'+
-   '<div id="militaryBattleList"></div><div id="duelPreferences"></div><div id="militaryReports"></div>'+
+   '<div id="militaryRewardPanel"></div><div id="militaryBattleList"></div><div id="duelPreferences"></div><div id="militaryReports"></div><div id="militaryRankingPanel"></div>'+
    '<div class="stats-grid">'+[['Ataque pessoal',p.attack],['Defesa pessoal',p.defense],['Defesa do habitat',p.territorial],['Poder para honra',p.power]].map(([name,value])=>'<div class="stat-card"><div class="stat-label">'+esc(name)+'</div><strong>'+esc(points(value))+'</strong></div>').join('')+'</div>'+
    '<h3>Seus atributos · '+esc(p.style)+'</h3><ul>'+line(attr,strength)+line('Velocidade',a.speed)+line('Armadura',a.armor)+'</ul>'+
    '<details open><summary>Como seu ataque é calculado</summary><p>'+esc(formula(c.attack_weights))+'</p><ul>'+details(p.attack_detail,labels)+'</ul><strong>Total: '+esc(points(p.attack))+'</strong></details>'+
@@ -33,7 +33,7 @@ globalThis.Militar=(()=>{
    '<p>Contrapesos reduzem apenas pontos pessoais do estilo correspondente, nunca outros estilos nem estruturas. Equipamentos de velocidade já estão dentro da Velocidade. Títulos de Honra e poder geral do ranking não são somados novamente.</p>'+
    '<p><small>Calibração de laboratório · regra '+esc(c.version)+'</small></p>'+
    '<button type="button" data-military-refresh>Atualizar pontos</button>';
-  renderBattles();renderReports();renderPreferences();
+  renderBattles();renderReports();renderPreferences();renderRewards();renderRankings();
  }
  async function refresh(){
   if(!visible||!root||!ascReady||Vigilia.stop())return;
@@ -77,12 +77,41 @@ globalThis.Militar=(()=>{
     '<h4>Ataque: '+esc(points(r.attack_points))+'</h4><ul>'+memberList(a)+'</ul><p>'+fmt(a.personal)+' pessoais − '+fmt(r.attack_counter_loss)+' de contrapesos = '+fmt(r.attack_points)+' pontos.</p>'+
     '<h4>Defesa: '+esc(points(r.defense_points))+'</h4><ul>'+memberList(d)+'</ul><p>'+fmt(d.personal)+' pessoais − '+fmt(r.defense_counter_loss)+' de contrapesos + '+fmt(d.territorial)+' do habitat = '+fmt(r.defense_points)+' pontos.</p>'+
     (r.honorable!=null?'<p>Honra: defesa comparável '+esc(points(d.power))+'; necessária '+esc(points(r.honor_required_defense_power))+'. '+(r.honor_power_ok?'Poder suficiente.':'Poder insuficiente.')+' '+(r.honor_numbers_ok?'Proporção de participantes válida.':'3 ou 4 contra 1: desonra.')+'</p>':'')+
+    (b.reward?'<p>Insígnias: '+(b.reward.delta>0?'+':'')+fmt(b.reward.delta)+' · Glória: +'+fmt(b.reward.gloria)+'</p>':b.recognition?'<p>Sem recompensa militar: '+esc(({autonomous:'Autônomo não gera pontuação.',draw:'Empate.',dishonorable:'Ataque desonroso.',window:'Adversário já reconhecido nas últimas 6 horas.',recognized:'Participação sem pontuação válida nesta janela.'})[b.recognition.reason]||'Não elegível.')+'</p>':'')+
     (rows.length?'<h4>Espólios</h4><p>Fração aplicada: '+fmt(Number(r.loot_fraction)*100)+' de cada 100 unidades expostas.</p><ul>'+owned+'</ul>':'<p>Nenhum bem saqueado.</p>')+'</details>';
   }).join(''):'<p>Nenhum combate resolvido.</p>');
  }
  async function loadReports(){
   if(!visible||!context.enabled)return;const n=++reportsVersion;
   try{const {data,error}=await sbClient.rpc('military_reports');if(!error&&Array.isArray(data)&&n===reportsVersion){reports=data;renderReports();}}catch{}
+ }
+ function renderRewards(){
+  const p=context.rewards,hero=document.getElementById('militaryHero'),el=document.getElementById('militaryRewardPanel');
+  if(hero){hero.hidden=!p;if(p)hero.textContent='Insígnias: '+fmt(p.insignias)+' · Glória: '+fmt(p.gloria)+(p.medals?.length?' · '+p.medals.at(-1).name:'');}
+  if(!el)return;if(!p){el.replaceChildren();return;}
+  el.innerHTML='<div class="stats-grid"><div class="stat-card"><div class="stat-label">Insígnias</div><strong>'+fmt(p.insignias)+'</strong></div><div class="stat-card"><div class="stat-label">Glória</div><strong>'+fmt(p.gloria)+'</strong></div></div>'+
+   '<details><summary>Condecorações permanentes</summary><ul>'+ (p.milestones||[]).map(m=>'<li>'+esc(m.name)+' · '+fmt(m.threshold)+' Insígnias'+((p.medals||[]).some(x=>x.threshold===m.threshold)?' · Conquistada':'')+'</li>').join('')+'</ul></details>'+
+   '<details><summary>Regras de reconhecimento militar</summary><p>Insígnias podem subir ou cair até zero. Glória registra somente Insígnias conquistadas e nunca cai pela derrota. Não dão poder e não são compráveis.</p><p>Vitória: duelo individual ou coletivo +5; ataque solo +5; líder em ataque coletivo +3; invasão +2; defesa pessoal +7; defesa de habitat +5; reforço ofensivo +1; reforço defensivo +2. Derrota ofensiva −3; defensiva −1.</p><p>Uma vitória válida por adversário a cada 6 horas, com ataque e defesa independentes. Empates, Autônomos e vitórias desonrosas não dão pontuação. Defesa vitoriosa contra atacante desonroso permanece válida. Saques podem continuar sem pontuação militar.</p></details>';
+ }
+ const rankNames={alliance_attack:'Alianças Temíveis',alliance_defense:'Alianças Inabaláveis',player_attack:'Os Mais Letais',player_defense:'Os Implacáveis Guardiões'};
+ function renderRankings(){
+  const el=document.getElementById('militaryRankingPanel');if(!el)return;
+  el.innerHTML='<h3>Rankings militares</h3><button type="button" data-rank-refresh>Atualizar rankings</button>'+Object.entries(rankNames).map(([key,name])=>{
+   const rows=rankings?.[key]||[];
+   return '<details><summary>'+esc(name)+'</summary>'+(rows.length?'<div style="overflow:auto"><table><thead><tr><th>Posição</th><th>Nome</th><th>Vitórias</th><th>Derrotas</th><th>Batalhas</th><th>Aproveitamento</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+fmt(r.position)+'</td><td>'+esc(r.name)+(r.historical?' · Histórica':'')+'</td><td>'+fmt(r.wins)+'</td><td>'+fmt(r.losses)+'</td><td>'+fmt(r.battles)+'</td><td>'+fmt(r.success)+'%</td></tr>').join('')+'</tbody></table></div>':'<p>'+(rankings?'Nenhuma batalha reconhecida.':'Consultando ranking…')+'</p>')+'</details>';
+  }).join('');
+ }
+ async function loadRankings(){
+  if(!visible||!context.enabled)return;const n=++rankRequest;
+  try{const {data,error}=await sbClient.rpc('military_rankings');if(!error&&data&&n===rankRequest){rankings=data;renderRankings();}}catch{}
+ }
+ function renderFeed(){
+  const el=document.getElementById('militaryPublicFeed');if(!el)return;el.hidden=!context.enabled;
+  if(!context.enabled)return;el.innerHTML='<h3>Crônicas de guerra</h3>'+ (feed.length?feed.map(b=>'<p>'+esc(b.mode==='alliance_duel'||b.mode==='duel'?b.actor_name+' duelou com '+b.target_name:b.actor_name+' atacou '+b.target_name)+' · '+esc(b.outcome==='draw'?'Empate':(b.outcome==='attack'?b.actor_name:b.target_name)+' venceu')+' · '+esc(new Date(b.ended_at).toLocaleString('pt-BR'))+'</p>').join(''):'<p>Nenhum combate registrado.</p>');
+ }
+ async function loadFeed(){
+  if(!realmVisible||!context.enabled)return;const n=++feedRequest;
+  try{const {data,error}=await sbClient.rpc('military_public_feed');if(!error&&Array.isArray(data)&&n===feedRequest){feed=data;renderFeed();}}catch{}
  }
  function closeChat(){
   chatEpoch++;chatGroup=null;chatMessages=[];chatBusy=false;
@@ -168,7 +197,7 @@ globalThis.Militar=(()=>{
     else if(b.role==='defense_ally')showToast('Arauto · '+b.target+' está sob ataque. Envie reforços no Domínio Militar.');
     else if(b.role==='attack_ally')showToast('Arauto · '+b.actor+' declarou ataque em grupo. Envie reforços no Domínio Militar.');
    }
-   renderBattles();renderPreferences();renderNotice();tick();if(allianceVisible)loadDirectory();if(visible){if(was&&!locked)refresh();loadReports();}
+   renderBattles();renderPreferences();renderRewards();renderNotice();tick();if(realmVisible)loadFeed();if(allianceVisible)loadDirectory();if(visible){if(was&&!locked){refresh();loadRankings();}loadReports();if(!rankings)loadRankings();}
   }catch{}
  }
  async function command(args){
@@ -228,6 +257,6 @@ globalThis.Militar=(()=>{
  const style=document.createElement('style');style.textContent='.military-dialog{width:min(92vw,540px);max-height:85vh;overflow:auto;background:#121b2b;color:#f5e7c5;border:1px solid #b99454;border-radius:14px;padding:22px}.military-dialog::backdrop{background:rgba(2,5,12,.84)}.military-defender{border-color:#fb5959;box-shadow:0 0 25px #c53030;animation:military-pulse 1.3s infinite alternate}.military-countdown{display:block;font-size:2.4rem;font-variant-numeric:tabular-nums}.military-dialog textarea{width:100%}.military-dialog [data-battle-messages]{max-height:24vh;overflow:auto}.military-coward{color:#fb8181}.duel-notice{position:fixed;right:14px;bottom:14px;z-index:10000;background:#121b2b;color:#f5e7c5;border:1px solid #b99454;border-radius:12px;padding:14px;max-width:min(360px,90vw)}.duel-ending{color:#ff6262;animation:duel-flash .5s infinite alternate}@keyframes duel-flash{to{opacity:.35}}@keyframes military-pulse{to{box-shadow:0 0 8px #a02020}}@media(prefers-reduced-motion:reduce){.military-defender,.duel-ending{animation:none}}';document.head.append(style);
  document.addEventListener('aeterna-ready',()=>signal(),{once:true});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ascReady)signal();});
- root?.addEventListener('click',e=>{if(e.target.closest('[data-military-refresh]')){refresh();signal();}else handleBattleButton(e);});
- return {signal,declare,duel,enabled:()=>context.enabled,hasAlliance:()=>context.alliance,tab(key){visible=key==='militar';allianceVisible=key==='alianca';if(visible){refresh();signal();}else generation++;if(allianceVisible)signal();}};
+ root?.addEventListener('click',e=>{if(e.target.closest('[data-military-refresh]')){refresh();signal();}else if(e.target.closest('[data-rank-refresh]'))loadRankings();else handleBattleButton(e);});
+ return {signal,declare,duel,enabled:()=>context.enabled,hasAlliance:()=>context.alliance,tab(key){visible=key==='militar';allianceVisible=key==='alianca';realmVisible=key==='perfis';if(visible){refresh();signal();loadRankings();}else generation++;if(allianceVisible||realmVisible)signal();}};
 })();

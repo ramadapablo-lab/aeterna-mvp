@@ -188,7 +188,7 @@ globalThis.Riquezas=(()=>{
  const rel={self:'Você',ally:'Aliado',rival:'Rival',neutral:'Neutro',protected:'Infância protegida'};
  const titles=ids=>(Array.isArray(ids)?ids:[]).map(id=>typeof HONOR_TITLES_CATALOG!=='undefined'?(HONOR_TITLES_CATALOG.find(t=>t.id===id)?.name||id):id).join(', ');
  function publicCard(t){
-  return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><strong>'+esc(t.name)+'</strong><p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance?'Com aliança':'Sem aliança')+(titles(t.titles)?' · '+esc(titles(t.titles)):'')+'</p></div>';
+  return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><strong>'+esc(t.name)+'</strong><p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance?'Com aliança':'Sem aliança')+(titles(t.titles)?' · '+esc(titles(t.titles)):'')+'</p>'+(t.coward_until&&Date.parse(t.coward_until)>Mundo.now()?'<p class="military-coward">Marca da Covardia</p>':'')+'</div>';
  }
  function reportCard(b){
   const x=b.report;if(!x)return '<div class="raven-flight">◈ Corvo em voo · relatório disponível em instantes '+button('closeReport','Fechar')+'</div>';

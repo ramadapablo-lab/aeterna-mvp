@@ -16,7 +16,8 @@ test('Interface militar: declaração, alerta do defensor, chat, reforço, cance
  const profile={style:'Sombra',attributes:{strength:3,speed:2,armor:1},attack:10,defense:9,territorial:2,power:9,attack_detail:{},defense_detail:{},territorial_detail:{}};
  w.sbClient={rpc:async(name,args)=>{
   calls.push({name,args});
-  if(name==='military_context')return {data:{enabled,battles,alliance:true}};
+  if(name==='military_context')return {data:{enabled,battles,alliance:true,rewards:{insignias:105,gloria:120,medals:[{threshold:100,name:'Combatente'}],milestones:[{threshold:100,name:'Combatente'}]}}};
+  if(name==='military_rankings')return {data:{alliance_attack:[{position:1,name:'Vigília',wins:2,losses:1,battles:3,success:66.7}],alliance_defense:[],player_attack:[],player_defense:[]}};
   if(name==='military_self')return {data:{profile,rules:{attack_weights:[1,2,3],defense_weights:[1,2,3],support_pct:15,honor_pct:55,version:'test'},war_enabled:enabled}};
   if(name==='military_reports')return {data:[report]};
   if(name==='named_alliance_room')return {data:{group:{id:'alliance',name:'Vigília',messages:[]}}};
@@ -25,6 +26,9 @@ test('Interface militar: declaração, alerta do defensor, chat, reforço, cance
  w.eval(readFileSync('militar.js','utf8'));
  await w.Militar.signal();w.Militar.tab('militar');await flush();
  assert.match(w.document.getElementById('militaryPanel').textContent,/Você perdeu 40/);
+ assert.match(w.document.getElementById('militaryRewardPanel').textContent,/Combatente/);
+ assert.match(w.document.getElementById('militaryRankingPanel').textContent,/Alianças Temíveis/);
+ assert.match(w.document.getElementById('militaryRankingPanel').textContent,/Vigília/);
  await w.Militar.declare({target:2,name:'Nocthar',mode:'raid',grouped:false});
  assert.equal(calls.find(x=>x.name==='command').args.target,2);
  battles=[{...base,role:'defender',locked:true}];await w.Militar.signal();await flush();
