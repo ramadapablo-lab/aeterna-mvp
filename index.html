@@ -14,7 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./vigilia.js?v=2026121903"></script>
   <script src="./pesquisa.js"></script>
-  <script src="./mundo-vivo.js?v=2026121909"></script>
+  <script src="./mundo-vivo.js?v=2026121912"></script>
   <script src="./portraits.js"></script>
   <style>
     :root {
@@ -1115,7 +1115,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="panel">
         <h2>Panteão dos Divos / Divas — Amaravati</h2>
         <p class="desc">
-          <em>"Somente os Divos e Divas entrarão em Amaravati, o Reino da Eterna Ravena."</em> Conquistado ao concluir o 3º dia do Arrebatamento cumprindo os <strong>4 critérios</strong>: <strong>350+ expedições</strong>, <strong>40+ saques</strong>, <strong>4+ missões raras</strong> e <strong>1+ Título de Honra</strong>.
+          <em>"Somente os Divos e Divas entrarão em Amaravati, o Reino da Eterna Ravena."</em> Conquistado ao concluir o 3º dia do Arrebatamento cumprindo os <strong>4 critérios</strong>: <strong>350+ expedições</strong>, <strong data-amaravati-goal>Insígnias (meta do servidor)</strong>, <strong>4+ missões raras</strong> e <strong>1+ Título de Honra</strong>.
         </p>
         <div id="divoStatusBox" class="info-box" style="margin-bottom: 14px;"></div>
         <div id="divosRankingList" class="two-col"></div>
@@ -1811,18 +1811,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       // Aba 9: Divos / Divas — Amaravati (15 por página ordem fixa por mérito)
 
       const reqExpeditions = Number(state.expeditionsTotal || 0) >= 350;
-      const reqRaids = state.raidsWon >= 40;
+      const militaryGoal=Mundo.amaravati();
+      const reqInsignias=militaryGoal.goal!=null && militaryGoal.insignias>=militaryGoal.goal;
       const reqRares = state.completedRare.length >= 4;
       const reqHonor = state.unlockedTitles.length >= 1;
       const trials=[1,2,3].filter(d=>state.raptureCompletedDays.includes(d)).length;
-      const playerIsDivo = trials===3 && reqExpeditions && reqRaids && reqRares && reqHonor;
+      const playerIsDivo = militaryGoal.finalized?.code===state.chronicleCode && militaryGoal.finalized.divo===true;
 
       document.getElementById("divoStatusBox").innerHTML = `
         <strong>Requisitos para Entrar em Amaravati como Divo / Diva:</strong>
         <div>
           <span class="req-pill ${trials===3?"req-ok":"req-no"}">Provações (${trials}/3)</span>
           <span class="req-pill ${reqExpeditions ? "req-ok" : "req-no"}">350+ Expedições (${Number(state.expeditionsTotal || 0)}/350)</span>
-          <span class="req-pill ${reqRaids ? "req-ok" : "req-no"}">40+ Saques (${state.raidsWon}/40)</span>
+          <span class="req-pill ${reqInsignias ? "req-ok" : "req-no"}">Insígnias (${militaryGoal.goal==null?"consultando":Mundo.fmt(militaryGoal.insignias)+"/"+Mundo.fmt(militaryGoal.goal)})</span>
           <span class="req-pill ${reqRares ? "req-ok" : "req-no"}">4+ Missões Raras (${state.completedRare.length}/4)</span>
           <span class="req-pill ${reqHonor ? "req-ok" : "req-no"}">1+ Título de Honra (${state.unlockedTitles.length}/7)</span>
         </div>
@@ -2689,13 +2690,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     function askGuidePreset(topic) {
       const prog = getProgressInfo();
 
-      const remRaids = Math.max(0, 40 - state.raidsWon);
+      const militaryGoal=Mundo.amaravati();
+      const remInsignias = militaryGoal.goal==null?'consultando':Math.max(0,militaryGoal.goal-militaryGoal.insignias);
       const remExpeditions = Math.max(0, 350 - Number(state.expeditionsTotal || 0));
       const remRares = Math.max(0, 4 - state.completedRare.length);
       const map = {
-        amaravati: `Para entrar em Amaravati ao lado de Ravena, você precisa concluir os 3 dias do Arrebatamento com: 350+ expedições (faltam ${remExpeditions}; acesse Jornada → Expedições, Missões & Arrebatamento, antes do Arrebatamento), 40+ saques (faltam ${remRaids}), 4+ Missões Raras (faltam ${remRares}) e 1+ Título de Honra (você tem ${state.unlockedTitles.length}).`,
+        amaravati: `Para entrar em Amaravati ao lado de Ravena, você precisa concluir os 3 dias do Arrebatamento com: 350+ expedições (faltam ${remExpeditions}; acesse Jornada → Expedições, Missões & Arrebatamento, antes do Arrebatamento), ${militaryGoal.goal??'Meta de'} Insígnias (faltam ${remInsignias}), 4+ Missões Raras (faltam ${remRares}) e 1+ Título de Honra (você tem ${state.unlockedTitles.length}).`,
         titulos: "Existem 7 Títulos de Honra oficiais: Muralha Viva, Passo Oculto, Olho do Horizonte, Tecelão do Saber, Andarilho das Eras, Pilar do Lar e Senhor/Senhora do Limiar. Basta conquistar 1 para cumprir o critério de honra.",
-        saques: "Na Infância (10–14 anos) você é protegido. Dos 15 aos 69 anos são 7 saques/dia (3 solo + 4 por equipe), sem ganhos ou perdas de Áureos, com 30 minutos de proteção após sofrer ataque.",
+        saques: "Na Infância (10–14 anos) você é protegido. Dos 15 aos 69 anos, ataques sem limite diário, respeitando a proteção e a honra. O defensor recebe 15 minutos de escudo após ataque resolvido. Insígnias só contam em vitórias reconhecidas pela janela de seis horas.",
         pocoes: "A idade avança um ano por dia real; começa aos 10 anos.",
         arrebatamento: "Aos 70 anos, começam as três provações do Arrebatamento: sem saques, alianças encerradas com honra, escolha um horário antes da virada e consagração final."
       };
@@ -2923,27 +2925,28 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div class="stat-card">
           <div class="stat-label">Relíquias & Honra</div>
           <div class="stat-value">${state.completedRare.length}/6 Raras</div>
-          <div class="stat-sub">Saques: ${state.raidsWon}/40 · Títulos: ${state.unlockedTitles.length}</div>
+          <div class="stat-sub">Insígnias: ${Mundo.amaravati().insignias==null?"—":Mundo.fmt(Mundo.amaravati().insignias)}/${Mundo.amaravati().goal??"—"} · Títulos: ${state.unlockedTitles.length}</div>
         </div>
       `;
 
       // Aba 1: Missões Diárias / Arrebatamento / Eterno
       const missionsDiv = document.getElementById("missionsContent");
       if (prog.inEternal) {
-        const isDivo = [1,2,3].every(d=>state.raptureCompletedDays.includes(d)) && state.expeditionsTotal >= 350 && state.raidsWon >= 40 && state.completedRare.length >= 4 && state.unlockedTitles.length >= 1;
+        const militaryGoal=Mundo.amaravati(),finalized=militaryGoal.finalized?.code===state.chronicleCode?militaryGoal.finalized:null;
+        const isDivo=finalized?.divo===true;
         missionsDiv.innerHTML = `
           <div class="panel">
             <h2>Consagração no Eterno — Amaravati & Ravena</h2>
             <p class="desc" style="color: var(--text);">
               A travessia até os 73 anos foi concluída.
-              ${isDivo
+              ${!finalized?"Aguardando o veredito oficial do servidor.":isDivo
                 ? "Os portões de <strong>Amaravati</strong> se abrem diante de você: sua crônica é consagrada como <strong>Divo / Diva</strong> ao lado da Eterna <strong>Ravena</strong>."
                 : "Sua crônica é consagrada na <strong>Galeria dos Etéreos</strong> por completar toda a travessia com honra."}
             </p>
             <div class="info-box">
-              <strong>Veredito Final: ${isDivo ? "DIVO / DIVA EM AMARAVATI" : "ETÉREO CONSAGRADO"}</strong>
+              <strong>Veredito Final: ${!finalized?"AGUARDANDO CONFIRMAÇÃO":isDivo ? "DIVO / DIVA EM AMARAVATI" : "ETÉREO CONSAGRADO"}</strong>
               <div>Crônica: <strong>${state.playerName}</strong> (${state.chronicleCode}) · Persona: <strong>${creature.name}</strong></div>
-              <div>Expedições: <strong>${state.expeditionsTotal || 0}</strong> (meta: 350+) · Saques Vencidos: <strong>${state.raidsWon}</strong> (meta: 40+)</div>
+              <div>Expedições: <strong>${state.expeditionsTotal || 0}</strong> (meta: 350+) · Insígnias: <strong>${finalized?(finalized.insignias??"—"):(militaryGoal.insignias??"—")}</strong> (meta: ${finalized?(finalized.goal??"—"):(militaryGoal.goal??"—")})</div>
               <div>Missões Raras: <strong>${state.completedRare.length}/6</strong> (meta: 4+) · Títulos de Honra: <strong>${state.unlockedTitles.length}</strong> (meta: 1+)</div>
             </div>
           </div>
@@ -3118,6 +3121,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       }
     }
+
+    document.addEventListener("aeterna-military-progress",()=>{
+      if(ascReady&&state?.initialized&&!globalThis.militaryLocked&&!document.activeElement?.matches("input,textarea,select"))renderAll(false);
+    });
 
     document.addEventListener("DOMContentLoaded", async () => {
       try {
@@ -3702,13 +3709,13 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=vivo1"></script>
 <script src="./riquezas.js?v=2026121911"></script>
-<script src="./militar.js?v=2026121911"></script>
+<script src="./militar.js?v=2026121912"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>
-<script src="./part1-expeditions.js?v=2026121909"></script>
+<script src="./part1-expeditions.js?v=2026121912"></script>
 <script src="./part2-rapture.js?v=2026121802"></script>
-<script src="./part21.js?v=2026121803"></script>
+<script src="./part21.js?v=2026121912"></script>
 
 <div id="ascAuthGate" style="position:fixed;inset:0;z-index:2147483647;background:#080c15;color:#d4b675;display:grid;place-items:center;text-align:center;padding:24px" role="status">Verificando identidade e recuperando sua crônica...</div>
 <script>document.body.inert=true;</script>

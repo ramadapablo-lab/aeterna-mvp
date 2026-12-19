@@ -21,7 +21,16 @@ const Mundo = (() => {
   const age=d=>Math.max(10,Math.min(73,9+Number(d||1)));
   const legacyAge=(d,bonus=0)=>Math.min(18,Math.floor((Math.round(Number(d||1)*6570/59)+Number(bonus||0))/365));
   const level=(code,years,expeditions)=>Math.max(1,floors[code]||0,years+Math.floor(expeditions/rules.levelSteps));
-  let epoch,anchor,era,absolute,loading=false;
+  let epoch,anchor,era,absolute,loading=false,amaravatiState={goal:null,insignias:null,finalized:null};
+  function receiveAmaravati(data,partial=false){
+    if(!data||!Number.isInteger(Number(data.goal))||Number(data.goal)<=0||data.insignias==null||!Number.isFinite(Number(data.insignias)))return;
+    const old=amaravatiState;
+    amaravatiState={...(partial?old:data),goal:Number(data.goal),insignias:Number(data.insignias)};
+    for(const el of document.querySelectorAll('[data-amaravati-goal]'))el.textContent=fmt(amaravatiState.goal)+' Insígnias';
+    if(old.goal!==amaravatiState.goal||old.insignias!==amaravatiState.insignias||JSON.stringify(old.finalized)!==JSON.stringify(amaravatiState.finalized))document.dispatchEvent(new Event('aeterna-military-progress'));
+  }
+  const amaravati=()=>({...amaravatiState});
+
   const now=()=>epoch==null?Date.now():Math.floor(epoch+performance.now()-anchor);
   const day=()=>Math.min(rules.days,absolute+Math.floor((now()-36000000)/86400000)-Math.floor((epoch-36000000)/86400000));
   const tier=d=>d<=rules.child?1:d<=rules.youth?2:d<=rules.adult?3:4;
@@ -36,7 +45,7 @@ const Mundo = (() => {
       if(globalThis.Militar?.enabled?.())globalThis.Militar.signal();
       if(era && era!==data.era){location.reload();return;}
       epoch=Number(data.ms);anchor=performance.now();era=data.era;absolute=data.day;
-      floors=data.levels||{};setGold(data.aureos);
+      floors=data.levels||{};setGold(data.aureos);receiveAmaravati(data.amaravati);
       globalThis.Atividades?.receive(data.activities,epoch);
     }finally{loading=false;}
   }
@@ -45,5 +54,5 @@ const Mundo = (() => {
     setInterval(refresh,60000);
     document.addEventListener('visibilitychange',refresh);
   }
-  return {rules,age,legacyAge,level,now,day,tier,sync,watch,fmt,rewardValue,setGold,gold,get era(){return era}};
+  return {rules,amaravati,receiveAmaravati,age,legacyAge,level,now,day,tier,sync,watch,fmt,rewardValue,setGold,gold,get era(){return era}};
 })();

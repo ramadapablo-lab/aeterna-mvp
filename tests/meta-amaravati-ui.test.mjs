@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {JSDOM} from 'jsdom';
+test('Amaravati usa meta e saldo oficiais, atualiza por reconhecimento sem forjar consagração',async t=>{
+ const dom=new JSDOM('<strong data-amaravati-goal>Consultando</strong>',{runScripts:'outside-only'});
+ const w=dom.window;t.after(()=>w.close());w.Vigilia={receive(){}};
+ w.sbClient={rpc:async()=>({data:{era:1,day:15,ms:Date.now(),amaravati:{goal:250,insignias:249,qualified:false,finalized:{code:'old',divo:true,goal:200,insignias:205}}}})};
+ w.eval(readFileSync('mundo-vivo.js','utf8')+'\nglobalThis.testMundo=Mundo;');
+ assert.equal(w.testMundo.amaravati().goal,null);
+ await w.testMundo.sync();assert.equal(w.testMundo.amaravati().insignias,249);
+ assert.match(w.document.querySelector('[data-amaravati-goal]').textContent,/250 Insígnias/);
+ w.testMundo.receiveAmaravati({goal:250,insignias:255},true);
+ assert.equal(w.testMundo.amaravati().insignias,255);
+ assert.equal(w.testMundo.amaravati().finalized.insignias,205);
+ w.testMundo.receiveAmaravati({goal:0,insignias:99999},true);
+ assert.equal(w.testMundo.amaravati().insignias,255);
+ const html=readFileSync('index.html','utf8');
+ for(const el of new JSDOM(html).window.document.querySelectorAll('script:not([src])'))if(!el.type||el.type==='text/javascript')new vm.Script(el.textContent);
+ assert.doesNotMatch(html,/raidsWon\s*>=\s*40|40\+ Saques|40\+ saques/);
+ for(const file of ['part21.js','part1-expeditions.js'])assert.doesNotMatch(readFileSync(file,'utf8'),/40 saques|40-\(state.raidsWon|raidsWon\|\|0\),40/);
+});

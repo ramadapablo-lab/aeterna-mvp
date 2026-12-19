@@ -187,6 +187,7 @@ globalThis.Militar=(()=>{
    const {data,error}=await sbClient.rpc('military_context');
    if(error||!data||!Array.isArray(data.battles)||n!==signalVersion)return;
    const was=globalThis.militaryLocked;context=data;
+   if(data.rewards)Mundo.receiveAmaravati?.(data.rewards,true);
    globalThis.Riquezas?.militaryListen?.(data.enabled===true);
    const locked=data.battles.find(b=>b.locked);
    globalThis.militaryLocked=!!locked;

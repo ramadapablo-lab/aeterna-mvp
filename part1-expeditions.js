@@ -427,15 +427,16 @@
   }
   function renderAura() { const frame=$('portraitFrame'); if(!frame)return; const power=powerOf(state), tier=power<900?1:power<1500?2:power<2300?3:4; frame.dataset.powerTier=tier; let aura=$('p1Aura'); if(!aura){aura=document.createElement('div');aura.id='p1Aura';frame.appendChild(aura);} aura.innerHTML=equippedOf(state).map((r,i)=>`<span style="color:${r.color};--orbit:${i*180}deg">${runeGlyphs[r.type]||"✧"}</span>`).join(''); let label=$('p1PowerLabel');if(!label){label=document.createElement('p');label.id='p1PowerLabel';$('portraitCaption')?.after(label);}label.textContent=`Poder ${power.toLocaleString('pt-BR')} · ${['Despertar','Ascensão','Transcendência','Apoteose'][tier-1]}`; }
   function renderGoalBlock() {
+    const militaryGoal=Mundo.amaravati();
     const goals = [
       ['Provações concluídas',new Set(state.raptureCompletedDays||[]).size,3,'missoes','Arrebatamento'],
       ['Expedições concluídas',Number(state.expeditionsTotal||0),350,'missoes','Expedições'],
-      ['Saques vencidos',Number(state.raidsWon||0),40,'perfis','Reino e Saques'],
+      ['Insígnias militares',militaryGoal.insignias,militaryGoal.goal,'militar','Domínio Militar'],
       ['Missões raras concluídas',(state.completedRare||[]).length,4,'raras','Missões Raras'],
       ['Títulos de Honra',(state.unlockedTitles||[]).length,1,'raras','Títulos']
     ];
     return `<section class="panel p1-panel"><div class="p1-kicker">CAMINHO DE AMARAVATI</div><h2>Requisitos de Divo / Diva</h2><p class="desc">Conclua as três provações e cumpra os quatro requisitos até o fim da crônica. Caso contrário, sua consagração será como Etéreo.</p>
-      ${goals.map(([label,value,target,tab,where])=>`<div class="p1-goal"><div><span>${label}</span><strong>${value.toLocaleString('pt-BR')} / ${target.toLocaleString('pt-BR')}</strong></div><div class="p1-progress"><span style="width:${Math.max(0,Math.min(100,value/target*100))}%"></span></div><small>${value>=target?'Requisito alcançado':'Faltam '+(target-value).toLocaleString('pt-BR')} · <button type="button" onclick="Array.from(document.querySelectorAll('#mainNavTabs button')).find(b=>b.getAttribute('onclick')?.startsWith(&quot;openTab('${tab}'&quot;))?.click()">${where}</button></small></div>`).join('')}
+      ${goals.map(([label,value,target,tab,where])=>target==null||value==null?`<div class="p1-goal"><span>${label}</span><p>Consultando meta do servidor…</p></div>`:`<div class="p1-goal"><div><span>${label}</span><strong>${value.toLocaleString('pt-BR')} / ${target.toLocaleString('pt-BR')}</strong></div><div class="p1-progress"><span style="width:${Math.max(0,Math.min(100,value/target*100))}%"></span></div><small>${value>=target?'Requisito alcançado':'Faltam '+(target-value).toLocaleString('pt-BR')} · <button type="button" onclick="Array.from(document.querySelectorAll('#mainNavTabs button')).find(b=>b.getAttribute('onclick')?.startsWith(&quot;openTab('${tab}'&quot;))?.click()">${where}</button></small></div>`).join('')}
       <p class="stat-sub">Expedições disponíveis antes do Arrebatamento. Média de referência: 6 expedições por dia de jornada.</p></section>`;
   }
   let lastDecisionMotion;
