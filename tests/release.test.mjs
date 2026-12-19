@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {PGlite} from '@electric-sql/pglite';
+import {fullLab} from './full-lab.js';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import checkout from '../api/mp/create-preference.js';
 import webhook from '../api/mp/webhook.js';
@@ -23,7 +23,8 @@ test('Financeiro desativado, autenticação administrativa no servidor',async t=
   assert.equal((await admin(req,response)).status,403);
   fetch.mock.mockImplementation(async url=>({ok:true,json:async()=>url.pathname.endsWith('pin_ready')?true:{app_metadata:{aeterna_admin:true}}}));
   assert.equal((await admin(req,response)).status,200);
-  assert.doesNotMatch(html+read('part21.js')+read('part2-rapture.js'),/\bloja\b|mercado pago|mp_status|R\$|checkout|buyRaptureReset/i);
+  assert.doesNotMatch(html+read('part21.js')+read('part2-rapture.js'),/mercado pago|mp_status|checkout|buyRaptureReset/i);
+  assert.match(read('riquezas.js'),/Compras com dinheiro real ainda indisponíveis/);
 });
 
 test('Cadastro e verificação de código por e-mail',async t=>{
@@ -57,14 +58,16 @@ test('Cadastro e verificação de código por e-mail',async t=>{
 
 async function game(t,client){
   const errors=[];
-  const virtualConsole=new VirtualConsole().on('jsdomError',e=>errors.push(e));
-  const source=html.replace(/<script src="\.\/(.*?)"><\/script>/g,(_,path)=>'<script>'+read(path)+'</script>');
+  const virtualConsole=new VirtualConsole().on('jsdomError',e=>errors.push(e)).on('error',(...args)=>console.error(...args));
+  const source=html.replace('} catch(e) {\n        document.getElementById("ascAuthGate")','} catch(e) { console.error(e);\n        document.getElementById("ascAuthGate")').replace(/<script src="\.\/(.*?)"><\/script>/g,(_,path)=>'<script>'+read(path.split('?')[0])+'</script>');
   const {window:w}=new JSDOM(source,{url:'https://example.invalid/?mp_status=approved&item_id=shield_1d',
-    runScripts:'dangerously',virtualConsole,beforeParse(w){
+    runScripts:'dangerously',pretendToBeVisual:true,virtualConsole,beforeParse(w){
       w.supabase={createClient:()=>client};
       w.sessionStorage.setItem('aeterna_admin_unlocked_v1','1');
       w.confirm=()=>true;
       w.HTMLElement.prototype.scrollIntoView=()=>{};
+      w.HTMLMediaElement.prototype.play=async()=>{};
+      w.HTMLMediaElement.prototype.pause=()=>{};
     }});
   t.after(()=>w.close());
   for(let attempt=0;attempt<150 && w.document.getElementById("ascAuthGate") && !errors.length;attempt++)await tick();
@@ -74,52 +77,40 @@ async function game(t,client){
 }
 
 test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
-  const db=new PGlite();
-  t.after(()=>db.close());
-  await db.exec(`
-    create role anon; create role authenticated; create schema auth;
-    create function auth.uid() returns uuid language sql as $$select current_setting('mock.uid')::uuid$$;
-    create function auth.jwt() returns jsonb language sql as $$select current_setting('mock.jwt')::jsonb$$;
-    grant usage on schema auth to authenticated;
-    create table chronicles(owner_id uuid,chronicle_code text,player_name text,creature_id text,style text,
-      real_day int,years int,steps int,raids_won int,defenses_won int,rares_completed int,last_seen timestamptz,dados_json jsonb);
-    alter table chronicles add created_at timestamptz default now(),add is_eternal boolean default false,add is_divo boolean default false;
-    create schema aeterna_private; create table aeterna_private.unlocked(owner_id uuid,game_seen_at timestamptz);
-    create function pin_ready() returns boolean language sql as $$select true$$;
-    create view aeterna_public_profiles as select chronicle_code,player_name from chronicles where owner_id is not null;
-    create table mp_payments(payment_id text);
-    create table reino_logs(actor_code text,actor_name text,target_code text,target_name text,action_type text,steps_delta int,message text);
-    create policy legacy on chronicles using(true);
-    create policy legacy on reino_logs using(true);
-  `);
-  for(const file of ['001_gratuito','002_sentinela','007_reino'])await db.exec(read('supabase/migrations/'+file+'.sql'));
-  await db.exec(`alter function public.save_chronicle(jsonb,timestamptz) set schema aeterna_private;
-    create function public.save_chronicle(jsonb,timestamptz) returns jsonb language sql as $$select '{}'::jsonb$$;`);
-  for(const file of ['008_mundo','009_conflitos','010_equilibrio','012_cargas','013_pulso','014_desafios'])await db.exec(read('supabase/migrations/'+file+'.sql'));
-  await db.exec("update aeterna_private.world set origin=((now() at time zone 'UTC'-interval '10 hours')::date)::timestamp at time zone 'UTC'");
+  const db=await fullLab(t);
   const owner='11111111-1111-1111-1111-111111111111';
-  const user=id=>db.exec(`set role authenticated;set mock.uid='${id}';set mock.jwt='{}'`);
+  const second='22222222-2222-2222-2222-222222222222';
+  await db.exec(`update aeterna_private.world set origin=((now() at time zone 'UTC'-interval '10 hours')::date)::timestamp at time zone 'UTC';
+    update aeterna_private.vigil set mode='live',minimum=4,maximum=4;
+    update wealth.rules set enabled=true,shop=true;
+    insert into auth.users(id,email_confirmed_at) values('${owner}',now()),('${second}',now());
+    insert into auth.sessions(id,user_id) select id,id from auth.users;
+    insert into aeterna_private.pins(owner_id,verifier) select id,'dummy' from auth.users;
+    insert into aeterna_private.unlocked(sid,owner_id) select id,id from auth.users;`);
+  const user=id=>db.exec(`reset role;set role authenticated;set mock.uid='${id}';set request.headers='{"x-client-info":"aeterna/4"}'`);
   await user(owner);
   const rows=async sql=>(await db.query(sql)).rows;
   const save=async(snapshot,expected=null)=>(await db.query('select save_world($1,$2,1) as result',[JSON.stringify(snapshot),expected])).rows[0].result;
   let offline=false,signouts=0;
   const client={
+    channel(){return {on(){return this},subscribe(){return this}}},removeChannel(){},
     auth:{getUser:async()=>({data:{user:{id:owner}}}),signOut:async()=>{signouts++;return {}}},
     from(){return {select(){return this},eq(){return this},order(){return this},range(){return {data:[]}},limit(){return {data:[]}},
       async maybeSingle(){return {data:(await rows('select *,last_seen::text as last_seen from chronicles'))[0]}}}},
     async rpc(name,{snapshot,expected}={}){
-      if(name==='world_clock')return {data:{era:1,day:1,ms:Date.now()}};
+      if(name==='world_clock')return {data:(await rows('select world_clock() as clock'))[0].clock};
       if(['world_profiles','kingdom_profiles','world_history'].includes(name))return {data:[]};
       if(name==='conflict_book')return {data:{}};
-      if(name==='pin_ready')return {data:true};
+      if(name==='pin_ready')return {data:(await rows('select pin_ready() as ready'))[0].ready};
       if(name==='game_heartbeat')return {data:null};
+      if(name==='recent_realm_events')return {data:await rows('select * from recent_realm_events()')};
       assert.equal(name,'save_world');
       if(offline)return {error:{message:'offline'}};
       try{return {data:await save(snapshot,expected)}}catch(error){return {error}}
     }
   };
   const w=await game(t,client);
-  assert.equal(w.eval('ascReady'),true);
+  assert.equal(w.eval('ascReady'),true,w.document.getElementById('ascAuthGate')?.textContent);
   w.document.getElementById('entryNameInput').value='Amanhecer';
   await w.confirmCharacterCreation();
   assert.equal(w.eval('state.steps'),120,w.document.getElementById('toast').textContent);
@@ -165,9 +156,10 @@ test('Jogo, banco local, isolamento, versões, falhas e Sentinela',async t=>{
   const rune={id:'runa_Fortuna',instanceId:'r1',type:'Fortuna',rarity:1};
   await assert.rejects(save({...s,expeditionsTotal:1,runeInventory:[rune]},v));
   const active={id:'exp-1',day:1,rounds:[{},{},{}]};
-  await assert.rejects(save({...s,expeditionCharges:4,expeditionChargeRegenAt:Date.now()+420000,expeditionActive:active},v));
-  const a=await save({...s,expeditionCharges:4,expeditionChargeRegenAt:Date.now()+600000,expeditionActive:active},v);
-  const next=await save({...s,expeditionsTotal:1,expeditionsToday:1,expeditionCharges:4,expeditionChargeRegenAt:Date.now()+600000,expeditionHistory:[active],runeInventory:[rune]},a.last_seen);
+  await assert.rejects(save({...s,expeditionCharges:4,expeditionChargeRegenAt:Date.now()+180000,expeditionActive:active},v));
+  const due=Date.now()+300000;
+  const a=await save({...s,expeditionCharges:4,expeditionChargeRegenAt:due,expeditionActive:active},v);
+  const next=await save({...s,expeditionsTotal:1,expeditionsToday:1,expeditionCharges:4,expeditionChargeRegenAt:due,expeditionActive:null,expeditionHistory:[active],runeInventory:[rune]},a.last_seen);
   await assert.rejects(save(s,v));
   await db.exec('reset role;select asc_scan()');
   assert.deepEqual(await rows('select * from aeterna_security_alerts'),[]);

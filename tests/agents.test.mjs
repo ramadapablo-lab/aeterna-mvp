@@ -22,12 +22,12 @@ test('Isolamento do cron, perfis e Arauto',()=>{
   assert.equal(sql.match(/cron.schedule\(/g).length,1);
   assert.doesNotMatch(sql,/insert into (auth\.|public.chronicles)|public.pulse\(/i);
   for(const f of ['autonomos.js','mundo-ui.js','atlas.js'])new Script(read(f));
-  const ctx={document:{getElementById:()=>null},Mundo:{tier:()=>1}};
+  const ctx={document:{getElementById:()=>null},Mundo:{...runInNewContext(read('mundo-vivo.js')+';Mundo'),day:()=>1}};
   const api=runInNewContext(read('autonomos.js')+';Autonomos',ctx);
-  api.receive([{agent:true,name:'A',code:'AUT-7',steps:22,years:0,style:'Bastião'},{code:'AET-1111'}]);
+  api.receive([{agent:true,name:'A',code:'AUT-07',steps:22,years:0,style:'Bastião'},{code:'AET-1111'}]);
   const list=api.ranking([{code:'E',historical:true,steps:100},{code:'H',steps:21}],{steps:20,chronicleCode:'C'},1);
   assert.equal(api.count,1);
-  assert.equal(list[0].code,'AUT-7');
+  assert.equal(list[0].code,'AUT-07');
   assert.equal(list[1].rank,2);
   assert.equal(list[2].rank,undefined);
   assert.equal(api.news('auto-encontrou uma runa'),'encontrou uma runa');
