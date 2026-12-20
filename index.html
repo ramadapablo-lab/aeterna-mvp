@@ -1760,7 +1760,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           const detail=document.createElement("div");
           detail.className="stat-sub";
           detail.textContent=p.chronicle_code
-            ? [p.chronicle_code,p.creature_id,"Dia "+p.real_day,"Crônica ativa"].join(" · ")
+            ? [p.chronicle_code,p.creature_id,"Fase "+({1:"Infância",6:"Juventude",21:"Maioridade",45:"Limiar",61:"Arrebatamento"}[p.real_day]||"—"),"Crônica ativa"].join(" · ")
             : "Cadastro em "+new Date(p.registered_at).toLocaleString("pt-BR");
           info.append(name,detail);
           const badge=document.createElement("span");
@@ -2069,16 +2069,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         status.textContent="";
         const data=profiles.filter(row=>/^[A-Z0-9-]+$/.test(row.chronicle_code) && !/[<>"'`]/.test(row.creature_id+row.style));
         for(const row of data) row.player_name=String(row.player_name).replaceAll("<","&lt;").replaceAll(">","&gt;");
-        if (JSON.stringify(data)===JSON.stringify(cloudChronicles) && state.rivals.every(r=>r.phaseTier===Mundo.tier(Mundo.day()))) return;
+        if (JSON.stringify(data)===JSON.stringify(cloudChronicles)) return;
         cloudChronicles=data;
 
         const others=data.filter(row=>row.chronicle_code!==state.chronicleCode);
         // O servidor resolve os conflitos e valida as proteções.
         state.rivals=others.map(row=>{
           const years=Number(row.years), steps=Number(row.steps);
-          const phaseTier=Mundo.tier(Mundo.day());
+          const phaseTier=Mundo.tier(row.real_day);
           return {historical:row.is_eternal||row.is_divo,code:row.chronicle_code,name:row.player_name,creatureId:row.creature_id,portraitVariant:row.portrait_variant,style:row.style,years,steps,
-            level:Mundo.level(row.chronicle_code,years,0),phaseTier,infant:Mundo.day()<=5};
+            level:Mundo.level(row.chronicle_code,years,0),phaseTier,infant:Number(row.real_day)<=5};
         });
         state.etereos=others.filter(row=>row.is_eternal===true && row.is_divo!==true).map(row=>({name:row.player_name,creatureId:row.creature_id,portraitVariant:row.portrait_variant,style:row.style,steps:row.steps||0,raids:row.raids_won||0,defenses:row.defenses_won||0,rares:row.rares_completed||0,desc:"Consagrado no Eterno."}));
         state.divos=others.filter(row=>row.is_divo===true).map(row=>({name:row.player_name,creatureId:row.creature_id,portraitVariant:row.portrait_variant,style:row.style,steps:row.steps||0,raids:row.raids_won||0,rares:row.rares_completed||0,honor:"Divo de Amaravati"}));
