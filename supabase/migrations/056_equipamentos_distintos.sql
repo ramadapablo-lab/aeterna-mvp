@@ -108,16 +108,16 @@ end$function$;
 
 -- Garantias de catálogo e combate; somente leitura.
 do $test$
-declare invalid int; total int; distinct_count int; style text; tier int; base jsonb; result jsonb; points record; row record;
+declare invalid int; total int; distinct_count int; style text; test_tier int; base jsonb; result jsonb; points record; row record;
 begin
  select count(*) into invalid from wealth.catalog c cross join lateral wealth.gear_points(c.effect,c.value,c.people) p
  where c.kind='gear' and (p.attack+p.defense<>c.value or p.attack<0 or p.defense<0);
  if invalid<>0 then raise exception 'Equipamento com total alterado';end if;
- for tier in 1..6 loop
+ for test_tier in 1..6 loop
   select count(*),count(distinct (p.attack,p.defense)) into total,distinct_count
   from wealth.catalog c cross join lateral wealth.gear_points(c.effect,c.value,c.people) p
-  where c.kind='gear' and c.tier=tier and (c.people is null or c.people='coralim');
-  if total<>8 or distinct_count<>8 then raise exception 'Equipamentos indistintos na raridade %',tier;end if;
+  where c.kind='gear' and c.tier=test_tier and (c.people is null or c.people='coralim');
+  if total<>8 or distinct_count<>8 then raise exception 'Equipamentos indistintos na raridade %',test_tier;end if;
  end loop;
  foreach style in array array['Bastião','Sombra','Sentinela','Arcanista'] loop
    base:=wealth.military_components(style,8,'{"runeInventory":[],"equippedRunes":[]}'::jsonb,'{}',1,'{}',0);
