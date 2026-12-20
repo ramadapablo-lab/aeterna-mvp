@@ -828,11 +828,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <p id="entryModalSubtitle" class="desc"></p>
 
       <div class="preview-box">
-        <img id="entryPreviewImg" src="./inf_alvor.jpg" alt="Prévia da Persona" />
+        <img id="entryPreviewImg" src="./assets/avatares/alvor_m_nivel_04.webp" alt="Prévia do personagem na fase 4" />
         <div>
           <span id="entryCreatureColor" class="badge">Prata Opalino</span>
           <h3 id="entryCreatureName" style="font-size: 1.12rem; margin-top: 4px;">Alvor</h3>
-          <p id="entryCreatureDesc" class="stat-sub">Essência Primordial · Fase 1: Infância</p>
+          <p id="entryCreatureDesc" class="stat-sub">Essência Primordial · Prévia da fase 4</p>
+          <p id="entryPreviewNote" class="stat-sub">Sua jornada começa na Infância.</p>
         </div>
       </div>
 
@@ -2284,11 +2285,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     function updateEntryPreview() {
       const c = getCreatureObj(selectedEntryCreature);
       const previewImg = document.getElementById("entryPreviewImg");
-      previewImg.src = resolvePortrait(c.id, state.initialized ? getProgressInfo().phaseTier : 1, document.getElementById("entryPortraitVariant").value);
-      previewImg.onerror = () => { previewImg.src = "./inf_alvor.jpg"; };
+      const variant = document.getElementById("entryPortraitVariant").value || (c.id === "rosalia" ? "f" : "m");
+      previewImg.onerror = () => { previewImg.onerror = null; previewImg.src = resolvePortrait(c.id, 4); };
+      previewImg.src = resolvePortrait(c.id, 4, variant);
+      document.getElementById("entryPreviewNote").textContent = state.initialized ? "Sua aparência no jogo acompanha sua fase atual." : "Sua jornada começa na Infância.";
       document.getElementById("entryCreatureColor").textContent = c.color;
       document.getElementById("entryCreatureName").textContent = c.name;
-      document.getElementById("entryCreatureDesc").textContent = `${c.title} · ${state.initialized ? getProgressInfo().phaseName : "Infância"}`;
+      document.getElementById("entryCreatureDesc").textContent = `${c.title} · Prévia da fase 4`;
     }
 
     async function confirmCharacterCreation() {
