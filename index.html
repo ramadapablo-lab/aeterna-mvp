@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./rebalanceamento.css?v=8">
   <script src="./vigilia.js?v=10"></script>
   <script src="./pesquisa.js"></script>
-  <script src="./mundo-vivo.js?v=20261220life"></script>
+  <script src="./mundo-vivo.js?v=20261220mp2"></script>
   <script src="./portraits.js?v=9"></script>
   <style>
     :root {
@@ -3234,6 +3234,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         });
         document.getElementById("ascAuthGate").remove();
         document.body.inert=false;
+        if(!isAdminRoute())setTimeout(()=>globalThis.Riquezas?.syncPayments(),1200);
       } catch(e) {
         document.getElementById("ascAuthGate").textContent="Não foi possível recuperar sua crônica. Acesse novamente pela página de autenticação.";
         return;
@@ -3775,7 +3776,7 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=9"></script>
-<script src="./riquezas.js?v=10-mp"></script>
+<script src="./riquezas.js?v=10-mp2"></script>
 <link rel="stylesheet" href="./codice.css">
 <script src="./codice-dados.js"></script>
 <script src="./codice.js?v=9"></script>

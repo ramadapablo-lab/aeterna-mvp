@@ -222,7 +222,26 @@ globalThis.Riquezas=(()=>{
   }).join(''))).join('');
   return '<p>Mercado oficial · use seus Áureos conquistados no jogo.</p>'+goods;
  }
+ let mpSyncBusy=false,mpSyncTimer,mpPollCount=0;
  let mpAvailable=null,mpChecking=false,mpBusy=false,mpOrder=new URLSearchParams(location.search).get('mp_order')||sessionStorage.getItem('aeterna.mp.order')||'',mpMessage='';
+ async function syncPayments(poll=false){
+  if(mpSyncBusy||document.hidden||typeof ascReady==='undefined'||!ascReady||!state?.initialized)return;
+  mpSyncBusy=true;clearTimeout(mpSyncTimer);
+  try{
+   const {data:{session}}=await sbClient.auth.getSession();if(!session?.access_token)return;
+   const response=await fetch('/api/mp/reconcile',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({order:mpOrder||null})});
+   if(!response.ok)throw Error('Consulta pendente');
+   const result=await response.json(),total=(result.credits||[]).reduce((sum,x)=>sum+Number(x.gold||0),0);
+   if(total>0){
+    await Mundo.sync(true);Mundo.showPurchaseCredit(total);
+    mpMessage=Mundo.fmt(total)+' Áureos creditados!';
+    if(visible)await request();
+   }
+   if(mpOrder&&!result.pending){mpOrder='';sessionStorage.removeItem('aeterna.mp.order');const u=new URL(location.href);u.searchParams.delete('mp_order');history.replaceState(null,'',u);}
+   if(result.pending&&mpOrder&&mpPollCount<5){mpPollCount++;mpSyncTimer=setTimeout(()=>syncPayments(true),65000);}
+  }catch{if(mpOrder&&mpPollCount<5){mpPollCount++;mpSyncTimer=setTimeout(()=>syncPayments(true),65000);}}
+  finally{mpSyncBusy=false;}
+ }
  function store(){
   const packs=(r.aureos_packs||[]).filter(p=>Number(p.brl)<=100);
   if(mpAvailable===null&&!mpChecking){
@@ -236,7 +255,6 @@ globalThis.Riquezas=(()=>{
   }
   return '<h3>Pacotes de Áureos</h3><p>'+ (mpAvailable?'Pagamento pelo Mercado Pago. Os Áureos são creditados após a confirmação do pagamento.':mpAvailable===null?'Consultando disponibilidade da Loja…':'Compras com dinheiro real em homologação.')+'</p>'+
     (mpMessage?'<p role="status">'+esc(mpMessage)+'</p>':'')+
-    (mpOrder?'<p>'+button('mpStatus','Consultar meu último pagamento',{},mpBusy)+'</p>':'')+
     grid(packs.map(p=>tile(esc(p.name),'<p><strong>'+Mundo.fmt(p.gold)+' Áureos</strong> · R$ '+Number(p.brl).toFixed(2).replace('.',',')+(p.bonus?' · +'+Number(p.bonus)+'% de bônus':'')+'</p>'+(mpAvailable?button('mpBuy','Comprar com Mercado Pago',{pack:String(p.gold)},mpBusy):''))).join(''));
  }
  async function mpCheckout(op,p,b){
@@ -515,12 +533,12 @@ globalThis.Riquezas=(()=>{
   return request();
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden){reportId=0;clearTimeout(countdownTimer);}else if(visible)refresh();});
- return {listen,militaryListen(enabled){if(militaryListening===enabled)return;militaryListening=enabled;listen();},refresh(){if(visible)refresh();},openProfile(code){wanted=code;document.querySelector('[data-area="territorios,habitat"]')?.click();},tab(key){
+ return {syncPayments,listen,militaryListen(enabled){if(militaryListening===enabled)return;militaryListening=enabled;listen();},refresh(){if(visible)refresh();},openProfile(code){wanted=code;document.querySelector('[data-area="territorios,habitat"]')?.click();},tab(key){
   clearTimeout(timer);clearTimeout(countdownTimer);reportId=0;
   visible=Object.hasOwn(sections,key);
   if(!visible){lastRenderedView='';listen();return;}
   if(view!==sections[key]&&!busy)actionFeedback=null;
-  view=sections[key];own=key==='habitat';visit=0;territory='';decorPage=0;
+  view=sections[key];if(view==='store')syncPayments();own=key==='habitat';visit=0;territory='';decorPage=0;
   document.getElementById('tab-'+key).append(root);
   root.textContent='Carregando…';
   listen();refresh();

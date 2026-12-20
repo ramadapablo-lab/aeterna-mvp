@@ -40,3 +40,23 @@ test('homologação aceita apenas as três contas autorizadas',async()=>{
   }
  }finally{globalThis.fetch=originalFetch;delete process.env.MP_AUREOS_TEST_OWNER_SECOND;delete process.env.MP_AUREOS_TEST_OWNER_THIRD;}
 });
+import reconcile from '../api/mp/reconcile.js';
+test('conciliação consulta pagamento real pela referência e só então credita',async()=>{
+ let calls=[];
+ globalThis.fetch=async(url,init)=>{
+  calls.push([url,init]);
+  if(url.endsWith('/auth/v1/user'))return json({id:user});
+  if(url.endsWith('/mp_aureos_candidates'))return json([order]);
+  if(url.includes('/payments/search?'))return json({results:[{id:321,status:'approved',external_reference:'aureos:'+order},{id:999,status:'approved',external_reference:'other'}]});
+  if(url.endsWith('/payments/321'))return json({id:321,live_mode:true,external_reference:'aureos:'+order,status:'approved',transaction_amount:5,currency_id:'BRL'});
+  if(url.endsWith('/mp_aureos_confirm'))return json({status:'credited',gold:250});
+  if(url.endsWith('/mp_aureos_notifications'))return json({credits:[{id:order,gold:250}],pending:false});
+  throw Error(url);
+ };
+ try{
+  const r=response();await reconcile({method:'POST',headers:{authorization:'Bearer mock'},body:{order}},r);
+  assert.equal(r.statusCode,200);assert.deepEqual(r.body.credits,[{id:order,gold:250}]);
+  assert.equal(calls.filter(x=>x[0].endsWith('/payments/321')).length,1);assert.equal(calls.filter(x=>x[0].endsWith('/payments/999')).length,0);
+  const r2=response();await reconcile({method:'GET',headers:{}},r2);assert.equal(r2.statusCode,401);
+ }finally{globalThis.fetch=originalFetch;}
+});

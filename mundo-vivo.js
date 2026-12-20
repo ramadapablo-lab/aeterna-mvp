@@ -5,18 +5,24 @@ const Mundo = (() => {
   let floors={},wallet=0,knownWallet=false,floatTotal=0,floatNode,floatTimer;
   const fmt=n=>Number(n||0).toLocaleString("pt-BR",{maximumFractionDigits:2});
   const rewardValue=n=>fmt(Number(n||0)/10);
-  function setGold(n){
+  function setGold(n,silent=false){
    if(n==null)return;
    const next=Number(n);if(!Number.isFinite(next))return;
    const gain=next-wallet;wallet=next;
    document.querySelectorAll("[data-aureos]").forEach(x=>x.textContent=fmt(wallet));
-   if(knownWallet&&gain>.001&&!document.hidden&&typeof state!=='undefined'&&state.initialized){
+   if(!silent&&knownWallet&&gain>.001&&!document.hidden&&typeof state!=='undefined'&&state.initialized){
      floatTotal+=gain;
      if(!floatNode?.isConnected){floatNode=document.createElement('div');floatNode.className='aet-gold-float';floatNode.setAttribute('role','status');const node=floatNode;document.body.append(node);requestAnimationFrame(()=>{if(node===floatNode&&node.isConnected){const dialog=Array.from(document.querySelectorAll('dialog[open]')).at(-1);if(dialog)dialog.append(node);}});}
      floatNode.textContent='+'+fmt(floatTotal)+' Áureos';
      clearTimeout(floatTimer);floatTimer=setTimeout(()=>{floatNode?.remove();floatNode=null;floatTotal=0;},1600);
    }knownWallet=true;
  }
+  function showPurchaseCredit(n){
+   if(!Number.isFinite(Number(n))||Number(n)<=0)return;
+   clearTimeout(floatTimer);floatNode?.remove();floatTotal=0;
+   const node=document.createElement('div');node.className='aet-gold-float';node.setAttribute('role','status');node.textContent='+'+fmt(n)+' Áureos creditados';document.body.append(node);
+   setTimeout(()=>node.remove(),1600);
+  }
   const gold=()=>wallet;
   const age=d=>Math.max(10,Math.min(73,9+Number(d||1)));
   const legacyAge=(d,bonus=0)=>Math.min(18,Math.floor((Math.round(Number(d||1)*6570/59)+Number(bonus||0))/365));
@@ -38,7 +44,7 @@ const Mundo = (() => {
   const worldDay=()=>worldElapsed()%rules.days+1;
   const worldEra=()=>(globalEra||era||1)+Math.floor(worldElapsed()/rules.days);
   const tier=d=>d<=rules.child?1:d<=rules.youth?2:d<=rules.adult?3:4;
-  async function sync(){
+  async function sync(silentGold=false){
     if(loading)return;
     loading=true;
     try{
@@ -49,7 +55,7 @@ const Mundo = (() => {
       if(globalThis.Militar?.enabled?.())globalThis.Militar.signal();
       if(era && era!==data.era){location.reload();return;}
       epoch=Number(data.ms);anchor=performance.now();era=data.era;absolute=data.life?.lifeDay??data.day;nextBirthday=data.life?.nextBirthday==null?null:Number(data.life.nextBirthday);globalEra=data.life?.worldEra??data.era;globalDay=data.life?.worldDay??data.day;
-      floors=data.levels||{};setGold(data.aureos);receiveAmaravati(data.amaravati);
+      floors=data.levels||{};setGold(data.aureos,silentGold);receiveAmaravati(data.amaravati);
       if(typeof ascReady!=='undefined'&&ascReady&&typeof state!=='undefined'&&state.initialized&&!data.amaravati?.active_code&&data.amaravati?.finalized?.code===state.chronicleCode){location.reload();return;}
       globalThis.Atividades?.receive(data.activities,epoch);
     }finally{loading=false;}
@@ -59,5 +65,5 @@ const Mundo = (() => {
     setInterval(refresh,60000);
     document.addEventListener('visibilitychange',refresh);
   }
-  return {rules,lifeDeadline,worldDay,worldEra,amaravati,receiveAmaravati,age,legacyAge,level,now,day,tier,sync,watch,fmt,rewardValue,setGold,gold,get era(){return era}};
+  return {rules,lifeDeadline,worldDay,worldEra,amaravati,receiveAmaravati,age,legacyAge,level,now,day,tier,sync,watch,fmt,rewardValue,setGold,showPurchaseCredit,gold,get era(){return era}};
 })();
