@@ -1,0 +1,28 @@
+# Regra aprovada — Relógio individual da existência
+
+O mundo mantém seu calendário próprio. A idade pertence a cada crônica.
+Todo novo personagem humano controlado por jogador nasce aos 10 anos (dia de vida 1), em Infância, independentemente da Era ou do dia em que nasceu.
+A cada 24 horas completas de vida, acrescenta-se 1 ano. Cada Transcendência reinicia o relógio da nova existência, preservando os benefícios patrimoniais já aprovados.
+A proteção infantil, aparência, progressão, bônus de idade, acesso a alianças e PvP, atividades e Arrebatamento são avaliados pela idade individual no servidor. A defesa infantil deve impedir inclusive um adulto que tente atacar. Os jogadores existentes não perdem a idade que já tinham.
+
+| Dias de vida | Idade | Fase |
+|---|---|---|
+| 1–5 | 10–14 | Infância |
+| 6–20 | 15–29 | Juventude |
+| 21–44 | 30–53 | Maioridade |
+| 45–60 | 54–69 | Limiar |
+| 61–63 | 70–72 | Arrebatamento |
+| 64 | 73 | Encerramento individual após os 3 dias |
+
+O calendário global continua avançando e pode mudar de Era sem encerrar prematuramente a vida de nenhum personagem. O reset diário de atividades continua independente da idade: não reiniciar cargas só porque ocorreu o aniversário.
+
+## Implementação
+A arquitetura atual usa o dia global em regras de combate, carteira, finalistas, proteção, convites, atividades e herança. Além disso, o rollover global arquiva todas as crônicas ativas. Trocar apenas a imagem ou o navegador deixaria esses sistemas inseguros e incoerentes.
+
+Protótipo isolado: tabela privada, data de nascimento definida pelo servidor, cálculo de idade congelado no instante consultado, preservação de idade anterior. Não publicar sozinho. Antes da implantação:
+1. Integrar o nascimento e a idade nos RPCs de relógio, criação, salvamento, expedições, raras, runas, títulos, coleta, pulso e provações, mantendo reset diário independente.
+2. Verificar idade de atacante e defensor nos comandos de guerra, duelos, convites, Corvo, território e perfil; usar idade de cada participante nos pontos e nas imagens. Autônomos continuam sujeitos às próprias regras, sem Arrebatamento.
+3. Separar a virada da Era do encerramento pessoal; preservar referências de habitat, produção, alianças, ranking e patrimônio. Encerramento individual idempotente, registro de finalista e herança mesmo quando a nova existência começa na Era vigente. Não resetar rankings sem decisão específica.
+4. Homologar duas crônicas com idades distintas, cruzamento de Era, proteção infantil em ambos os lados do combate, aniversários com sessão aberta, saída de aliança aos 70, Arrebatamento e Transcendência, sem perda de bens.
+
+Nenhuma mudança em produção. Base visual 9 preservada separadamente.
