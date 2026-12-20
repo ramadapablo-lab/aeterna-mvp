@@ -1,0 +1,566 @@
+{
+  "source": "https://drive.google.com/drive/folders/1dACHIqluG0RpF2TSOKhE2y-QhirzbEH7",
+  "status": "pending_visual_review_and_conversion",
+  "assets": [
+    {
+      "povo": "alvor",
+      "sexo": "m",
+      "nivel": 1,
+      "source": "alvor_m_nivel_01.jpg",
+      "target": "alvor_m_nivel_01.webp"
+    },
+    {
+      "povo": "alvor",
+      "sexo": "m",
+      "nivel": 2,
+      "source": "alvor_m_nivel_02.jpg",
+      "target": "alvor_m_nivel_02.webp"
+    },
+    {
+      "povo": "alvor",
+      "sexo": "m",
+      "nivel": 3,
+      "source": "alvor_m_nivel_03.jpg",
+      "target": "alvor_m_nivel_03.webp"
+    },
+    {
+      "povo": "alvor",
+      "sexo": "m",
+      "nivel": 4,
+      "source": "alvor_m_nivel_04.jpg",
+      "target": "alvor_m_nivel_04.webp"
+    },
+    {
+      "povo": "alvor",
+      "sexo": "f",
+      "nivel": 1,
+      "source": "alvor_f_nivel_01.jpg",
+      "target": "alvor_f_nivel_01.webp"
+    },
+    {
+      "povo": "alvor",
+      "sexo": "f",
+      "nivel": 2,
+      "source": "alvor_f_nivel_02.jpg",
+      "target": "alvor_f_nivel_02.webp"
+    },
+    {
+      "povo": "alvor",
+      "sexo": "f",
+      "nivel": 3,
+      "source": "alvor_f_nivel_03.jpg",
+      "target": "alvor_f_nivel_03.webp"
+    },
+    {
+      "povo": "alvor",
+      "sexo": "f",
+      "nivel": 4,
+      "source": "alvor_f_nivel_04.jpg",
+      "target": "alvor_f_nivel_04.webp"
+    },
+    {
+      "povo": "ametis",
+      "sexo": "m",
+      "nivel": 1,
+      "source": "ametis_m_nivel_01.jpg",
+      "target": "ametis_m_nivel_01.webp"
+    },
+    {
+      "povo": "ametis",
+      "sexo": "m",
+      "nivel": 2,
+      "source": "ametis_m_nivel_02.jpg",
+      "target": "ametis_m_nivel_02.webp"
+    },
+    {
+      "povo": "ametis",
+      "sexo": "m",
+      "nivel": 3,
+      "source": "ametis_m_nivel_03.jpg",
+      "target": "ametis_m_nivel_03.webp"
+    },
+    {
+      "povo": "ametis",
+      "sexo": "m",
+      "nivel": 4,
+      "source": "ametis_m_nivel_04.jpg",
+      "target": "ametis_m_nivel_04.webp"
+    },
+    {
+      "povo": "ametis",
+      "sexo": "f",
+      "nivel": 1,
+      "source": "ametis_f_nivel_01.jpg",
+      "target": "ametis_f_nivel_01.webp"
+    },
+    {
+      "povo": "ametis",
+      "sexo": "f",
+      "nivel": 2,
+      "source": "ametis_f_nivel_02.jpg",
+      "target": "ametis_f_nivel_02.webp"
+    },
+    {
+      "povo": "ametis",
+      "sexo": "f",
+      "nivel": 3,
+      "source": "ametis_f_nivel_03.jpg",
+      "target": "ametis_f_nivel_03.webp"
+    },
+    {
+      "povo": "ametis",
+      "sexo": "f",
+      "nivel": 4,
+      "source": "ametis_f_nivel_04.jpg",
+      "target": "ametis_f_nivel_04.webp"
+    },
+    {
+      "povo": "aquaris",
+      "sexo": "m",
+      "nivel": 1,
+      "source": "aquaris_m_nivel_01.jpg",
+      "target": "aquaris_m_nivel_01.webp"
+    },
+    {
+      "povo": "aquaris",
+      "sexo": "m",
+      "nivel": 2,
+      "source": "aquaris_m_nivel_02.jpg",
+      "target": "aquaris_m_nivel_02.webp"
+    },
+    {
+      "povo": "aquaris",
+      "sexo": "m",
+      "nivel": 3,
+      "source": "aquaris_m_nivel_03.jpg",
+      "target": "aquaris_m_nivel_03.webp"
+    },
+    {
+      "povo": "aquaris",
+      "sexo": "m",
+      "nivel": 4,
+      "source": "aquaris_m_nivel_04.jpg",
+      "target": "aquaris_m_nivel_04.webp"
+    },
+    {
+      "povo": "aquaris",
+      "sexo": "f",
+      "nivel": 1,
+      "source": "aquaris_f_nivel_01.jpg",
+      "target": "aquaris_f_nivel_01.webp"
+    },
+    {
+      "povo": "aquaris",
+      "sexo": "f",
+      "nivel": 2,
+      "source": "aquaris_f_nivel_02.jpg",
+      "target": "aquaris_f_nivel_02.webp"
+    },
+    {
+      "povo": "aquaris",
+      "sexo": "f",
+      "nivel": 3,
+      "source": "aquaris_f_nivel_03.jpg",
+      "target": "aquaris_f_nivel_03.webp"
+    },
+    {
+      "povo": "aquaris",
+      "sexo": "f",
+      "nivel": 4,
+      "source": "aquaris_f_nivel_04.jpg",
+      "target": "aquaris_f_nivel_04.webp"
+    },
+    {
+      "povo": "coralim",
+      "sexo": "m",
+      "nivel": 1,
+      "source": "coralim_m_nivel_01.jpg",
+      "target": "coralim_m_nivel_01.webp"
+    },
+    {
+      "povo": "coralim",
+      "sexo": "m",
+      "nivel": 2,
+      "source": "coralim_m_nivel_02.jpg",
+      "target": "coralim_m_nivel_02.webp"
+    },
+    {
+      "povo": "coralim",
+      "sexo": "m",
+      "nivel": 3,
+      "source": "coralim_m_nivel_03.jpg",
+      "target": "coralim_m_nivel_03.webp"
+    },
+    {
+      "povo": "coralim",
+      "sexo": "m",
+      "nivel": 4,
+      "source": "coralim_m_nivel_04.jpg",
+      "target": "coralim_m_nivel_04.webp"
+    },
+    {
+      "povo": "coralim",
+      "sexo": "f",
+      "nivel": 1,
+      "source": "coralim_f_nivel_01.jpg",
+      "target": "coralim_f_nivel_01.webp"
+    },
+    {
+      "povo": "coralim",
+      "sexo": "f",
+      "nivel": 2,
+      "source": "coralim_f_nivel_02.jpg",
+      "target": "coralim_f_nivel_02.webp"
+    },
+    {
+      "povo": "coralim",
+      "sexo": "f",
+      "nivel": 3,
+      "source": "coralim_f_nivel_03.jpg",
+      "target": "coralim_f_nivel_03.webp"
+    },
+    {
+      "povo": "coralim",
+      "sexo": "f",
+      "nivel": 4,
+      "source": "coralim_f_nivel_04.jpg",
+      "target": "coralim_f_nivel_04.webp"
+    },
+    {
+      "povo": "florael",
+      "sexo": "m",
+      "nivel": 1,
+      "source": "florael_m_nivel_01.jpg",
+      "target": "florael_m_nivel_01.webp"
+    },
+    {
+      "povo": "florael",
+      "sexo": "m",
+      "nivel": 2,
+      "source": "florael_m_nivel_02.jpg",
+      "target": "florael_m_nivel_02.webp"
+    },
+    {
+      "povo": "florael",
+      "sexo": "m",
+      "nivel": 3,
+      "source": "florael_m_nivel_03.jpg",
+      "target": "florael_m_nivel_03.webp"
+    },
+    {
+      "povo": "florael",
+      "sexo": "m",
+      "nivel": 4,
+      "source": "florael_m_nivel_04.jpg",
+      "target": "florael_m_nivel_04.webp"
+    },
+    {
+      "povo": "florael",
+      "sexo": "f",
+      "nivel": 1,
+      "source": "florael_f_nivel_01.jpg",
+      "target": "florael_f_nivel_01.webp"
+    },
+    {
+      "povo": "florael",
+      "sexo": "f",
+      "nivel": 2,
+      "source": "florael_f_nivel_02.jpg",
+      "target": "florael_f_nivel_02.webp"
+    },
+    {
+      "povo": "florael",
+      "sexo": "f",
+      "nivel": 3,
+      "source": "florael_f_nivel_03.jpg",
+      "target": "florael_f_nivel_03.webp"
+    },
+    {
+      "povo": "florael",
+      "sexo": "f",
+      "nivel": 4,
+      "source": "florael_f_nivel_04.jpg",
+      "target": "florael_f_nivel_04.webp"
+    },
+    {
+      "povo": "nyxel",
+      "sexo": "m",
+      "nivel": 1,
+      "source": "nyxel_m_nivel_01.jpg",
+      "target": "nyxel_m_nivel_01.webp"
+    },
+    {
+      "povo": "nyxel",
+      "sexo": "m",
+      "nivel": 2,
+      "source": "nyxel_m_nivel_02.jpg",
+      "target": "nyxel_m_nivel_02.webp"
+    },
+    {
+      "povo": "nyxel",
+      "sexo": "m",
+      "nivel": 3,
+      "source": "nyxel_m_nivel_03.jpg",
+      "target": "nyxel_m_nivel_03.webp"
+    },
+    {
+      "povo": "nyxel",
+      "sexo": "m",
+      "nivel": 4,
+      "source": "nyxel_m_nivel_04.jpg",
+      "target": "nyxel_m_nivel_04.webp"
+    },
+    {
+      "povo": "nyxel",
+      "sexo": "f",
+      "nivel": 1,
+      "source": "nyxel_f_nivel_01.jpg",
+      "target": "nyxel_f_nivel_01.webp"
+    },
+    {
+      "povo": "nyxel",
+      "sexo": "f",
+      "nivel": 2,
+      "source": "nyxel_f_nivel_02.jpg",
+      "target": "nyxel_f_nivel_02.webp"
+    },
+    {
+      "povo": "nyxel",
+      "sexo": "f",
+      "nivel": 3,
+      "source": "nyxel_f_nivel_03.jpg",
+      "target": "nyxel_f_nivel_03.webp"
+    },
+    {
+      "povo": "nyxel",
+      "sexo": "f",
+      "nivel": 4,
+      "source": "nyxel_f_nivel_04.jpg",
+      "target": "nyxel_f_nivel_04.webp"
+    },
+    {
+      "povo": "rosalia",
+      "sexo": "m",
+      "nivel": 1,
+      "source": "rosalia_m_nivel_01.jpg",
+      "target": "rosalia_m_nivel_01.webp"
+    },
+    {
+      "povo": "rosalia",
+      "sexo": "m",
+      "nivel": 2,
+      "source": "rosalia_m_nivel_02.jpg",
+      "target": "rosalia_m_nivel_02.webp"
+    },
+    {
+      "povo": "rosalia",
+      "sexo": "m",
+      "nivel": 3,
+      "source": "rosalia_m_nivel_03.jpg",
+      "target": "rosalia_m_nivel_03.webp"
+    },
+    {
+      "povo": "rosalia",
+      "sexo": "m",
+      "nivel": 4,
+      "source": "rosalia_m_nivel_04.jpg",
+      "target": "rosalia_m_nivel_04.webp"
+    },
+    {
+      "povo": "rosalia",
+      "sexo": "f",
+      "nivel": 1,
+      "source": "rosalia_f_nivel_01.jpg",
+      "target": "rosalia_f_nivel_01.webp"
+    },
+    {
+      "povo": "rosalia",
+      "sexo": "f",
+      "nivel": 2,
+      "source": "rosalia_f_nivel_02.jpg",
+      "target": "rosalia_f_nivel_02.webp"
+    },
+    {
+      "povo": "rosalia",
+      "sexo": "f",
+      "nivel": 3,
+      "source": "rosalia_f_nivel_03.jpg",
+      "target": "rosalia_f_nivel_03.webp"
+    },
+    {
+      "povo": "rosalia",
+      "sexo": "f",
+      "nivel": 4,
+      "source": "rosalia_f_nivel_04.jpg",
+      "target": "rosalia_f_nivel_04.webp"
+    },
+    {
+      "povo": "rubion",
+      "sexo": "m",
+      "nivel": 1,
+      "source": "rubion_m_nivel_01.jpg",
+      "target": "rubion_m_nivel_01.webp"
+    },
+    {
+      "povo": "rubion",
+      "sexo": "m",
+      "nivel": 2,
+      "source": "rubion_m_nivel_02.jpg",
+      "target": "rubion_m_nivel_02.webp"
+    },
+    {
+      "povo": "rubion",
+      "sexo": "m",
+      "nivel": 3,
+      "source": "rubion_m_nivel_03.jpg",
+      "target": "rubion_m_nivel_03.webp"
+    },
+    {
+      "povo": "rubion",
+      "sexo": "m",
+      "nivel": 4,
+      "source": "rubion_m_nivel_04.jpg",
+      "target": "rubion_m_nivel_04.webp"
+    },
+    {
+      "povo": "rubion",
+      "sexo": "f",
+      "nivel": 1,
+      "source": "rubion_f_nivel_01.jpg",
+      "target": "rubion_f_nivel_01.webp"
+    },
+    {
+      "povo": "rubion",
+      "sexo": "f",
+      "nivel": 2,
+      "source": "rubion_f_nivel_02.jpg",
+      "target": "rubion_f_nivel_02.webp"
+    },
+    {
+      "povo": "rubion",
+      "sexo": "f",
+      "nivel": 3,
+      "source": "rubion_f_nivel_03.jpg",
+      "target": "rubion_f_nivel_03.webp"
+    },
+    {
+      "povo": "rubion",
+      "sexo": "f",
+      "nivel": 4,
+      "source": "rubion_f_nivel_04.jpg",
+      "target": "rubion_f_nivel_04.webp"
+    },
+    {
+      "povo": "solis",
+      "sexo": "m",
+      "nivel": 1,
+      "source": "solis_m_nivel_01.jpg",
+      "target": "solis_m_nivel_01.webp"
+    },
+    {
+      "povo": "solis",
+      "sexo": "m",
+      "nivel": 2,
+      "source": "solis_m_nivel_02.jpg",
+      "target": "solis_m_nivel_02.webp"
+    },
+    {
+      "povo": "solis",
+      "sexo": "m",
+      "nivel": 3,
+      "source": "solis_m_nivel_03.jpg",
+      "target": "solis_m_nivel_03.webp"
+    },
+    {
+      "povo": "solis",
+      "sexo": "m",
+      "nivel": 4,
+      "source": "solis_m_nivel_04.jpg",
+      "target": "solis_m_nivel_04.webp"
+    },
+    {
+      "povo": "solis",
+      "sexo": "f",
+      "nivel": 1,
+      "source": "solis_f_nivel_01.jpg",
+      "target": "solis_f_nivel_01.webp"
+    },
+    {
+      "povo": "solis",
+      "sexo": "f",
+      "nivel": 2,
+      "source": "solis_f_nivel_02.jpg",
+      "target": "solis_f_nivel_02.webp"
+    },
+    {
+      "povo": "solis",
+      "sexo": "f",
+      "nivel": 3,
+      "source": "solis_f_nivel_03.jpg",
+      "target": "solis_f_nivel_03.webp"
+    },
+    {
+      "povo": "solis",
+      "sexo": "f",
+      "nivel": 4,
+      "source": "solis_f_nivel_04.jpg",
+      "target": "solis_f_nivel_04.webp"
+    },
+    {
+      "povo": "zefiro",
+      "sexo": "m",
+      "nivel": 1,
+      "source": "zefiro_m_nivel_01.jpg",
+      "target": "zefiro_m_nivel_01.webp"
+    },
+    {
+      "povo": "zefiro",
+      "sexo": "m",
+      "nivel": 2,
+      "source": "zefiro_m_nivel_02.jpg",
+      "target": "zefiro_m_nivel_02.webp"
+    },
+    {
+      "povo": "zefiro",
+      "sexo": "m",
+      "nivel": 3,
+      "source": "zefiro_m_nivel_03.jpg",
+      "target": "zefiro_m_nivel_03.webp"
+    },
+    {
+      "povo": "zefiro",
+      "sexo": "m",
+      "nivel": 4,
+      "source": "zefiro_m_nivel_04.jpg",
+      "target": "zefiro_m_nivel_04.webp"
+    },
+    {
+      "povo": "zefiro",
+      "sexo": "f",
+      "nivel": 1,
+      "source": "zefiro_f_nivel_01.jpg",
+      "target": "zefiro_f_nivel_01.webp"
+    },
+    {
+      "povo": "zefiro",
+      "sexo": "f",
+      "nivel": 2,
+      "source": "zefiro_f_nivel_02.jpg",
+      "target": "zefiro_f_nivel_02.webp"
+    },
+    {
+      "povo": "zefiro",
+      "sexo": "f",
+      "nivel": 3,
+      "source": "zefiro_f_nivel_03.jpg",
+      "target": "zefiro_f_nivel_03.webp"
+    },
+    {
+      "povo": "zefiro",
+      "sexo": "f",
+      "nivel": 4,
+      "source": "zefiro_f_nivel_04.jpg",
+      "target": "zefiro_f_nivel_04.webp"
+    }
+  ]
+}
