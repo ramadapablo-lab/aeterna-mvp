@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {JSDOM} from 'jsdom';
+test('Armazém próprio: proteção por inteiro, capacidade, descarte explícito e decoração',async t=>{
+ const {window:w}=new JSDOM('<div id="tab-habitat"></div><div id="tab-estoque"></div><section id="wealth"></section>',{runScripts:'outside-only',pretendToBeVisual:true});t.after(()=>w.close());
+ w.ascReady=true;w.Vigilia={stop:()=>false};w.Mundo={fmt:String,setGold(){},now:Date.now,tier:()=>2,rules:{journey:60}};
+ w.state={playerName:'Bravos',unlockedTitles:[]};w.Habitat={scene:()=>'<div>Habitat</div>'};w.showToast=()=>{};
+ const catalog={wood:{id:'wood',kind:'material',label:'Madeira'},dust:{id:'dust',kind:'material',label:'Pó de essência'},arch:{id:'arch',kind:'decor',label:'Arco',recipe:{wood:10}}};
+ const rules={capacity:[500,3000,6500,12000,24000,48000],slots:[8,8,8,8],carts:[1,2,3,4,5,6],defense_cost:[10,20,30,40],depot_recipes:{5:{wood:100}},military_rules:{version:'B2-1',warehouse_protection:[10,20,35,50,65,80],fort_points:[50,100,200,400]},production_times:{depot:[0,60,240,600,1440,4320]}};
+ const payload={me:{id:1,revision:0,gold:0,depot:4,home:4,people:'coralim',style:'Sombra',nickname:'Bravos',forts:[0,0,0,0],armed:[]},day:8,room:11979,catalog,rules,stock:{wood:[1,0,1],dust:[20,0,20],arch:[1,0,0]},places:{d1:'arch'},production:[]};
+ const calls=[];w.sbClient={rpc:async(name,arg)=>{calls.push(arg.req.op);return {data:payload}}};
+ w.eval(readFileSync('riqueza-assets.js','utf8')+'\n'+readFileSync('riquezas.js','utf8'));
+ w.Riquezas.tab('habitat');await new Promise(r=>setTimeout(r,15));
+ const summary=w.document.querySelector('.warehouse-summary');assert.ok(summary);assert.match(summary.textContent,/50%/);assert.equal(summary.querySelector('progress').value,21);
+ const rows=[...summary.querySelectorAll('tbody tr')];assert.match(rows[0].textContent,/Madeira110/);assert.match(rows[1].textContent,/Pó de essência201010/);
+ assert.equal(w.document.querySelectorAll('[data-act="arm"]').length,0);
+ assert.equal(w.document.querySelectorAll('[data-act="move"]').length,1);
+ assert.match(w.document.querySelector('[data-act="depot"]').textContent,/24 h/);
+ w.Riquezas.tab('estoque');await new Promise(r=>setTimeout(r,15));
+ const input=w.document.querySelector('[name="discardQty"]');assert.equal(input.value,'');assert.ok(input.closest('label').textContent.includes('Quantidade a descartar'));
+ const discard=input.closest('article').querySelector('[data-act="discard"]');discard.click();assert.equal(calls.filter(x=>x==='discard').length,0);
+});

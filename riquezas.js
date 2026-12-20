@@ -145,7 +145,7 @@ globalThis.Riquezas=(()=>{
   if(a.kind==='decor')return '<p>Instalado: +'+Number(a.military_defense_points||0)+' pts de defesa territorial.</p>';return '';
  };
  const homeBonus=()=>{const c=militaryRules();if(!c||me.home>=4)return '';const i=me.home-1;return '<p>Defesa territorial: +'+(c.habitat_points[i+1]-c.habitat_points[i]+(me.style==='Sentinela'?c.sentinel_points[i+1]-c.sentinel_points[i]:0))+' pts na evolução.</p>';};
- const fortBonus=i=>{const c=militaryRules();if(!c)return '';if(i===3)return '<p>Não acrescenta defesa militar.</p>';const n=me.forts[i],current=n?c.fort_points[n-1]:0,next=n<4?c.fort_points[n]:current;return '<p>'+current+' pts de defesa quando armada'+(n<4?' · Próximo nível: '+next+' pts':'')+'.</p>';};
+ const fortBonus=i=>{const c=militaryRules();if(!c)return '';if(i===3)return '<p class="wealth-risk">Não acrescenta pontos de defesa nem proteção adicional contra saque na regra vigente.</p>';const n=me.forts[i],current=n?c.fort_points[n-1]:0,next=n<4?c.fort_points[n]:current;return '<p>'+current+' pts de defesa quando armada'+(n<4?' · Próximo nível: '+next+' pts':'')+'.</p>';};
  const title=a=>image(art.item(a),'◈')+esc(label(a.id))+(a.tier?` <em class="tier${a.tier}">${rarity[a.tier-1]}</em>`:'');
  const entries=()=>Object.values(catalog);
  const owned=()=>entries().filter(a=>stock(a.id)[0]||stock(a.id)[1]);

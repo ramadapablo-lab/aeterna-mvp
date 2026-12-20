@@ -446,7 +446,7 @@
       ${goals.map(([label,value,target,tab,where])=>target==null||value==null?`<div class="p1-goal"><span>${label}</span><p>Consultando meta do servidor…</p></div>`:`<div class="p1-goal"><div><span>${label}</span><strong>${value.toLocaleString('pt-BR')} / ${target.toLocaleString('pt-BR')}</strong></div><div class="p1-progress"><span style="width:${Math.max(0,Math.min(100,value/target*100))}%"></span></div><small>${value>=target?'Requisito alcançado':'Faltam '+(target-value).toLocaleString('pt-BR')} · <button type="button" onclick="Array.from(document.querySelectorAll('#mainNavTabs button')).find(b=>b.getAttribute('onclick')?.startsWith(&quot;openTab('${tab}'&quot;))?.click()">${where}</button></small></div>`).join('')}
       <p class="stat-sub">Expedições disponíveis antes do Arrebatamento. Média de referência: 6 expedições por dia de jornada.</p></section>`;
   }
-  function renderRunes(){const el=$('runeInventoryPanel');if(el&&state?.initialized)el.innerHTML=renderRunesBlock();}
+  function renderRunes(){const el=$('runeInventoryPanel');if(el&&state?.initialized&&el.closest('.section')?.classList.contains('active'))el.innerHTML=renderRunesBlock();}
   let lastDecisionMotion;
   function renderPart1Panel() {
     if (!state || !state.initialized || typeof getProgressInfo !== 'function') return;
