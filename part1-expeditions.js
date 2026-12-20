@@ -192,7 +192,7 @@
   function equippedOf(d) { return safeArray(d.runeInventory).filter(r=>safeArray(d.equippedRunes).slice(0,2).includes(r.instanceId)).map(runeInfo); }
   function bonus(type,d=state) { return Math.min(6,equippedOf(d).filter(r=>r.type===type||r.type==='Divindade').reduce((n,r)=>n+Math.min(3,r.tier+1),0)); }
   function powerOf(d) { return 500+Math.min(Mundo.rules.days,Math.max(1,Number(d.realDay)||1))*20+safeArray(d.unlockedTitles).length*60+equippedOf(d).reduce((n,r)=>n+r.power,0); }
-  function rechargeMs(d=state) { return Math.max(450000,PART1.rechargeMs-bonus('Vitalidade',d)*30000); }
+  function rechargeMs(d=state) { return Math.floor(PART1.rechargeMs*(100-Math.min(40,equippedOf(d).filter(r=>r.type==='Vitalidade').reduce((n,r)=>n+[2,4,6,10,15,20][r.tier],0)))/100); }
   function roundCount(day=state.realDay) { return Mundo.tier(day)+2; }
   const events = [
     ['Uma passagem estreita ameaça desabar.','Contornar pelo terreno firme','Atravessar antes que desabe','Investigar as fissuras','A passagem segura preserva sua energia.','Pedras caem e dificultam o avanço.','Você encontra uma rota alternativa.'],
@@ -206,7 +206,7 @@
   function makeRounds(scene,day) { return [...scene.rounds,...shuffle(events).slice(0,roundCount(day)-2).map(e=>({prompt:e[0],choices:[{label:e[1],quality:2,text:e[4]},{label:e[2],quality:0,text:e[5]},{label:e[3],quality:1,text:e[6]}]}))].map(r=>({...r,choices:shuffle(r.choices)})); }
   function sceneForPlayer() { const style = state.expeditionActive?.style || state.style; return PART1.styleScenes[style] || PART1.styleScenes['Bastião']; }
   function roundsFor(a) { return a.rounds || sceneForPlayer().rounds; }
-  function pointsForOutcome(score,count,day) { const ratio=score/(2*count); const tier=ratio<.4?'floor':ratio<.8?'standard':'ceiling'; return {tier,points:PART1.points[tier]+(bonus('Sabedoria')>0?10:0)}; }
+  function pointsForOutcome(score,count,day) { const ratio=score/(2*count); const tier=ratio<.4?'floor':ratio<.8?'standard':'ceiling'; return {tier,points:PART1.points[tier]}; }
   function beginExpedition() {if(globalThis.Vigilia?.stop())return;
     applyDailyReset(); applyChargeRegen();
     if (state.realDay>Mundo.rules.journey || state.raptureDay > 0) return showToast('As expedições encerram aos 70 anos.');
@@ -421,9 +421,13 @@
   }
   function renderRunesBlock() {
     const items=safeArray(state.runeInventory), equipped=safeArray(state.equippedRunes), power=powerOf(state);
-    const descriptions={Fúria:'Ataque militar',Guardião:'Defesa militar',Fortuna:'Aumenta chance de runas',Sabedoria:'Até +0,3 Áureo por expedição',Vitalidade:'Reduz recarga em até 3 min',Abissal:'Aumenta a chance de cargas no Abismo',Divindade:'Ataque e defesa militares'};
-    const value=q=>{const points=globalThis.Militar?.rules?.()?.rune_points?.[q.tier];if(points==null)return descriptions[q.type]||'';return '+'+(['Fúria','Divindade'].includes(q.type)?points:0)+' pts ataque · +'+(['Guardião','Divindade'].includes(q.type)?points:0)+' pts defesa · '+(descriptions[q.type]||'');};
-    return `<section class="panel p1-panel"><h2>Runas · ${equipped.length}/2 equipadas</h2><div class="p1-runes">${items.map(r=>{const q=runeInfo(r);return `<div class="p1-rune asc-rune" data-rarity="${q.tier}" data-equipped="${equipped.includes(r.instanceId)}" style="--rune-color:${q.color};border-color:${q.color}"><span class="asc-rune-glyph" aria-hidden="true">${runeGlyphs[q.type]||"✧"}</span><div><strong style="color:${q.color}"> ${esc(r.name)} · ${q.rarity}</strong><p>${esc(value(q))}</p></div><button class="secondary small-btn" onclick="window.aeternaPart1.toggleRune('${esc(r.instanceId)}')">${equipped.includes(r.instanceId)?'Desequipar':'Equipar'}</button></div>`}).join('')||'Nenhuma runa encontrada.'}</div></section>`;
+    const modern=globalThis.Militar?.rules?.()?.version==='B2-1';
+    const descriptions={Fúria:'Ataque militar',Guardião:'Defesa militar',Fortuna:'Aumenta chance de runas',Sabedoria:'Reduz tempo de fabricação',Vitalidade:'Reduz intervalo das cargas',Abissal:'Aumenta materiais por carroça',Divindade:'Ataque e defesa militares'};
+    const value=q=>{const points=globalThis.Militar?.rules?.()?.rune_points?.[q.tier];if(points==null)return descriptions[q.type]||'';if(modern&&['Fortuna','Sabedoria','Vitalidade','Abissal'].includes(q.type))return descriptions[q.type]+' · '+(q.type==='Fortuna'?[0.5,1,2,3,4,5][q.tier]+' pontos percentuais':[2,4,6,10,15,20][q.tier]+'%');const amount=modern&&q.type==='Divindade'?points/2:points;return '+'+(['Fúria','Divindade'].includes(q.type)?amount:0)+' pts ataque · +'+(['Guardião','Divindade'].includes(q.type)?amount:0)+' pts defesa · '+(descriptions[q.type]||'');};
+    const groups=new Map();for(const r of items){if(equipped.includes(r.instanceId)||Number(r.rarity)>=5||!r.type)continue;const key=r.type+'|'+r.rarity;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+    const options=[...groups.values()].filter(g=>g.length>=4);
+    const merge=modern&&options.length?'<h3>Convergência Rúnica</h3>'+options.map(g=>'<button class="secondary" data-rune-merge="'+esc(JSON.stringify(g.slice(0,4).map(r=>r.instanceId)))+'" onclick="window.aeternaPart1.mergeRunes(this)">'+esc(g[0].type)+' · '+esc(runeInfo(g[0]).rarity)+' → '+esc(Number(g[0].rarity)===4?'Ancestral':rarities[Number(g[0].rarity)+1][0])+'</button>').join(''):'';
+    return `<section class="panel p1-panel"><h2>Runas · ${equipped.length}/2 equipadas</h2><div class="p1-runes">${items.map(r=>{const q=runeInfo(r);return `<div class="p1-rune asc-rune" data-rarity="${q.tier}" data-equipped="${equipped.includes(r.instanceId)}" style="--rune-color:${q.color};border-color:${q.color}"><span class="asc-rune-glyph" aria-hidden="true">${runeGlyphs[q.type]||"✧"}</span><div><strong style="color:${q.color}"> ${esc(r.name)} · ${modern&&q.tier===5?'Ancestral':q.rarity}</strong><p>${esc(value(q))}</p></div><button class="secondary small-btn" onclick="window.aeternaPart1.toggleRune('${esc(r.instanceId)}')">${equipped.includes(r.instanceId)?'Desequipar':'Equipar'}</button></div>`}).join('')||'Nenhuma runa encontrada.'}</div>${merge}</section>`;
   }
   function renderAura() { const frame=$('portraitFrame'); if(!frame)return; const power=powerOf(state), tier=power<900?1:power<1500?2:power<2300?3:4; frame.dataset.powerTier=tier; let aura=$('p1Aura'); if(!aura){aura=document.createElement('div');aura.id='p1Aura';frame.appendChild(aura);} aura.innerHTML=equippedOf(state).map((r,i)=>`<span style="color:${r.color};--orbit:${i*180}deg">${runeGlyphs[r.type]||"✧"}</span>`).join(''); let label=$('p1PowerLabel');if(!label){label=document.createElement('p');label.id='p1PowerLabel';$('portraitCaption')?.after(label);}label.hidden=true; }
   function renderGoalBlock() {
@@ -553,7 +557,7 @@
 
   window.aeternaPart1 = {
     start: beginExpedition, choose: chooseExpeditionOption, finishExpedition,
-    render:renderPart1Panel, dailyPrompt:dfDailyPrompt, bonus, rechargeMs, farm: startFarm, finishFarm, written: completePart1Written, toggleRune
+    render:renderPart1Panel, dailyPrompt:dfDailyPrompt, bonus, rechargeMs, farm: startFarm, finishFarm, written: completePart1Written, toggleRune, mergeRunes:async button=>{if(!confirm('Consumir quatro runas iguais para criar uma de raridade superior?'))return;try{await globalThis.convergeRunes(JSON.parse(button.dataset.runeMerge));}catch(e){showToast(e?.message||'Convergência indisponível.');}}
   };
 
   // Atualiza timers e renova as missões automaticamente às 07h de Brasília,

@@ -116,9 +116,9 @@ globalThis.Riquezas=(()=>{
  const itemPoints=a=>{const c=militaryRules();if(!c||!a)return '';
   const v=Number(a.value)||0,style=me.style,fmt=n=>(n>0?'+':'')+n+' pts';
   if(a.kind==='gear'){
-   const effect=a.effect,delta=v-(Number(catalog[data.places?.[a.slot]]?.value)||0),bonus=n=>effect==='speed'?[n*c.speed_multiplier*c.attack_weights[1],n*c.speed_multiplier*c.defense_weights[1]]:effect==='attack'||effect==='focus'&&style==='Arcanista'?[n*c.gear_multiplier,0]:effect==='defense'||effect==='focus'?[0,n*c.gear_multiplier]:[0,0];
-   const [atk,def]=bonus(v),[da,dd]=bonus(delta);return '<p>Equipado: '+fmt(atk)+' ataque · '+fmt(def)+' defesa'+(data.places?.[a.slot]&&data.places[a.slot]!==a.id?' · Troca: '+fmt(da)+' ataque / '+fmt(dd)+' defesa':'')+'</p>';
-  }if(a.kind==='counter')return '<p>Reduz '+(v*c.counter_multiplier)+' pts pessoais contra '+esc(a.effect)+' (não acumula iguais).</p>';
+   const effect=a.effect,delta=v-(Number(catalog[data.places?.[a.slot]]?.value)||0),bonus=n=>c.version==='B2-1'?(effect==='speed'||effect==='focus'?[n/2,n/2]:effect==='attack'?[n,0]:effect==='defense'?[0,n]:[0,0]):effect==='speed'?[n*c.speed_multiplier*c.attack_weights[1],n*c.speed_multiplier*c.defense_weights[1]]:effect==='attack'||effect==='focus'&&style==='Arcanista'?[n*c.gear_multiplier,0]:effect==='defense'||effect==='focus'?[0,n*c.gear_multiplier]:[0,0];
+   const [atk,def]=bonus(v),[da,dd]=bonus(delta);return '<p><strong>'+fmt(atk)+' ataque · '+fmt(def)+' defesa</strong>'+(data.places?.[a.slot]&&data.places[a.slot]!==a.id?' · Troca: '+fmt(da)+' ataque / '+fmt(dd)+' defesa':'')+'</p>';
+  }if(a.kind==='counter')return '<p>Reduz '+(v*c.counter_multiplier)+' pts pessoais contra '+esc(a.effect)+' (somente o contrapeso mais forte equipado funciona).</p>';
   if(a.kind==='decor')return '<p>Instalado: +'+Number(a.military_defense_points||0)+' pts de defesa territorial.</p>';return '';
  };
  const homeBonus=()=>{const c=militaryRules();if(!c||me.home>=4)return '';const i=me.home-1;return '<p>Defesa territorial: +'+(c.habitat_points[i+1]-c.habitat_points[i]+(me.style==='Sentinela'?c.sentinel_points[i+1]-c.sentinel_points[i]:0))+' pts na evolução.</p>';};
@@ -278,7 +278,7 @@ globalThis.Riquezas=(()=>{
     html+='<article class="hab-upgrade"><h3>Evoluir para '+names[me.home]+'</h3><div class="hab-cost">'+entries.map(([k,v])=>'<span class="'+(stock(k)[2]>=v?'enough':'missing')+'">'+esc(label(k))+' <strong>'+stock(k)[2]+'/'+v+'</strong></span>').join('')+'</div>'+
      homeBonus()+(need>r.capacity[me.depot-1]?'<p>Amplie o Armazém primeiro.</p>':'')+button('home',producing('home','home')?'Em evolução':'Evoluir habitat'+baseTime('home',me.home+1),{},producing('home','home')||entries.some(([k,v])=>stock(k)[2]<v)||need>r.capacity[me.depot-1])+'</article>';
    }
-   if(me.depot<r.capacity.length)html+=button('depot',producing('depot','depot')?'Em ampliação':'Ampliar Armazém · '+r.store_cost[me.depot]+' '+label('wood')+baseTime('depot',me.depot+1),{},producing('depot','depot')||stock('wood')[2]<r.store_cost[me.depot]);
+   if(me.depot<r.capacity.length){const cost=Object.entries(r.depot_recipes?.[me.depot+1]||{wood:r.store_cost[me.depot]});html+='<article class="hab-upgrade"><h3>Ampliar Armazém</h3><div class="hab-cost">'+cost.map(([k,v])=>'<span class="'+(stock(k)[2]>=v?'enough':'missing')+'">'+esc(label(k))+' <strong>'+stock(k)[2]+'/'+v+'</strong></span>').join('')+'</div>'+button('depot',producing('depot','depot')?'Em ampliação':'Ampliar Armazém'+baseTime('depot',me.depot+1),{},producing('depot','depot')||cost.some(([k,v])=>stock(k)[2]<v))+'</article>';}
    html+=grid(forts.map((f,i)=>tile(image(art.url('defesas/'+(i+1)+'_0'+Math.max(1,me.forts[i])),'◉')+f+' · '+me.forts[i],
     fortBonus(i)+(me.forts[i]<4?button('fort',producing('fort',i+1)?'Em construção':'Construir · '+r.defense_cost[me.forts[i]]+' '+label('rock')+baseTime('fort',me.forts[i]+1),{qty:i+1},producing('fort',i+1)||stock('rock')[2]<r.defense_cost[me.forts[i]]):'')+
     button('arm',me.armed.includes(i+1)?'Retirar':'Ativar',{qty:i+1},!me.forts[i]))).join(''));
@@ -409,6 +409,7 @@ globalThis.Riquezas=(()=>{
      if(!window.confirm('Descartar permanentemente '+qty+' × '+label(p.item)+'? Não haverá devolução ou reembolso.'))return;
      p.qty=qty;delete p.discardQty;
    }
+   if(op==='craft'&&!window.confirm('Fabricar '+label(p.item)+'? Os materiais serão consumidos agora.'))return;
    if(op==='shop'){
      const item=catalog[p.item],quantity=Number(p.qty??1);
      if(!item||!Number.isInteger(quantity)||quantity<1||!window.confirm('Comprar '+(quantity*(item.lot||1))+' × '+label(item.id)+' por '+Mundo.fmt(item.price*quantity)+' Áureos?'))return;

@@ -845,11 +845,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div>
           <label class="stat-label">3. Escolha o seu estilo</label>
           <select id="entryStyleSelect">
-            <option value="Bastião">Bastião (Firmeza & Base)</option>
-            <option value="Sombra">Sombra (Execução & Precisão)</option>
-            <option value="Sentinela">Sentinela (Vigilância & Ritmo)</option>
-            <option value="Arcanista">Arcanista (Foco & Descoberta)</option>
+            <option value="Bastião">Bastião · +20% defesa pessoal</option>
+            <option value="Sombra">Sombra · +20% ataque</option>
+            <option value="Sentinela">Sentinela · defesa do habitat</option>
+            <option value="Arcanista">Arcanista · magia, +15% ataque e +5% defesa</option>
           </select>
+          <p class="stat-sub">Sentinela protege melhor seu habitat; Bastião é especialista nos duelos. Você pode mudar o estilo nas primeiras 24 horas.</p>
         </div>
       </div>
 
@@ -1990,6 +1991,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         document.body.inert=inert;
         globalThis.activityRechargeBusy=false;
       }
+    };
+
+    globalThis.convergeRunes=async function(ids) {
+      if(globalThis.activityRechargeBusy||globalThis.militaryLocked)throw Error('Operação indisponível.');
+      globalThis.activityRechargeBusy=true;
+      const inert=document.body.inert,owner=ascOwner,code=state.chronicleCode;
+      document.body.inert=true;
+      try{
+        await ascCloudQueue;
+        if(!await pushChronicleToCloud(true))throw Error('Sincronize sua crônica antes de convergir.');
+        const {data,error}=await sbClient.rpc('rune_converge',{ids,expected:ascCloudVersions.get(code)});
+        if(error)throw error;
+        if(!data?.last_seen||!Array.isArray(data.runeInventory)||ascOwner!==owner||state.chronicleCode!==code)throw Error('Confira seu inventário antes de repetir.');
+        state.runeInventory=data.runeInventory;state._cloudLastSeen=data.last_seen;ascCloudVersions.set(code,data.last_seen);
+        saveState(false);aeternaPart1.render?.();showToast('Convergência concluída: '+data.rune.name);
+      }finally{document.body.inert=inert;globalThis.activityRechargeBusy=false;}
     };
 
     globalThis.militaryCommand=async function(args) {
@@ -3703,16 +3720,16 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=vivo1"></script>
-<script src="./riquezas.js?v=2026121916"></script>
+<script src="./riquezas.js?v=rebalance1"></script>
 <link rel="stylesheet" href="./codice.css">
 <script src="./codice-dados.js"></script>
 <script src="./codice.js"></script>
-<script src="./manual-guerra.js"></script>
-<script src="./militar.js?v=2026121916"></script>
+<script src="./manual-guerra.js?v=rebalance1"></script>
+<script src="./militar.js?v=rebalance1"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>
-<script src="./part1-expeditions.js?v=2026121916"></script>
+<script src="./part1-expeditions.js?v=rebalance1"></script>
 <script src="./part2-rapture.js?v=2026121802"></script>
 <script src="./part21.js?v=2026121912"></script>
 
