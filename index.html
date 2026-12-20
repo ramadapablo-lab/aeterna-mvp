@@ -14,7 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="./military-polish.css?v=2026121916">
   <link rel="stylesheet" href="./rebalanceamento.css?v=8">
-  <script src="./vigilia.js?v=8"></script>
+  <script src="./vigilia.js?v=9"></script>
   <script src="./pesquisa.js"></script>
   <script src="./mundo-vivo.js?v=2026121912"></script>
   <script src="./portraits.js?v=9"></script>
@@ -838,7 +838,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <span id="entryCreatureColor" class="badge">Prata Opalino</span>
           <h3 id="entryCreatureName" style="font-size: 1.12rem; margin-top: 4px;">Alvor</h3>
           <p id="entryCreatureDesc" class="stat-sub">Essência Primordial · Prévia da fase 4</p>
-          <p id="entryPreviewNote" class="stat-sub">Sua jornada começa na Infância.</p>
+          <p id="entryPreviewNote" class="stat-sub">Sua aparência acompanha a fase da Era.</p>
         </div>
       </div>
 
@@ -870,7 +870,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; flex-wrap: wrap;">
         <button id="cancelEditBtn" class="secondary" onclick="closeEntryModal()" style="display: none;">Cancelar</button>
-        <button id="confirmEntryBtn" onclick="confirmCharacterCreation()">Iniciar Jornada na Infância</button>
+        <button id="confirmEntryBtn" onclick="confirmCharacterCreation()">Iniciar Jornada</button>
       </div>
     </div>
   </div>
@@ -902,7 +902,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
   <!-- CONTEÚDO PRINCIPAL DO JOGO -->
   <div id="gameMainWrapper" class="container">
-    <p role="status" class="rule-note">Versão 2026.19.12.02 · Prosperidade e Conquista</p>
+    <p role="status" class="rule-note">Atualização 9 · Novos Avatares</p>
     <div class="topbar">
       <div class="brand-title">Crônicas de Aeterna</div>
       <div class="top-actions">
@@ -2241,7 +2241,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       document.getElementById("cancelEditBtn").style.display = isEditMode ? "inline-block" : "none";
       document.getElementById("confirmEntryBtn").textContent = isEditMode
         ? "Salvar Alterações"
-        : "Iniciar Jornada na Infância";
+        : "Iniciar Jornada";
 
       if (isEditMode) {
         selectedEntryCreature = state.creatureId;
@@ -2293,7 +2293,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const variant = document.getElementById("entryPortraitVariant").value || (c.id === "rosalia" ? "f" : "m");
       previewImg.onerror = () => { previewImg.onerror = null; previewImg.src = resolvePortrait(c.id, 4); };
       previewImg.src = resolvePortrait(c.id, 4, variant);
-      document.getElementById("entryPreviewNote").textContent = state.initialized ? "Sua aparência no jogo acompanha sua fase atual." : "Sua jornada começa na Infância.";
+      document.getElementById("entryPreviewNote").textContent = state.initialized ? "Sua aparência no jogo acompanha sua fase atual." : "Sua jornada acompanha a fase atual da Era.";
       document.getElementById("entryCreatureColor").textContent = c.color;
       document.getElementById("entryCreatureName").textContent = c.name;
       document.getElementById("entryCreatureDesc").textContent = `${c.title} · Prévia da fase 4`;

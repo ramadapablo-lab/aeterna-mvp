@@ -23,7 +23,7 @@ test('seleção exibe a fase 4 sem alterar a fase real do personagem',()=>{
  const context={state:{initialized:false},selectedEntryCreature:'nyxel',document:{getElementById:id=>fields[id]},getCreatureObj:id=>({id,title:'Nyxel',color:'Índigo',name:'Nyxel'}),resolvePortrait:(id,tier,variant)=>path({creatureId:id,phaseTier:tier,portraitVariant:variant})};
  vm.runInNewContext(preview+'\nupdateEntryPreview();',context);
  assert.equal(fields.entryPreviewImg.src,'./assets/avatares/nyxel_f_nivel_04.webp');
- assert.match(fields.entryPreviewNote.textContent,/Infância/);
+ assert.match(fields.entryPreviewNote.textContent,/fase atual da Era/);
  assert.match(html,/const nextPortrait = resolvePortrait\(creature.id, prog.phaseTier, state.portraitVariant\)/);
  assert.equal(context.resolvePortrait('nyxel',1,'f'),'./assets/avatares/nyxel_f_nivel_01.webp');
 });
