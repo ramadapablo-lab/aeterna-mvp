@@ -9,7 +9,7 @@ test('o relógio do personagem usa aniversário, não virada civil',async()=>{
  vm.createContext(context);vm.runInContext(readFileSync('mundo-vivo.js','utf8'),context);
  await vm.runInContext('Mundo.sync()',context);
  elapsed=120000;assert.equal(vm.runInContext('Mundo.day()',context),1);assert.equal(vm.runInContext('Mundo.worldDay()',context),9);
- elapsed=86400000;assert.equal(vm.runInContext('Mundo.day()',context),2);
+ elapsed=86400000;assert.equal(vm.runInContext('Mundo.day()',context),2);assert.equal(vm.runInContext('Mundo.lifeDeadline()',context),epoch+2*86400000);
 });
 test('aniversário fora da virada civil não recarrega expedições',()=>{
  const source=readFileSync('part1-expeditions.js','utf8');const fn=source.slice(source.indexOf('  function applyDailyReset()'),source.indexOf('  function applyChargeRegen()'));

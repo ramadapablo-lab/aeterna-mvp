@@ -33,8 +33,10 @@ const Mundo = (() => {
 
   const now=()=>epoch==null?Date.now():Math.floor(epoch+performance.now()-anchor);
   const day=()=>Math.min(rules.days,(absolute||1)+(Number.isFinite(nextBirthday)&&now()>=nextBirthday?1+Math.floor((now()-nextBirthday)/86400000):0));
-  const worldDay=()=>Math.min(rules.days,(globalDay||1)+Math.floor((now()-36000000)/86400000)-Math.floor(((epoch||now())-36000000)/86400000));
-  const worldEra=()=>globalEra||era;
+  const lifeDeadline=()=>Number.isFinite(nextBirthday)?nextBirthday+Math.max(0,1+Math.floor((now()-nextBirthday)/86400000))*86400000:null;
+  const worldElapsed=()=>Math.max(0,(globalDay||1)-1+Math.floor((now()-36000000)/86400000)-Math.floor(((epoch||now())-36000000)/86400000));
+  const worldDay=()=>worldElapsed()%rules.days+1;
+  const worldEra=()=>(globalEra||era||1)+Math.floor(worldElapsed()/rules.days);
   const tier=d=>d<=rules.child?1:d<=rules.youth?2:d<=rules.adult?3:4;
   async function sync(){
     if(loading)return;
@@ -57,5 +59,5 @@ const Mundo = (() => {
     setInterval(refresh,60000);
     document.addEventListener('visibilitychange',refresh);
   }
-  return {rules,worldDay,worldEra,amaravati,receiveAmaravati,age,legacyAge,level,now,day,tier,sync,watch,fmt,rewardValue,setGold,gold,get era(){return era}};
+  return {rules,lifeDeadline,worldDay,worldEra,amaravati,receiveAmaravati,age,legacyAge,level,now,day,tier,sync,watch,fmt,rewardValue,setGold,gold,get era(){return era}};
 })();

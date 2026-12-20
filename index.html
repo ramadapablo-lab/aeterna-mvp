@@ -2462,7 +2462,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function getTodayDailyMissions() {
-      const cycleIdx = (state.realDay - 1) % DAILY_CYCLES.length;
+      const cycleIdx = (Mundo.worldDay() - 1) % DAILY_CYCLES.length;
       return DAILY_CYCLES[cycleIdx];
     }
 
@@ -3782,8 +3782,8 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>
 <script src="./part1-expeditions.js?v=20261220life"></script>
-<script src="./part2-rapture.js?v=8"></script>
-<script src="./part21.js?v=8"></script>
+<script src="./part2-rapture.js?v=9"></script>
+<script src="./part21.js?v=9"></script>
 
 <div id="ascAuthGate" style="position:fixed;inset:0;z-index:2147483647;background:#080c15;color:#d4b675;display:grid;place-items:center;text-align:center;padding:24px" role="status">Verificando identidade e recuperando sua crônica...</div>
 <script>document.body.inert=true;</script>

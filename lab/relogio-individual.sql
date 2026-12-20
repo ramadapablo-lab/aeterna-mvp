@@ -9,16 +9,22 @@ create table aeterna_private.chronicle_life (
 alter table aeterna_private.chronicle_life enable row level security;
 revoke all on aeterna_private.chronicle_life from public,anon,authenticated;
 
--- Preserva a idade que o personagem já possuía na regra global.
--- Para antigos, mantém a próxima virada no horário que já conheciam.
-with ref as (
- select (date_trunc('day',now() at time zone 'UTC'-interval '10 hours') at time zone 'UTC')+interval '10 hours' as midnight,
- (select day from aeterna_private.calendar_at(now())) as era_day
+-- As crônicas existentes conservam a maior idade entre a registrada e
+-- o tempo decorrido desde a criação aprovada pelo servidor; nunca a idade global.
+with origins as (
+ select chronicle_code,greatest(1,least(63,coalesce(real_day,1))) saved,
+ least(now(),case when dados_json->>'createdAt' ~ '^[0-9]{10,16}$'
+ then to_timestamp((dados_json->>'createdAt')::bigint/1000.0) else coalesce(created_at,now()) end) origin
+ from public.chronicles where owner_id is not null
 )
 insert into aeterna_private.chronicle_life(code,born_at,legacy_anchor)
-select c.chronicle_code, ref.midnight - (greatest(1,least(63,greatest(coalesce(c.real_day,1),ref.era_day)))-1)*interval '24 hours',true
-from public.chronicles c cross join ref
-where c.owner_id is not null;
+select chronicle_code,origin-greatest(0,saved-(1+floor(extract(epoch from (now()-origin))/86400)::int))*interval '24 hours',false
+from origins;
+
+-- Conserva a unicidade das recompensas civis já concedidas pelo calendário antigo.
+update wealth.reward_grants set event='civil:'||((at at time zone 'UTC'-interval '10 hours')::date)::text||':'||
+ case when event ~ '^[0-9]+:daily:' then 'daily:style' else regexp_replace(event,'^[0-9]+:','') end
+where event ~ '^[0-9]+:(farm:[0-9]+|daily:.*|family|epoch)$';
 
 create function aeterna_private.start_chronicle_life() returns trigger
 language plpgsql security definer set search_path='' as $$

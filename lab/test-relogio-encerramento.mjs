@@ -10,8 +10,8 @@ try{
  insert into auth.users(id) values('${uid1}'),('${uid2}');
  insert into public.chronicles(owner_id,chronicle_code,player_name,creature_id,style,steps,real_day,years,dados_json) values ('${uid1}','AET-LAB1','Antigo','coralim','Sombra',0,16,25,'{"runeInventory":[],"equippedRunes":[],"chestItems":[]}');
  set mock.uid='${uid2}';`);
- await db.exec(readFileSync('lab/relogio-individual.sql','utf8'));await db.exec(readFileSync('lab/relogio-progressao.sql','utf8'));
- await db.exec(readFileSync('lab/relogio-militar.sql','utf8'));await db.exec(readFileSync('lab/relogio-encerramento.sql','utf8'));
+ 
+ await db.exec(readFileSync('supabase/migrations/053_relogio_individual.sql','utf8'));
  const clock=await get('public.world_clock()');console.log('relógio inicial',clock.day,clock.life);
  assert.equal(clock.day,1);assert.equal(clock.life.lifeDay,1);assert.ok(clock.life.worldDay>5);
  const html=readFileSync('index.html','utf8');const raw=html.slice(html.indexOf('    function defaultState()'),html.indexOf('    let state = defaultState()'));

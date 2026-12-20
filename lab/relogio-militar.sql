@@ -581,7 +581,7 @@ begin
         case when r.d>aeterna_private.life_day(r.chronicle_code,now()) or r.years>73 or (j->>'raptureDay')::int>greatest(0,r.d-60)
           then 'Idade ou fase' end,
         case when rune_count-r.runes>case when r.d<=60 then 14 else 3 end
-          or rune_count>exp_count+4*least(r.d,60)+3*greatest(0,r.d-60)
+          or rune_count>exp_count+4*least(r.d+1,61)+3*greatest(0,r.d-60)
           or jsonb_array_length(j->'equippedRunes')>2
           or exists(select 1 from jsonb_array_elements(j->'runeInventory') x where coalesce(x->>'rarity','') !~ '^[0-5]$')
           then 'Runas' end,

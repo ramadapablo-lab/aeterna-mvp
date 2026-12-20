@@ -40,6 +40,10 @@ begin
   end if;
   -- A troca do dia pessoal das provações não depende mais do reset às 07h.
   if sig='public.save_world(jsonb,timestamptz,integer)' then
+   -- Horário da provação deve caber inteiramente no ano individual de vida.
+   t:=replace(t,'if snapshot->''raptureTrial''->>''start'' is not null then','if trial>0 and coalesce((snapshot->>''raptureHourLocked'')::boolean,false) and (coalesce((snapshot->>''raptureScheduleAt'')::bigint,0) < (aeterna_private.life_clock(now())->>''nextBirthday'')::bigint-86400000 or coalesce((snapshot->>''raptureScheduleAt'')::bigint,0)+420000+(trial-1)*30000 > (aeterna_private.life_clock(now())->>''nextBirthday'')::bigint) then raise exception ''trial schedule outside life day'';end if;
+ if snapshot->''raptureTrial''->>''start'' is not null then');
+   t:=replace(t,'or (snapshot->''raptureTrial''->>''start'')::bigint>server_ms+1000','or (snapshot->''raptureTrial''->>''end'')::bigint>(aeterna_private.life_clock(now())->>''nextBirthday'')::bigint or (snapshot->''raptureTrial''->>''start'')::bigint>server_ms+1000');
    t:=replace(t,'(not fresh and j->''raptureTrial''->>''start'' is not null','(coalesce((j->>''raptureDay'')::int,0)=trial and j->''raptureTrial''->>''start'' is not null');
   end if;
   execute t;
@@ -62,6 +66,8 @@ begin
  t:=replace(t,'daykey:=d::text||'':'';','daykey:=case when coalesce((select legacy_anchor from aeterna_private.chronicle_life where code=new.chronicle_code),false) then d::text else ''civil:''||((now() at time zone ''UTC''-interval ''10 hours'')::date)::text end||'':'';');
  -- Atividades exclusivas do arrebatamento são identificadas pela provação pessoal.
  t:=replace(t,'daykey||''eternal:','d::text||'':eternal:');
+ t:=replace(t,'daykey||''daily:''||k','daykey||''daily:style''');
+ t:=replace(t,'(((d-1)%2)+1)','((((select day from aeterna_private.calendar_at(now()))-1)%2)+1)');
  execute t;
 
 
