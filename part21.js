@@ -27,7 +27,7 @@ const faq=[
 ['Como faço equipamentos?','Use Inventário → Forja. Cada receita exibe os materiais necessários.','forja fabricar'],
 ['Como ganhar Áureos sem comprar?','Expedições, missões, coletas, provações, Pulso e minijogos premiados concedem Áureos.','ganhar aureos moedas gratis'],
 ['Quanto rendem os minijogos?','Por vitória validada: Aprendiz 2,5; Intermediário 4; Avançado 6; Ancestral 8 e Lendário 10 Áureos. O limite compartilhado é de 100 Áureos por dia.','minijogo legados recompensas'],
-['Posso comprar Áureos ou negociar agora?','Use Inventário → Mercado para comprar materiais, consumíveis e cosméticos com Áureos. Pacotes de dinheiro real estão cadastrados, mas o pagamento ainda está desativado.','loja mercado comprar'],
+['Posso comprar Áureos ou negociar agora?','Use Inventário → Mercado para comprar materiais, consumíveis e cosméticos com Áureos. Os pacotes de Áureos ficam na aba Loja quando o pagamento estiver habilitado para sua conta.','loja mercado comprar'],
 ['Posso invadir um habitat?','As invasões de habitat ainda não estão liberadas. O Corvo já está disponível de acordo com a fase e a relação entre jogadores.','invadir ataque habitat'],
 ['O que é Transcendência?','É o início de uma nova existência após o encerramento da jornada, preservando o registro do Legado.','transcendencia legado'],
 ['Quanto rendem as expedições?','Piso 2, padrão 3 e teto 5 Áureos. Eco de Sorte: +1, até dois por dia. Sem duplicação na infância.','expedicao premio recompensa'],
@@ -39,7 +39,7 @@ const faq=[
 ['Saques e defesas dão Áureos?','Não. Não há ganhos, perdas ou transferências de Áureos em saques e defesas.','saques defesa aureos'],
 ['Como evoluir meu habitat?','Reúna materiais nas rotas ou no Mercado e amplie o Armazém. O nível II exige 2.500 unidades, III exige 5.400 e IV exige 9.200. As receitas completas estão em Meu Habitat.','evoluir habitat nivel materiais'],
 ['Como funciona a Caravana Extra?','Compre por 180 Áureos e ative no Estoque. Durante 24 horas você terá duas carroças extras, estas 50% mais velozes. As normais mantêm sua velocidade.','caravana extra carrocas'],
-['Quais os pacotes de Áureos?','250 por R$5, 750 por R$15, 1.500 por R$30, 2.750 por R$55 e 5.000 por R$100. Pagamento real ainda indisponível.','pacotes ouro dinheiro reais'],
+['Quais os pacotes de Áureos?','250 por R$5, 500 por R$10, 1.050 por R$20, 2.750 por R$50 e 5.750 por R$100. Consulte a disponibilidade na Loja.','pacotes ouro dinheiro reais'],
 ['Como funciona a idade?','A Persona inicia aos 10 anos e envelhece um ano por dia real às 07h de Brasília. Infância: 10–14; juventude: 15–69; Arrebatamento: 70–72; encerramento aos 73. A Era tem calendário global. O dia da jornada aparece discretamente no Diário.','idade anos calendario vida'],
 ['Como descartar um item?','No Estoque, escolha a quantidade livre e confirme Descartar. Não há reembolso. Relíquias e itens posicionados ou equipados são protegidos; equipamentos podem ser desmontados.','descartar excluir destruir item estoque'],
 ['Onde estão meus Áureos?','Seu saldo aparece na tela principal e em Inventário. Os créditos de recompensas são confirmados pelo servidor.','carteira saldo aureos']

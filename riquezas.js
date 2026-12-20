@@ -222,9 +222,45 @@ globalThis.Riquezas=(()=>{
   }).join(''))).join('');
   return '<p>Mercado oficial · use seus Áureos conquistados no jogo.</p>'+goods;
  }
+ let mpAvailable=null,mpChecking=false,mpBusy=false,mpOrder=new URLSearchParams(location.search).get('mp_order')||sessionStorage.getItem('aeterna.mp.order')||'',mpMessage='';
  function store(){
-  return '<h3>Pacotes de Áureos</h3><p>Compras com dinheiro real ainda indisponíveis.</p>'+
-    grid((r.aureos_packs||[]).map(p=>tile(esc(p.name),'<p><strong>'+Mundo.fmt(p.gold)+' Áureos</strong> · R$ '+Number(p.brl).toFixed(2).replace('.',',')+(p.bonus?' · +'+Number(p.bonus)+'% de bônus':'')+'</p>')).join(''));
+  const packs=(r.aureos_packs||[]).filter(p=>Number(p.brl)<=100);
+  if(mpAvailable===null&&!mpChecking){
+   mpChecking=true;queueMicrotask(async()=>{
+    try{const {data:{session}}=await sbClient.auth.getSession();if(!session?.access_token)throw Error('Sessão inválida');
+     const response=await fetch('/api/mp/create-preference',{headers:{Authorization:'Bearer '+session.access_token}});
+     mpAvailable=response.ok&&(await response.json()).available===true;
+    }catch{mpAvailable=false;}
+    finally{mpChecking=false;if(view==='store'&&visible)render();}
+   });
+  }
+  return '<h3>Pacotes de Áureos</h3><p>'+ (mpAvailable?'Pagamento pelo Mercado Pago. Os Áureos são creditados após a confirmação do pagamento.':mpAvailable===null?'Consultando disponibilidade da Loja…':'Compras com dinheiro real em homologação.')+'</p>'+
+    (mpMessage?'<p role="status">'+esc(mpMessage)+'</p>':'')+
+    (mpOrder?'<p>'+button('mpStatus','Consultar meu último pagamento',{},mpBusy)+'</p>':'')+
+    grid(packs.map(p=>tile(esc(p.name),'<p><strong>'+Mundo.fmt(p.gold)+' Áureos</strong> · R$ '+Number(p.brl).toFixed(2).replace('.',',')+(p.bonus?' · +'+Number(p.bonus)+'% de bônus':'')+'</p>'+(mpAvailable?button('mpBuy','Comprar com Mercado Pago',{pack:String(p.gold)},mpBusy):''))).join(''));
+ }
+ async function mpCheckout(op,p,b){
+  if(mpBusy)return;
+  if(op==='mpBuy'){
+   const pack=(r.aureos_packs||[]).find(x=>String(x.gold)===p.pack&&Number(x.brl)<=100);
+   if(!pack||!window.confirm('Comprar '+Mundo.fmt(pack.gold)+' Áureos por R$ '+Number(pack.brl).toFixed(2).replace('.',',')+'? Você será direcionado ao Mercado Pago.'))return;
+  }
+  mpBusy=true;b.disabled=true;mpMessage=''; 
+  try{
+   const {data:{session}}=await sbClient.auth.getSession();
+   if(!session?.access_token)throw Error('Entre novamente na sua conta.');
+   const response=await fetch('/api/mp/create-preference'+(op==='mpStatus'?'?order='+encodeURIComponent(mpOrder):''),{
+    method:op==='mpStatus'?'GET':'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},...(op==='mpBuy'?{body:JSON.stringify({pack:p.pack})}:{})
+   });
+   const result=await response.json();
+   if(!response.ok)throw Error(result.error||'Pagamento indisponível.');
+   if(op==='mpBuy'){
+    mpOrder=result.order;sessionStorage.setItem('aeterna.mp.order',mpOrder);location.assign(result.init_point);return;
+   }
+   mpMessage=result.status==='credited'?'Pagamento confirmado! '+Mundo.fmt(result.gold)+' Áureos creditados.':result.status==='review'?'Pagamento em revisão. Guarde o comprovante e contate o suporte.':'Aguardando confirmação do pagamento.';
+   if(result.status==='credited'){showToast(mpMessage);await request();}
+  }catch(e){mpMessage=e.message||'Não foi possível consultar o pagamento.';showToast(mpMessage);}
+  finally{mpBusy=false;if(view==='store'&&visible)render();}
  }
  const regions={alvor:[21,21,'❄','Cristais opalinos'],nyxel:[40,18,'☾','Florestas sombrias'],ametis:[59,20,'◆','Montanhas ametistas'],solis:[67,38,'☀','Terras solares'],zefiro:[71,61,'≋','Falésias dos ventos'],florael:[22,44,'♣','Floresta ancestral'],coralim:[20,71,'▲','Terras vulcânicas'],rosalia:[40,76,'✿','Jardins floridos'],rubion:[55,72,'♦','Montanhas rubras'],aquaris:[86,47,'≈','Reino oceânico']};
  const rel={self:'Você',ally:'Aliado',rival:'Rival',neutral:'Neutro',protected:'Infância protegida'};
@@ -415,6 +451,7 @@ globalThis.Riquezas=(()=>{
  root.onclick=e=>{
    const b=e.target.closest('[data-act]');if(!b||b.disabled||busy||cooldowns.has(actionKey(b)))return;
    const op=b.dataset.act,p=JSON.parse(b.dataset.params);
+   if(op==='mpBuy'||op==='mpStatus'){mpCheckout(op,p,b);return;}
    if(op==='existences'){showExistences(p.code);return;}
    if(op==='duel'){globalThis.Militar?.duel(p);return;}
    if(op==='military'){globalThis.Militar?.declare(p);return;}
