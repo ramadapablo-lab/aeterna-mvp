@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" href="/inf_alvor.jpg" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./vigilia.js?v=2026121903"></script>
+  <script src="./vigilia.js?v=2026121915"></script>
   <script src="./pesquisa.js"></script>
   <script src="./mundo-vivo.js?v=2026121912"></script>
   <script src="./portraits.js"></script>
@@ -924,7 +924,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div class="asc-existence-label">A SUA EXISTÊNCIA</div>
         <h1 id="playerDisplayName" style="font-size: 1.45rem; margin-top: 6px;">Viajante</h1>
         <p id="portraitCaption" class="stat-sub">Fase 1 — Infância · 0 anos</p>
-        <p id="militaryHero" hidden></p>
+        <p id="militaryHero" hidden></p><div id="existenceSeal"></div>
 
         <div class="progress-wrap">
           <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted);">
@@ -966,7 +966,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     </div>
 
     <button type="button" id="globalMapOpen" onclick="document.querySelector('[data-area=&quot;territorios,habitat&quot;]').click()">⌖ Mapa Global de Aeterna</button>
-    <section id="tab-diario" class="section"><div class="panel" id="p23Diary"></div>
+    <section id="tab-diario" class="section"><div class="panel" id="p23Diary"></div><div id="militaryDiary" class="panel"></div>
       <div class="panel"><button onclick="MundoUI.reveal()">Revelar Personalidade</button>
       <div id="mvSummary"></div></div></section>
     <!-- ABA 1: MISSÕES DIÁRIAS, ANIVERSÁRIOS & ARREBATAMENTO -->
@@ -3712,19 +3712,19 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./part22-narratives.js?v=2026121902"></script>
 <script src="./part23-memory.js?v=2026121803"></script>
 <script src="./autonomos.js?v=2026121803"></script>
-<script src="./mundo-ui.js?v=2026121902"></script>
+<script src="./mundo-ui.js?v=2026121915"></script>
 <link rel="stylesheet" href="./atlas.css?v=aureos2">
 <script src="./desafios.js?v=2026121901"></script>
 <dialog id="legacy" aria-label="Legados Ancestrais"></dialog>
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=vivo1"></script>
-<script src="./riquezas.js?v=2026121913"></script>
+<script src="./riquezas.js?v=2026121915"></script>
 <link rel="stylesheet" href="./codice.css">
 <script src="./codice-dados.js"></script>
 <script src="./codice.js"></script>
 <script src="./manual-guerra.js"></script>
-<script src="./militar.js?v=2026121914"></script>
+<script src="./militar.js?v=2026121915"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>

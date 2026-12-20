@@ -9,6 +9,22 @@ globalThis.Militar=(()=>{
  const fmt=n=>Number(n||0).toLocaleString('pt-BR');
  const esc=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';');
  const points=n=>fmt(n)+' pts';
+ const roman=n=>{n=Math.max(0,Math.floor(Number(n)||0));if(n>3999)return '('+roman(Math.floor(n/1000))+')'+roman(n%1000);let v='';for(const [k,c] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=k){v+=c;n-=k;}return v;};
+ const identity=(n,until)=> (Number(n)>0?' · Selo '+roman(n):'')+(until&&Date.parse(until)>Mundo.now()?' · Marca da Covardia':'');
+ const seal=(n,code)=>Number(n)>0&&code?'<button type="button" class="secondary" data-existence-code="'+esc(code)+'">Selo '+roman(n)+'</button>':(Number(n)>0?' · Selo '+roman(n):'');
+ async function history(code){
+  try{const {data,error}=await sbClient.rpc('existence_history',{code_in:code});if(error||!data?.generation)throw Error();
+    const dlg=document.createElement('dialog');dlg.className='military-dialog';dlg.innerHTML='<h3>Selo das Existências · '+roman(data.generation)+'</h3><ol>'+data.history.map(x=>'<li>'+esc(x.name)+' · '+esc(x.people)+' · '+esc(x.style)+' · Era '+esc(x.era)+'</li>').join('')+'</ol><form method="dialog"><button>Fechar</button></form>';document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove(),{once:true});dlg.showModal();
+  }catch{showToast('Histórico indisponível.');}
+ }
+ function renderExistence(){
+  const el=document.getElementById('existenceSeal');if(el)el.innerHTML=seal(context.generation,context.code)+esc(identity(0,context.coward_until));
+  const diary=document.getElementById('militaryDiary');if(diary&&context.diary){
+    const names={honra:'Ataques honrosos',covardia:'Ataques desonrosos',lealdade:'Apoios enviados',agressividade:'Ataques iniciados',resiliencia:'Defesas solo vencidas'};
+    diary.innerHTML='<h3>Conduta militar desta existência</h3>'+Object.entries(names).map(([k,v])=>'<p>'+esc(v)+': <strong>'+fmt(context.diary[k])+'</strong></p>').join('')+seal(context.generation,context.code);
+  }
+ }
+
  const line=(label,value)=>'<li>'+esc(label)+': <strong>'+esc(points(value))+'</strong></li>';
  const details=(o,labels)=>Object.entries(labels).map(([k,l])=>line(l,o[k])).join('');
  function render(data){
@@ -61,7 +77,7 @@ globalThis.Militar=(()=>{
   if(!context.enabled&&!reports.length){el.innerHTML='';return;}
   el.innerHTML='<h3>Relatórios de combate</h3>'+ (reports.length?reports.map(b=>{
    const r=b.result||{},a=r.attack_team||{},d=r.defense_team||{},win=r.outcome===b.side;
-   const memberList=(team)=>(team.members||[]).map(m=>'<li>'+esc(m.code)+' · '+esc(m.style)+' · '+(isDuel(b)?'Combatente':m.principal?'Principal':'Reforço')+' · '+esc(points(m.points))+'</li>').join('');
+   const memberList=(team)=>(team.members||[]).map(m=>'<li>'+esc(m.code)+esc(identity(m.generation))+' · '+esc(m.style)+' · '+(isDuel(b)?'Combatente':m.principal?'Principal':'Reforço')+' · '+esc(points(m.points))+'</li>').join('');
    const rows=Object.entries(b.loot||{}).filter(([,x])=>x.taken>0);
    const owned=rows.map(([id,x])=>{
     const share=x.distribution?.[b.participant_code],own=b.side==='attack'?(share?.amount||0):b.participant_code===d.members?.[0]?.code?-x.taken:0;
@@ -81,6 +97,7 @@ globalThis.Militar=(()=>{
   try{const {data,error}=await sbClient.rpc('military_reports');if(!error&&Array.isArray(data)&&n===reportsVersion){reports=data;renderReports();}}catch{}
  }
  function renderRewards(){
+  renderExistence();
   const p=context.rewards,hero=document.getElementById('militaryHero'),el=document.getElementById('militaryRewardPanel');
   if(hero){hero.hidden=!p;if(p)hero.textContent='Insígnias: '+fmt(p.insignias)+' · Glória: '+fmt(p.gloria)+(p.medals?.length?' · '+p.medals.at(-1).name:'');}
   if(!el)return;if(!p){el.replaceChildren();return;}
@@ -93,7 +110,7 @@ globalThis.Militar=(()=>{
   const el=document.getElementById('militaryRankingPanel');if(!el)return;
   el.innerHTML='<h3>Rankings militares</h3><button type="button" data-rank-refresh>Atualizar rankings</button>'+Object.entries(rankNames).map(([key,name])=>{
    const rows=rankings?.[key]||[];
-   return '<details><summary>'+esc(name)+'</summary>'+(rows.length?'<div style="overflow:auto"><table><thead><tr><th>Posição</th><th>Nome</th><th>Vitórias</th><th>Derrotas</th><th>Batalhas</th><th>Aproveitamento</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+fmt(r.position)+'</td><td>'+esc(r.name)+(r.historical?' · Histórica':'')+'</td><td>'+fmt(r.wins)+'</td><td>'+fmt(r.losses)+'</td><td>'+fmt(r.battles)+'</td><td>'+fmt(r.success)+'%</td></tr>').join('')+'</tbody></table></div>':'<p>'+(rankings?'Nenhuma batalha reconhecida.':'Consultando ranking…')+'</p>')+'</details>';
+   return '<details><summary>'+esc(name)+'</summary>'+(rows.length?'<div style="overflow:auto"><table><thead><tr><th>Posição</th><th>Nome</th><th>Vitórias</th><th>Derrotas</th><th>Batalhas</th><th>Aproveitamento</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+fmt(r.position)+'</td><td>'+esc(r.name)+seal(r.generation,r.code)+esc(identity(0,r.coward_until))+(r.historical?' · Histórica':'')+'</td><td>'+fmt(r.wins)+'</td><td>'+fmt(r.losses)+'</td><td>'+fmt(r.battles)+'</td><td>'+fmt(r.success)+'%</td></tr>').join('')+'</tbody></table></div>':'<p>'+(rankings?'Nenhuma batalha reconhecida.':'Consultando ranking…')+'</p>')+'</details>';
   }).join('');
  }
  async function loadRankings(){
@@ -102,7 +119,7 @@ globalThis.Militar=(()=>{
  }
  function renderFeed(){
   const el=document.getElementById('militaryPublicFeed');if(!el)return;el.hidden=!context.enabled;
-  if(!context.enabled)return;el.innerHTML='<h3>Crônicas de guerra</h3>'+ (feed.length?feed.map(b=>'<p>'+esc(b.mode==='alliance_duel'||b.mode==='duel'?b.actor_name+' duelou com '+b.target_name:b.actor_name+' atacou '+b.target_name)+' · '+esc(b.outcome==='draw'?'Empate':(b.outcome==='attack'?b.actor_name:b.target_name)+' venceu')+' · '+esc(new Date(b.ended_at).toLocaleString('pt-BR'))+'</p>').join(''):'<p>Nenhum combate registrado.</p>');
+  if(!context.enabled)return;el.innerHTML='<h3>Crônicas de guerra</h3>'+ (feed.length?feed.map(b=>'<p>'+esc(b.mode==='alliance_duel'||b.mode==='duel'?b.actor_name+identity(b.actor_generation,b.coward_until)+' duelou com '+b.target_name+identity(b.target_generation):b.actor_name+identity(b.actor_generation,b.coward_until)+' atacou '+b.target_name+identity(b.target_generation))+' · '+esc(b.outcome==='draw'?'Empate':(b.outcome==='attack'?b.actor_name:b.target_name)+' venceu')+' · '+esc(new Date(b.ended_at).toLocaleString('pt-BR'))+'</p>').join(''):'<p>Nenhum combate registrado.</p>');
  }
  async function loadFeed(){
   if(!realmVisible||!context.enabled)return;const n=++feedRequest;
@@ -115,7 +132,7 @@ globalThis.Militar=(()=>{
  function drawChat(){
   const list=battleDialog?.querySelector('[data-battle-messages]');if(!list)return;
   list.replaceChildren();
-  for(const m of chatMessages.slice(-30)){const item=document.createElement('p');item.textContent=m.sender+': '+m.body;list.append(item);}
+  for(const m of chatMessages.slice(-30)){const item=document.createElement('p');item.textContent=m.sender+identity(m.generation,m.coward_until)+': '+m.body;list.append(item);}
   list.scrollTop=list.scrollHeight;
  }
  function acceptRoom(data){
@@ -129,7 +146,7 @@ globalThis.Militar=(()=>{
   chatGroup=data.group.id;const id=chatGroup,n=chatEpoch;
   chatChannel=sbClient.channel('military-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'named_alliance_chat',filter:'alliance_id=eq.'+id},({new:m})=>{
    if(n!==chatEpoch||m.alliance_id!==id||chatMessages.some(x=>String(x.id)===String(m.id)))return;
-   chatMessages.push({id:m.id,sender:m.sender_name,body:m.body});drawChat();
+   chatMessages.push({id:m.id,sender:m.sender_name,body:m.body,generation:m.generation,coward_until:m.coward_until});drawChat();
   }).subscribe(status=>{if(status==='SUBSCRIBED'&&n===chatEpoch)readChat();});
  }
  async function readChat(){
@@ -242,6 +259,7 @@ globalThis.Militar=(()=>{
   }catch{}
  }
  document.addEventListener('click',e=>{
+  const h=e.target.closest('[data-existence-code]');if(h){history(h.dataset.existenceCode);return;}
   const solo=e.target.closest('[data-duel-target]'),group=e.target.closest('[data-duel-alliance]');
   if(solo&&!solo.disabled)duel({target:solo.dataset.duelTarget,name:solo.dataset.duelName});
   if(group&&!group.disabled)duel({alliance:group.dataset.duelAlliance,name:group.dataset.duelName});
@@ -254,5 +272,5 @@ globalThis.Militar=(()=>{
  document.addEventListener('aeterna-ready',()=>signal(),{once:true});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ascReady)signal();});
  root?.addEventListener('click',e=>{if(e.target.closest('[data-military-refresh]')){refresh();signal();}else if(e.target.closest('[data-rank-refresh]'))loadRankings();else handleBattleButton(e);});
- return {signal,declare,duel,enabled:()=>context.enabled,hasAlliance:()=>context.alliance,tab(key){visible=key==='militar';allianceVisible=key==='alianca';realmVisible=key==='perfis';if(visible){refresh();signal();loadRankings();}else generation++;if(allianceVisible||realmVisible)signal();}};
+ return {signal,declare,duel,identity,renderExistence,enabled:()=>context.enabled,hasAlliance:()=>context.alliance,tab(key){visible=key==='militar';allianceVisible=key==='alianca';realmVisible=key==='perfis';if(visible){refresh();signal();loadRankings();}else generation++;if(allianceVisible||realmVisible||key==='diario')signal();}};
 })();

@@ -201,7 +201,7 @@ globalThis.Riquezas=(()=>{
   }catch{showToast('Não foi possível consultar o histórico de existências.');}
  }
  function publicCard(t){
-  return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><strong>'+esc(t.name)+'</strong>'+seal(t)+'<p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance?'Com aliança':'Sem aliança')+(titles(t.titles)?' · '+esc(titles(t.titles)):'')+'</p>'+(t.coward_until&&Date.parse(t.coward_until)>Mundo.now()?'<p class="military-coward">Marca da Covardia</p>':'')+'</div>';
+  return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><strong>'+esc(t.name)+'</strong>'+seal(t)+'<p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance?'Com aliança':'Sem aliança')+(t.shield_active?' · Escudo ativo':'')+(titles(t.titles)?' · '+esc(titles(t.titles)):'')+'</p>'+(t.coward_until&&Date.parse(t.coward_until)>Mundo.now()?'<p class="military-coward">Marca da Covardia</p>':'')+'</div>';
  }
  function reportCard(b){
   const x=b.report;if(!x)return '<div class="raven-flight">◈ Corvo em voo · relatório disponível em instantes '+button('closeReport','Fechar')+'</div>';
@@ -267,7 +267,7 @@ globalThis.Riquezas=(()=>{
     html+='<article class="hab-upgrade"><h3>Evoluir para '+names[me.home]+'</h3><div class="hab-cost">'+entries.map(([k,v])=>'<span class="'+(stock(k)[2]>=v?'enough':'missing')+'">'+esc(label(k))+' <strong>'+stock(k)[2]+'/'+v+'</strong></span>').join('')+'</div>'+
      (need>r.capacity[me.depot-1]?'<p>Amplie o Armazém primeiro.</p>':'')+button('home',producing('home','home')?'Em evolução':'Evoluir habitat'+baseTime('home',me.home+1),{},producing('home','home')||entries.some(([k,v])=>stock(k)[2]<v)||need>r.capacity[me.depot-1])+'</article>';
    }
-   if(me.depot<4)html+=button('depot',producing('depot','depot')?'Em ampliação':'Ampliar Armazém · '+r.store_cost[me.depot]+' '+label('wood')+baseTime('depot',me.depot+1),{},producing('depot','depot')||stock('wood')[2]<r.store_cost[me.depot]);
+   if(me.depot<r.capacity.length)html+=button('depot',producing('depot','depot')?'Em ampliação':'Ampliar Armazém · '+r.store_cost[me.depot]+' '+label('wood')+baseTime('depot',me.depot+1),{},producing('depot','depot')||stock('wood')[2]<r.store_cost[me.depot]);
    html+=grid(forts.map((f,i)=>tile(image(art.url('defesas/'+(i+1)+'_0'+Math.max(1,me.forts[i])),'◉')+f+' · '+me.forts[i],
     (me.forts[i]<4?button('fort',producing('fort',i+1)?'Em construção':'Construir · '+r.defense_cost[me.forts[i]]+' '+label('rock')+baseTime('fort',me.forts[i]+1),{qty:i+1},producing('fort',i+1)||stock('rock')[2]<r.defense_cost[me.forts[i]]):'')+
     button('arm',me.armed.includes(i+1)?'Retirar':'Ativar',{qty:i+1},!me.forts[i]))).join(''));

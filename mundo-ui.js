@@ -74,7 +74,7 @@ const MundoUI=(()=>{
       if(!roomVisible()||epoch!==roomEpoch||room?.group?.id!==id||row.alliance_id!==id)return;
       const messages=room.group.messages;
       if(messages.some(x=>String(x.id)===String(row.id)))return;
-      room.group.messages=[...messages,{id:row.id,sender:row.sender_name,body:row.body,created_at:row.created_at}]
+      room.group.messages=[...messages,{id:row.id,sender:row.sender_name,body:row.body,created_at:row.created_at,generation:row.generation,coward_until:row.coward_until}]
         .sort((a,b)=>Number(a.id)-Number(b.id)).slice(-100);
       drawMessages();
     }).subscribe(status=>{
@@ -134,7 +134,7 @@ const MundoUI=(()=>{
       const item=make('div','');item.className='info-box';
       const stamp=new Date(m.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
       const body=make('p',m.body);body.style.whiteSpace='pre-wrap';body.style.overflowWrap='anywhere';
-      item.append(make('strong',m.sender+' · '+stamp),body);list.append(item);
+      item.append(make('strong',m.sender+(globalThis.Militar?.identity(m.generation,m.coward_until)||'')+' · '+stamp),body);list.append(item);
     }
     if(nearBottom)list.scrollTop=list.scrollHeight;
   }
