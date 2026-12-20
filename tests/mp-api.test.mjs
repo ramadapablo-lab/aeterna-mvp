@@ -28,14 +28,15 @@ test('webhook: consulta API, não confia no POST; testa estorno e ausência de m
 });
 test('falha no banco é reenviável, sem confirmar entrega',async()=>{globalThis.fetch=async(url)=>url.includes('/v1/payments/')?json({id:123,live_mode:true,external_reference:'aureos:'+order,transaction_amount:5,currency_id:'BRL',status:'approved'}):json({},503);try{const r=response();await hook(event(),r);assert.equal(r.statusCode,503);}finally{globalThis.fetch=originalFetch;}});
 
-test('homologação aceita apenas as duas contas autorizadas',async()=>{
+test('homologação aceita apenas as três contas autorizadas',async()=>{
  const second='00000000-0000-0000-0000-000000000003';
  process.env.MP_AUREOS_TEST_OWNER_SECOND=second;
+ const third='00000000-0000-0000-0000-000000000005';process.env.MP_AUREOS_TEST_OWNER_THIRD=third;
  try{
-  for(const [id,allowed] of [[user,true],[second,true],['00000000-0000-0000-0000-000000000004',false]]){
+  for(const [id,allowed] of [[user,true],[second,true],[third,true],['00000000-0000-0000-0000-000000000004',false]]){
    globalThis.fetch=async()=>json({id});const r=response();
    await checkout({method:'GET',headers:{authorization:'Bearer mock'},query:{}},r);
    assert.equal(r.statusCode,200);assert.equal(r.body.available,allowed);
   }
- }finally{globalThis.fetch=originalFetch;delete process.env.MP_AUREOS_TEST_OWNER_SECOND;}
+ }finally{globalThis.fetch=originalFetch;delete process.env.MP_AUREOS_TEST_OWNER_SECOND;delete process.env.MP_AUREOS_TEST_OWNER_THIRD;}
 });

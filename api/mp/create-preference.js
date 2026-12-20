@@ -3,7 +3,7 @@ const ORIGIN='https://aeterna-mvp.vercel.app';
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  if(!['POST','GET'].includes(req.method))return res.status(405).json({error:'Método não permitido.'});
- const {MP_ACCESS_TOKEN:mp,MP_WEBHOOK_SECRET:secret,SUPABASE_URL:url,SUPABASE_SERVICE_ROLE_KEY:key,SUPABASE_ANON_KEY:anon,MP_AUREOS_ENABLED:enabled,MP_AUREOS_TEST_OWNER:testOwner,MP_AUREOS_TEST_OWNER_SECOND:secondOwner}=process.env;
+ const {MP_ACCESS_TOKEN:mp,MP_WEBHOOK_SECRET:secret,SUPABASE_URL:url,SUPABASE_SERVICE_ROLE_KEY:key,SUPABASE_ANON_KEY:anon,MP_AUREOS_ENABLED:enabled,MP_AUREOS_TEST_OWNER:testOwner,MP_AUREOS_TEST_OWNER_SECOND:secondOwner,MP_AUREOS_TEST_OWNER_THIRD:thirdOwner}=process.env;
  if(!mp||!secret||!url||!key||!anon)return res.status(503).json({error:'Loja temporariamente indisponível.'});
  const bearer=req.headers.authorization;
  if(typeof bearer!=='string'||!/^Bearer [^ ]+$/.test(bearer))return res.status(401).json({error:'Entre na sua conta.'});
@@ -13,7 +13,7 @@ export default async function handler(req,res){
   const user=await u.json();
   if(!uuid.test(user.id))return res.status(401).json({error:'Conta inválida.'});
   const rpc=async(name,body)=>fetch(url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const available=enabled==='true'&&[testOwner,secondOwner].some(id=>uuid.test(id||'')&&id.toLowerCase()===user.id.toLowerCase());
+  const available=enabled==='true'&&[testOwner,secondOwner,thirdOwner].some(id=>uuid.test(id||'')&&id.toLowerCase()===user.id.toLowerCase());
   if(req.method==='GET'){
    const order=req.query?.order;
    if(!order)return res.status(200).json({available});
