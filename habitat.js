@@ -63,6 +63,7 @@ globalThis.Habitat = (() => {
       const x=cx+((i%4)-1.5)*w/4+(row?1:-1)*w/23;
       const pos='left:'+x+'%;top:'+(y+row*Math.min(13,96-y))+'%;width:'+Math.min(13,w*(row ? .213 : .18))+'%';
       if(Object.hasOwn(pieces,id))html+='<img class="aetPiece" style="'+pos+'" alt="'+pieces[id]+' · espaço '+slot+'" src="'+ArteReino.url('decoracoes/'+id)+'">';
+      else if(/^ward_[1-6]$/.test(id||''))html+='<span role="img" aria-label="Totem defensivo · espaço '+slot+'" class="aetPiece habitat-ward" data-tier="'+id.slice(-1)+'" style="'+pos+'">✦</span>';
       if(edit)html+='<button type="button" class="aetSpot" data-spot="'+slot+'" aria-label="Espaço '+slot+', '+(Object.hasOwn(pieces,id)?pieces[id]:'livre')+'" style="'+pos+'">'+slot+'</button>';
     }
     return html+fixtures(p,n,[cx,w,y],visual)+'</div>'+caption(visual);

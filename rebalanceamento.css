@@ -1,0 +1,20 @@
+/* Forja — informação compacta e prioridade aos pontos e materiais. */
+.forge-filters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 16px}
+.forge-filters button{flex:1;min-width:110px;padding:9px 6px}
+.forge-filters button:disabled{opacity:1;border-color:#c3a36c;color:#f7dfaa;background:#3a3021}
+.forge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px}
+.forge-item,.habitat-ward{--grade:#adb5c0}
+[data-tier="2"]{--grade:#84dba3}[data-tier="3"]{--grade:#81b9ff}[data-tier="4"]{--grade:#c89cff}[data-tier="5"]{--grade:#f6d178}[data-tier="6"]{--grade:#ff9d86}
+.forge-item{display:flex;flex-direction:column;border:1px solid color-mix(in srgb,var(--grade) 55%,#1d2633);border-radius:12px;overflow:hidden;background:linear-gradient(155deg,#202c3b,#111927 65%);min-width:0}
+.forge-visual{position:relative;display:grid;place-items:center;height:104px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--grade) 22%,#17202c),#101823 68%);border-bottom:1px solid color-mix(in srgb,var(--grade) 35%,#1d2633)}
+.forge-symbol{font-size:3.1rem;color:var(--grade);text-shadow:0 0 15px color-mix(in srgb,var(--grade) 60%,transparent);line-height:1}
+.forge-image{height:100%;max-width:100%;display:grid;place-items:center}.forge-image img{height:100%;max-width:100%;object-fit:contain}
+.forge-body{padding:12px;display:flex;flex-direction:column;flex:1;gap:7px;min-width:0}
+.forge-body h3{font-size:1rem;margin:0;color:#f3e5cc;line-height:1.25;overflow-wrap:anywhere}
+.forge-rarity{font-size:.74rem;color:var(--grade);text-transform:uppercase;letter-spacing:.04em}
+.forge-benefit{color:#e5c990;font-size:.88rem}.forge-benefit p{margin:0}
+.forge-cost{display:grid;gap:4px;list-style:none;padding:0;margin:0;font-size:.75rem}.forge-cost li{display:grid;grid-template-columns:1em minmax(0,1fr) auto;gap:5px;align-items:center}
+.forge-cost li strong{font-variant-numeric:tabular-nums}.forge-cost .missing strong{color:#f0a39b}.forge-cost .enough strong{color:#9bdbab}
+.forge-time{color:#b7c1cf;font-size:.75rem;margin-top:auto}.forge-body button{width:100%;margin:0}
+.habitat-ward{display:grid;place-items:center;aspect-ratio:1;min-width:15px;color:var(--grade);font-size:clamp(1rem,4vw,2.3rem);text-shadow:0 0 8px var(--grade);background:radial-gradient(ellipse,rgba(17,25,39,.89),transparent 67%);pointer-events:none}
+@media(max-width:520px){.forge-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.forge-item{border-radius:9px}.forge-visual{height:76px}.forge-symbol{font-size:2.4rem}.forge-body{padding:8px;gap:5px}.forge-body h3{font-size:.87rem}.forge-benefit{font-size:.75rem}.forge-cost{font-size:.68rem}.forge-cost li{grid-template-columns:.7em minmax(0,1fr) auto;gap:3px}.forge-body button{font-size:.78rem;padding:8px 2px}}
