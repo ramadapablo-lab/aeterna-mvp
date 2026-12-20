@@ -117,8 +117,17 @@ globalThis.Riquezas=(()=>{
  const itemPoints=a=>{const c=militaryRules();if(!c||!a)return '';
   const v=Number(a.value)||0,style=me.style,fmt=n=>(n>0?'+':'')+n+' pts';
   if(a.kind==='gear'){
-   const effect=a.effect,delta=v-(Number(catalog[data.places?.[a.slot]]?.value)||0),bonus=n=>c.version==='B2-1'?(effect==='speed'||effect==='focus'?[n/2,n/2]:effect==='attack'?[n,0]:effect==='defense'?[0,n]:[0,0]):effect==='speed'?[n*c.speed_multiplier*c.attack_weights[1],n*c.speed_multiplier*c.defense_weights[1]]:effect==='attack'||effect==='focus'&&style==='Arcanista'?[n*c.gear_multiplier,0]:effect==='defense'||effect==='focus'?[0,n*c.gear_multiplier]:[0,0];
-   const [atk,def]=bonus(v),[da,dd]=bonus(delta);return '<p><strong>'+fmt(atk)+' ataque · '+fmt(def)+' defesa</strong>'+(data.places?.[a.slot]&&data.places[a.slot]!==a.id?' · Troca: '+fmt(da)+' ataque / '+fmt(dd)+' defesa':'')+'</p>';
+   // Leitura da mesma matriz de equipamento publicada pelo servidor.
+   const bonus=item=>{
+    if(!item)return [0,0];
+    const effect=item.effect,n=Number(item.value)||0;
+    if(c.gear_attack_pct){
+     const pct=c.gear_attack_pct[item.people?'racial':'generic']?.[effect];
+     if(Number.isFinite(pct)){const attack=Math.floor(n*pct/100);return [attack,n-attack];}
+    }
+    return c.version==='B2-1'?(effect==='speed'||effect==='focus'?[n/2,n/2]:effect==='attack'?[n,0]:effect==='defense'?[0,n]:[0,0]):effect==='speed'?[n*c.speed_multiplier*c.attack_weights[1],n*c.speed_multiplier*c.defense_weights[1]]:effect==='attack'||effect==='focus'&&style==='Arcanista'?[n*c.gear_multiplier,0]:effect==='defense'||effect==='focus'?[0,n*c.gear_multiplier]:[0,0];
+   };
+   const [atk,def]=bonus(a),[oldAtk,oldDef]=bonus(catalog[data.places?.[a.slot]]),da=atk-oldAtk,dd=def-oldDef;return '<p><strong>'+fmt(atk)+' ataque · '+fmt(def)+' defesa</strong>'+(data.places?.[a.slot]&&data.places[a.slot]!==a.id?' · Troca: '+fmt(da)+' ataque / '+fmt(dd)+' defesa':'')+'</p>';
   }if(a.kind==='counter')return '<p>Reduz '+(v*c.counter_multiplier)+' pts pessoais contra '+esc(a.effect)+' (somente o contrapeso mais forte equipado funciona).</p>';
   if(a.kind==='decor')return '<p>Instalado: +'+Number(a.military_defense_points||0)+' pts de defesa territorial.</p>';return '';
  };
