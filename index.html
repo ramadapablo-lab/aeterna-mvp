@@ -1846,6 +1846,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       document.getElementById("divoStatusBox").innerHTML = `
         <strong>Requisitos para Entrar em Amaravati como Divo / Diva:</strong>
+        ${militaryGoal.transcendent?'<div class="rule-note">Crônicas transcendidas não podem receber a consagração de Divo ou Diva.</div>':""}
         <div>
           <span class="req-pill ${trials===3?"req-ok":"req-no"}">Provações (${trials}/3)</span>
           <span class="req-pill ${reqExpeditions ? "req-ok" : "req-no"}">350+ Expedições (${Number(state.expeditionsTotal || 0)}/350)</span>
@@ -3195,7 +3196,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         if(access.error) throw access.error;
         if(access.data!==true){location.replace("/acesso.html");return;}
         const owner=data.user.id;
-        const [,result]=await Promise.all([Mundo.sync(),sbClient.from("chronicles").select("chronicle_code,dados_json,last_seen").eq("owner_id",owner).maybeSingle()]);
+        await Mundo.sync();
+        const result=await sbClient.from("chronicles").select("chronicle_code,dados_json,last_seen").eq("owner_id",owner).maybeSingle();
         Mundo.watch();
         if(result.error || (result.data && !result.data.dados_json)) throw new Error("Crônica indisponível");
         const row = result.data;
@@ -3204,7 +3206,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         if(row) ascCloudVersions.set(state.chronicleCode,row.last_seen);
         window.aeterna22?.load(state.creatureId);
         const pending=!isAdminRoute()&&Vigilia.recover(owner,row,Mundo.era);
-        if(pending){
+        if(pending&&!row&&Mundo.amaravati().finalized?.code===JSON.parse(pending).chronicleCode) Vigilia.archive(Vigilia.key(owner),owner);
+        if(pending&&(row||Mundo.amaravati().finalized?.code!==JSON.parse(pending).chronicleCode)){
           const draft=JSON.parse(pending);
           // A expedição iniciada só no rascunho ainda deve consumir uma carga após a conversão.
           const stored=row?.dados_json;

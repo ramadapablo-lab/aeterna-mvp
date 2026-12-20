@@ -48,6 +48,7 @@ const Mundo = (() => {
       if(era && era!==data.era){location.reload();return;}
       epoch=Number(data.ms);anchor=performance.now();era=data.era;absolute=data.life?.lifeDay??data.day;nextBirthday=data.life?.nextBirthday==null?null:Number(data.life.nextBirthday);globalEra=data.life?.worldEra??data.era;globalDay=data.life?.worldDay??data.day;
       floors=data.levels||{};setGold(data.aureos);receiveAmaravati(data.amaravati);
+      if(typeof ascReady!=='undefined'&&ascReady&&typeof state!=='undefined'&&state.initialized&&!data.amaravati?.active_code&&data.amaravati?.finalized?.code===state.chronicleCode){location.reload();return;}
       globalThis.Atividades?.receive(data.activities,epoch);
     }finally{loading=false;}
   }
