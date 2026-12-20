@@ -814,7 +814,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){.asc-celebration{animation:none}}
 </style><style>body.admin-only #gameMainWrapper > :not(.topbar):not(#tab-mododeus){display:none!important}body.admin-only .top-actions > :not(#adminLogoutBtn),body.admin-only #guideWidget{display:none!important}body.admin-only #tab-mododeus.active{display:block!important}body.admin-only .topbar{position:sticky;top:0;z-index:40}</style><link rel="stylesheet" href="./mundo-vivo.css">
 <link rel="stylesheet" href="./habitat.css?v=vivo1">
-<link rel="stylesheet" href="./riquezas.css?v=vivo1">
+<link rel="stylesheet" href="./riquezas.css?v=10-equilibrio">
 <link rel="stylesheet" href="./prosperidade.css?v=2026121803">
 </head>
 <body>
@@ -958,7 +958,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div id="activities" role="group" aria-label="Atividades e Legados Ancestrais" hidden></div>
     <div id="statsGrid" class="stats-grid"></div>
 
-    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca,codice" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="rotas,estoque,forja,mercado,loja,bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="territorios,habitat" aria-pressed="false"><span aria-hidden="true">⌖</span>Territórios</button><button type="button" class="asc-area" data-area="militar" aria-pressed="false"><span aria-hidden="true">⚔</span>Domínio Militar</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
+    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca,codice" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="rotas,estoque,forja,runas,mercado,loja,bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="territorios,habitat" aria-pressed="false"><span aria-hidden="true">⌖</span>Territórios</button><button type="button" class="asc-area" data-area="militar" aria-pressed="false"><span aria-hidden="true">⚔</span>Domínio Militar</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
 <div class="nav-tabs" id="mainNavTabs">
       <button class="tab-btn active" onclick="openTab('missoes', this)">Expedições, Missões & Arrebatamento</button>
       <button class="tab-btn" onclick="openTab('raras', this)">6 Missões Raras & Títulos</button>
@@ -969,6 +969,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <button class="tab-btn" onclick="openTab('rotas', this)">Rotas de Coleta</button>
       <button class="tab-btn" onclick="openTab('estoque', this)">Estoque</button>
       <button class="tab-btn" onclick="openTab('forja', this)">Forja</button>
+      <button class="tab-btn" onclick="openTab('runas', this)">Convergência Rúnica</button>
       <button class="tab-btn" onclick="openTab('mercado', this)">Mercado</button>
       <button class="tab-btn" onclick="openTab('loja', this)">Loja</button>
       <button class="tab-btn" onclick="openTab('territorios', this)">Mapa Global</button>
@@ -1087,6 +1088,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <section id="tab-rotas" class="section"><div class="panel" id="wealth"></div></section>
     <section id="tab-estoque" class="section"></section>
     <section id="tab-forja" class="section"></section>
+    <section id="tab-runas" class="section"><div id="runeInventoryPanel"></div></section>
     <section id="tab-mercado" class="section"></section>
     <section id="tab-loja" class="section"></section>
     <section id="tab-territorios" class="section"></section>
@@ -2800,6 +2802,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       if (btn) btn.classList.add("active");
       MundoUI.tab(tabKey);
       globalThis.Riquezas?.tab(tabKey);
+      if(tabKey==="runas") globalThis.aeternaPart1?.renderRunes?.();
       globalThis.Militar?.tab(tabKey);
       if(tabKey==="bau") globalThis.Habitat?.mount(state.creatureId,ascOwner,state.chronicleCode);
       if (tabKey==="perfis" || tabKey==="alianca") { refreshRealmEvents(); syncFromCloud(); }
@@ -3763,7 +3766,7 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 
 <script src="./natureza-catalogo.js?v=natureza1"></script>
 <script src="./part22-narratives.js?v=2026121902"></script>
-<script src="./part23-memory.js?v=2026121803"></script>
+<script src="./part23-memory.js?v=10-equilibrio"></script>
 <script src="./autonomos.js?v=2026121803"></script>
 <script src="./mundo-ui.js?v=2026121915"></script>
 <link rel="stylesheet" href="./atlas.css?v=aureos2">
@@ -3772,16 +3775,16 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=9"></script>
-<script src="./riquezas.js?v=9gear2"></script>
+<script src="./riquezas.js?v=10-equilibrio"></script>
 <link rel="stylesheet" href="./codice.css">
 <script src="./codice-dados.js"></script>
 <script src="./codice.js?v=9"></script>
-<script src="./manual-guerra.js?v=8"></script>
-<script src="./militar.js?v=9"></script>
+<script src="./manual-guerra.js?v=10-equilibrio"></script>
+<script src="./militar.js?v=10-equilibrio"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>
-<script src="./part1-expeditions.js?v=20261220life"></script>
+<script src="./part1-expeditions.js?v=10-equilibrio"></script>
 <script src="./part2-rapture.js?v=9"></script>
 <script src="./part21.js?v=9"></script>
 

@@ -429,7 +429,7 @@
     const value=q=>{const points=globalThis.Militar?.rules?.()?.rune_points?.[q.tier];if(points==null)return descriptions[q.type]||'';if(modern&&['Fortuna','Sabedoria','Vitalidade','Abissal'].includes(q.type))return descriptions[q.type]+' · '+(q.type==='Fortuna'?[0.5,1,2,3,4,5][q.tier]+' pontos percentuais':[2,4,6,10,15,20][q.tier]+'%');const amount=modern&&q.type==='Divindade'?points/2:points;return '+'+(['Fúria','Divindade'].includes(q.type)?amount:0)+' pts ataque · +'+(['Guardião','Divindade'].includes(q.type)?amount:0)+' pts defesa · '+(descriptions[q.type]||'');};
     const groups=new Map();for(const r of items){if(equipped.includes(r.instanceId)||Number(r.rarity)>=5||!r.type)continue;const key=r.type+'|'+r.rarity;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
     const options=[...groups.values()].filter(g=>g.length>=4);
-    const merge=modern&&options.length?'<h3>Convergência Rúnica</h3>'+options.map(g=>'<button class="secondary" data-rune-merge="'+esc(JSON.stringify(g.slice(0,4).map(r=>r.instanceId)))+'" onclick="window.aeternaPart1.mergeRunes(this)">'+esc(g[0].type)+' · '+esc(runeInfo(g[0]).rarity)+' → '+esc(Number(g[0].rarity)===4?'Ancestral':rarities[Number(g[0].rarity)+1][0])+'</button>').join(''):'';
+    const merge='<h3>Convergência Rúnica</h3><p>Una quatro runas não equipadas do mesmo tipo e raridade para obter uma de raridade superior.</p>'+(options.length?options.map(g=>'<button class="secondary" data-rune-merge="'+esc(JSON.stringify(g.slice(0,4).map(r=>r.instanceId)))+'" onclick="window.aeternaPart1.mergeRunes(this)">'+esc(g[0].type)+' · '+esc(runeInfo(g[0]).rarity)+' → '+esc(Number(g[0].rarity)===4?'Ancestral':rarities[Number(g[0].rarity)+1][0])+'</button>').join(''):'<p>Nenhum conjunto de quatro runas compatíveis disponível.</p>');
     return `<section class="panel p1-panel"><h2>Runas · ${equipped.length}/2 equipadas</h2><div class="p1-runes">${items.map(r=>{const q=runeInfo(r);return `<div class="p1-rune asc-rune" data-rarity="${q.tier}" data-equipped="${equipped.includes(r.instanceId)}" style="--rune-color:${q.color};border-color:${q.color}"><span class="asc-rune-glyph" aria-hidden="true">${runeGlyphs[q.type]||"✧"}</span><div><strong style="color:${q.color}"> ${esc(r.name)} · ${modern&&q.tier===5?'Ancestral':q.rarity}</strong><p>${esc(value(q))}</p></div><button class="secondary small-btn" onclick="window.aeternaPart1.toggleRune('${esc(r.instanceId)}')">${equipped.includes(r.instanceId)?'Desequipar':'Equipar'}</button></div>`}).join('')||'Nenhuma runa encontrada.'}</div>${merge}</section>`;
   }
   function renderAura() { const frame=$('portraitFrame'); if(!frame)return; const power=powerOf(state), tier=power<900?1:power<1500?2:power<2300?3:4; frame.dataset.powerTier=tier; let aura=$('p1Aura'); if(!aura){aura=document.createElement('div');aura.id='p1Aura';frame.appendChild(aura);} aura.innerHTML=equippedOf(state).map((r,i)=>`<span style="color:${r.color};--orbit:${i*180}deg">${runeGlyphs[r.type]||"✧"}</span>`).join(''); let label=$('p1PowerLabel');if(!label){label=document.createElement('p');label.id='p1PowerLabel';$('portraitCaption')?.after(label);}label.hidden=true; }
@@ -446,14 +446,15 @@
       ${goals.map(([label,value,target,tab,where])=>target==null||value==null?`<div class="p1-goal"><span>${label}</span><p>Consultando meta do servidor…</p></div>`:`<div class="p1-goal"><div><span>${label}</span><strong>${value.toLocaleString('pt-BR')} / ${target.toLocaleString('pt-BR')}</strong></div><div class="p1-progress"><span style="width:${Math.max(0,Math.min(100,value/target*100))}%"></span></div><small>${value>=target?'Requisito alcançado':'Faltam '+(target-value).toLocaleString('pt-BR')} · <button type="button" onclick="Array.from(document.querySelectorAll('#mainNavTabs button')).find(b=>b.getAttribute('onclick')?.startsWith(&quot;openTab('${tab}'&quot;))?.click()">${where}</button></small></div>`).join('')}
       <p class="stat-sub">Expedições disponíveis antes do Arrebatamento. Média de referência: 6 expedições por dia de jornada.</p></section>`;
   }
+  function renderRunes(){const el=$('runeInventoryPanel');if(el&&state?.initialized)el.innerHTML=renderRunesBlock();}
   let lastDecisionMotion;
   function renderPart1Panel() {
     if (!state || !state.initialized || typeof getProgressInfo !== 'function') return;
-    initPart1State(); renderAura();
+    initPart1State(); renderAura(); renderRunes();
     const prog = getProgressInfo();
     if (prog.inRapture || prog.inEternal || state.realDay>Mundo.rules.journey) return;
     const target = $('missionsContent'); if (!target) return;
-    target.innerHTML = `${renderExpeditionBlock()}${renderFarmBlock()}${renderWrittenBlock()}${renderBirthdayBlock()}${renderRunesBlock()}${renderGoalBlock()}`;
+    target.innerHTML = `${renderExpeditionBlock()}${renderFarmBlock()}${renderWrittenBlock()}${renderBirthdayBlock()}${renderGoalBlock()}`;
     const decision=state.expeditionActive;
     const key=decision?decision.id+':'+decision.round:null;
     if(key&&key!==lastDecisionMotion){target.querySelector('.p1-choices')?.classList.add('aet-stagger');}
@@ -560,7 +561,7 @@
 
   window.aeternaPart1 = {
     start: beginExpedition, choose: chooseExpeditionOption, finishExpedition,
-    render:renderPart1Panel, dailyPrompt:dfDailyPrompt, bonus, rechargeMs, farm: startFarm, finishFarm, written: completePart1Written, toggleRune, mergeRunes:async button=>{if(!confirm('Consumir quatro runas iguais para criar uma de raridade superior?'))return;try{await globalThis.convergeRunes(JSON.parse(button.dataset.runeMerge));}catch(e){showToast(e?.message||'Convergência indisponível.');}}
+    render:renderPart1Panel, renderRunes, dailyPrompt:dfDailyPrompt, bonus, rechargeMs, farm: startFarm, finishFarm, written: completePart1Written, toggleRune, mergeRunes:async button=>{if(!confirm('Consumir quatro runas iguais para criar uma de raridade superior?'))return;try{await globalThis.convergeRunes(JSON.parse(button.dataset.runeMerge));}catch(e){showToast(e?.message||'Convergência indisponível.');}}
   };
 
   // Atualiza timers e renova as missões automaticamente às 07h de Brasília,
