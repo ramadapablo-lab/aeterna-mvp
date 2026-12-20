@@ -7,7 +7,7 @@ export function combat(style,attack,defense,structure,natural,legacyA=0,legacyD=
  const [a,d]=modifiers[style];
  const personalAttack=Math.floor(attack*a+legacyA);
  const personalDefense=Math.floor(defense*d+legacyD);
- return {attack:personalAttack,defense:personalDefense,duel:Math.floor((2*personalAttack+3*personalDefense)/5),raidDefense:Math.floor((defense+legacyD)*(style==='Sentinela'?.95:.65)+structure+(style==='Sentinela'?.4*natural:0))};
+ return {attack:personalAttack,defense:personalDefense,duel:Math.floor((2*personalAttack+3*personalDefense)/5),raidDefense:Math.floor((defense+legacyD)*(style==='Sentinela'?110:65)/100+structure+(style==='Sentinela'?.4*natural:0))};
 }
 const full=style=>combat(style,5400,5400,2600,1000);
 const s=full('Sombra'),b=full('Bastião'),t=full('Sentinela'),a=full('Arcanista');
@@ -17,6 +17,10 @@ assert.ok(s.attack>b.raidDefense);
 assert.ok(t.raidDefense>=s.attack*1.25);
 assert.ok(s.attack>a.attack);
 assert.ok(combat('Sombra',9000,9000,2600,1000).duel>b.duel);
-// Referência simétrica somente: testar builds extremos, contraestilos,
-// herança e equipamentos reais antes de substituir funções SQL.
+const offensive= combat('Sombra',7000,3800,2600,1000);
+const defensive= combat('Sentinela',3800,7000,2600,1000);
+assert.equal(offensive.attack,8400);
+assert.equal(defensive.raidDefense,10700);
+assert.ok(defensive.raidDefense>=offensive.attack*1.25);
+// Ainda validar contraestilos, herança e equipamentos reais antes de substituir SQL.
 console.log({s,b,t,a});
