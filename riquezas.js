@@ -187,8 +187,21 @@ globalThis.Riquezas=(()=>{
  const regions={alvor:[21,21,'❄','Cristais opalinos'],nyxel:[40,18,'☾','Florestas sombrias'],ametis:[59,20,'◆','Montanhas ametistas'],solis:[67,38,'☀','Terras solares'],zefiro:[71,61,'≋','Falésias dos ventos'],florael:[22,44,'♣','Floresta ancestral'],coralim:[20,71,'▲','Terras vulcânicas'],rosalia:[40,76,'✿','Jardins floridos'],rubion:[55,72,'♦','Montanhas rubras'],aquaris:[86,47,'≈','Reino oceânico']};
  const rel={self:'Você',ally:'Aliado',rival:'Rival',neutral:'Neutro',protected:'Infância protegida'};
  const titles=ids=>(Array.isArray(ids)?ids:[]).map(id=>typeof HONOR_TITLES_CATALOG!=='undefined'?(HONOR_TITLES_CATALOG.find(t=>t.id===id)?.name||id):id).join(', ');
+ function roman(n){
+  n=Math.max(0,Math.floor(Number(n)||0));if(n>3999)return '('+roman(Math.floor(n/1000))+')'+roman(n%1000);
+  let out='';for(const [v,k] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){out+=k;n-=v;}return out;
+ }
+ const seal=t=>t.generation>0&&t.code?button('existences','Selo das Existências · '+roman(t.generation),{code:t.code}):'';
+ async function showExistences(code){
+  try{
+   const {data,error}=await sbClient.rpc('existence_history',{code_in:code});
+   if(error||!data?.generation)throw error||Error('Histórico indisponível');
+   const dlg=document.createElement('dialog');dlg.innerHTML='<h3>Selo das Existências · '+esc(roman(data.generation))+'</h3><ol>'+data.history.map(x=>'<li>'+esc(x.name)+' · '+esc(art.people[x.people]||x.people)+' · '+esc(x.style)+' · Era '+esc(x.era)+'</li>').join('')+'</ol><form method="dialog"><button>Fechar</button></form>';
+   document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove(),{once:true});dlg.showModal();
+  }catch{showToast('Não foi possível consultar o histórico de existências.');}
+ }
  function publicCard(t){
-  return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><strong>'+esc(t.name)+'</strong><p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance?'Com aliança':'Sem aliança')+(titles(t.titles)?' · '+esc(titles(t.titles)):'')+'</p>'+(t.coward_until&&Date.parse(t.coward_until)>Mundo.now()?'<p class="military-coward">Marca da Covardia</p>':'')+'</div>';
+  return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><strong>'+esc(t.name)+'</strong>'+seal(t)+'<p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance?'Com aliança':'Sem aliança')+(titles(t.titles)?' · '+esc(titles(t.titles)):'')+'</p>'+(t.coward_until&&Date.parse(t.coward_until)>Mundo.now()?'<p class="military-coward">Marca da Covardia</p>':'')+'</div>';
  }
  function reportCard(b){
   const x=b.report;if(!x)return '<div class="raven-flight">◈ Corvo em voo · relatório disponível em instantes '+button('closeReport','Fechar')+'</div>';
@@ -240,7 +253,7 @@ globalThis.Riquezas=(()=>{
   let html='';
   const mine=target.id===me.id,places=target.places||{},count=r.slots[target.home-1];
   const decor=owned().filter(x=>x.kind==='decor'&&stock(x.id)[2]).map(x=>[x.id,x.label]);
-  html+='<h3>'+esc(target.name)+' · '+names[target.home-1]+'</h3>'+
+  html+='<h3>'+esc(target.name)+' · '+names[target.home-1]+'</h3>'+seal(target)+
    Habitat.scene(target.people,target.home,places,Math.min(decorPage,Math.ceil(count/8)-1),false,visualOf(target))+
    (count>8?'<div class="aetBar">'+Array.from({length:Math.ceil(count/8)},(_,i)=>button('decorPage','Espaços '+(i*8+1)+'–'+Math.min(count,i*8+8),{id:i},decorPage===i)).join('')+'</div>':'')+
    '<p>'+Object.keys(slots).filter(s=>places[s]).map(s=>label(places[s])).join(' · ')+'</p>'+
@@ -360,6 +373,7 @@ globalThis.Riquezas=(()=>{
  root.onclick=e=>{
    const b=e.target.closest('[data-act]');if(!b||b.disabled||busy||cooldowns.has(actionKey(b)))return;
    const op=b.dataset.act,p=JSON.parse(b.dataset.params);
+   if(op==='existences'){showExistences(p.code);return;}
    if(op==='duel'){globalThis.Militar?.duel(p);return;}
    if(op==='military'){globalThis.Militar?.declare(p);return;}
    if(op==='sound'){

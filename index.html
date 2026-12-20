@@ -1648,6 +1648,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             state._cloudLastSeen = version;
             if(Array.isArray(data.runeInventory)){
               state.runeInventory=data.runeInventory;
+              if(data.transcended){
+                state.equippedRunes=data.equippedRunes||[];
+                for(const key of ['chestItems','shieldExpiresAt','shieldDays','autoProtHours','galaSkinEquipped']){
+                  if(data[key]!=null)state[key]=data[key];
+                }
+                showToast("Arauto · Sua nova existência preservou o patrimônio.");
+              }
               const valid=new Set(data.runeInventory.map(r=>r.instanceId));
               state.equippedRunes=(state.equippedRunes||[]).filter(id=>valid.has(id)).slice(0,2);
               for(const rune of data.awardedRunes||[]){
@@ -2276,6 +2283,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       if (firstTime) {
         try {await Mundo.sync();if(Vigilia.stop())return;}catch{return showToast("Não foi possível validar a Era. Tente novamente.");}
+        if(Mundo.amaravati().finalized&&!Mundo.amaravati().active_code&&!window.confirm("Transcender? Seu patrimônio será preservado e sua nova existência herdará parte do poder permanente."))return;
         state.dailyResetKey=new Date(Mundo.now()-36000000).toISOString().slice(0,10);
         state.realDay=Mundo.day();
         state.raptureDay=Math.max(0,state.realDay-Mundo.rules.journey);
@@ -3708,7 +3716,7 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=vivo1"></script>
-<script src="./riquezas.js?v=2026121911"></script>
+<script src="./riquezas.js?v=2026121913"></script>
 <script src="./militar.js?v=2026121912"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
