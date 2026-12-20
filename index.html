@@ -17,7 +17,7 @@
   <script src="./vigilia.js?v=8"></script>
   <script src="./pesquisa.js"></script>
   <script src="./mundo-vivo.js?v=2026121912"></script>
-  <script src="./portraits.js"></script>
+  <script src="./portraits.js?v=9"></script>
   <style>
     :root {
       --bg-dark: #100822;
@@ -837,6 +837,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       </div>
 
       <div id="creatureSelectorGrid" class="creature-grid"></div>
+      <div class="form-row" style="margin-top:12px">
+        <label for="entryPortraitVariant" class="stat-label">Aparência do personagem</label>
+        <select id="entryPortraitVariant" onchange="updateEntryPreview()">
+          <option value="">Escolha a aparência</option>
+          <option value="m">Masculina</option><option value="f">Feminina</option>
+        </select>
+      </div>
 
       <div class="form-row" style="grid-template-columns: 1fr 1fr; margin-top: 12px;">
         <div>
@@ -926,6 +933,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         </div>
         <div class="asc-existence-label">A SUA EXISTÊNCIA</div>
         <h1 id="playerDisplayName" style="font-size: 1.45rem; margin-top: 6px;">Viajante</h1>
+        <button id="choosePortraitBtn" class="secondary small-btn" hidden onclick="chooseExistingPortrait()">Escolher novo avatar</button>
         <p id="portraitCaption" class="stat-sub">Fase 1 — Infância · 0 anos</p>
         <p id="militaryHero" hidden></p><div id="existenceSeal"></div><div id="privateMilitaryPower" hidden></div>
 
@@ -1374,6 +1382,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         createdAt: null,
         playerName: "",
         creatureId: "alvor",
+        portraitVariant: null,
         style: "Bastião",
         realDay: 1,
         hoursElapsed: 0,
@@ -1497,9 +1506,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       return CREATURES.find((c) => c.id === id) || CREATURES[0];
     }
 
-    function resolvePortrait(creatureId, phaseTier) {
+    function resolvePortrait(creatureId, phaseTier, portraitVariant=null) {
       if (typeof window.getCreaturePortraitPath === "function") {
-        return window.getCreaturePortraitPath({ creatureId, phaseTier, baseDir: "." });
+        return window.getCreaturePortraitPath({ creatureId, phaseTier, portraitVariant, baseDir: "." });
       }
       const prefix = phaseTier <= 1 ? "inf" : phaseTier === 2 ? "juv" : phaseTier === 3 ? "mai" : "arr";
       return `./${prefix}_${creatureId || "alvor"}.jpg`;
@@ -1775,6 +1784,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         etereosAll.push({
           name: `${state.playerName} (Você)`,
           creatureId: state.creatureId,
+          portraitVariant: state.portraitVariant,
           style: state.style,
           steps: state.steps,
           raids: state.raidsWon,
@@ -1797,7 +1807,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             return `
               <div class="info-box">
                 <div style="display: flex; gap: 12px; align-items: center;">
-                  <img src="${resolvePortrait(ec.id, 4)}" onerror="this.src='./inf_${ec.id}.jpg'" style="width: 64px; height: 64px; border-radius: 12px; object-fit: cover; border: 1px solid var(--gold);" />
+                  <img src="${resolvePortrait(ec.id, 4, e.portraitVariant)}" onerror="this.src='./inf_${ec.id}.jpg'" style="width: 64px; height: 64px; border-radius: 12px; object-fit: cover; border: 1px solid var(--gold);" />
                   <div>
                     <div class="mission-title">${e.position}º · ${e.name}</div>
                     <div class="stat-sub">${ec.name} · Estilo ${e.style}</div>
@@ -1844,6 +1854,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         divosAll.push({
           name: `${state.playerName} (Você)`,
           creatureId: state.creatureId,
+          portraitVariant: state.portraitVariant,
           style: state.style,
           steps: state.steps,
           raids: state.raidsWon,
@@ -1866,7 +1877,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             return `
               <div class="info-box">
                 <div style="display: flex; gap: 12px; align-items: center;">
-                  <img src="${resolvePortrait(hc.id, 4)}" onerror="this.src='./inf_${hc.id}.jpg'" style="width: 68px; height: 68px; border-radius: 12px; object-fit: cover; border: 2px solid var(--gold);" />
+                  <img src="${resolvePortrait(hc.id, 4, h.portraitVariant)}" onerror="this.src='./inf_${hc.id}.jpg'" style="width: 68px; height: 68px; border-radius: 12px; object-fit: cover; border: 2px solid var(--gold);" />
                   <div>
                     <span class="badge">#${pos} · Amaravati</span>
                     <div class="mission-title" style="margin-top: 4px;">${h.name}</div>
@@ -1907,7 +1918,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             return `
               <div class="mission-card">
                 <div style="display: flex; gap: 12px; align-items: center;">
-                  <img src="${resolvePortrait(rc.id, r.phase==="Infância"?1:r.phase==="Juventude"?2:r.phase==="Maioridade"?3:4)}" onerror="this.src='./inf_${rc.id}.jpg'" style="width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--gold);" />
+                  <img src="${resolvePortrait(rc.id, r.portrait_tier || (r.phase==="Infância"?1:r.phase==="Juventude"?2:r.phase==="Maioridade"?3:4), r.portrait_variant)}" onerror="this.src='./inf_${rc.id}.jpg'" style="width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--gold);" />
                   <div>
                     <div class="mission-title">${safe(r.name)}</div>
                     <div class="stat-sub">${rc.name} (${rc.color}) · ${safe(r.style)}</div>
@@ -2044,7 +2055,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         const profiles=[];
         const batch=120;
         for (let start=0; ; start+=batch) {
-          const {data:page,error}=await sbClient.from("aeterna_public_profiles").select("chronicle_code,player_name,creature_id,style,real_day,years,steps,raids_won,defenses_won,rares_completed,is_eternal,is_divo").order("chronicle_code").range(start,start+batch-1);
+          const {data:page,error}=await sbClient.from("aeterna_public_profiles").select("chronicle_code,player_name,creature_id,style,real_day,years,steps,raids_won,defenses_won,rares_completed,is_eternal,is_divo,portrait_variant").order("chronicle_code").range(start,start+batch-1);
           if (error || !Array.isArray(page)) throw error;
           profiles.push(...page);
           if (page.length<batch) break;
@@ -2060,11 +2071,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         state.rivals=others.map(row=>{
           const years=Number(row.years), steps=Number(row.steps);
           const phaseTier=Mundo.tier(Mundo.day());
-          return {historical:row.is_eternal||row.is_divo,code:row.chronicle_code,name:row.player_name,creatureId:row.creature_id,style:row.style,years,steps,
+          return {historical:row.is_eternal||row.is_divo,code:row.chronicle_code,name:row.player_name,creatureId:row.creature_id,portraitVariant:row.portrait_variant,style:row.style,years,steps,
             level:Mundo.level(row.chronicle_code,years,0),phaseTier,infant:Mundo.day()<=5};
         });
-        state.etereos=others.filter(row=>row.is_eternal===true && row.is_divo!==true).map(row=>({name:row.player_name,creatureId:row.creature_id,style:row.style,steps:row.steps||0,raids:row.raids_won||0,defenses:row.defenses_won||0,rares:row.rares_completed||0,desc:"Consagrado no Eterno."}));
-        state.divos=others.filter(row=>row.is_divo===true).map(row=>({name:row.player_name,creatureId:row.creature_id,style:row.style,steps:row.steps||0,raids:row.raids_won||0,rares:row.rares_completed||0,honor:"Divo de Amaravati"}));
+        state.etereos=others.filter(row=>row.is_eternal===true && row.is_divo!==true).map(row=>({name:row.player_name,creatureId:row.creature_id,portraitVariant:row.portrait_variant,style:row.style,steps:row.steps||0,raids:row.raids_won||0,defenses:row.defenses_won||0,rares:row.rares_completed||0,desc:"Consagrado no Eterno."}));
+        state.divos=others.filter(row=>row.is_divo===true).map(row=>({name:row.player_name,creatureId:row.creature_id,portraitVariant:row.portrait_variant,style:row.style,steps:row.steps||0,raids:row.raids_won||0,rares:row.rares_completed||0,honor:"Divo de Amaravati"}));
         if (document.getElementById("tab-perfis").classList.contains("active")) renderRealmProfiles();
         else if (!document.activeElement?.matches("input,textarea,select")) renderAll(false);
       } catch {
@@ -2232,6 +2243,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         document.getElementById("entryStyleSelect").value = state.style;
       }
 
+      if(isEditMode) document.getElementById("entryPortraitVariant").value = state.portraitVariant || "";
       const grid = document.getElementById("creatureSelectorGrid");
       grid.innerHTML = CREATURES.map((c) => `
         <button type="button" class="creature-chip ${c.id === selectedEntryCreature ? "active" : ""}" onclick="selectEntryCreature('${c.id}')">
@@ -2272,11 +2284,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     function updateEntryPreview() {
       const c = getCreatureObj(selectedEntryCreature);
       const previewImg = document.getElementById("entryPreviewImg");
-      previewImg.src = resolvePortrait(c.id, 1);
+      previewImg.src = resolvePortrait(c.id, state.initialized ? getProgressInfo().phaseTier : 1, document.getElementById("entryPortraitVariant").value);
       previewImg.onerror = () => { previewImg.src = "./inf_alvor.jpg"; };
       document.getElementById("entryCreatureColor").textContent = c.color;
       document.getElementById("entryCreatureName").textContent = c.name;
-      document.getElementById("entryCreatureDesc").textContent = `${c.title} · Fase 1: Infância`;
+      document.getElementById("entryCreatureDesc").textContent = `${c.title} · ${state.initialized ? getProgressInfo().phaseName : "Infância"}`;
     }
 
     async function confirmCharacterCreation() {
@@ -2295,7 +2307,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         return;
       }
 
+      const portraitVariant = document.getElementById("entryPortraitVariant").value;
+      if (!["m","f"].includes(portraitVariant)) return showToast("Escolha a aparência do personagem.");
       const firstTime = !state.initialized;
+      state.portraitVariant = portraitVariant;
       state.creatureId = selectedEntryCreature;
       state.playerName = checkName.text;
       state.style = chosenStyle;
@@ -2349,6 +2364,28 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       state.ravenaSeen = true;
       document.getElementById("ravenaOverlay").classList.add("hidden");
       renderAll(true);
+    }
+
+    function chooseExistingPortrait() {
+      if (!state.initialized || state.portraitVariant || Vigilia.stop() || globalThis.militaryLocked) return;
+      if (document.getElementById("portraitChoiceDialog")) return;
+      const c=getCreatureObj(state.creatureId), tier=getProgressInfo().phaseTier;
+      const dialog=document.createElement("dialog");
+      dialog.id="portraitChoiceDialog";dialog.className="military-dialog";
+      dialog.innerHTML='<h3>Escolha seu novo avatar</h3><p class="stat-sub">Sua crônica, idade e poder permanecem intactos.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+
+        [["m","Masculina"],["f","Feminina"]].map(([v,l])=>'<button type="button" class="secondary" data-portrait="'+v+'"><img alt="" style="display:block;width:100%;height:auto;border-radius:12px;margin-bottom:8px" src="'+resolvePortrait(c.id,tier,v)+'">'+l+'</button>').join("")+
+        '</div><form method="dialog"><button class="secondary">Escolher depois</button></form>';
+      document.body.append(dialog);dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+      for(const button of dialog.querySelectorAll("[data-portrait]")) button.addEventListener("click",async()=>{
+        if(Vigilia.stop()||globalThis.militaryLocked||state.portraitVariant)return;
+        if(!window.confirm("Confirmar esta aparência?"))return;
+        for(const b of dialog.querySelectorAll("button"))b.disabled=true;
+        state.portraitVariant=button.dataset.portrait;
+        const saved=await pushChronicleToCloud();
+        dialog.close();renderAll(false);
+        showToast(saved?"Novo avatar salvo!":"A aparência está aguardando sincronização.");
+      });
+      dialog.showModal();
     }
 
     function openEditCharacterModal() {
@@ -2831,12 +2868,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       }
 
       const prog = getProgressInfo();
+      document.getElementById("choosePortraitBtn").hidden = !state.initialized || ["m","f"].includes(state.portraitVariant) || isAdminRoute();
       const creature = getCreatureObj(state.creatureId);
       const era = getEraInfo();
 
       // Avatar Guia
       const guideImg = document.getElementById("guideAvatarImg");
-      guideImg.src = resolvePortrait(creature.id, prog.phaseTier);
+      guideImg.src = resolvePortrait(creature.id, prog.phaseTier, state.portraitVariant);
       guideImg.onerror = () => { guideImg.src = `./inf_${creature.id}.jpg`; };
       document.getElementById("guideTriggerName").textContent = `Guia ${creature.name}`;
       if (!document.getElementById("guideAnswer").textContent) askGuidePreset("amaravati");
@@ -2859,7 +2897,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       portraitFrame.closest(".hero-card").dataset.lifePhase = prog.inEternal ? "eternal" : prog.inRapture ? "rapture" : String(prog.phaseTier);
 
       const portraitEl = document.getElementById("characterPortrait");
-      const nextPortrait = resolvePortrait(creature.id, prog.phaseTier);
+      const nextPortrait = resolvePortrait(creature.id, prog.phaseTier, state.portraitVariant);
       portraitEl.onerror = () => {
         const fallback = new URL(`./inf_${creature.id}.jpg`, document.baseURI).href;
         if (portraitEl.src !== fallback) portraitEl.src = fallback;
@@ -3720,13 +3758,13 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <dialog id="legacy" aria-label="Legados Ancestrais"></dialog>
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
-<script src="./habitat.js?v=8"></script>
-<script src="./riquezas.js?v=8"></script>
+<script src="./habitat.js?v=9"></script>
+<script src="./riquezas.js?v=9"></script>
 <link rel="stylesheet" href="./codice.css">
 <script src="./codice-dados.js"></script>
-<script src="./codice.js"></script>
+<script src="./codice.js?v=9"></script>
 <script src="./manual-guerra.js?v=8"></script>
-<script src="./militar.js?v=8"></script>
+<script src="./militar.js?v=9"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>

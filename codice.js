@@ -13,7 +13,7 @@
    const x=entries.find(e=>e.id===id);if(!x)return;
    const intro=element('header',undefined,'codex-intro');
    const image=document.createElement('img');image.alt='Arte do povo '+x.name;image.loading='lazy';
-   image.src=typeof getCreaturePortraitPath==='function'?getCreaturePortraitPath({creatureId:x.id,phaseTier:3}):'./mai_'+x.id+'.jpg';
+   image.src=typeof getCreaturePortraitPath==='function'?getCreaturePortraitPath({creatureId:x.id,phaseTier:3,portraitVariant:x.id==="rosalia"?"f":"m"}):'./mai_'+x.id+'.jpg';
    image.onerror=()=>{image.hidden=true;};
    const facts=element('div');facts.append(element('h3',x.name),element('p',x.race),element('p','Cor primordial: '+x.color),element('p','Habitat ancestral: '+x.habitat),element('p','Legado: '+x.legacy));
    intro.append(image,facts);article.append(intro);

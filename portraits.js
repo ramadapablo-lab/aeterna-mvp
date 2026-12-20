@@ -1,4 +1,4 @@
-// Catálogo oficial das 10 criaturas inéditas de Aeterna (40 artes: 10 seres × 4 fases)
+// Catálogo oficial das 10 criaturas inéditas de Aeterna (80 retratos: 10 povos × 2 versões × 4 fases)
 const AETERNA_CREATURES = [
   { id: "alvor", name: "Alvor", title: "Raposa-Prisma Celestial", color: "Prata Opalino" },
   { id: "nyxel", name: "Nyxel", title: "Coruja-Grifo Cósmica", color: "Índigo Estelar" },
@@ -31,7 +31,7 @@ function getPhasePrefixCode(phaseTier) {
 /**
  * Retorna o caminho da imagem da criatura conforme o ser escolhido e a fase etária.
  */
-function getCreaturePortraitPath({ creatureId, phaseTier = 1, baseDir = "." }) {
+function getCreaturePortraitPath({ creatureId, phaseTier = 1, baseDir = ".", portraitVariant = null }) {
   const cleanId = String(creatureId || "alvor")
     .toLowerCase()
     .normalize("NFD")
@@ -42,8 +42,13 @@ function getCreaturePortraitPath({ creatureId, phaseTier = 1, baseDir = "." }) {
   const prefix = getPhasePrefixCode(phaseTier);
   const cleanDir = String(baseDir || ".").replace(/\/+$/, "");
 
+  if (portraitVariant === "m" || portraitVariant === "f") {
+    const tier = Math.min(4, Math.max(1, Math.floor(Number(phaseTier) || 1)));
+    return `${cleanDir}/assets/avatares/${finalId}_${portraitVariant}_nivel_0${tier}.webp`;
+  }
   return `${cleanDir}/${prefix}_${finalId}.jpg`;
 }
 
 window.AETERNA_CREATURES = AETERNA_CREATURES;
 window.getCreaturePortraitPath = getCreaturePortraitPath;
+

@@ -24,7 +24,7 @@ globalThis.Habitat = (() => {
     let html='';
     const t=v.title?'<small>'+esc(v.title)+'</small>':'';
     if(v.name){
-      const path=globalThis.getCreaturePortraitPath?.({creatureId:p,phaseTier:clamp(nums(v.phaseTier)||1,1,4)})||'./juv_'+p+'.jpg';
+      const path=globalThis.getCreaturePortraitPath?.({creatureId:p,portraitVariant:v.portraitVariant,phaseTier:clamp(nums(v.phaseTier)||1,1,4)})||'./juv_'+p+'.jpg';
       html+='<div class="hab-persona"><img loading="lazy" src="'+esc(path)+'" alt="Persona '+esc(v.name)+'"><div><strong>'+esc(v.name)+(v.alliance?' <span class="hab-banner" title="Com aliança">⚑</span>':'')+'</strong>'+t+'</div></div>';
     }
     html+='<div class="aetFixture hab-depot" data-level="'+clamp(frame,1,4)+'" style="'+at(left,94)+'" title="Armazém nível '+frame+'"><b>'+frame+'</b></div>';

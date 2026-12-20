@@ -101,11 +101,11 @@ globalThis.Riquezas=(()=>{
   const v=x.visual||{},q=report?(x.resources||{}):Object.fromEntries(Object.entries(data.stock||{}).map(([k,a])=>[k,a[0]]));
   const at=report?Date.parse(x.at)||Mundo.now():Mundo.now();
   const active=t=>!!t&&Date.parse(t)>at;
-  const phase=report?({'Infância':1,'Juventude':2,'Maioridade':3,'Limiar':4,'Arrebatamento':4,'Divo':4,'Etéreo':4}[x.phase]||2):Mundo.tier(data.day);
+  const phase=report?(x.portrait_tier||{'Infância':1,'Juventude':2,'Maioridade':3,'Limiar':4,'Arrebatamento':4,'Divo':4,'Etéreo':4}[x.phase]||2):Mundo.tier(data.day);
   const depot=report?x.armazem:me.depot,capacity=v.capacity??r.capacity[depot-1];
   const used=Object.entries(q).filter(([k])=>catalog[k]?.kind==='material').reduce((n,[,a])=>n+Number(a||0),0);
   const ownRaven=data.day>5&&data.day<=Mundo.rules.journey&&r.scouting;
-  return {name:report?x.name:(state.playerName||me.nickname),title:titles(report?x.titles:state.unlockedTitles),phaseTier:phase,
+  return {name:report?x.name:(state.playerName||me.nickname),title:titles(report?x.titles:state.unlockedTitles),phaseTier:phase,portraitVariant:report?x.portrait_variant:state.portraitVariant,
    depot,capacity,used,room:v.room??(capacity-used),carts:v.carts,freeCarts:v.free_carts,materials:q,
    forts:x.forts||[],armed:x.armed||[],gear:Object.entries(q).filter(([k])=>['gear','counter'].includes(catalog[k]?.kind)).reduce((n,[,a])=>n+Number(a||0),0),
    relics:Object.entries(q).filter(([k])=>catalog[k]?.kind==='relic').reduce((n,[,a])=>n+Number(a||0),0),
