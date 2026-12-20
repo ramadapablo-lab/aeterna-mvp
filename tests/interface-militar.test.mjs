@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
+const config=JSON.parse(readFileSync('supabase/migrations/037_nucleo_militar_pontos.sql','utf8').match(/select '({[\s\S]+?})'::jsonb/)[1]);
 const flush=()=>new Promise(r=>setTimeout(r,10));
 test('Interface militar: declaração, alerta do defensor, chat, reforço, cancelamento e relatório',async t=>{
  const dom=new JSDOM('<!doctype html><body><div id="militaryPanel"></div></body>',{runScripts:'outside-only'});
@@ -18,12 +19,12 @@ test('Interface militar: declaração, alerta do defensor, chat, reforço, cance
   calls.push({name,args});
   if(name==='military_context')return {data:{enabled,battles,alliance:true,rewards:{insignias:105,gloria:120,medals:[{threshold:100,name:'Combatente'}],milestones:[{threshold:100,name:'Combatente'}]}}};
   if(name==='military_rankings')return {data:{alliance_attack:[{position:1,name:'Vigília',wins:2,losses:1,battles:3,success:66.7}],alliance_defense:[],player_attack:[],player_defense:[]}};
-  if(name==='military_self')return {data:{profile,rules:{attack_weights:[1,2,3],defense_weights:[1,2,3],support_pct:15,honor_pct:55,version:'test'},war_enabled:enabled}};
+  if(name==='military_self')return {data:{profile,rules:config,war_enabled:enabled}};
   if(name==='military_reports')return {data:[report]};
   if(name==='named_alliance_room')return {data:{group:{id:'alliance',name:'Vigília',messages:[]}}};
  },channel:()=>({on(){return this;},subscribe(){return this;}}),removeChannel(){}};
  w.militaryCommand=async args=>{calls.push({name:'command',args});};
- w.eval(readFileSync('militar.js','utf8'));
+ w.eval(readFileSync('manual-guerra.js','utf8'));w.eval(readFileSync('militar.js','utf8'));
  await w.Militar.signal();w.Militar.tab('militar');await flush();
  assert.match(w.document.getElementById('militaryPanel').textContent,/Você perdeu 40/);
  assert.match(w.document.getElementById('militaryRewardPanel').textContent,/Combatente/);

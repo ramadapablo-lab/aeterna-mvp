@@ -941,12 +941,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div id="activities" role="group" aria-label="Atividades e Legados Ancestrais" hidden></div>
     <div id="statsGrid" class="stats-grid"></div>
 
-    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="rotas,estoque,forja,mercado,loja,bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="territorios,habitat" aria-pressed="false"><span aria-hidden="true">⌖</span>Territórios</button><button type="button" class="asc-area" data-area="militar" aria-pressed="false"><span aria-hidden="true">⚔</span>Domínio Militar</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
+    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca,codice" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="rotas,estoque,forja,mercado,loja,bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="territorios,habitat" aria-pressed="false"><span aria-hidden="true">⌖</span>Territórios</button><button type="button" class="asc-area" data-area="militar" aria-pressed="false"><span aria-hidden="true">⚔</span>Domínio Militar</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
 <div class="nav-tabs" id="mainNavTabs">
       <button class="tab-btn active" onclick="openTab('missoes', this)">Expedições, Missões & Arrebatamento</button>
       <button class="tab-btn" onclick="openTab('raras', this)">6 Missões Raras & Títulos</button>
       <button class="tab-btn" onclick="openTab('alianca', this)">Aliança e Social</button>
       <button class="tab-btn" onclick="openTab('perfis', this)">Reino & Saques</button>
+      <button class="tab-btn" onclick="openTab('codice', this)">Códice de Aeterna</button>
       <button class="tab-btn" onclick="openTab('familia', this)">Família & PINs</button>
       <button class="tab-btn" onclick="openTab('rotas', this)">Rotas de Coleta</button>
       <button class="tab-btn" onclick="openTab('estoque', this)">Estoque</button>
@@ -1098,6 +1099,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     </section>
 
     <!-- ABA 8: ETÉREOS (15 POR PÁGINA ORDEM FIXA POR MÉRITO) -->
+    <section id="tab-codice" class="section"><div class="panel"><h2>Códice de Aeterna</h2><div id="codexPanel"></div></div></section>
     <section id="tab-militar" class="section"><div class="panel" id="militaryPanel"></div></section>
     <section id="tab-etereos" class="section">
       <div class="panel">
@@ -1346,6 +1348,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       raras: "./bg_missoes.jpg",
       alianca: "./bg_alianca.jpg",
       perfis: "./bg_reino.jpg",
+      codice: "./bg_reino.jpg",
       familia: "./bg_familia.jpg",
       bau: "./bg_eterno.jpg",
       etereos: "./bg_eterno.jpg",
@@ -3717,7 +3720,11 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=vivo1"></script>
 <script src="./riquezas.js?v=2026121913"></script>
-<script src="./militar.js?v=2026121912"></script>
+<link rel="stylesheet" href="./codice.css">
+<script src="./codice-dados.js"></script>
+<script src="./codice.js"></script>
+<script src="./manual-guerra.js"></script>
+<script src="./militar.js?v=2026121914"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>

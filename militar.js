@@ -25,14 +25,9 @@ globalThis.Militar=(()=>{
    '<details><summary>Como seu habitat se defende</summary><ul>'+details(p.territorial_detail,{natural:'Defesa natural',style:'Especialidade Sentinela',forts:'Estruturas armadas',decor:'Objetos defensivos instalados'})+'</ul><strong>Defesa adicional em saque: '+esc(points(p.territorial))+'</strong><p>Não entra na defesa pessoal nem viaja como reforço.</p></details>'+
    ((p.runes||[]).length?'<h3>Runas equipadas</h3><ul>'+p.runes.map(r=>'<li>'+esc(r.type||'Runa')+' · ataque '+esc(points(r.attack))+' · defesa '+esc(points(r.defense))+'</li>').join('')+'</ul>':'')+
    (Object.keys(p.counters||{}).length?'<h3>Contrapesos</h3><ul>'+Object.entries(p.counters).map(([s,v])=>line('Redução contra '+s,v)).join('')+'</ul>':'')+
-   '<h3>Manual de Guerra · combate em pontos</h3>'+
-   '<p>O ataque precisa superar a defesa. Um empate favorece o defensor, exceto em duelo consentido, que termina empatado. Não existe sorte no cálculo.</p>'+
-   '<p>Reforços entregam '+esc(c.support_pct)+' de cada 100 pontos próprios; o jogo arredonda para baixo. Exemplo: um aliado com 1.000 pontos contribui '+esc(points(Math.floor(1000*c.support_pct/100)))+'. O principal usa todos os pontos. No duelo de alianças, todos os confirmados usam 100 de cada 100 pontos.</p>'+
-   '<p>O poder usado para a honra é a média do ataque e defesa pessoal, sem defesa territorial. O defensor deve alcançar '+esc(c.honor_pct)+' de cada 100 pontos comparáveis do atacante; 3 ou 4 ofensores contra 1 também tornam um ataque desonroso. Duelos têm consentimento e não seguem essa regra.</p>'+
-   '<p>Bastião reforça defesa pessoal; Sombra reforça ataque; Sentinela reforça defesa de habitat; Arcanista substitui Força por Magia e reforça ataque mágico.</p>'+
-   '<p>Contrapesos reduzem apenas pontos pessoais do estilo correspondente, nunca outros estilos nem estruturas. Equipamentos de velocidade já estão dentro da Velocidade. Títulos de Honra e poder geral do ranking não são somados novamente.</p>'+
-   '<p><small>Calibração de laboratório · regra '+esc(c.version)+'</small></p>'+
+   '<div id="warManual">'+ManualGuerra.html(c)+'</div>'+
    '<button type="button" data-military-refresh>Atualizar pontos</button>';
+  ManualGuerra.bind(root,c);
   renderBattles();renderReports();renderPreferences();renderRewards();renderRankings();
  }
  async function refresh(){

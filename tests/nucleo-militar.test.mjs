@@ -82,9 +82,9 @@ test('Domínio Militar só consulta o próprio perfil e mostra memória de cálc
  w.sbClient={rpc:async(...args)=>{calls++;if(args[0]==='military_status')return {data:[]};assert.deepEqual(args,['military_self']);return{data:{
   profile:{style:'Sombra',attack:888,defense:798,territorial:100,power:843,attributes:{strength:133,magic:0,speed:133,armor:133},
    attack_detail:{base:798,style:90,gear:0,runes:0,legacy:0},defense_detail:{},territorial_detail:{natural:100},runes:[],counters:{}},
-  rules:{attack_weights:[3,2,1],defense_weights:[1,2,3],support_pct:15,honor_pct:55,version:'B1-1'},war_enabled:false
+  rules:JSON.parse(read('supabase/migrations/037_nucleo_militar_pontos.sql').match(/select '({[\s\S]+?})'::jsonb/)[1]),war_enabled:false
  }};}};
- w.eval(read('militar.js'));w.Militar.tab('militar');await new Promise(r=>setTimeout(r,10));
+ w.eval(read('manual-guerra.js'));w.eval(read('militar.js'));w.Militar.tab('militar');await new Promise(r=>setTimeout(r,10));
  assert.equal(calls,2);assert.match(w.document.body.textContent,/888 pts/);assert.match(w.document.body.textContent,/3 × Força/);
  assert.match(w.document.body.textContent,/Combates ainda indisponíveis/);
 });

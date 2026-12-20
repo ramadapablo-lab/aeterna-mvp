@@ -1,0 +1,71 @@
+// Manual público e simulador local: configuração recebida do motor militar.
+window.ManualGuerra=(()=>{
+ const fmt=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
+ const esc=s=>String(s??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';');
+ const i=n=>Math.max(0,Math.trunc(Number(n)||0));
+ const input=(key,label,value=0)=>'<label>'+esc(label)+'<input name="'+key+'" type="number" min="0" max="100000000" step="1" value="'+value+'" required></label>';
+ const chapter=(title,body)=>'<details><summary>'+esc(title)+'</summary>'+body+'</details>';
+ const p=t=>'<p>'+esc(t)+'</p>';
+ const table=(heads,rows)=>'<div style="overflow:auto"><table><thead><tr>'+heads.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ function calculate(c,v){
+   const mode=v.mode,duel=mode==='duel'||mode==='alliance_duel',team=mode==='alliance_duel';
+   const attackers=v.attack.slice(0,mode==='duel'?1:4).filter((x,j)=>j===0||i(x.points)>0||i(x.power)>0);
+   const defenders=v.defense.slice(0,mode==='duel'?1:4).filter((x,j)=>j===0||i(x.points)>0||i(x.power)>0);
+   const total=(a,k)=>a.reduce((s,x,j)=>s+Math.floor(i(x[k])*(j===0||team?100:c.support_pct)/100),0);
+   const baseAttack=total(attackers,'points'),baseDefense=total(defenders,'points');
+   const attackPower=total(attackers,'power'),defensePower=total(defenders,'power');
+   const ap=baseAttack-Math.min(baseAttack,i(v.attackReduction));
+   const dp=baseDefense-Math.min(baseDefense,i(v.defenseReduction))+(mode==='raid'?i(v.territory):0);
+   const honor=duel?null:defensePower*100>=attackPower*c.honor_pct&&!(attackers.length>=3&&defenders.length===1);
+   const outcome=ap>dp?'attack':duel&&ap===dp?'draw':'defense';
+   const protection=c.warehouse_protection[Math.min(c.warehouse_protection.length-1,Math.max(0,i(v.warehouse)-1))];
+   const stock=i(v.stock),protectedQty=Math.ceil(stock*protection/100),exposed=stock-protectedQty;
+   let taken=0;
+   if(mode==='raid'&&outcome==='attack'){
+     const cap=BigInt(honor?c.normal_loot_pct:Math.min(c.normal_loot_pct,c.dishonorable_loot_pct));
+     const divisor=dp===0?1n:BigInt(dp);
+     const raw=dp===0?cap:BigInt(c.normal_loot_pct)*BigInt(ap-dp);
+     const numerator=raw<cap*divisor?raw:cap*divisor;
+     taken=Number(BigInt(exposed)*numerator/(100n*divisor));
+   }
+   return {ap,dp,attackPower,defensePower,requiredPower:Math.ceil(attackPower*c.honor_pct/100),honor,outcome,protectedQty,exposed,taken,remaining:stock-taken};
+ }
+ function html(c){
+   const time=n=>n/60+' min';
+   const row=(n)=>[n+1,fmt(c.habitat_points[n]),fmt(c.sentinel_points[n])];
+   const points=(key)=>c[key].map(fmt).join(' · ');
+   const simulator='<h4>Simulador de combate</h4>'+p('Informe pontos pessoais e poder para honra de cada participante. Use zero nos espaços sem reforço. Os dados são hipotéticos; o simulador não consulta adversários nem altera a crônica.')+
+   '<form id="warSimulator"><label>Modalidade<select name="mode"><option value="attack">Ataque direto</option><option value="raid">Saque do habitat</option><option value="duel">Duelo individual</option><option value="alliance_duel">Duelo de alianças</option></select></label>'+
+   ['attack','defense'].map((side)=>'<fieldset><legend>'+(side==='attack'?'Atacantes':'Defensores')+'</legend>'+[0,1,2,3].map(j=>'<div class="war-sim-row">'+input(side+j+'p',(j?'Apoio '+j:'Principal')+' · pontos',j?0:side==='attack'?1200:1000)+input(side+j+'h','Poder para honra',j?0:1000)+'</div>').join('')+'</fieldset>').join('')+
+   input('territory','Defesa territorial (só em saques)',250)+input('aReduction','Contrapesos que reduzem o ataque')+input('dReduction','Contrapesos que reduzem a defesa')+
+   '<label>Armazém<select name="warehouse">'+c.warehouse_protection.map((x,j)=>'<option value="'+(j+1)+'">Nível '+(j+1)+' · protege '+x+' de cada 100 unidades</option>').join('')+'</select></label>'+
+   input('stock','Quantidade de um recurso ou objeto exposto à regra do armazém',1000)+'<button type="submit">Calcular resultado</button><output id="warSimResult" aria-live="polite"></output></form>';
+   return '<h3>Manual de Guerra</h3>'+
+   chapter('1. Modalidades',table(['Modalidade','Preparação','Saque'],[['Ataque solo ou em grupo',c.attack_seconds+' s','Não'],['Invasão de habitat solo ou em grupo',c.attack_seconds+' s','Sim, se vencer'],['Duelo individual',c.duel_seconds+' s','Não'],['Duelo de alianças',c.alliance_duel_seconds+' s','Não']])+p('Sem limite diário, sem consumo de cargas e sem compensação pela quantidade de participantes. Um combate ativo por personagem.'))+
+   chapter('2. Atributos, estilos e fórmulas',p('Ataque = 3 × Força + 2 × Velocidade + Armadura + bônus. Defesa pessoal = Força + 2 × Velocidade + 3 × Armadura + bônus. Arcanistas usam Magia em lugar da Força. Os bônus de estilo, equipamento, runas e herança aparecem em pontos no seu perfil militar. Velocidade equipada já entra no atributo. Não somar poder geral novamente.')+
+    p('Bastião soma defesa pessoal; Sombra soma ataque; Arcanista soma ataque mágico; Sentinela soma defesa territorial. O bônus pessoal de estilo é '+c.style_base+' + '+c.style_per_day+' por dia da jornada, até o dia 60. Os contrapesos reduzem somente os pontos pessoais do estilo adversário aplicável. Ataque estritamente maior vence; empate favorece a defesa, salvo duelo.')+
+    p('Runas ofensivas e defensivas por raridade: '+points('rune_points')+' pontos. No máximo duas runas equipadas.'))+
+   chapter('3. Honra e covardia',p('O poder de honra é a média entre ataque pessoal e defesa pessoal (arredondada para baixo), somando apoios na proporção aplicável. A defesa precisa ter '+c.honor_pct+' pontos a cada 100 de poder ofensivo. Três ou quatro atacantes contra apenas um defensor são desonrosos mesmo que esse requisito seja atendido. Duelos não usam a regra de honra.')+p('Um ataque desonroso continua possível: sem recompensa militar ofensiva, saque reduzido a até '+c.dishonorable_loot_pct+' de cada 100 bens expostos e Marca da Covardia por '+c.cowardice_seconds/3600+' horas.'))+
+   chapter('4. Ataques e reforços',p('A confirmação inicia '+c.attack_seconds+' segundos de preparação. O atacado fica impedido de movimentar seus bens ou mudar seu estado, podendo pedir reforços no chat. Atributos congelados na declaração e no aceite do apoio. Só o iniciador pode cancelar antes da resolução.')+p('Cada um dos até três reforços entrega '+c.support_pct+' pontos de cada 100 de seus próprios pontos pessoais. Exemplo: 1.000 pontos rendem '+Math.floor(1000*c.support_pct/100)+' pontos de apoio. O principal usa todos os pontos. Reforços não levam a defesa do próprio habitat.'))+
+   chapter('5. Duelos',p('O adversário deve aceitar. Duelo solo: '+c.duel_seconds+' segundos totais; duelo de alianças: '+c.alliance_duel_seconds+' segundos totais. Cada participante confirmado usa todos os pontos pessoais. O líder escolhe quem pode aceitar desafios. Sem aceite, expira e há '+time(c.duel_retry_seconds)+' até desafiar o mesmo alvo. Depois de aceitar, não se pode cancelar. Duelos não saqueiam, não retiram escudos e não concedem proteção após o combate. Empate não pontua.'))+
+   chapter('6. Saques e armazéns',table(['Habitat','Defesa natural (pontos)','Sentinela adicional (pontos)'],c.habitat_points.map((x,j)=>row(j)))+p('Estruturas armadas: '+points('fort_points')+' pontos nos níveis I a IV. Defesa por objeto instalado: '+points('decor_points')+' pontos por raridade. Apenas saques somam defesa territorial.')+
+    table(['Armazém','Protegido de cada 100 unidades'],c.warehouse_protection.map((x,j)=>[j+1,x]))+
+    p('O saque retira de cada estoque a parcela exposta após a proteção, arredondada para baixo. Se o ataque vencer, a diferença de pontos dividida pela defesa multiplica o teto de '+c.normal_loot_pct+' de cada 100 expostos; o limite cai para '+c.dishonorable_loot_pct+' em desonra. Defesa zero e ataque positivo aplicam o teto. Madeira, ferro e demais materiais e objetos fabricados elegíveis seguem o mesmo cálculo.')+
+    p('Equipamentos, runas, escudos, Áureos, objetos instalados, estrutura, itens premium, carga das carroças já fora e reconhecimento militar não podem ser saqueados. O principal recebe tudo se estiver sozinho; com apoios, recebe '+c.attack_leader_share+' de cada 100 e o restante é dividido igualmente pelos apoios. Restos são distribuídos pelo maior resto fracionário, com principal primeiro e código em empate.'))+
+   chapter('7. Escudos',p('Infância protegida integralmente. No Arrebatamento, apenas duelo individual consentido. O escudo automático dura '+time(c.post_attack_seconds)+' depois de um ataque resolvido. Não pode ativar escudo durante a preparação; o iniciador perde a proteção ativa ao declarar ofensiva. Escudos guardados permanecem no inventário e podem ser acumulados. Cancelar ataque impede nova declaração contra o mesmo alvo por '+time(c.cancel_attack_seconds)+'.'))+
+   chapter('8. Insígnias, Glória e rankings',table(['Resultado','Insígnias'],[['Vitória em duelo',5],['Ataque direto solo',5],['Ataque direto em grupo (principal)',3],['Saque (principal)',2],['Defesa pessoal (principal)',7],['Defesa de habitat (principal)',5],['Apoio ofensivo vitorioso',1],['Apoio defensivo vitorioso',2],['Derrota ofensiva',-3],['Derrota defensiva',-1]])+p('Glória é a soma histórica de Insígnias positivas, não diminui com derrotas. Insígnias podem diminuir, sem saldo negativo. Condecorações são permanentes. Quatro rankings: Alianças Temíveis, Alianças Inabaláveis, Os Mais Letais e Os Implacáveis Guardiões. A mesma vitória válida contra o mesmo adversário conta uma vez a cada '+c.ranking_window_seconds/3600+' horas por papel. Saques podem continuar respeitando proteções. Autônomos, empates e vitórias ofensivas desonrosas não geram pontuação.'))+
+   chapter('9. Alianças e Transcendência',p('Até quatro membros. Ao entrar no Arrebatamento, você sai da aliança; se for líder, o remanescente de maior poder assume. Como o calendário da Era é coletivo, todos podem sair juntos. O ranking histórico permanece. A Transcendência conserva o patrimônio e herda '+c.inherit_attack_pct+' pontos de cada 100 de ataque permanente e '+c.inherit_defense_pct+' de cada 100 de defesa permanente; equipamentos e runas não entram duas vezes. O Selo das Existências registra a geração.'))+
+   chapter('10. Integridade da guerra',p('Combates combinados para manipular pontuação, derrotas intencionais e saques disfarçados podem gerar alertas para análise da administração. Um alerta não é prova de fraude nem punição automática.'))+
+   simulator;
+ }
+ function bind(root,c){
+  const form=root.querySelector('#warSimulator');if(!form)return;
+  form.addEventListener('submit',e=>{
+    e.preventDefault();const f=new FormData(form),side=name=>[0,1,2,3].map(j=>({points:i(f.get(name+j+'p')),power:i(f.get(name+j+'h'))}));
+    const r=calculate(c,{mode:f.get('mode'),attack:side('attack'),defense:side('defense'),territory:f.get('territory'),attackReduction:f.get('aReduction'),defenseReduction:f.get('dReduction'),warehouse:f.get('warehouse'),stock:f.get('stock')});
+    const title={attack:'Vitória do atacante',defense:'Vitória do defensor',draw:'Empate'}[r.outcome];
+    form.querySelector('output').innerHTML='<strong>'+title+'</strong>'+p('Ataque: '+fmt(r.ap)+' pontos · Defesa: '+fmt(r.dp)+' pontos')+(r.honor===null?p('Duelo consentido: sem regra de honra.'):p((r.honor?'Honroso':'Desonroso')+' · defesa possui '+fmt(r.defensePower)+' de '+fmt(r.requiredPower)+' pontos exigidos para honra.'))+(f.get('mode')==='raid'?p('Protegidas: '+fmt(r.protectedQty)+' · Expostas: '+fmt(r.exposed)+' · Retiradas: '+fmt(r.taken)+' · Restantes: '+fmt(r.remaining)+' unidades.'):'');
+  });
+ }
+ return {html,bind,calculate};
+})();
