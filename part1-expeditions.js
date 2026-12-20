@@ -143,15 +143,19 @@
     const today = brasiliaDayKey();
     const delta = dayDiff(state.dailyResetKey || today, today);
     if (!state.initialized || !Mundo.era) return false;
-    if (delta<=0) {
-      state.realDay=Mundo.day();
-      return false;
+    const nextDay=Mundo.day();
+    const ageChanged=state.realDay!==nextDay;
+    const previousTrial=Number(state.raptureDay||0);
+    const nextTrial=Math.max(0,nextDay-Mundo.rules.journey);
+    state.realDay=nextDay;
+    if(nextTrial!==previousTrial){
+      state.raptureDay=nextTrial;
+      if(nextTrial>0){state.raptureHourLocked=false; state.raptureRescheduledToday=false; state.raptureRemarquesToday=0; state.raptureSoloPowerUsedToday=false; state.raptureScheduleAt=0; state.raptureTrial=null; state.abyssActive=null; state.abyssToday=0; state.expeditionActive=null; state.farmActive=null; state.alliance=null; state.apprentices=[];}
     }
-    if(state.realDay===Mundo.rules.days && Mundo.day()===Mundo.rules.days){
-      Mundo.sync().catch(()=>{});
-      return false;
+    if(delta<=0){
+      if(ageChanged&&typeof saveState==='function')saveState(true);
+      return ageChanged;
     }
-    state.realDay=Mundo.day();
     state.hoursElapsed = Number(state.hoursElapsed || 0) + delta * 24;
     state.soloRaidsToday = 0; state.teamRaidsToday = 0;
     state.autoProtHours = Math.max(0, Number(state.autoProtHours || 0) - delta * 24);
@@ -162,7 +166,6 @@
     // Uma sessão iniciada antes das 07h pode terminar normalmente depois da virada.
     state.farmSessionsToday = state.farmActive ? 1 : 0; state.farmStepsToday = 0;
 
-    if (state.realDay > Mundo.rules.journey) { state.raptureDay = state.realDay-Mundo.rules.journey; state.raptureHourLocked=false; state.raptureRescheduledToday=false; state.raptureRemarquesToday=0; state.raptureSoloPowerUsedToday=false; state.raptureScheduleAt=0; state.raptureTrial=null; state.abyssActive=null; state.abyssToday=0; state.expeditionActive=null; state.farmActive=null; state.alliance=null; state.apprentices=[]; }
     state.dailyResetKey = today;
     if (typeof saveState === 'function') saveState(true);
     return true;

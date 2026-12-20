@@ -21,7 +21,7 @@ const Mundo = (() => {
   const age=d=>Math.max(10,Math.min(73,9+Number(d||1)));
   const legacyAge=(d,bonus=0)=>Math.min(18,Math.floor((Math.round(Number(d||1)*6570/59)+Number(bonus||0))/365));
   const level=(code,years,expeditions)=>Math.max(1,floors[code]||0,years+Math.floor(expeditions/rules.levelSteps));
-  let epoch,anchor,era,absolute,loading=false,amaravatiState={goal:null,insignias:null,finalized:null};
+  let epoch,anchor,era,absolute,nextBirthday,globalEra,globalDay,loading=false,amaravatiState={goal:null,insignias:null,finalized:null};
   function receiveAmaravati(data,partial=false){
     if(!data||!Number.isInteger(Number(data.goal))||Number(data.goal)<=0||data.insignias==null||!Number.isFinite(Number(data.insignias)))return;
     const old=amaravatiState;
@@ -32,7 +32,9 @@ const Mundo = (() => {
   const amaravati=()=>({...amaravatiState});
 
   const now=()=>epoch==null?Date.now():Math.floor(epoch+performance.now()-anchor);
-  const day=()=>Math.min(rules.days,absolute+Math.floor((now()-36000000)/86400000)-Math.floor((epoch-36000000)/86400000));
+  const day=()=>Math.min(rules.days,(absolute||1)+(Number.isFinite(nextBirthday)&&now()>=nextBirthday?1+Math.floor((now()-nextBirthday)/86400000):0));
+  const worldDay=()=>Math.min(rules.days,(globalDay||1)+Math.floor((now()-36000000)/86400000)-Math.floor(((epoch||now())-36000000)/86400000));
+  const worldEra=()=>globalEra||era;
   const tier=d=>d<=rules.child?1:d<=rules.youth?2:d<=rules.adult?3:4;
   async function sync(){
     if(loading)return;
@@ -44,7 +46,7 @@ const Mundo = (() => {
       globalThis.Riquezas?.listen(data.wealth||{});
       if(globalThis.Militar?.enabled?.())globalThis.Militar.signal();
       if(era && era!==data.era){location.reload();return;}
-      epoch=Number(data.ms);anchor=performance.now();era=data.era;absolute=data.day;
+      epoch=Number(data.ms);anchor=performance.now();era=data.era;absolute=data.life?.lifeDay??data.day;nextBirthday=data.life?.nextBirthday==null?null:Number(data.life.nextBirthday);globalEra=data.life?.worldEra??data.era;globalDay=data.life?.worldDay??data.day;
       floors=data.levels||{};setGold(data.aureos);receiveAmaravati(data.amaravati);
       globalThis.Atividades?.receive(data.activities,epoch);
     }finally{loading=false;}
@@ -54,5 +56,5 @@ const Mundo = (() => {
     setInterval(refresh,60000);
     document.addEventListener('visibilitychange',refresh);
   }
-  return {rules,amaravati,receiveAmaravati,age,legacyAge,level,now,day,tier,sync,watch,fmt,rewardValue,setGold,gold,get era(){return era}};
+  return {rules,worldDay,worldEra,amaravati,receiveAmaravati,age,legacyAge,level,now,day,tier,sync,watch,fmt,rewardValue,setGold,gold,get era(){return era}};
 })();

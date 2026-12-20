@@ -26,3 +26,7 @@ Protótipo isolado: tabela privada, data de nascimento definida pelo servidor, c
 4. Homologar duas crônicas com idades distintas, cruzamento de Era, proteção infantil em ambos os lados do combate, aniversários com sessão aberta, saída de aliança aos 70, Arrebatamento e Transcendência, sem perda de bens.
 
 Nenhuma mudança em produção. Base visual 9 preservada separadamente.
+
+## Etapa de progressão integrada no laboratório
+O protótipo `relogio-progressao.sql` conecta a idade do próprio jogador ao relógio, salvamento, expedições/runas (validação já contida no save), recompensas, recarga, Pulso e minijogos. O cliente recebe a próxima virada de idade, separada do reset civil, e mostra a Era global independentemente do dia de vida. Teste real do RPC de criação passou: Era no dia 17 e crônica recém-nascida aos 10 anos, variante feminina persistida, alteração fraudulenta da idade rejeitada, crônica antiga preservada.
+Ainda não liberar: regras de aliança e combate dos dois lados, fases públicas, encerramento individual e rollover mundial, herança e eventuais rotinas de verificação/arrebatamento. A regra global antiga ainda existe nesses trechos até a etapa seguinte.

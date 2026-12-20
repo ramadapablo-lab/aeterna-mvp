@@ -3,7 +3,8 @@
 begin;
 create table aeterna_private.chronicle_life (
  code text primary key references public.chronicles(chronicle_code) on delete cascade,
- born_at timestamptz not null
+ born_at timestamptz not null,
+ legacy_anchor boolean not null default false
 );
 alter table aeterna_private.chronicle_life enable row level security;
 revoke all on aeterna_private.chronicle_life from public,anon,authenticated;
@@ -14,8 +15,8 @@ with ref as (
  select (date_trunc('day',now() at time zone 'UTC'-interval '10 hours') at time zone 'UTC')+interval '10 hours' as midnight,
  (select day from aeterna_private.calendar_at(now())) as era_day
 )
-insert into aeterna_private.chronicle_life(code,born_at)
-select c.chronicle_code, ref.midnight - (greatest(1,least(63,greatest(coalesce(c.real_day,1),ref.era_day)))-1)*interval '24 hours'
+insert into aeterna_private.chronicle_life(code,born_at,legacy_anchor)
+select c.chronicle_code, ref.midnight - (greatest(1,least(63,greatest(coalesce(c.real_day,1),ref.era_day)))-1)*interval '24 hours',true
 from public.chronicles c cross join ref
 where c.owner_id is not null;
 

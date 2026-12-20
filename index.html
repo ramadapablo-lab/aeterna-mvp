@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./rebalanceamento.css?v=8">
   <script src="./vigilia.js?v=9"></script>
   <script src="./pesquisa.js"></script>
-  <script src="./mundo-vivo.js?v=2026121912"></script>
+  <script src="./mundo-vivo.js?v=20261220life"></script>
   <script src="./portraits.js?v=9"></script>
   <style>
     :root {
@@ -838,7 +838,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <span id="entryCreatureColor" class="badge">Prata Opalino</span>
           <h3 id="entryCreatureName" style="font-size: 1.12rem; margin-top: 4px;">Alvor</h3>
           <p id="entryCreatureDesc" class="stat-sub">Essência Primordial · Prévia da fase 4</p>
-          <p id="entryPreviewNote" class="stat-sub">Sua aparência acompanha a fase da Era.</p>
+          <p id="entryPreviewNote" class="stat-sub">Sua jornada começa na Infância.</p>
         </div>
       </div>
 
@@ -870,7 +870,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; flex-wrap: wrap;">
         <button id="cancelEditBtn" class="secondary" onclick="closeEntryModal()" style="display: none;">Cancelar</button>
-        <button id="confirmEntryBtn" onclick="confirmCharacterCreation()">Iniciar Jornada</button>
+        <button id="confirmEntryBtn" onclick="confirmCharacterCreation()">Iniciar Jornada na Infância</button>
       </div>
     </div>
   </div>
@@ -2241,7 +2241,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       document.getElementById("cancelEditBtn").style.display = isEditMode ? "inline-block" : "none";
       document.getElementById("confirmEntryBtn").textContent = isEditMode
         ? "Salvar Alterações"
-        : "Iniciar Jornada";
+        : "Iniciar Jornada na Infância";
 
       if (isEditMode) {
         selectedEntryCreature = state.creatureId;
@@ -2293,7 +2293,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const variant = document.getElementById("entryPortraitVariant").value || (c.id === "rosalia" ? "f" : "m");
       previewImg.onerror = () => { previewImg.onerror = null; previewImg.src = resolvePortrait(c.id, 4); };
       previewImg.src = resolvePortrait(c.id, 4, variant);
-      document.getElementById("entryPreviewNote").textContent = state.initialized ? "Sua aparência no jogo acompanha sua fase atual." : "Sua jornada acompanha a fase atual da Era.";
+      document.getElementById("entryPreviewNote").textContent = state.initialized ? "Sua aparência no jogo acompanha sua fase atual." : "Sua jornada começa na Infância.";
       document.getElementById("entryCreatureColor").textContent = c.color;
       document.getElementById("entryCreatureName").textContent = c.name;
       document.getElementById("entryCreatureDesc").textContent = `${c.title} · Prévia da fase 4`;
@@ -2327,8 +2327,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         try {await Mundo.sync();if(Vigilia.stop())return;}catch{return showToast("Não foi possível validar a Era. Tente novamente.");}
         if(Mundo.amaravati().finalized&&!Mundo.amaravati().active_code&&!window.confirm("Transcender? Seu patrimônio será preservado e sua nova existência herdará parte do poder permanente."))return;
         state.dailyResetKey=new Date(Mundo.now()-36000000).toISOString().slice(0,10);
-        state.realDay=Mundo.day();
-        state.raptureDay=Math.max(0,state.realDay-Mundo.rules.journey);
+        state.realDay=1;
+        state.raptureDay=0;
         state.initialized = true;
         state.steps = 0;
         state.createdAt = Date.now();
@@ -2349,6 +2349,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           showToast("Não foi possível criar a crônica. Confira o nome e tente novamente.");
           return;
         }
+        await Mundo.sync().catch(()=>{});
       } else saveState(true);
       closeEntryModal();
 
@@ -2409,7 +2410,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function getEraInfo() {
-      return {eraNumber:Mundo.era, dayInEra:Mundo.day(), lastDay:Mundo.day()===Mundo.rules.days};
+      return {eraNumber:Mundo.worldEra(), dayInEra:Mundo.worldDay(), lastDay:Mundo.day()===Mundo.rules.days};
     }
 
     function getProgressInfo() {
@@ -3777,7 +3778,7 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>
-<script src="./part1-expeditions.js?v=rebalance1"></script>
+<script src="./part1-expeditions.js?v=20261220life"></script>
 <script src="./part2-rapture.js?v=8"></script>
 <script src="./part21.js?v=8"></script>
 
