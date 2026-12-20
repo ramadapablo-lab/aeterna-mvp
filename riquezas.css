@@ -68,3 +68,17 @@
 #tab-diario #p23Diary details{border:1px solid #62543a;border-radius:8px;background:#151f30;margin:7px 0;padding:10px}
 #tab-runas button[data-rune-merge]{display:block;margin-top:8px}
 @media(max-width:480px){#wealth .wg{grid-template-columns:1fr}#wealth .wealth-table table{font-size:.76rem}#wealth .wealth-table :is(td,th){padding:8px 3px}}
+
+/* Loja: formas de pagamento centralizadas e seis pacotes em grade leve. */
+#wealth .wealth-payments{text-align:center;background:#202b3c;border:1px solid #465365;border-radius:12px;padding:12px;margin:12px 0 16px;color:#eef2f8;display:grid;gap:8px}
+#wealth .wealth-payment-options{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 18px;color:#f0f4fa;font-weight:600;font-size:.88rem}
+#wealth .wealth-payment-options span{white-space:normal}
+#wealth .wealth-payments small{color:#cbd5e1;font-size:.81rem;line-height:1.35}
+#wealth .wealth-pack-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#wealth .wealth-pack-grid .wealth-card{gap:6px}
+#wealth .wealth-pack-grid .wealth-pack-gold{font-size:1.1rem;color:#f1f4f9}
+#wealth .wealth-pack-grid .wealth-pack-price{font-size:.96rem;color:#e0e5ef}
+#wealth .wealth-pack-grid .wealth-pack-bonus{color:#a8d8b2;font-size:.83rem;min-height:1.45em}
+#wealth .wealth-pack-grid button{margin-top:auto}
+@media(max-width:720px){#wealth .wealth-pack-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){#wealth .wealth-pack-grid{grid-template-columns:1fr}#wealth .wealth-payment-options{gap:5px 12px}}

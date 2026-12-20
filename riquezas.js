@@ -6,14 +6,14 @@ globalThis.Riquezas=(()=>{
  const productionBoosts=new Set(['produce_10','produce_30','produce_60','produce_180']);
  const recharges=new Set(['recharge_1','recharge_2','recharge_5']);
  const shields=new Set(['small','large','shield_24h','shield_48h']);
- const cats={material:'Recursos',gear:'Equipamentos',decor:'Decorações',use:'Consumíveis',relic:'Relíquias'};
+ const cats={gear:'Equipamentos',decor:'Decorações',use:'Consumíveis',relic:'Relíquias'};
  const slots={attack:'Ofensivo',defense:'Defensivo',speed:'Movimento',focus:'Essência',natural:'Contrapeso natural',choice:'Contrapeso livre',aspect:'Aspecto'};
  const forts=['Barreira Guardiã','Torre da Vigília','Obelisco Guardião','Câmara Oculta'];
  const rarity=['Comum','Incomum','Raro','Épico','Lendário','Ancestral'];
  let flags={},militaryListening=false,audio,decorPage=0,zoom=1,wanted='',reportId=0;
  let countdownTimer;
  let forgeFilter='gear';
- let view='routes',category='material',territory='',visit=0,data,me,r,catalog,busy=false,timer,channel,visible=false;
+ let view='routes',category='gear',territory='',visit=0,data,me,r,catalog,busy=false,timer,channel,visible=false;
  const esc=x=>String(x??'').replace(/[<>&"']/g,q=>'&#'+q.charCodeAt(0)+';');
  const button=(op,text,args={},disabled=false)=>`<button type="button" class="secondary" data-act="${op}" data-params="${esc(JSON.stringify(args))}" ${disabled?'disabled':''}>${esc(text)}</button>`;
  // Feedback is tied to a confirmed RPC, not to an optimistic click.
@@ -162,14 +162,14 @@ globalThis.Riquezas=(()=>{
  }
  function bag(){
   const nav=Object.entries(cats).map(([id,t])=>button('category',t,{id},category===id)).join('');
-  const rows=entries().filter(a=>(!a.people||stock(a.id)[0])&&(a.kind==='counter'?'gear':a.kind==='aspect'?'decor':a.kind)===category&&(a.kind==='material'||stock(a.id)[0]));
+  const rows=entries().filter(a=>(!a.people||stock(a.id)[0])&&(a.kind==='counter'?'gear':a.kind==='aspect'?'decor':a.kind)===category&&stock(a.id)[0]);
   return nav+grid(rows.map(a=>{
     const [qty,waiting,free]=stock(a.id);
     let ops='';
     if(a.slot||a.kind==='aspect')ops+=button('place','Equipar',{item:a.id,slot:a.slot||'aspect'},!free);
     if(a.kind==='counter'){if(militaryRules()?.version==='B2-1')ops+=button('place','Equipar contrapeso',{item:a.id,slot:'choice'},!free);else for(const slot of ['natural','choice'])ops+=button('place',slots[slot],{item:a.id,slot},!free||!r.weakness[me.style]);}
     if(a.kind==='gear')ops+=button('recycle','Desmontar · 40%',{item:a.id},!free);
-    if(['material','decor','aspect','use'].includes(a.kind)&&free>0&&!(a.id==='seal'&&me.seal))ops+='<div class="discard-row">'+'<label>Quantidade a descartar<input type="number" name="discardQty" min="1" max="'+free+'" placeholder="1–'+free+'"></label>'+button('discard','Descartar',{item:a.id})+'</div>';
+    if(['decor','aspect','use'].includes(a.kind)&&free>0&&!(a.id==='seal'&&me.seal))ops+='<div class="discard-row">'+'<label>Quantidade a descartar<input type="number" name="discardQty" min="1" max="'+free+'" placeholder="1–'+free+'"></label>'+button('discard','Descartar',{item:a.id})+'</div>';
     if(a.kind==='use'&&(shields.has(a.id)||collectionBoosts.has(a.id)||productionBoosts.has(a.id)))ops+=(free>1?number('qty',Math.min(free,100)):'')+button('use',shields.has(a.id)?'Ativar escudo':'Ativar acelerador global',{item:a.id},!free||!r.shop);
     else if(a.kind==='use'&&recharges.has(a.id))ops+='<p>Máximo de 5 cargas. Não consome se não houver espaço.</p>'+button('use','Recuperar '+a.value+' carga(s)',{item:a.id},!free||!r.shop);
     else if(a.kind==='use')ops+=button('use','Ativar',{item:a.id},!free||(!r.war&&!(a.id==='caravan'||a.id==='cloak'&&r.scouting))||(a.id==='caravan'&&Date.parse(me.caravan_until)>Mundo.now()));
@@ -253,15 +253,17 @@ globalThis.Riquezas=(()=>{
     finally{mpChecking=false;if(view==='store'&&visible)render();}
    });
   }
-  return '<h3>Pacotes de Áureos</h3><p>'+ (mpAvailable?'Pagamento pelo Mercado Pago. Os Áureos são creditados após a confirmação do pagamento.':mpAvailable===null?'Consultando disponibilidade da Loja…':'Compras com dinheiro real em homologação.')+'</p>'+
+  return '<section class="wealth-payments" aria-label="Formas de pagamento"><strong>Formas de pagamento</strong><div class="wealth-payment-options"><span>Saldo Mercado Pago</span><span>Cartões de crédito, débito ou pré-pago</span><span>Pix</span><span>Boleto</span></div><small>Conforme disponibilidade no checkout. Os Áureos são creditados após a confirmação do pagamento.</small></section>'+
+    '<h3>Pacotes de Áureos</h3>'+
+    (mpAvailable?'':mpAvailable===null?'<p role="status">Consultando disponibilidade da Loja…</p>':'<p role="status">Compras temporariamente indisponíveis.</p>')+
     (mpMessage?'<p role="status">'+esc(mpMessage)+'</p>':'')+
-    grid(packs.map(p=>tile(esc(p.name),'<p><strong>'+Mundo.fmt(p.gold)+' Áureos</strong> · R$ '+Number(p.brl).toFixed(2).replace('.',',')+(p.bonus?' · +'+Number(p.bonus)+'% de bônus':'')+'</p>'+(mpAvailable?button('mpBuy','Comprar com Mercado Pago',{pack:String(p.gold)},mpBusy):''))).join(''));
+    '<div class="wg wealth-pack-grid">'+packs.sort((a,b)=>Number(a.brl)-Number(b.brl)).map(p=>tile(esc(p.name),'<p class="wealth-pack-gold"><strong>'+Mundo.fmt(p.gold)+' Áureos</strong></p><p class="wealth-pack-price">R$ '+Number(p.brl).toFixed(2).replace('.',',')+'</p><p class="wealth-pack-bonus">'+(p.bonus?'+'+Number(p.bonus)+'% de bônus':'')+'</p>'+(mpAvailable?button('mpBuy','Comprar',{pack:String(p.gold)},mpBusy):''))).join('')+'</div>';
  }
  async function mpCheckout(op,p,b){
   if(mpBusy)return;
   if(op==='mpBuy'){
    const pack=(r.aureos_packs||[]).find(x=>String(x.gold)===p.pack&&Number(x.brl)<=100);
-   if(!pack||!window.confirm('Comprar '+Mundo.fmt(pack.gold)+' Áureos por R$ '+Number(pack.brl).toFixed(2).replace('.',',')+'? Você será direcionado ao Mercado Pago.'))return;
+   if(!pack||!window.confirm('Comprar '+Mundo.fmt(pack.gold)+' Áureos por R$ '+Number(pack.brl).toFixed(2).replace('.',',')+'? Você será direcionado ao pagamento seguro.'))return;
   }
   mpBusy=true;b.disabled=true;mpMessage=''; 
   try{
@@ -481,7 +483,7 @@ globalThis.Riquezas=(()=>{
    if(op==='closeReport'){reportId=0;return render();}
    if(op==='openReport'){reportId=p.id;return render();}
    if(op==='archive'){territory='archive';visit=0;reportId=p.id||0;return render();}
-   if(op==='category'){category=p.id;return render();}
+   if(op==='category'){if(!Object.hasOwn(cats,p.id))return;category=p.id;return render();}
    if(op==='forgeFilter'){forgeFilter=p.id;return render();}
    if(op==='region'){reportId=0;territory=p.key||'';visit=0;return render();}
    if(op==='decorPage'){decorPage=p.id;return render();}
@@ -491,6 +493,7 @@ globalThis.Riquezas=(()=>{
      if(!(field.name in p)&&field.value)p[field.name]=field.value;
    }
    if(op==='discard'){
+     if(catalog[p.item]?.kind==='material')return showToast('Recursos permanecem no Armazém.');
      const qty=Number(b.closest('article')?.querySelector('[name=discardQty]')?.value);
      if(!Number.isInteger(qty)||qty<1||qty>stock(p.item)[2])return showToast('Informe uma quantidade livre válida.');
      if(!window.confirm('Descartar permanentemente '+qty+' × '+label(p.item)+'? Não haverá devolução ou reembolso.'))return;

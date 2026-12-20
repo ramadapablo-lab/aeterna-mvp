@@ -3,7 +3,7 @@ const ORIGIN='https://aeterna-mvp.vercel.app';
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  if(!['POST','GET'].includes(req.method))return res.status(405).json({error:'Método não permitido.'});
- const {MP_ACCESS_TOKEN:mp,MP_WEBHOOK_SECRET:secret,SUPABASE_URL:url,SUPABASE_SERVICE_ROLE_KEY:key,SUPABASE_ANON_KEY:anon,MP_AUREOS_ENABLED:enabled,MP_AUREOS_TEST_OWNER:testOwner,MP_AUREOS_TEST_OWNER_SECOND:secondOwner,MP_AUREOS_TEST_OWNER_THIRD:thirdOwner}=process.env;
+ const {MP_ACCESS_TOKEN:mp,MP_WEBHOOK_SECRET:secret,SUPABASE_URL:url,SUPABASE_SERVICE_ROLE_KEY:key,SUPABASE_ANON_KEY:anon,MP_AUREOS_ENABLED:enabled,MP_AUREOS_PUBLIC:publicEnabled,MP_AUREOS_TEST_OWNER:testOwner,MP_AUREOS_TEST_OWNER_SECOND:secondOwner,MP_AUREOS_TEST_OWNER_THIRD:thirdOwner}=process.env;
  if(!mp||!secret||!url||!key||!anon)return res.status(503).json({error:'Loja temporariamente indisponível.'});
  const bearer=req.headers.authorization;
  if(typeof bearer!=='string'||!/^Bearer [^ ]+$/.test(bearer))return res.status(401).json({error:'Entre na sua conta.'});
@@ -13,7 +13,7 @@ export default async function handler(req,res){
   const user=await u.json();
   if(!uuid.test(user.id))return res.status(401).json({error:'Conta inválida.'});
   const rpc=async(name,body)=>fetch(url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const available=enabled==='true'&&[testOwner,secondOwner,thirdOwner].some(id=>uuid.test(id||'')&&id.toLowerCase()===user.id.toLowerCase());
+  const available=enabled==='true'&&(publicEnabled==='true'||[testOwner,secondOwner,thirdOwner].some(id=>uuid.test(id||'')&&id.toLowerCase()===user.id.toLowerCase()));
   if(req.method==='GET'){
    const order=req.query?.order;
    if(!order)return res.status(200).json({available});
@@ -23,9 +23,9 @@ export default async function handler(req,res){
    const data=await result.json();
    return data?res.status(200).json(data):res.status(404).json({error:'Pedido não encontrado.'});
   }
-  if(!available)return res.status(503).json({error:'Loja em homologação. Compras ainda indisponíveis.'});
+  if(!available)return res.status(503).json({error:'Loja temporariamente indisponível.'});
   const pack=String(req.body?.pack||'');
-  if(!['250','500','1050','2750','5750'].includes(pack))return res.status(400).json({error:'Pacote inválido.'});
+  if(!['250','500','1050','1575','2750','5750'].includes(pack))return res.status(400).json({error:'Pacote inválido.'});
   const result=await rpc('mp_aureos_create',{owner_in:user.id,pack_in:pack});
   if(!result.ok)return res.status(409).json({error:'Não foi possível iniciar o pedido. Confira sua crônica e tente novamente mais tarde.'});
   const order=await result.json();

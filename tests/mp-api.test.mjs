@@ -60,3 +60,11 @@ test('conciliação consulta pagamento real pela referência e só então credit
   const r2=response();await reconcile({method:'GET',headers:{}},r2);assert.equal(r2.statusCode,401);
  }finally{globalThis.fetch=originalFetch;}
 });
+test('Loja pública: sexto pacote exato, conta autenticada e flag de pausa',async()=>{
+ const stranger='00000000-0000-0000-0000-000000000007';process.env.MP_AUREOS_PUBLIC='true';
+ let calls=[];globalThis.fetch=async(url,init)=>{calls.push([url,init]);if(url.endsWith('/auth/v1/user'))return json({id:stranger});if(url.endsWith('/mp_aureos_create'))return json({id:order,gold:1575,cents:3000});return json({init_point:'https://www.mercadopago.com.br/checkout'});};
+ try{
+ const req={method:'POST',headers:{authorization:'Bearer mock'},body:{pack:'1575',price:1}};let r=response();await checkout(req,r);assert.equal(r.statusCode,200);assert.equal(JSON.parse(calls.at(-1)[1].body).items[0].unit_price,30);
+ process.env.MP_AUREOS_ENABLED='false';r=response();await checkout(req,r);assert.equal(r.statusCode,503);
+ }finally{globalThis.fetch=originalFetch;delete process.env.MP_AUREOS_PUBLIC;process.env.MP_AUREOS_ENABLED='true';}
+});
