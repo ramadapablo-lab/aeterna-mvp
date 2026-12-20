@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" href="/inf_alvor.jpg" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="./military-polish.css?v=2026121916">
   <script src="./vigilia.js?v=2026121915"></script>
   <script src="./pesquisa.js"></script>
   <script src="./mundo-vivo.js?v=2026121912"></script>
@@ -924,7 +925,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div class="asc-existence-label">A SUA EXISTÊNCIA</div>
         <h1 id="playerDisplayName" style="font-size: 1.45rem; margin-top: 6px;">Viajante</h1>
         <p id="portraitCaption" class="stat-sub">Fase 1 — Infância · 0 anos</p>
-        <p id="militaryHero" hidden></p><div id="existenceSeal"></div>
+        <p id="militaryHero" hidden></p><div id="existenceSeal"></div><div id="privateMilitaryPower" hidden></div>
 
         <div class="progress-wrap">
           <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted);">
@@ -946,7 +947,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <button class="tab-btn active" onclick="openTab('missoes', this)">Expedições, Missões & Arrebatamento</button>
       <button class="tab-btn" onclick="openTab('raras', this)">6 Missões Raras & Títulos</button>
       <button class="tab-btn" onclick="openTab('alianca', this)">Aliança e Social</button>
-      <button class="tab-btn" onclick="openTab('perfis', this)">Reino & Saques</button>
+      <button class="tab-btn" onclick="openTab('perfis', this)">Reino</button>
       <button class="tab-btn" onclick="openTab('codice', this)">Códice de Aeterna</button>
       <button class="tab-btn" onclick="openTab('familia', this)">Família & PINs</button>
       <button class="tab-btn" onclick="openTab('rotas', this)">Rotas de Coleta</button>
@@ -1028,9 +1029,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       </div>
 
       <div class="panel">
-        <h2>Reino & Saques (7/Dia: 3 Solo + 4 por Equipe)</h2>
+        <h2>Reino</h2>
         <p class="desc">
-          15–69 anos · Infância protegida · Uma disputa por par a cada dia · 15 perfis por página em ordem rotativa.
+          Infância protegida · Ataques pelo mapa em Territórios.
         </p>
         <div style="margin-bottom: 12px;">
           <button class="secondary small-btn" onclick="rotateProfilesOrder()">↻ Girar Ordem do Reino</button>
@@ -1042,10 +1043,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div id="profilesPagination" class="pagination-bar"></div>
       </div>
 
-      <div class="panel">
-        <h2>Rastro de Pegadas & Revanche Marcada</h2>
-        <div id="footprintsList"></div>
-      </div>
     </section>
 
     <!-- ABA 5: FAMÍLIA & PINS -->
@@ -1676,6 +1673,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
               if(localStorage.getItem(pendingKey)===queuedDraft) localStorage.removeItem(pendingKey);
             } catch {}
             saveState(false);
+            globalThis.Militar?.signal?.();
           }
         });
         ascCloudQueue = job.catch(() => {});
@@ -2915,24 +2913,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <div class="stat-sub">Meta Amaravati · Expedições: ${Number(state.expeditionsTotal || 0)}/350</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Idade & Nível</div>
-          <div class="stat-value">${prog.years} anos · Nv. ${prog.level}</div>
+          <div class="stat-label">Idade</div>
+          <div class="stat-value">${prog.years} anos</div>
           <div class="stat-sub">Aniversários celebrados: ${state.celebratedBirthdays.length}</div>
         </div>
-        ${globalThis.Militar?.enabled?.()?`<div class="stat-card"><div class="stat-label">Guerra & Escudo</div><div class="stat-value">${prog.isInfancy?'Protegido':prog.inRapture?'Duelos individuais':prog.inEternal?'Encerrados':'Sem limite de ataques'}</div><div class="stat-sub">Consulte a proteção e os resultados no Domínio Militar.</div></div>`:`        <div class="stat-card">
-          <div class="stat-label">Saques (7/Dia) & Escudo</div>
-          <div class="stat-value">${
-            prog.inRapture || prog.inEternal ? "Encerrados"
-              : prog.isInfancy ? "Protegido"
-                : `${state.soloRaidsToday}/3 solo · ${state.teamRaidsToday}/4 eq.`
-          }</div>
-          <div class="stat-sub">${
-            prog.inRapture || prog.inEternal ? "Modo Arrebatamento ativo"
-              : prog.isInfancy ? "Saques abrem aos 15 anos"
-                : `Escudo: ${state.shieldDays}d · Proteção automática · <span data-shield-clock>Ver Reino</span>`
-          }</div>
+        <div class="stat-card" id="protectionCard" data-child="${prog.isInfancy}" data-rapture="${prog.inRapture||prog.inEternal}">
+          <div class="stat-label">Proteção</div><div class="stat-value" data-protection-status>Consultando…</div><div class="stat-sub" data-protection-clock></div>
         </div>
-`}
         <div class="stat-card">
           <div class="stat-label">Relíquias & Honra</div>
           <div class="stat-value">${state.completedRare.length}/6 Raras</div>
@@ -2940,6 +2927,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         </div>
       `;
 
+      globalThis.Militar?.renderProtection?.();
       // Aba 1: Missões Diárias / Arrebatamento / Eterno
       const missionsDiv = document.getElementById("missionsContent");
       if (prog.inEternal) {
@@ -3039,10 +3027,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       // Aba 4: Reino, Saques (15 por página rotativa) & Pegadas
       renderRealmProfiles();
-
-      document.getElementById("footprintsList").innerHTML = state.footprints.length
-        ? state.footprints.map((fp) => `<div class="list-item"><span>${fp}</span></div>`).join("")
-        : `<div class="rule-note">Nenhuma pegada registrada até agora.</div>`;
 
       // Aba 5: Família
       const todayFam = state.familyLogs.filter((l) => l.day === state.realDay);
@@ -3719,16 +3703,16 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=vivo1"></script>
-<script src="./riquezas.js?v=2026121915"></script>
+<script src="./riquezas.js?v=2026121916"></script>
 <link rel="stylesheet" href="./codice.css">
 <script src="./codice-dados.js"></script>
 <script src="./codice.js"></script>
 <script src="./manual-guerra.js"></script>
-<script src="./militar.js?v=2026121915"></script>
+<script src="./militar.js?v=2026121916"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>
-<script src="./part1-expeditions.js?v=2026121912"></script>
+<script src="./part1-expeditions.js?v=2026121916"></script>
 <script src="./part2-rapture.js?v=2026121802"></script>
 <script src="./part21.js?v=2026121912"></script>
 

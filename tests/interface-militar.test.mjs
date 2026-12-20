@@ -5,9 +5,9 @@ import {JSDOM} from 'jsdom';
 const config=JSON.parse(readFileSync('supabase/migrations/037_nucleo_militar_pontos.sql','utf8').match(/select '({[\s\S]+?})'::jsonb/)[1]);
 const flush=()=>new Promise(r=>setTimeout(r,10));
 test('Interface militar: declaração, alerta do defensor, chat, reforço, cancelamento e relatório',async t=>{
- const dom=new JSDOM('<!doctype html><body><div id="militaryPanel"></div></body>',{runScripts:'outside-only'});
+ const dom=new JSDOM('<!doctype html><body><div id="militaryPanel"></div><div id="privateMilitaryPower" hidden></div><div id="protectionCard" data-child="false" data-rapture="false"><div data-protection-status></div><div data-protection-clock></div></div></body>',{runScripts:'outside-only'});
  const w=dom.window;t.after(()=>w.close());
- let battles=[],calls=[],toasts=[],enabled=true;
+ let battles=[],calls=[],toasts=[],enabled=true,shieldUntil=new Date(Date.now()+3600000).toISOString();
  const base={id:'b1',actor:'Bravos',target:'Nocthar',mode:'raid',grouped:true,deadline:new Date(Date.now()+30000).toISOString()};
  w.ascReady=true;w.Vigilia={stop:()=>false};w.Mundo={now:()=>Date.now()};w.showToast=x=>toasts.push(x);w.confirm=()=>true;
  w.Riquezas={militaryListen(){},refresh(){}};
@@ -17,7 +17,7 @@ test('Interface militar: declaração, alerta do defensor, chat, reforço, cance
  const profile={style:'Sombra',attributes:{strength:3,speed:2,armor:1},attack:10,defense:9,territorial:2,power:9,attack_detail:{},defense_detail:{},territorial_detail:{}};
  w.sbClient={rpc:async(name,args)=>{
   calls.push({name,args});
-  if(name==='military_context')return {data:{enabled,battles,alliance:true,rewards:{insignias:105,gloria:120,medals:[{threshold:100,name:'Combatente'}],milestones:[{threshold:100,name:'Combatente'}]}}};
+  if(name==='military_context')return {data:{enabled,battles,alliance:true,shield_until:shieldUntil,profile,rules:config,rewards:{insignias:105,gloria:120,medals:[{threshold:100,name:'Combatente'}],milestones:[{threshold:100,name:'Combatente'}]}}};
   if(name==='military_rankings')return {data:{alliance_attack:[{position:1,name:'Vigília',wins:2,losses:1,battles:3,success:66.7}],alliance_defense:[],player_attack:[],player_defense:[]}};
   if(name==='military_self')return {data:{profile,rules:config,war_enabled:enabled}};
   if(name==='military_reports')return {data:[report]};
@@ -26,7 +26,7 @@ test('Interface militar: declaração, alerta do defensor, chat, reforço, cance
  w.militaryCommand=async args=>{calls.push({name:'command',args});};
  w.eval(readFileSync('manual-guerra.js','utf8'));w.eval(readFileSync('militar.js','utf8'));
  await w.Militar.signal();w.Militar.tab('militar');await flush();
- assert.match(w.document.getElementById('militaryPanel').textContent,/Você perdeu 40/);
+ assert.match(w.document.getElementById('militaryPanel').textContent,/Você perdeu 40/);assert.match(w.document.querySelector('[data-protection-status]').textContent,/Escudo ativo/);assert.match(w.document.querySelector('[data-protection-clock]').textContent,/^\d{2}:\d{2}:\d{2}$/);assert.equal(w.document.querySelectorAll('#protectionCard').length,1);shieldUntil=null;await w.Militar.signal();assert.match(w.document.querySelector('[data-protection-status]').textContent,/Sem escudo/);assert.ok(w.document.querySelector('.military-report-card[data-result=loss]'));assert.equal(w.document.querySelector('.military-report-card details').open,false);
  assert.match(w.document.getElementById('militaryRewardPanel').textContent,/Combatente/);
  assert.match(w.document.getElementById('militaryRankingPanel').textContent,/Alianças Temíveis/);
  assert.match(w.document.getElementById('militaryRankingPanel').textContent,/Vigília/);

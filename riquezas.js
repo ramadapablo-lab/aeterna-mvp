@@ -112,6 +112,17 @@ globalThis.Riquezas=(()=>{
    alliance:report?x.alliance:v.alliance,shield:active(v.protected_until??(report?x.escudo:me.shield)),aegis:active(report?x.egide:(me.charges>0?me.aegis:null)),damaged:active(v.damaged_until),
    returning:!report&&returned,evolving:!report&&evolved};
  }
+ const militaryRules=()=>globalThis.Militar?.rules?.();
+ const itemPoints=a=>{const c=militaryRules();if(!c||!a)return '';
+  const v=Number(a.value)||0,style=me.style,fmt=n=>(n>0?'+':'')+n+' pts';
+  if(a.kind==='gear'){
+   const effect=a.effect,delta=v-(Number(catalog[data.places?.[a.slot]]?.value)||0),bonus=n=>effect==='speed'?[n*c.speed_multiplier*c.attack_weights[1],n*c.speed_multiplier*c.defense_weights[1]]:effect==='attack'||effect==='focus'&&style==='Arcanista'?[n*c.gear_multiplier,0]:effect==='defense'||effect==='focus'?[0,n*c.gear_multiplier]:[0,0];
+   const [atk,def]=bonus(v),[da,dd]=bonus(delta);return '<p>Equipado: '+fmt(atk)+' ataque · '+fmt(def)+' defesa'+(data.places?.[a.slot]&&data.places[a.slot]!==a.id?' · Troca: '+fmt(da)+' ataque / '+fmt(dd)+' defesa':'')+'</p>';
+  }if(a.kind==='counter')return '<p>Reduz '+(v*c.counter_multiplier)+' pts pessoais contra '+esc(a.effect)+' (não acumula iguais).</p>';
+  if(a.kind==='decor')return '<p>Instalado: +'+Number(a.military_defense_points||0)+' pts de defesa territorial.</p>';return '';
+ };
+ const homeBonus=()=>{const c=militaryRules();if(!c||me.home>=4)return '';const i=me.home-1;return '<p>Defesa territorial: +'+(c.habitat_points[i+1]-c.habitat_points[i]+(me.style==='Sentinela'?c.sentinel_points[i+1]-c.sentinel_points[i]:0))+' pts na evolução.</p>';};
+ const fortBonus=i=>{const c=militaryRules();if(!c)return '';if(i===3)return '<p>Não acrescenta defesa militar.</p>';const n=me.forts[i],current=n?c.fort_points[n-1]:0,next=n<4?c.fort_points[n]:current;return '<p>'+current+' pts de defesa quando armada'+(n<4?' · Próximo nível: '+next+' pts':'')+'.</p>';};
  const title=a=>image(art.item(a),'◈')+esc(label(a.id))+(a.tier?` <em class="tier${a.tier}">${rarity[a.tier-1]}</em>`:'');
  const entries=()=>Object.values(catalog);
  const owned=()=>entries().filter(a=>stock(a.id)[0]||stock(a.id)[1]);
@@ -139,7 +150,7 @@ globalThis.Riquezas=(()=>{
     if(a.kind==='use'&&(shields.has(a.id)||collectionBoosts.has(a.id)||productionBoosts.has(a.id)))ops+=(free>1?number('qty',Math.min(free,100)):'')+button('use',shields.has(a.id)?'Ativar escudo':'Ativar acelerador global',{item:a.id},!free||!r.shop);
     else if(a.kind==='use'&&recharges.has(a.id))ops+='<p>Máximo de 5 cargas. Não consome se não houver espaço.</p>'+button('use','Recuperar '+a.value+' carga(s)',{item:a.id},!free||!r.shop);
     else if(a.kind==='use')ops+=button('use','Ativar',{item:a.id},!free||(!r.war&&!(a.id==='caravan'||a.id==='cloak'&&r.scouting))||(a.id==='caravan'&&Date.parse(me.caravan_until)>Mundo.now()));
-    return tile(title(a),`<p>${qty} no estoque · ${free} livres · ${waiting} aguardando</p>`+ops);
+    return tile(title(a),`<p>${qty} no estoque · ${free} livres · ${waiting} aguardando</p>`+itemPoints(a)+ops);
   }).join('')||'<p>Nenhum item nesta categoria.</p>')+'<h3>Equipados</h3>'+grid(Object.entries(slots).map(([slot,t])=>tile(t,
     data.places?.[slot]?label(data.places[slot])+button('place','Retirar',{slot}):'Livre')).join(''));
  }
@@ -158,7 +169,7 @@ globalThis.Riquezas=(()=>{
   return productionStatus()+grid(entries().filter(a=>a.recipe&&!a.people&&a.kind!=='counter').sort((a,b)=>a.tier-b.tier).map(a=>{
    const cost=Object.entries(a.recipe),pending=producing('craft',a.id);
    return tile(title(a),'<p>'+cost.map(([k,v])=>v+' '+label(k)).join(' · ')+baseTime('craft',Math.max(1,Math.min(6,a.tier||1)))+'</p>'+
-     (a.effect?`<p>${a.kind==='counter'?'−'+a.value+'% habilidade de '+a.effect:'+'+a.value+' · '+slots[a.slot]}</p>`:'')+
+     itemPoints(a)+
      button('craft',pending?'Em produção':'Fabricar',{item:a.id},pending||cost.some(([k,v])=>stock(k)[2]<v)));
   }).join(''));
  }
@@ -175,7 +186,7 @@ globalThis.Riquezas=(()=>{
   const goods=groups.map(([name,kind])=>'<h3>'+name+'</h3>'+grid(entries().filter(a=>a.price&&(a.kind===kind||kind==='decor'&&a.kind==='aspect')).map(a=>{
    const blocked=a.id==='aegis'&&!r.war;
    const max=a.kind==='material'?Math.max(0,Math.min(100,Math.floor(me.gold/a.price),Math.floor(data.room/a.lot))):1;
-   return tile(title(a),'<p>'+esc(description(a))+'</p>'+ (a.kind==='material'?'<label>Lotes '+(max?select('qty',Array.from({length:max},(_,i)=>[i+1,String(i+1)])):select('qty',[[0,'Indisponível']]).replace('<select','<select disabled'))+'</label><p data-shop-total data-item="'+esc(a.id)+'">'+(max?a.lot:'0')+' unidades · '+Mundo.fmt(max?a.price:0)+' Áureos</p>':'')+
+   return tile(title(a),'<p>'+esc(description(a))+'</p>'+itemPoints(a)+ (a.kind==='material'?'<label>Lotes '+(max?select('qty',Array.from({length:max},(_,i)=>[i+1,String(i+1)])):select('qty',[[0,'Indisponível']]).replace('<select','<select disabled'))+'</label><p data-shop-total data-item="'+esc(a.id)+'">'+(max?a.lot:'0')+' unidades · '+Mundo.fmt(max?a.price:0)+' Áureos</p>':'')+
     button('shop',blocked?'Aguarda invasões':'Comprar · '+Mundo.fmt(a.price)+' Áureos por '+(a.kind==='material'?'lote':'unidade'),{item:a.id},!r.shop||a.price<50||me.gold<a.price||max<1||blocked));
   }).join(''))).join('');
   return '<p>Mercado oficial · use seus Áureos conquistados no jogo.</p>'+goods;
@@ -265,11 +276,11 @@ globalThis.Riquezas=(()=>{
     const cost=r.home_recipes?.[me.home+1]||{rock:r.home_cost[me.home]};
     const entries=Object.entries(cost),need=entries.reduce((n,[,v])=>n+v,0);
     html+='<article class="hab-upgrade"><h3>Evoluir para '+names[me.home]+'</h3><div class="hab-cost">'+entries.map(([k,v])=>'<span class="'+(stock(k)[2]>=v?'enough':'missing')+'">'+esc(label(k))+' <strong>'+stock(k)[2]+'/'+v+'</strong></span>').join('')+'</div>'+
-     (need>r.capacity[me.depot-1]?'<p>Amplie o Armazém primeiro.</p>':'')+button('home',producing('home','home')?'Em evolução':'Evoluir habitat'+baseTime('home',me.home+1),{},producing('home','home')||entries.some(([k,v])=>stock(k)[2]<v)||need>r.capacity[me.depot-1])+'</article>';
+     homeBonus()+(need>r.capacity[me.depot-1]?'<p>Amplie o Armazém primeiro.</p>':'')+button('home',producing('home','home')?'Em evolução':'Evoluir habitat'+baseTime('home',me.home+1),{},producing('home','home')||entries.some(([k,v])=>stock(k)[2]<v)||need>r.capacity[me.depot-1])+'</article>';
    }
    if(me.depot<r.capacity.length)html+=button('depot',producing('depot','depot')?'Em ampliação':'Ampliar Armazém · '+r.store_cost[me.depot]+' '+label('wood')+baseTime('depot',me.depot+1),{},producing('depot','depot')||stock('wood')[2]<r.store_cost[me.depot]);
    html+=grid(forts.map((f,i)=>tile(image(art.url('defesas/'+(i+1)+'_0'+Math.max(1,me.forts[i])),'◉')+f+' · '+me.forts[i],
-    (me.forts[i]<4?button('fort',producing('fort',i+1)?'Em construção':'Construir · '+r.defense_cost[me.forts[i]]+' '+label('rock')+baseTime('fort',me.forts[i]+1),{qty:i+1},producing('fort',i+1)||stock('rock')[2]<r.defense_cost[me.forts[i]]):'')+
+    fortBonus(i)+(me.forts[i]<4?button('fort',producing('fort',i+1)?'Em construção':'Construir · '+r.defense_cost[me.forts[i]]+' '+label('rock')+baseTime('fort',me.forts[i]+1),{qty:i+1},producing('fort',i+1)||stock('rock')[2]<r.defense_cost[me.forts[i]]):'')+
     button('arm',me.armed.includes(i+1)?'Retirar':'Ativar',{qty:i+1},!me.forts[i]))).join(''));
   }
   return html+'<h3>Decorações</h3>'+grid(Array.from({length:count},(_,i)=>{
@@ -338,7 +349,7 @@ globalThis.Riquezas=(()=>{
    returned=priorTrips.some(t=>Date.parse(t.due)<=Mundo.now()&&!(data.trips||[]).some(n=>n.id===t.id));
    evolved=priorHome!=null&&data.me?.home>priorHome;
    if(data.notices?.length&&data.notices[0].at!==last)showToast('Arauto · '+data.notices[0].body);
-   me=data.me;Mundo.setGold(me.gold);r=data.rules||r;catalog=data.catalog||catalog;
+   me=data.me;Mundo.setGold(me.gold);r=data.rules||r;catalog=data.catalog||catalog;if(mutating||evolved)globalThis.Militar?.signal?.();
    if(mutating){
     const message=successText(op,args);
     feedback(message,'success');protectRepeat(key,op);showToast('✓ '+message);

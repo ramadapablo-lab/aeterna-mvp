@@ -77,7 +77,7 @@ test('Motor de pontos: atributos, estilos, honra 55%, reforços, contrapesos, em
  assert.equal((await scalar('public.military_self()')).profile.code,'H2');
 });
 test('Domínio Militar só consulta o próprio perfil e mostra memória de cálculo',async t=>{
- const {window:w}=new JSDOM('<div id="militaryPanel"></div>',{runScripts:'outside-only'});t.after(()=>w.close());
+ const {window:w}=new JSDOM('<div id="privateMilitaryPower" hidden></div><div id="militaryPanel"></div>',{runScripts:'outside-only'});t.after(()=>w.close());
  w.ascReady=true;w.Vigilia={stop:()=>false};let calls=0;
  w.sbClient={rpc:async(...args)=>{calls++;if(args[0]==='military_status')return {data:[]};assert.deepEqual(args,['military_self']);return{data:{
   profile:{style:'Sombra',attack:888,defense:798,territorial:100,power:843,attributes:{strength:133,magic:0,speed:133,armor:133},
@@ -85,6 +85,6 @@ test('Domínio Militar só consulta o próprio perfil e mostra memória de cálc
   rules:JSON.parse(read('supabase/migrations/037_nucleo_militar_pontos.sql').match(/select '({[\s\S]+?})'::jsonb/)[1]),war_enabled:false
  }};}};
  w.eval(read('manual-guerra.js'));w.eval(read('militar.js'));w.Militar.tab('militar');await new Promise(r=>setTimeout(r,10));
- assert.equal(calls,2);assert.match(w.document.body.textContent,/888 pts/);assert.match(w.document.body.textContent,/3 × Força/);
+ assert.equal(calls,2);assert.match(w.document.querySelector('#privateMilitaryPower').textContent,/888 pts/);assert.match(w.document.querySelector('#privateMilitaryPower').textContent,/privada/);assert.equal(w.document.querySelector('[data-military-section=regulamento]').hidden,true);w.document.querySelector('[data-military-tab=regulamento]').click();assert.equal(w.document.querySelector('[data-military-section=regulamento]').hidden,false);assert.match(w.document.querySelector('[data-military-section=regulamento]').textContent,/3 × Força/);
  assert.match(w.document.body.textContent,/Combates ainda indisponíveis/);
 });
