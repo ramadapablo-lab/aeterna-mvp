@@ -1,4 +1,4 @@
-# Missões Raras — especificação aprovada, implementação pendente
+# Missões Raras — especificação e implementação
 
 As seis missões narrativas existentes mantêm IDs, títulos, calendário e histórico.
 A nova etapa interativa substitui a resposta escrita como único requisito; o Arauto
@@ -16,11 +16,11 @@ Não há bônus pago, repetição oficial nem perda de relíquias já obtidas.
 
 R1: 0–3 acertos falha; 4–5 conclusão; 6 excelência; 7 triunfo.
 R2: 0–6 falha; 7–9 conclusão; 10–11 excelência; 12 triunfo.
-Demais critérios devem ser calibrados por testes automáticos e humanos.
+R3: 6/8/9 acertos; R4: saída em até 22 movimentos, excelência até 15, triunfo até 10 sem armadilha; R5: vitória com pelo menos 1/5/10 pontos de vida; R6: 8/10/12 associações. Esses limiares podem ser ajustados após observação de partidas reais.
 Manter tempo razoável, clareza do objetivo, alternativas visualmente distinguíveis
 e dificuldade crescente sem tornar a última impossível.
 
-## Integração técnica necessária antes de publicar
+## Integração técnica implementada
 
 - Hoje `public.save_world` confere o calendário de `completedRare`, mas não prova
   vitória num desafio. `wealth.chronicle_rewards` paga automaticamente 10/15/20/25/30/35
@@ -41,4 +41,8 @@ e dificuldade crescente sem tornar a última impossível.
 - Testar cada limite temporal e faixa de pontuação, perda de conexão, atualização
   concorrente, transição de dia, nova crônica/transcendência, replay, manipulação
   de pontuação, título/recompensa e o comportamento de contas antigas.
-- Migração e publicação somente depois de validar código e servidor juntos.
+- Migração com chave desligada por padrão. Ativação coordenada após implantação do frontend. As contas que já passaram de uma convocação têm uma janela transitória de 24 horas após a ativação (até o fim da Juventude), sem repetir conquistas.
+- Recompensas por conclusão/excelência/triunfo: 60%/80%/100% do valor antigo, sem mudança do teto; falha não concede recompensa. A decisão narrativa é armazenada no servidor e exibida no cartão, sem alterar atributos ou economia.
+- O servidor impede pontuação declarada, repetições, ações fora do relógio e concessão sem prova; isto não constitui proteção absoluta contra automação de navegador.
+- Testes: testes JavaScript existentes e novos, e suite SQL transacional (seis caminhos vitoriosos, expiração, turno obsoleto, resultado terminal, visibilidade de memória, recompensa e guarda de conclusão). Nenhum dado real de jogador é alterado nesses testes.
+- Rollback operacional: desativar a abertura com update aeterna_private.rare_release set activated_at=null where singleton; reverter frontend à versão anterior somente de forma coordenada. Não apagar tentativas nem recompensas já concedidas.

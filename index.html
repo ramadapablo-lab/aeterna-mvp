@@ -1724,6 +1724,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         }
         return true;
       } catch (e) {
+        if(e.message==="RARE_PROOF_REQUIRED"&&globalThis.RareTrials){
+          try{if(await RareTrials.reconcileLegacy())return pushChronicleToCloud(allowRecharge);}catch{}
+        }
         if (e.message === "ASC_CONFLICT") {
           if (badge) { badge.className = "sync-pill offline"; badge.textContent = "⚠ Conflito de salvamento"; }
           let backedUp = false;
@@ -2563,24 +2566,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       renderAll(true);
     }
 
-    function completeRareMission(id) {
-      if(Vigilia.stop())return;
-      if (state.completedRare.includes(id)) return;
-      const rare = RARE_MISSIONS.find((r) => r.id === id);
-      if(!rare || state.realDay<rare.day || state.realDay>Mundo.rules.journey)return;
-      const input = document.getElementById(`rare_input_${id}`);
-      const check = validateText(input ? input.value : "", 15);
-      if (!check.ok) {
-        showToast(check.reason);
-        return;
-      }
-      state.completedRare.push(id);
-      state.steps += rare.pts;
-      ascCelebrate("rare",rare.title,"+"+Mundo.rewardValue(rare.pts)+" Áureos");
-      showToast(`Missão Rara concluída! +${Mundo.rewardValue(rare.pts)} Áureos!`);
-      renderAll(true);
-    }
-
     // Alianças (até 4 jogadores · 15–69 anos), Operações em Equipe (4/dia) & Apadrinhamento (até 2)
     function adoptApprentice() {
       if(Vigilia.stop())return;
@@ -2846,6 +2831,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       if (btn) btn.classList.add("active");
       MundoUI.tab(tabKey);
       globalThis.Riquezas?.tab(tabKey);
+      if(tabKey==="raras") globalThis.RareTrials?.refresh(true);
       if(tabKey==="runas") globalThis.aeternaPart1?.renderRunes?.();
       globalThis.Militar?.tab(tabKey);
       if(tabKey==="bau") globalThis.Habitat?.mount(state.creatureId,ascOwner,state.chronicleCode);
@@ -3008,10 +2994,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         const diff = rareAlert.day - state.realDay;
         alertBox.classList.add("visible");
         document.getElementById("rareAlertTitle").textContent = diff === 0
-          ? `Missão Rara Liberada Hoje: ${rareAlert.title} (+${Mundo.rewardValue(rareAlert.pts)} Áureos)`
+          ? `Missão Rara Liberada Hoje: ${rareAlert.title} (até ${Mundo.rewardValue(rareAlert.pts)} Áureos)`
           : `Missão Rara aos ${Mundo.age(rareAlert.day)} anos: ${rareAlert.title}`;
         document.getElementById("rareAlertBody").textContent = diff === 0
-          ? `Foco: ${rareAlert.focus}. Abra a aba "6 Missões Raras & Títulos" para registrar.`
+          ? `Foco: ${rareAlert.focus}. Abra a aba "6 Missões Raras & Títulos" para ler a convocação.`
           : `Foco previsto: ${rareAlert.focus}. Prepare-se, e boa sorte!`;
       } else {
         alertBox.classList.remove("visible");
@@ -3068,30 +3054,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         missionsDiv.replaceChildren();
       }
 
-      document.getElementById("rareList").innerHTML = RARE_MISSIONS.map((r) => {
-        const done = state.completedRare.includes(r.id);
-        const isToday = state.realDay >= r.day && !prog.inRapture && !prog.inEternal;
-        return `
-          <div class="mission-card ${done ? "done" : ""}">
-            <div>
-              <div class="mission-meta">
-                <span>A partir dos ${Mundo.age(r.day)} anos · ${r.phase}</span>
-                <span class="pts-badge">+${Mundo.rewardValue(r.pts)} Áureos</span>
-              </div>
-              <div class="mission-title">${r.title}</div>
-              <div class="mission-objective">${isToday || done ? r.prompt : `Foco previsto: ${r.focus}`}</div>
-            </div>
-            <div>
-              ${done
-                ? `<span style="color: var(--ok); font-weight: 700;">Relíquia Conquistada</span>`
-                : isToday
-                  ? `<textarea id="rare_input_${r.id}" placeholder="Registre sua resposta da Missão Rara..."></textarea>
-                     <button style="margin-top: 8px; width: 100%;" onclick="completeRareMission('${r.id}')">Concluir Missão Rara</button>`
-                  : `<span class="stat-sub">Disponível aos ${Mundo.age(r.day)} anos</span>`}
-            </div>
-          </div>
-        `;
-      }).join("");
+      globalThis.RareTrials?.render();
+      if(document.getElementById("tab-raras")?.classList.contains("active")) globalThis.RareTrials?.refresh();
 
       document.getElementById("honorsList").innerHTML = HONOR_TITLES_CATALOG.map((t) => {
         const unlocked = state.unlockedTitles.includes(t.id);
@@ -3819,6 +3783,8 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=9"></script>
 <script src="./riquezas.js?v=12-arauto"></script>
+<link rel="stylesheet" href="./rare-trials.css?v=12">
+<script src="./rare-trials.js?v=12"></script>
 <link rel="stylesheet" href="./codice.css">
 <script src="./codice-dados.js"></script>
 <script src="./codice.js?v=9"></script>
