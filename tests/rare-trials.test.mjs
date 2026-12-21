@@ -19,3 +19,9 @@ test('official result is recorded only after server proof and choice',()=>{
  assert.match(sql,/revoke all on function public\.rare_trial\(jsonb\) from public,anon/);
  assert.match(sql,/activated_at timestamptz/);
 });
+test('public RPC uses invoker and elevated function is isolated',()=>{
+ const migration=fs.readFileSync('supabase/migrations/063_rare_api_isolation.sql','utf8');
+ assert.match(migration,/alter function public\.rare_trial\(jsonb\) set schema aeterna_rare_api/);
+ assert.match(migration,/language sql security invoker/);
+ assert.match(migration,/grant usage on schema aeterna_rare_api to authenticated/);
+});

@@ -46,3 +46,5 @@ e dificuldade crescente sem tornar a última impossível.
 - O servidor impede pontuação declarada, repetições, ações fora do relógio e concessão sem prova; isto não constitui proteção absoluta contra automação de navegador.
 - Testes: testes JavaScript existentes e novos, e suite SQL transacional (seis caminhos vitoriosos, expiração, turno obsoleto, resultado terminal, visibilidade de memória, recompensa e guarda de conclusão). Nenhum dado real de jogador é alterado nesses testes.
 - Rollback operacional: desativar a abertura com update aeterna_private.rare_release set activated_at=null where singleton; reverter frontend à versão anterior somente de forma coordenada. Não apagar tentativas nem recompensas já concedidas.
+
+A migração 063 separa a implementação elevada em schema dedicado não exposto; a RPC pública usa SECURITY INVOKER. A única função privada acessível aos autenticados é a entrada já protegida por identidade, PIN e regras de atividade.
