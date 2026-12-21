@@ -39,14 +39,11 @@ function getCreaturePortraitPath({ creatureId, phaseTier = 1, baseDir = ".", por
     .trim();
 
   const finalId = VALID_CREATURE_IDS.has(cleanId) ? cleanId : "alvor";
-  const prefix = getPhasePrefixCode(phaseTier);
   const cleanDir = String(baseDir || ".").replace(/\/+$/, "");
 
-  if (portraitVariant === "m" || portraitVariant === "f") {
-    const tier = Math.min(4, Math.max(1, Math.floor(Number(phaseTier) || 1)));
-    return `${cleanDir}/assets/avatares/${finalId}_${portraitVariant}_nivel_0${tier}.webp`;
-  }
-  return `${cleanDir}/${prefix}_${finalId}.jpg`;
+  const variant = portraitVariant === "m" || portraitVariant === "f" ? portraitVariant : finalId === "rosalia" ? "f" : "m";
+  const tier = Math.min(4, Math.max(1, Math.floor(Number(phaseTier) || 1)));
+  return `${cleanDir}/assets/avatares/${finalId}_${variant}_nivel_0${tier}.webp?v=11`;
 }
 
 window.AETERNA_CREATURES = AETERNA_CREATURES;

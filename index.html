@@ -17,7 +17,7 @@
   <script src="./vigilia.js?v=10"></script>
   <script src="./pesquisa.js"></script>
   <script src="./mundo-vivo.js?v=20261220mp2"></script>
-  <script src="./portraits.js?v=9"></script>
+  <script src="./portraits.js?v=11-avatares"></script>
   <style>
     :root {
       --bg-dark: #100822;
@@ -583,7 +583,7 @@
     .preview-box img {
       width: min(46%, 320px);
       height: auto;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 3 / 4;
       flex-shrink: 0;
       border-radius: 12px;
       object-fit: contain;
@@ -752,7 +752,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #portraitFrame[data-creature="aquaris"]{--aura:25,211,203}
 #portraitFrame[data-creature="rubion"]{--aura:243,50,88}
 #portraitFrame img{object-fit:contain;aspect-ratio:1/1;height:auto;width:100%}
-#portraitFrame[data-new-avatar="true"],#portraitFrame[data-new-avatar="true"] img{aspect-ratio:4/3}
+#portraitFrame[data-new-avatar="true"],#portraitFrame[data-new-avatar="true"] img{aspect-ratio:3/4} #portraitFrame[data-new-avatar="true"] img{object-fit:contain}
 #portraitFrame::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 18px rgba(var(--aura),.22);border:1px solid rgba(var(--aura),.28)}
 .hero-card[data-life-phase="3"] #portraitFrame{box-shadow:0 0 38px rgba(var(--aura),.38)}
 .hero-card[data-life-phase="4"] #portraitFrame,.hero-card[data-life-phase="rapture"] #portraitFrame,.hero-card[data-life-phase="eternal"] #portraitFrame{box-shadow:0 0 40px rgba(var(--aura),.45)}
@@ -760,7 +760,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @keyframes asc-creature-aura{50%{box-shadow:0 0 48px rgba(var(--aura),.65)}}
 #portraitFrame.skinned{border-color:var(--gold);box-shadow:0 0 32px #D4B67566}
 #portraitFrame.shield-active{border-color:#38e4ae!important;box-shadow:0 0 24px #38e4ae88!important}
-@media(max-width:760px){#portraitFrame{width:min(100%,320px);margin-inline:auto}}
+@media(max-width:760px){#portraitFrame{width:min(100%,420px);margin-inline:auto}}
 @media(prefers-reduced-motion:reduce){#portraitFrame{animation:none!important;transition:none!important}}
 </style><style id="ascensao-motion">
 .section.active.asc-enter{animation:asc-section-enter .24s ease-out both}
@@ -814,7 +814,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){.asc-celebration{animation:none}}
 </style><style>body.admin-only #gameMainWrapper > :not(.topbar):not(#tab-mododeus){display:none!important}body.admin-only .top-actions > :not(#adminLogoutBtn),body.admin-only #guideWidget{display:none!important}body.admin-only #tab-mododeus.active{display:block!important}body.admin-only .topbar{position:sticky;top:0;z-index:40}</style><link rel="stylesheet" href="./mundo-vivo.css">
 <link rel="stylesheet" href="./habitat.css?v=vivo1">
-<link rel="stylesheet" href="./riquezas.css?v=10-loja-final">
+<link rel="stylesheet" href="./riquezas.css?v=11-avatares">
 <link rel="stylesheet" href="./prosperidade.css?v=2026121803">
 </head>
 <body>
@@ -833,7 +833,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <p id="entryModalSubtitle" class="desc"></p>
 
       <div class="preview-box">
-        <img id="entryPreviewImg" src="./assets/avatares/alvor_m_nivel_04.webp" alt="Prévia do personagem na fase 4" />
+        <img id="entryPreviewImg" src="./assets/avatares/alvor_m_nivel_04.webp?v=11" alt="Prévia do personagem na fase 4" />
         <div>
           <span id="entryCreatureColor" class="badge">Prata Opalino</span>
           <h3 id="entryCreatureName" style="font-size: 1.12rem; margin-top: 4px;">Alvor</h3>
@@ -902,7 +902,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
   <!-- CONTEÚDO PRINCIPAL DO JOGO -->
   <div id="gameMainWrapper" class="container">
-    <p role="status" class="rule-note">Atualização 9 · Novos Avatares</p>
+    <p role="status" class="rule-note">Atualização 11 · Novos Avatares</p>
     <div class="topbar">
       <div class="brand-title">Crônicas de Aeterna</div>
       <div class="top-actions">
@@ -920,14 +920,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <strong>Modo Arrebatamento Ativo (3 Dias):</strong> Os seus tempos de saque terminaram e as alianças se encerraram com honra. Escolha um horário que permita terminar antes das 07h e consagre cada dia rumo a Amaravati.
     </div>
 
-    <div id="rareAlert" class="banner-box rare-alert">
-      <strong id="rareAlertTitle"></strong>
-      <p id="rareAlertBody" class="stat-sub" style="margin-top: 4px;"></p>
-    </div>
-
     <div class="hero-card">
       <div id="portraitFrame" class="portrait-frame">
-        <img id="characterPortrait" src="./inf_alvor.jpg" alt="Retrato da Persona" />
+        <img id="characterPortrait" src="./assets/avatares/alvor_m_nivel_01.webp?v=11" alt="Retrato da Persona" />
         <div class="asc-spirit-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div>
@@ -953,6 +948,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           </div>
         </div>
       </div>
+    </div>
+
+    <div id="rareAlert" class="banner-box rare-alert">
+      <strong id="rareAlertTitle"></strong>
+      <p id="rareAlertBody" class="stat-sub" style="margin-top: 4px;"></p>
     </div>
 
     <div id="activities" role="group" aria-label="Atividades e Legados Ancestrais" hidden></div>
@@ -1259,7 +1259,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       </div>
     </div>
     <button type="button" class="guide-trigger" onclick="toggleGuideBubble()">
-      <img id="guideAvatarImg" src="./inf_alvor.jpg" alt="Guia" />
+      <img id="guideAvatarImg" src="./assets/avatares/alvor_m_nivel_01.webp?v=11" alt="Guia" />
       <span id="guideTriggerName" style="font-size: 0.8rem; font-weight: 700; color: var(--gold);">Guia Alvor</span>
     </button>
   </div>
@@ -2294,7 +2294,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const c = getCreatureObj(selectedEntryCreature);
       const previewImg = document.getElementById("entryPreviewImg");
       const variant = document.getElementById("entryPortraitVariant").value || (c.id === "rosalia" ? "f" : "m");
-      previewImg.onerror = () => { previewImg.onerror = null; previewImg.src = resolvePortrait(c.id, 4); };
+      previewImg.onerror = () => { previewImg.onerror = null; previewImg.src = "./arr_"+c.id+".jpg"; };
       previewImg.src = resolvePortrait(c.id, 4, variant);
       document.getElementById("entryPreviewNote").textContent = state.initialized ? "Sua aparência no jogo acompanha sua fase atual." : "Sua jornada começa na Infância.";
       document.getElementById("entryCreatureColor").textContent = c.color;
@@ -2906,7 +2906,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const portraitFrame = document.getElementById("portraitFrame");
       portraitFrame.classList.toggle("skinned", Boolean(state.galaSkinEquipped));
       portraitFrame.dataset.creature = creature.id;
-      portraitFrame.dataset.newAvatar = String(["m","f"].includes(state.portraitVariant));
+      portraitFrame.dataset.newAvatar = "true";
       if(document.getElementById("tab-bau")?.classList.contains("active")) globalThis.Habitat?.mount(creature.id,ascOwner,state.chronicleCode);
       portraitFrame.closest(".hero-card").dataset.lifePhase = prog.inEternal ? "eternal" : prog.inRapture ? "rapture" : String(prog.phaseTier);
 
@@ -3767,7 +3767,7 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 
 <script src="./natureza-catalogo.js?v=natureza1"></script>
 <script src="./part22-narratives.js?v=2026121902"></script>
-<script src="./part23-memory.js?v=10-equilibrio"></script>
+<script src="./part23-memory.js?v=11-avatares"></script>
 <script src="./autonomos.js?v=2026121803"></script>
 <script src="./mundo-ui.js?v=2026121915"></script>
 <link rel="stylesheet" href="./atlas.css?v=aureos2">
@@ -3776,7 +3776,7 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=9"></script>
-<script src="./riquezas.js?v=10-loja-final"></script>
+<script src="./riquezas.js?v=11-avatares"></script>
 <link rel="stylesheet" href="./codice.css">
 <script src="./codice-dados.js"></script>
 <script src="./codice.js?v=9"></script>

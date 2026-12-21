@@ -98,7 +98,7 @@ globalThis.Riquezas=(()=>{
  function warehouse(){
   const pct=protection(),cap=r.capacity[me.depot-1],used=Math.max(0,cap-data.room);
   const rows=entries().filter(a=>stock(a.id).some(Boolean));
-  return '<article class="hab-upgrade warehouse-summary"><h3>Armazém · nível '+me.depot+'</h3><p><strong>'+fmt(used)+' / '+fmt(cap)+'</strong> unidades ocupadas · '+fmt(data.room)+' disponíveis</p><progress aria-label="Ocupação do Armazém" max="'+cap+'" value="'+used+'"></progress>'+
+  return '<article class="hab-upgrade warehouse-summary"><h3>Armazém · nível '+me.depot+(Number.isFinite(pct)?' · '+pct+'% de proteção':'')+'</h3><p><strong>'+fmt(used)+' / '+fmt(cap)+'</strong> unidades ocupadas · '+fmt(data.room)+' disponíveis</p><progress aria-label="Ocupação do Armazém" max="'+cap+'" value="'+used+'"></progress>'+
   (Number.isFinite(pct)?'<p class="wealth-safe">◆ Proteção automática: <strong>'+pct+'%</strong> dos recursos livres sujeitos a saque</p>':'<p>Proteção indisponível para consulta.</p>')+
   (rows.length?'<div class="wealth-table"><table><thead><tr><th>Recurso / item</th><th>Estoque</th><th>Protegido</th><th>Exposto</th></tr></thead><tbody>'+rows.map(a=>{const [qty,waiting,free]=stock(a.id),can=eligible(a),p=Math.ceil(free*pct/100);return '<tr><th scope="row">'+esc(label(a.id))+(waiting?'<small>'+fmt(waiting)+' aguardando espaço</small>':'')+'</th><td>'+fmt(qty)+'</td><td class="wealth-safe">'+(can&&Number.isFinite(pct)?fmt(qty-free+p):can?'—':'Não saqueável')+'</td><td class="wealth-risk">'+(can&&Number.isFinite(pct)?fmt(free-p):can?'—':'0')+'</td></tr>';}).join('')+'</tbody></table></div>':'<p>Armazém vazio.</p>')+
   '<small>Itens instalados ou reservados não entram no saque. Os recursos aguardando espaço não fazem parte do estoque disponível.</small>'+
@@ -173,7 +173,7 @@ globalThis.Riquezas=(()=>{
     if(a.kind==='use'&&(shields.has(a.id)||collectionBoosts.has(a.id)||productionBoosts.has(a.id)))ops+=(free>1?number('qty',Math.min(free,100)):'')+button('use',shields.has(a.id)?'Ativar escudo':'Ativar acelerador global',{item:a.id},!free||!r.shop);
     else if(a.kind==='use'&&recharges.has(a.id))ops+='<p>Máximo de 5 cargas. Não consome se não houver espaço.</p>'+button('use','Recuperar '+a.value+' carga(s)',{item:a.id},!free||!r.shop);
     else if(a.kind==='use')ops+=button('use','Ativar',{item:a.id},!free||(!r.war&&!(a.id==='caravan'||a.id==='cloak'&&r.scouting))||(a.id==='caravan'&&Date.parse(me.caravan_until)>Mundo.now()));
-    return tile(title(a),`<p><strong>${fmt(free)}</strong> disponíveis${qty!==free?' · '+fmt(qty)+' em estoque':''}${waiting?' · '+fmt(waiting)+' aguardando espaço':''}</p>`+itemPoints(a)+ops);
+    return tile(title(a),`<p><strong>${fmt(free)}</strong> livres para uso${qty!==free?' · '+fmt(qty)+' em estoque total':''}${waiting?' · '+fmt(waiting)+' aguardando espaço':''}</p>`+itemPoints(a)+ops);
   }).join('')||'<p>Nenhum item nesta categoria.</p>')+'<h3>Equipados</h3>'+grid(Object.entries(slots).filter(([slot])=>militaryRules()?.version!=='B2-1'||slot!=='natural'||data.places?.natural).map(([slot,t])=>tile(slot==='choice'&&militaryRules()?.version==='B2-1'?'Contrapeso':t,
     data.places?.[slot]?label(data.places[slot])+button('place','Retirar',{slot}):'Livre')).join(''));
  }
@@ -207,9 +207,9 @@ globalThis.Riquezas=(()=>{
  function market(){
   if(!r.market)return '<p>Negociações aguardam aprovação da economia.</p>';
   return '<h3>Vender · imposto de 5% na conclusão</h3>'+grid(owned().filter(a=>a.tradable&&stock(a.id)[2]).map(a=>tile(title(a),
-    'Quantidade '+number('qty',stock(a.id)[2])+' Áureos por unidade '+number('price',2147483647)+button('sell','Anunciar por 48 h',{item:a.id}))).join(''))+
+    '<label>Quantidade '+number('qty',stock(a.id)[2])+'</label><label>Áureos por unidade '+number('price',2147483647)+'</label>'+button('sell','Anunciar por 48 h',{item:a.id}))).join(''))+
     '<h3>Anúncios</h3>'+grid((data.orders||[]).map(o=>tile(title(catalog[o.item]),`<p>${o.qty} × ${o.price} Áureos · até ${time(o.expires)}</p>`+
-     (o.h===me.id?button('cancel','Cancelar',{id:o.id}):number('qty',o.qty)+button('buy','Comprar',{id:o.id})))).join(''));
+     (o.h===me.id?button('cancel','Cancelar',{id:o.id}):'<label>Quantidade '+number('qty',o.qty)+'</label>'+button('buy','Comprar',{id:o.id})))).join(''));
  }
  function shop(){
   const groups=[['Materiais','material'],['Decorações e personalização','decor'],['Consumíveis','use']];
@@ -299,12 +299,23 @@ globalThis.Riquezas=(()=>{
   }catch{showToast('Não foi possível consultar o histórico de existências.');}
  }
  function publicCard(t){
-  return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><strong>'+esc(t.name)+'</strong>'+seal(t)+'<p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance?'Com aliança':'Sem aliança')+(t.shield_active?' · Escudo ativo':'')+(titles(t.titles)?' · '+esc(titles(t.titles)):'')+'</p>'+(t.coward_until&&Date.parse(t.coward_until)>Mundo.now()?'<p class="military-coward">Marca da Covardia</p>':'')+'</div>';
+  return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><strong>'+esc(t.name)+'</strong>'+seal(t)+'<p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance_name?esc(t.alliance_name):typeof t.alliance==='string'&&t.alliance?esc(t.alliance):t.alliance?'Com aliança':'Sem aliança')+(t.shield_active?' · Escudo ativo':'')+(titles(t.titles)?' · '+esc(titles(t.titles)):'')+'</p>'+(t.coward_until&&Date.parse(t.coward_until)>Mundo.now()?'<p class="military-coward">Marca da Covardia</p>':'')+'</div>';
  }
  function reportCard(b){
   const x=b.report;if(!x)return '<div class="raven-flight">◈ Corvo em voo · relatório disponível em instantes '+button('closeReport','Fechar')+'</div>';
   if(x.oculto)return '<p>O Manto do Ocultamento protege este habitat. Nenhum dado privado foi revelado.</p>'+button('closeReport','Fechar relatório');
-  if(!x.home)return '<p>Relatório anterior à atualização · '+esc(time(b.arrival))+'</p>'+button('closeReport','Fechar relatório');
+  if(!x.home){
+   const target=(data.people||[]).find(p=>p.id===b.target);
+   const list=(o,format)=>Object.entries(o||{}).map(([k,v])=>'<li>'+format(k,v)+'</li>').join('')||'<li>Nenhum registrado</li>';
+   const timed=v=>v&&Number.isFinite(Date.parse(v))?esc(time(v)):'Inativo';
+   const modern=['exposto','equipado','defesas','escudo','égide'].some(k=>Object.hasOwn(x,k));
+   const heading='<article class="raven-report"><div class="raven-heading"><h3>Relatório do Corvo · '+esc(time(b.arrival))+'</h3>'+button('closeReport','Fechar relatório')+'</div><p>Disponível até '+esc(time(Date.parse(b.arrival)+86400000))+'</p>'+(target?'<p><strong>'+esc(target.name)+'</strong> · '+esc(art.people[target.people]||target.people)+'</p>':'');
+   if(!modern)return heading+'<p>Este registro não contém os dados da espionagem. Envie outro Corvo após a recarga.</p></article>';
+   return heading+'<h3>Recursos expostos</h3><ul>'+list(x.exposto,(k,v)=>esc(label(k,target?.people))+': '+fmt(v))+'</ul>'+
+    '<h3>Equipamentos</h3><ul>'+list(x.equipado,(k,v)=>esc(slots[k]||k)+': '+esc(label(v,target?.people)))+'</ul>'+
+    '<h3>Defesas ativas</h3><ul>'+list(x.defesas,(k,v)=>esc(forts[Number(k)-1]||k)+' · nível '+esc(v))+'</ul>'+
+    '<p>Escudo: '+timed(x.escudo)+' · Égide: '+timed(x['égide'])+'</p></article>';
+  }
   const places=x.places||{}, count=r.slots[x.home-1];
   const list=(o,filter=()=>true)=>Object.entries(o||{}).filter(([k,v])=>filter(k,v)).map(([k,v])=>'<li>'+esc(label(k,x.people))+': '+esc(v)+'</li>').join('')||'<li>Nenhum</li>';
   return '<article class="raven-report"><div class="raven-heading"><h3>Relatório do Corvo · '+esc(time(x.at||b.arrival))+'</h3>'+button('closeReport','Fechar relatório')+'</div><p>Disponível até '+esc(time(Date.parse(b.arrival)+86400000))+'</p>'+publicCard(x)+
@@ -324,7 +335,7 @@ globalThis.Riquezas=(()=>{
    const toolbar='<div class="map-tools">'+button('region','Mapa Global')+button('archive','Relatórios do Corvo')+button('zoom','−',{delta:-.25},zoom<=1)+button('zoom','+',{delta:.25},zoom>=2.5)+'</div>';
    if(territory==='archive'){
     const b=archive.find(x=>x.id===reportId);
-    return toolbar+'<h3>Relatórios do Corvo</h3><p>Os registros expiram após 24 horas.</p>'+archive.map(x=>button('archive',(x.report.name||'Relatório anterior')+' · '+time(x.arrival),{id:x.id})).join('')+(b?reportCard(b):archive.length?'':'<p>Nenhum relatório registrado.</p>');
+    return toolbar+'<h3>Relatórios do Corvo</h3><p>Os registros expiram após 24 horas.</p>'+archive.map(x=>button('archive',(x.report.name||(residents.find(p=>p.id===x.target)?.name)||'Relatório do Corvo')+' · '+time(x.arrival),{id:x.id})).join('')+(b?reportCard(b):archive.length?'':'<p>Nenhum relatório registrado.</p>');
    }
    if(target){
     const active=(data.birds||[]).find(x=>Date.parse(x.ready)>Mundo.now());
@@ -334,7 +345,7 @@ globalThis.Riquezas=(()=>{
     const blocked=!r.scouting||phaseBlocked;
     return toolbar+button('region','Voltar a '+art.people[territory],{key:territory})+publicCard(target)+
       (target.id===me.id?'<p>Consulte Meu Habitat para administrar seu território.</p>':button('scout',active?(!active.report?'Corvo em voo':'Corvo em recarga até '+time(active.ready)):'Enviar Corvo · gratuito',{id:target.id},!!active||blocked))+
-      (globalThis.Militar?.enabled?.()&&target.id!==me.id&&target.duel_eligible?button('duel',target.duel_blocked?'Duelos bloqueados':'Duelar',{target:target.id,name:target.name},target.duel_blocked):'')+
+      (globalThis.Militar?.enabled?.()&&target.id!==me.id&&target.relation!=='ally'&&target.duel_eligible?button('duel',target.duel_blocked?'Duelos bloqueados':'Duelar',{target:target.id,name:target.name},target.duel_blocked):'')+
       (r.military_enabled&&globalThis.Militar?.enabled?.()&&target.id!==me.id&&!phaseBlocked?'<div class="aetBar">'+[['attack',false,'Atacar '+target.name],['raid',false,'Saquear habitat'],['attack',true,'Ataque em grupo'],['raid',true,'Saque em grupo']].map(([mode,grouped,title])=>button('military',title,{target:target.id,name:target.name,mode,grouped})).join('')+'</div>':'')+
       (blocked?'<p>Espionagem indisponível nesta fase ou relação.</p>':'')+reports.filter(x=>x.report).map(x=>button('openReport','Relatório · '+time(x.arrival),{id:x.id})).join('')+(opened?reportCard(opened):'');
    }
@@ -374,8 +385,8 @@ globalThis.Riquezas=(()=>{
    const slot='d'+(i+1),k=places[slot];
    let ops='';
    if(mine&&decor.length)ops+='<label>Decoração '+select('item',decor)+'</label>'+button('place',k?'Substituir':'Posicionar',{slot});
-   if(mine&&k)ops+=button('place','Retirar',{slot,item:null})+ '<label>Mover para '+select('qty',Array.from({length:count},(_,j)=>[j+1,'Espaço '+(j+1)]).filter(([j])=>j!==i+1))+'</label>'+button('move','Mover / trocar',{id:i+1},count<2);
-   return tile('Espaço '+(i+1)+' · '+(k?title(catalog[k]):'Disponível'),ops);
+   if(mine&&k)ops+=button('place','Retirar',{slot,item:null})+ '<label>Mover para '+select('qty',Array.from({length:count},(_,j)=>[j+1,'Espaço '+(j+1)+(places['d'+(j+1)]?' · ocupado':' · livre')]).filter(([j])=>j!==i+1))+'</label>'+button('move','Mover / trocar',{id:i+1},count<2);
+   return tile('Espaço '+(i+1)+' · '+(k?'Ocupado · '+title(catalog[k]):'Livre'),ops);
   }).join(''));
  }
  function chat(){

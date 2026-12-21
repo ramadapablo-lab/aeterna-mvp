@@ -82,3 +82,14 @@
 #wealth .wealth-pack-grid button{margin-top:auto}
 @media(max-width:720px){#wealth .wealth-pack-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){#wealth .wealth-pack-grid{grid-template-columns:1fr}#wealth .wealth-payment-options{gap:5px 12px}}
+
+/* V11 — cards de runas com espaço para os atributos e ações. */
+#tab-runas .p1-runes{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+#tab-runas .p1-rune{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:10px;padding:14px;min-width:0}
+#tab-runas .p1-rune>div{min-width:0;overflow-wrap:break-word;word-break:normal}
+#tab-runas .p1-rune>button{grid-column:1/-1;width:100%;margin:0;white-space:normal}
+#tab-runas .p1-rune[data-equipped="true"]{background:#20332c;box-shadow:inset 0 0 0 1px #9ad4a9}
+#tab-runas .p1-rune[data-equipped="true"]>div::after{content:"Equipada";display:block;color:#9ad4a9;font-size:.8rem}
+#wealth .map-profile{overflow-wrap:break-word}
+#wealth .wealth-card label>input[type=number]{width:100%}
+#tab-diario #p23Diary details details{background:transparent}
