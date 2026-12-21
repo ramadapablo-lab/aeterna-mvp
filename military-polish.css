@@ -11,3 +11,9 @@
 #privateMilitaryPower{margin:12px 0}.military-power-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.military-power-summary span{display:flex;flex-direction:column;background:#152030;padding:8px;border:1px solid #354456;border-radius:8px;color:#b9c2cf;font-size:.78rem}.military-power-summary strong{color:#e5c990;font-size:1.05rem;font-variant-numeric:tabular-nums}#privateMilitaryPower details{margin-top:8px}#privateMilitaryPower summary{cursor:pointer;color:#dfc48e}#privateMilitaryPower table{width:100%;font-size:.82rem;margin-top:10px}#privateMilitaryPower td,#privateMilitaryPower th{text-align:left;padding:5px}#privateMilitaryPower td:not(:first-child),#privateMilitaryPower th:not(:first-child){text-align:right}
 #protectionCard[data-tone=safe] .stat-value{color:#8fdfb1}#protectionCard[data-tone=danger] .stat-value{color:#f4a49c}#protectionCard [data-protection-clock]{font-variant-numeric:tabular-nums}#protectionCard[data-tone=safe] [data-protection-clock]{font-size:1.3rem;color:#e6d09c}
 @media(max-width:440px){.military-report-card{padding:12px}.military-report-duel{gap:7px}.military-report-side b{font-size:1.1rem}}
+
+/* A checkbox is not a full-width form control. Keep label and state together. */
+#duelPreferences .duel-preference-row{display:flex;align-items:center;gap:10px;max-width:fit-content;margin:12px 0;padding:10px 12px;background:#172334;border:1px solid #49566a;border-radius:8px;cursor:pointer;text-align:left}
+#duelPreferences .duel-preference-row input[type=checkbox]{appearance:auto;flex:0 0 18px;width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:#c9a45e}
+#duelPreferences .duel-preference-row>span{display:grid;gap:3px;min-width:0}
+#duelPreferences .duel-preference-row small{color:#aebbd0;font-size:.79rem}

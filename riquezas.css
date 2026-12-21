@@ -106,3 +106,28 @@
 #wealth .wealth-empty{color:#aab9cb;padding:9px;grid-column:1/-1}
 #wealth .wealth-card>button:last-child{margin-top:auto}
 #welcomeBack[hidden]{display:none!important}
+
+/* V12.1 — equipment cards and the official market share the Forge hierarchy. */
+#wealth .equipment-grid,#wealth .market-grid{margin:10px 0 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+#wealth .equipment-card .forge-visual{height:82px}
+#wealth .equipment-card .forge-body{gap:7px}
+#wealth .equipment-card .forge-body h3{font-size:1.03rem}
+#wealth .equipment-equipped{position:absolute;top:7px;right:7px;background:#18372b;color:#a3dfb1;border:1px solid #517e62;padding:3px 8px;border-radius:6px;font-size:.75rem}
+#wealth .equipment-points{display:grid;gap:6px;padding:8px 0}
+#wealth .equipment-points>div{display:grid;gap:2px}
+#wealth .equipment-points strong{color:#e7cc90;font-size:1.2rem}
+#wealth .equipment-points span{color:#c6d0df;font-size:.83rem}
+#wealth .equipment-stock{font-size:.8rem;color:#b8c5d7}
+#wealth .equipment-card .forge-body>button:first-of-type{margin-top:auto}
+#wealth .equipment-vacancies>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #3c4656;padding:8px 0}
+#wealth .equipment-vacancies small{color:#a5b1c2}
+#wealth .market-card .forge-visual{height:100px}
+#wealth .market-card p{line-height:1.4;margin:0}
+#wealth .market-price{color:#e7cc90;margin-top:auto!important;padding-top:5px}
+#wealth .market-card select{width:100%;margin:2px 0}
+#wealth .market-card button{min-height:40px}
+#wealth .wealth-pack-gifts{list-style:none;display:grid;gap:6px;padding:8px 0;margin:0;border-top:1px solid #514a3b;color:#ecd6a3;font-size:.83rem}
+#wealthChestAnchor:empty{display:none}
+#kingdomEventsList.realm-recent-list{display:grid;gap:5px;max-height:none;overflow:visible}
+#militaryPublicFeed p{margin:5px 0;line-height:1.35;overflow-wrap:anywhere}
+@media(max-width:520px){#wealth .equipment-grid,#wealth .market-grid{grid-template-columns:1fr}#wealth .equipment-card .forge-visual{height:76px}#wealth .equipment-card .forge-body,#wealth .market-card .forge-body{padding:12px}#wealth .market-card .forge-visual{height:84px}}

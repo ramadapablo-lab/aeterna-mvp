@@ -1,12 +1,12 @@
 globalThis.Riquezas=(()=>{
  const root=document.getElementById('wealth'),art=ArteReino,people=Object.keys(art.people);
- const sections={rotas:'routes',estoque:'bag',forja:'forge',mercado:'shop',loja:'store',territorios:'map',habitat:'map'};
+ const sections={rotas:'routes',estoque:'bag',forja:'forge',mercado:'shop',loja:'store',territorios:'map',habitat:'map',bau:'chest'};
  let pending=false,own=false;
  const collectionBoosts=new Set(['wind','breath','collect_60','collect_180']);
  const productionBoosts=new Set(['produce_10','produce_30','produce_60','produce_180']);
  const recharges=new Set(['recharge_1','recharge_2','recharge_5']);
  const shields=new Set(['small','large','shield_24h','shield_48h']);
- const cats={gear:'Equipamentos',decor:'Decorações',use:'Consumíveis',relic:'Relíquias'};
+ const cats={gear:'Equipamentos',decor:'Decorações',use:'Consumíveis',relic:'Relíquias',aspect:'Aspectos'};
  const slots={attack:'Ofensivo',defense:'Defensivo',speed:'Movimento',focus:'Foco',natural:'Contrapeso natural',choice:'Contrapeso livre',aspect:'Aspecto'};
  const forts=['Barreira Guardiã','Torre da Vigília','Obelisco Guardião','Câmara Oculta'];
  const rarity=['Comum','Incomum','Raro','Épico','Lendário','Ancestral'];
@@ -127,11 +127,7 @@ globalThis.Riquezas=(()=>{
    returning:!report&&returned,evolving:!report&&evolved};
  }
  const militaryRules=()=>r?.military_rules||globalThis.Militar?.rules?.();
- const itemPoints=a=>{const c=militaryRules();if(!c||!a)return '';
-  const v=Number(a.value)||0,style=me.style,fmt=n=>(n>0?'+':'')+n+' pts';
-  if(a.kind==='gear'){
-   // Leitura da mesma matriz de equipamento publicada pelo servidor.
-   const bonus=item=>{
+ const gearBonus=item=>{const c=militaryRules(),style=me.style;if(!c)return [0,0];
     if(!item)return [0,0];
     const effect=item.effect,n=Number(item.value)||0;
     if(c.gear_attack_pct){
@@ -140,16 +136,21 @@ globalThis.Riquezas=(()=>{
     }
     return c.version==='B2-1'?(effect==='speed'||effect==='focus'?[n/2,n/2]:effect==='attack'?[n,0]:effect==='defense'?[0,n]:[0,0]):effect==='speed'?[n*c.speed_multiplier*c.attack_weights[1],n*c.speed_multiplier*c.defense_weights[1]]:effect==='attack'||effect==='focus'&&style==='Arcanista'?[n*c.gear_multiplier,0]:effect==='defense'||effect==='focus'?[0,n*c.gear_multiplier]:[0,0];
    };
-   const [atk,def]=bonus(a),[oldAtk,oldDef]=bonus(catalog[data.places?.[a.slot]]),da=atk-oldAtk,dd=def-oldDef;return '<p><strong>'+fmt(atk)+' ataque · '+fmt(def)+' defesa</strong>'+(data.places?.[a.slot]&&data.places[a.slot]!==a.id?' · Troca: '+fmt(da)+' ataque / '+fmt(dd)+' defesa':'')+'</p>';
-  }if(a.kind==='counter')return '<p>Reduz '+(v*c.counter_multiplier)+' pts pessoais contra '+esc(a.effect)+' (somente o contrapeso mais forte equipado funciona).</p>';
-  if(a.kind==='decor')return '<p>Instalado: +'+Number(a.military_defense_points||0)+' pts de defesa territorial.</p>';return '';
+ const itemPoints=a=>{const c=militaryRules();if(!c||!a)return '';
+  const v=Number(a.value)||0,fmtPts=n=>(n>0?'+':'')+fmt(n)+' pts';
+  if(a.kind==='gear'){
+   const [atk,def]=gearBonus(a),[oldAtk,oldDef]=gearBonus(catalog[data.places?.[a.slot]]),da=atk-oldAtk,dd=def-oldDef;
+   const points=[atk?fmtPts(atk)+' de ataque pessoal':'',def?fmtPts(def)+' de defesa pessoal':''].filter(Boolean).join(' · ');
+   return '<p><strong>'+esc(points||'Sem bônus pessoal')+'</strong>'+(data.places?.[a.slot]&&data.places[a.slot]!==a.id&&(da||dd)?' · Troca: '+[da?fmtPts(da)+' ataque':'',dd?fmtPts(dd)+' defesa':''].filter(Boolean).join(' / '):'')+'</p>';
+  }if(a.kind==='counter')return '<p>Reduz '+fmt(v*c.counter_multiplier)+' pontos pessoais de adversários do estilo '+esc(a.effect)+'. Somente o contrapeso mais forte equipado funciona.</p>';
+  if(a.kind==='decor')return a.military_defense_points?'<p>Instalado: +'+fmt(a.military_defense_points)+' pontos de defesa territorial.</p>':'';return '';
  };
  const homeBonus=()=>{const c=militaryRules();if(!c||me.home>=4)return '';const i=me.home-1;return '<p>Defesa territorial: +'+(c.habitat_points[i+1]-c.habitat_points[i]+(me.style==='Sentinela'?c.sentinel_points[i+1]-c.sentinel_points[i]:0))+' pts na evolução.</p>';};
  const fortBonus=i=>{const c=militaryRules();if(!c)return '';if(i===3)return '<p class="wealth-risk">Não acrescenta pontos de defesa nem proteção adicional contra saque na regra vigente.</p>';const n=me.forts[i],current=n?c.fort_points[n-1]:0,next=n<4?c.fort_points[n]:current;return '<p>'+current+' pts de defesa quando armada'+(n<4?' · Próximo nível: '+next+' pts':'')+'.</p>';};
  const title=a=>image(art.item(a),'◈')+esc(label(a.id))+(a.tier?` <em class="tier${a.tier}">${rarity[a.tier-1]}</em>`:'');
  const entries=()=>Object.values(catalog);
  const typeLabel=a=>a.kind==='gear'?'<small class="wealth-kind">'+esc(slots[a.effect]||slots[a.slot]||'Equipamento')+'</small>':'';
- const slotFilter=(op,selected)=>'<div class="wealth-filters" aria-label="Tipo de equipamento">'+Object.entries({all:'Todos',attack:'Ofensivo',defense:'Defensivo',speed:'Movimento',focus:'Foco'}).map(([id,t])=>button(op,t,{id},selected===id)).join('')+'</div>';
+ const slotFilter=(op,selected)=>'<div class="wealth-filters" aria-label="Tipo de equipamento">'+Object.entries({all:'Todos',attack:'Ofensivo',defense:'Defensivo',speed:'Movimento',focus:'Foco',...(op==='bagSlot'?{counter:'Contrapeso'}:{})}).map(([id,t])=>button(op,t,{id},selected===id)).join('')+'</div>';
  const metric=(name,value)=>'<div><small>'+esc(name)+'</small><strong>'+esc(value)+'</strong></div>';
  const metrics=(...items)=>'<div class="wealth-metrics">'+items.map(([k,v])=>metric(k,v)).join('')+'</div>';
  const empty=msg=>'<p class="wealth-empty">'+esc(msg)+'</p>';
@@ -165,22 +166,62 @@ globalThis.Riquezas=(()=>{
     button('collect','Enviar',{item:a.id},!free))).join(''))+
    '<h3>Arauto</h3>'+(data.notices||[]).map(x=>'<p>'+time(x.at)+' · '+esc(x.body)+'</p>').join('');
  }
- function bag(){
-  const nav='<div class="wealth-filters">'+Object.entries(cats).map(([id,t])=>button('category',t,{id},category===id)).join('')+'</div>'+(category==='gear'?slotFilter('bagSlot',bagSlot):'');
-  const rows=entries().filter(a=>(!a.people||stock(a.id)[0])&&(a.kind==='counter'?'gear':a.kind==='aspect'?'decor':a.kind)===category&&stock(a.id)[0]&&(category!=='gear'||bagSlot==='all'||a.kind==='gear'&&a.effect===bagSlot));
-  return nav+grid(rows.map(a=>{
-    const [qty,waiting,free]=stock(a.id);
+ const glyphs={attack:'⚔',defense:'⬡',speed:'➶',focus:'✧',counter:'◈',decor:'✦',use:'✚',aspect:'✧',relic:'◈',material:'◆'};
+ const gearName=a=>label(a.id).replace(/ · (Comum|Incomum|Raro|Épico|Lendário|Ancestral)$/,'').replace(a.people&&label(a.id).endsWith(' · '+art.people[a.people])?' · '+art.people[a.people]:'','');
+ const placedCount=id=>Object.values(data.places||{}).filter(x=>x===id).length;
+ const isGear=a=>a.kind==='gear'||a.kind==='counter';
+ function itemVisual(a){return a.kind==='decor'&&!a.id.startsWith('ward_')?image(art.item(a),glyphs.decor,'forge-image'):'<span class="forge-symbol" aria-hidden="true">'+(glyphs[a.effect]||glyphs[a.kind]||'◈')+'</span>';}
+ function equipmentDetails(a){
+  if(!a)return '';
+  if(a.kind==='gear'){
+   const [attack,defense]=gearBonus(a);
+   return '<div class="equipment-points">'+(attack?'<div><strong>+'+fmt(attack)+'</strong><span>Pontos de ataque pessoal</span></div>':'')+(defense?'<div><strong>+'+fmt(defense)+'</strong><span>Pontos de defesa pessoal</span></div>':'')+'</div>';
+  }
+  if(a.kind==='counter')return '<div class="equipment-points"><div><strong>−'+fmt((Number(a.value)||0)*(militaryRules()?.counter_multiplier||1))+'</strong><span>Pontos pessoais de adversários '+esc(a.effect)+'</span></div></div><p class="wealth-kind">Somente o contrapeso mais forte equipado funciona.</p>';
+  return itemPoints(a);
+ }
+ function equipmentCard(a,kind,content,equipped=false){
+  return '<article class="forge-item equipment-card" data-tier="'+(a.tier||1)+'"><div class="forge-visual">'+itemVisual(a)+(equipped?'<span class="equipment-equipped">Equipado</span>':'')+'</div><div class="forge-body"><h3>'+esc(gearName(a))+'</h3><small class="wealth-kind">'+esc(kind)+'</small>'+(a.tier?'<small class="forge-rarity">'+esc(rarity[a.tier-1])+'</small>':'')+equipmentDetails(a)+content+'</div></article>';
+ }
+ function equipmentSlot(slot,title){
+  const id=data.places?.[slot],a=catalog[id];
+  if(!id)return '';
+  if(!a)return tile(esc(title),'<p>'+esc(label(id))+'</p>'+button('place','Retirar',{slot}));
+  return equipmentCard(a,title,button('place','Retirar',{slot}),true);
+ }
+ function inventoryActions(a,free){
     let ops='';
-    if(a.slot||a.kind==='aspect')ops+=button('place','Equipar',{item:a.id,slot:a.slot||'aspect'},!free);
-    if(a.kind==='counter'){if(militaryRules()?.version==='B2-1')ops+=button('place','Equipar contrapeso',{item:a.id,slot:'choice'},!free);else for(const slot of ['natural','choice'])ops+=button('place',slots[slot],{item:a.id,slot},!free||!r.weakness[me.style]);}
-    if(a.kind==='gear')ops+=button('recycle','Desmontar · 40%',{item:a.id},!free);
+    if(free&&(a.slot||a.kind==='aspect'))ops+=button('place','Equipar',{item:a.id,slot:a.slot||'aspect'},!free);
+    if(free&&a.kind==='counter'){if(militaryRules()?.version==='B2-1')ops+=button('place','Equipar contrapeso',{item:a.id,slot:'choice'},!free);else for(const slot of ['natural','choice'])ops+=button('place',slots[slot],{item:a.id,slot},!free||!r.weakness[me.style]);}
+    if(free&&a.kind==='gear')ops+=button('recycle','Desmontar · 40%',{item:a.id},!free);
     if(['decor','aspect','use'].includes(a.kind)&&free>0&&!(a.id==='seal'&&me.seal))ops+='<div class="discard-row">'+'<label>Quantidade a descartar<input type="number" name="discardQty" min="1" max="'+free+'" placeholder="1–'+free+'"></label>'+button('discard','Descartar',{item:a.id})+'</div>';
     if(a.kind==='use'&&(shields.has(a.id)||collectionBoosts.has(a.id)||productionBoosts.has(a.id)))ops+=(free>1?number('qty',Math.min(free,100)):'')+button('use',shields.has(a.id)?'Ativar escudo':'Ativar acelerador global',{item:a.id},!free||!r.shop);
     else if(a.kind==='use'&&recharges.has(a.id))ops+='<p>Máximo de 5 cargas. Não consome se não houver espaço.</p>'+button('use','Recuperar '+a.value+' carga(s)',{item:a.id},!free||!r.shop);
     else if(a.kind==='use')ops+=button('use','Ativar',{item:a.id},!free||(!r.war&&!(a.id==='caravan'||a.id==='cloak'&&r.scouting))||(a.id==='caravan'&&Date.parse(me.caravan_until)>Mundo.now()));
-    return tile(title(a),typeLabel(a)+metrics(['Livres para uso',fmt(free)],['Estoque total',fmt(qty)])+(waiting?'<p>'+fmt(waiting)+' aguardando espaço</p>':'')+itemPoints(a)+ops);
-  }).join('')||empty('Nenhum item nesta categoria.'))+'<h3>Equipados</h3>'+grid(Object.entries(slots).filter(([slot])=>militaryRules()?.version!=='B2-1'||slot!=='natural'||data.places?.natural).map(([slot,t])=>tile(slot==='choice'&&militaryRules()?.version==='B2-1'?'Contrapeso':t,
-    data.places?.[slot]?label(data.places[slot])+button('place','Retirar',{slot}):'Livre')).join(''));
+
+    return ops;
+ }
+ function bag(){
+  const active=Object.entries(slots).filter(([slot])=>slot!=='aspect'&&(militaryRules()?.version!=='B2-1'||slot!=='natural'||data.places?.natural));
+  const named=active.map(([slot,t])=>[slot,slot==='choice'&&militaryRules()?.version==='B2-1'?'Contrapeso':t]);
+  const used=named.filter(([slot])=>data.places?.[slot]),emptySlots=named.filter(([slot])=>!data.places?.[slot]);
+  const vacancies=emptySlots.length?'<article class="wealth-card equipment-vacancies"><h3>Espaços disponíveis</h3>'+emptySlots.map(([,t])=>'<div><span>'+esc(t)+'</span><small>Livre</small></div>').join('')+'</article>':'';
+  const rows=entries().filter(a=>isGear(a)&&(stock(a.id)[0]-placedCount(a.id)>0||stock(a.id)[1]>0)&&(bagSlot==='all'||(bagSlot==='counter'?a.kind==='counter':a.kind==='gear'&&a.effect===bagSlot)));
+  return '<h3>Equipamentos em uso · '+used.length+'/'+named.length+'</h3><div class="forge-grid equipment-grid">'+used.map(([slot,t])=>equipmentSlot(slot,t)).join('')+vacancies+'</div><h3>Equipamentos na reserva</h3>'+slotFilter('bagSlot',bagSlot)+'<div class="forge-grid equipment-grid">'+(rows.map(a=>{
+    const [qty,waiting,free]=stock(a.id),reserved=Math.max(0,qty-placedCount(a.id)-free);
+    const detail='<p class="equipment-stock">'+fmt(free)+' disponível(is) na reserva'+(reserved?' · '+fmt(reserved)+' reservado(s)':'')+(waiting?' · '+fmt(waiting)+' aguardando espaço':'')+'</p>';
+    return equipmentCard(a,a.kind==='counter'?'Contrapeso':slots[a.effect]||slots[a.slot]||'Equipamento',detail+inventoryActions(a,free));
+  }).join('')||empty('Nenhum equipamento disponível nesta categoria.'))+'</div>';
+ }
+ function chest(){
+  const chestCats={use:'Consumíveis',decor:'Decorações',relic:'Relíquias',aspect:'Aspectos'};
+  if(!Object.hasOwn(chestCats,category))category='use';
+  const nav='<div class="wealth-filters" aria-label="Categoria do Baú">'+Object.entries(chestCats).map(([id,t])=>button('category',t,{id},category===id)).join('')+'</div>';
+  const rows=entries().filter(a=>a.kind===category&&(stock(a.id)[0]||stock(a.id)[1]));
+  return nav+grid(rows.map(a=>{
+   const [qty,waiting,free]=stock(a.id),placed=placedCount(a.id);
+   return tile(title(a),'<p>'+fmt(free)+' disponível(is)'+(placed?' · '+fmt(placed)+' instalado(s)':'')+(waiting?' · '+fmt(waiting)+' aguardando espaço':'')+'</p>'+ (a.kind==='use'?'<p>'+esc(itemDescription(a))+'</p>':'')+itemPoints(a)+inventoryActions(a,free)+(a.kind==='aspect'&&placed?button('place','Retirar',{slot:'aspect'}):''));
+  }).join('')||empty('Nenhum item nesta categoria do Baú.'));
  }
  const jobs=()=>data.production||[];
  const producing=(kind,key)=>jobs().some(x=>x.kind===kind&&x.job_key===String(key));
@@ -216,15 +257,16 @@ globalThis.Riquezas=(()=>{
     '<h3>Anúncios</h3>'+grid((data.orders||[]).map(o=>tile(title(catalog[o.item]),`<p>${o.qty} × ${o.price} Áureos · até ${time(o.expires)}</p>`+
      (o.h===me.id?button('cancel','Cancelar',{id:o.id}):'<label>Quantidade '+number('qty',o.qty)+'</label>'+button('buy','Comprar',{id:o.id})))).join(''));
  }
+ const itemDescription=a=>({produce_10:'Toda a produção +50% de velocidade por 10 min',produce_30:'Toda a produção +50% de velocidade por 30 min',produce_60:'Toda a produção +50% de velocidade por 1 hora',produce_180:'Toda a produção +50% de velocidade por 3 horas',recharge_1:'Recupera 1 carga de atividade',recharge_2:'Recupera 2 cargas de atividade',recharge_5:'Recupera 5 cargas de atividade',wind:'Todas as carroças +50% de velocidade por 10 min',breath:'Todas as carroças +50% de velocidade por 30 min',collect_60:'Todas as carroças +50% de velocidade por 1 hora',collect_180:'Todas as carroças +50% de velocidade por 3 horas',caravan:'2 carroças adicionais, 50% mais rápidas, por 24 h',small:'6 h de proteção acumulável',large:'12 h de proteção acumulável',shield_24h:'24 h de proteção acumulável',shield_48h:'48 h de proteção acumulável',aegis:'12 h ou 6 ataques',cloak:'Oculta seu habitat do Corvo por 12 h'})[a.id]|| (a.kind==='material'?'Lote de '+a.lot+' unidades':a.kind==='decor'?'Decoração para seu habitat':a.kind==='aspect'?'Personalização do habitat':'Item consumível');
  function shop(){
   const groups=[['Materiais','material'],['Decorações e personalização','decor'],['Consumíveis','use']];
-  const description=a=>({produce_10:'Toda a produção +50% de velocidade por 10 min',produce_30:'Toda a produção +50% de velocidade por 30 min',produce_60:'Toda a produção +50% de velocidade por 1 hora',produce_180:'Toda a produção +50% de velocidade por 3 horas',recharge_1:'Recupera 1 carga de atividade',recharge_2:'Recupera 2 cargas de atividade',recharge_5:'Recupera 5 cargas de atividade',wind:'Todas as carroças +50% de velocidade por 10 min',breath:'Todas as carroças +50% de velocidade por 30 min',collect_60:'Todas as carroças +50% de velocidade por 1 hora',collect_180:'Todas as carroças +50% de velocidade por 3 horas',caravan:'2 carroças adicionais, 50% mais rápidas, por 24 h',small:'6 h de proteção acumulável',large:'12 h de proteção acumulável',shield_24h:'24 h de proteção acumulável',shield_48h:'48 h de proteção acumulável',aegis:'12 h ou 6 ataques',cloak:'Oculta seu habitat do Corvo por 12 h'})[a.id]|| (a.kind==='material'?'Lote de '+a.lot+' unidades':'Cosmético');
-  const goods=groups.filter(([,kind])=>kind===shopKind).map(([name,kind])=>'<h3>'+name+'</h3>'+grid(entries().filter(a=>a.price&&(a.kind===kind||kind==='decor'&&a.kind==='aspect')).map(a=>{
+
+  const goods=groups.filter(([,kind])=>kind===shopKind).map(([name,kind])=>'<h3>'+name+'</h3><div class="forge-grid market-grid">'+entries().filter(a=>a.price&&(a.kind===kind||kind==='decor'&&a.kind==='aspect')).map(a=>{
    const blocked=a.id==='aegis'&&!r.war;
    const max=a.kind==='material'?Math.max(0,Math.min(100,Math.floor(me.gold/a.price),Math.floor(data.room/a.lot))):1;
-   return tile(title(a),'<p>'+esc(description(a))+'</p>'+itemPoints(a)+ (a.kind==='material'?'<label>Lotes '+(max?select('qty',Array.from({length:max},(_,i)=>[i+1,String(i+1)])):select('qty',[[0,'Indisponível']]).replace('<select','<select disabled'))+'</label><p data-shop-total data-item="'+esc(a.id)+'">'+(max?a.lot:'0')+' unidades · '+Mundo.fmt(max?a.price:0)+' Áureos</p>':'')+
-    button('shop',blocked?'Aguarda invasões':'Comprar · '+Mundo.fmt(a.price)+' Áureos por '+(a.kind==='material'?'lote':'unidade'),{item:a.id},!r.shop||a.price<50||me.gold<a.price||max<1||blocked));
-  }).join(''))).join('');
+   return '<article class="forge-item market-card" data-tier="'+(a.tier||1)+'"><div class="forge-visual">'+itemVisual(a)+'</div><div class="forge-body"><h3>'+esc(label(a.id))+'</h3>'+(a.tier?'<small class="forge-rarity">'+esc(rarity[a.tier-1])+'</small>':'')+'<p>'+esc(itemDescription(a))+'</p>'+itemPoints(a)+'<p class="market-price"><strong>'+Mundo.fmt(a.price)+' Áureos</strong> · '+(a.kind==='material'?'por lote':'por unidade')+'</p>'+ (a.kind==='material'?'<label>Lotes '+(max?select('qty',Array.from({length:max},(_,i)=>[i+1,String(i+1)])):select('qty',[[0,'Indisponível']]).replace('<select','<select disabled'))+'</label><p data-shop-total data-item="'+esc(a.id)+'">'+(max?a.lot:'0')+' unidades · '+Mundo.fmt(max?a.price:0)+' Áureos</p>':'')+
+    button('shop',blocked?'Aguarda invasões':me.gold<a.price?'Saldo insuficiente':max<1?'Armazém cheio':'Comprar',{item:a.id},!r.shop||a.price<50||me.gold<a.price||max<1||blocked)+'</div></article>';
+  }).join('')+'</div>').join('');
   return '<p>Mercado oficial · use seus Áureos conquistados no jogo.</p>'+metrics(['Saldo em Áureos',Mundo.fmt(me.gold)],['Espaços livres',fmt(data.room)])+'<div class="wealth-filters">'+groups.map(([name,kind])=>button('shopKind',name,{id:kind},shopKind===kind)).join('')+'</div>'+goods;
  }
  let mpSyncBusy=false,mpSyncTimer,mpPollCount=0;
@@ -236,17 +278,19 @@ globalThis.Riquezas=(()=>{
    const {data:{session}}=await sbClient.auth.getSession();if(!session?.access_token)return;
    const response=await fetch('/api/mp/reconcile',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({order:mpOrder||null})});
    if(!response.ok)throw Error('Consulta pendente');
-   const result=await response.json(),total=(result.credits||[]).reduce((sum,x)=>sum+Number(x.gold||0),0);
+   const result=await response.json(),total=(result.credits||[]).reduce((sum,x)=>sum+Number(x.gold||0),0),giftCount=(result.credits||[]).reduce((sum,x)=>sum+(Array.isArray(x.gifts)?x.gifts.length:0),0);
    if(total>0){
     await Mundo.sync(true);Mundo.showPurchaseCredit(total);
-    mpMessage=Mundo.fmt(total)+' Áureos creditados!';
-    if(visible)await request();
+    mpMessage=Mundo.fmt(total)+' Áureos creditados!'+(giftCount?' '+giftCount+' item(ns) recebido(s).':'');if(giftCount)showToast('Bônus da compra recebido! Confira o Baú e o Estoque.');
+    await request();
    }
    if(mpOrder&&!result.pending){mpOrder='';sessionStorage.removeItem('aeterna.mp.order');const u=new URL(location.href);u.searchParams.delete('mp_order');history.replaceState(null,'',u);}
    if(result.pending&&mpOrder&&mpPollCount<5){mpPollCount++;mpSyncTimer=setTimeout(()=>syncPayments(true),65000);}
   }catch{if(mpOrder&&mpPollCount<5){mpPollCount++;mpSyncTimer=setTimeout(()=>syncPayments(true),65000);}}
   finally{mpSyncBusy=false;}
  }
+ const giftLabel=id=>({small:'Escudo Comum · 6 h',large:'Escudo Raro · 12 h',attack_2:'Crista de Impacto · Incomum (+100 ataque)',attack_3:'Crista de Impacto · Raro (+200 ataque)'})[id]||label(id);
+ const packGifts=p=>Array.isArray(p.gifts)&&p.gifts.length?'<ul class="wealth-pack-gifts">'+p.gifts.map(id=>'<li>1 × '+esc(giftLabel(id))+'</li>').join('')+'</ul>':'';
  function store(){
   const packs=(r.aureos_packs||[]).filter(p=>Number(p.brl)<=100);
   if(mpAvailable===null&&!mpChecking){
@@ -262,13 +306,13 @@ globalThis.Riquezas=(()=>{
     '<h3>Pacotes de Áureos</h3>'+
     (mpAvailable?'':mpAvailable===null?'<p role="status">Consultando disponibilidade da Loja…</p>':'<p role="status">Compras temporariamente indisponíveis.</p>')+
     (mpMessage?'<p role="status">'+esc(mpMessage)+'</p>':'')+
-    '<div class="wg wealth-pack-grid">'+packs.sort((a,b)=>Number(a.brl)-Number(b.brl)).map(p=>tile(esc(p.name),'<p class="wealth-pack-gold"><strong>'+Mundo.fmt(p.gold)+' Áureos</strong></p><p class="wealth-pack-price">R$ '+Number(p.brl).toFixed(2).replace('.',',')+'</p><p class="wealth-pack-bonus">'+(p.bonus?'+'+Number(p.bonus)+'% de bônus':'')+'</p>'+(mpAvailable?button('mpBuy','Comprar',{pack:String(p.gold)},mpBusy):''))).join('')+'</div>';
+    '<div class="wg wealth-pack-grid">'+packs.sort((a,b)=>Number(a.brl)-Number(b.brl)).map(p=>tile(esc(p.name),'<p class="wealth-pack-gold"><strong>'+Mundo.fmt(p.gold)+' Áureos</strong></p><p class="wealth-pack-price">R$ '+Number(p.brl).toFixed(2).replace('.',',')+'</p><p class="wealth-pack-bonus">'+(p.bonus?'+'+Number(p.bonus)+'% de bônus':'')+'</p>'+packGifts(p)+(mpAvailable?button('mpBuy','Comprar',{pack:String(p.gold)},mpBusy):''))).join('')+'</div>';
  }
  async function mpCheckout(op,p,b){
   if(mpBusy)return;
   if(op==='mpBuy'){
    const pack=(r.aureos_packs||[]).find(x=>String(x.gold)===p.pack&&Number(x.brl)<=100);
-   if(!pack||!window.confirm('Comprar '+Mundo.fmt(pack.gold)+' Áureos por R$ '+Number(pack.brl).toFixed(2).replace('.',',')+'? Você será direcionado ao pagamento seguro.'))return;
+   if(!pack||!window.confirm('Comprar '+Mundo.fmt(pack.gold)+' Áureos por R$ '+Number(pack.brl).toFixed(2).replace('.',',')+(pack.gifts?.length?' e receber '+pack.gifts.map(giftLabel).join(' + '):'')+'? Você será direcionado ao pagamento seguro.'))return;
   }
   mpBusy=true;b.disabled=true;mpMessage=''; 
   try{
@@ -419,9 +463,9 @@ globalThis.Riquezas=(()=>{
  }
  function render(){
   const draft=root.querySelector('[name=body]'),text=draft?.value,focus=draft===document.activeElement;
-  root.innerHTML='<h2>A Era das Riquezas</h2><p>'+Mundo.fmt(me.gold)+' Áureos · '+'Armazém: '+fmt(r.capacity[me.depot-1]-data.room)+' / '+fmt(r.capacity[me.depot-1])+' · '+(me.seal?'Selo armado':'')+'</p>'+
+  root.innerHTML='<h2>'+(view==='chest'?'Baú de Itens':view==='bag'?'Estoque de Equipamentos':view==='shop'?'Mercado':'A Era das Riquezas')+'</h2><p>'+Mundo.fmt(me.gold)+' Áureos · '+'Armazém: '+fmt(r.capacity[me.depot-1]-data.room)+' / '+fmt(r.capacity[me.depot-1])+' · '+(me.seal?'Selo armado':'')+'</p>'+
    feedbackMarkup()+(me.shield&&Date.parse(me.shield)>Mundo.now()?'<p>Escudo ativo até '+esc(time(me.shield))+'</p>':'')+(r.war?button('sound',audio?'Silenciar corvo':'Som do corvo'):'')+
-   (data.result?'<p>'+esc(JSON.stringify(data.result))+'</p>':'')+({routes,bag,map,market,forge,shop,store,chat})[view]();
+   (data.result?'<p>'+esc(JSON.stringify(data.result))+'</p>':'')+({routes,bag,chest,map,market,forge,shop,store,chat})[view]();
   updateCollectionCountdown();
   markCompleted();
   if(lastRenderedView!==view){root.querySelector('.wg')?.classList.add('aet-grid-enter');lastRenderedView=view;}
@@ -452,7 +496,7 @@ globalThis.Riquezas=(()=>{
    returned=priorTrips.some(t=>Date.parse(t.due)<=Mundo.now()&&!(data.trips||[]).some(n=>n.id===t.id));
    evolved=priorHome!=null&&data.me?.home>priorHome;
    if(data.notices?.length&&data.notices[0].at!==last)showToast('Arauto · '+data.notices[0].body);
-   me=data.me;Mundo.setGold(me.gold);r=data.rules||r;catalog=data.catalog||catalog;if(mutating||evolved)globalThis.Militar?.signal?.();
+   me=data.me;Mundo.setGold(me.gold);r=data.rules||r;catalog=data.catalog||catalog;updateWealthChest();if(typeof updateChestHighlight==='function')updateChestHighlight();if(mutating||evolved)globalThis.Militar?.signal?.();
    if(mutating){
     const message=successText(op,args);
     feedback(message,'success');protectRepeat(key,op);showToast('✓ '+message);
@@ -501,7 +545,7 @@ globalThis.Riquezas=(()=>{
    if(op==='archive'){territory='archive';visit=0;reportId=p.id||0;return render();}
    if(op==='category'){if(!Object.hasOwn(cats,p.id))return;category=p.id;return render();}
    if(op==='forgeFilter'){forgeFilter=p.id;forgeSlot='all';return render();}
-   if(op==='bagSlot'||op==='forgeSlot'){if(!['all','attack','defense','speed','focus'].includes(p.id))return;if(op==='bagSlot')bagSlot=p.id;else forgeSlot=p.id;return render();}
+   if(op==='bagSlot'||op==='forgeSlot'){if(!['all','attack','defense','speed','focus',...(op==='bagSlot'?['counter']:[])].includes(p.id))return;if(op==='bagSlot')bagSlot=p.id;else forgeSlot=p.id;return render();}
    if(op==='shopKind'){if(!['material','decor','use'].includes(p.id))return;shopKind=p.id;return render();}
    if(op==='region'){reportId=0;territory=p.key||'';visit=0;return render();}
    if(op==='decorPage'){decorPage=p.id;return render();}
@@ -549,18 +593,41 @@ globalThis.Riquezas=(()=>{
     document.body.append(alert);setTimeout(()=>alert.remove(),10000);
    }).subscribe(status=>{if(status==='SUBSCRIBED'&&militaryListening)globalThis.Militar?.signal();});
  }
+ let chestLedger=null;
+ function updateWealthChest(){
+   if(!state?.chronicleCode||!catalog||!data?.stock||me?.code!==state.chronicleCode)return;
+   const key='aeterna-wealth-chest-v1:'+state.chronicleCode;
+   let previous=chestLedger?.key===key?chestLedger:null;
+   try{previous=JSON.parse(localStorage.getItem(key)||'null')||previous;}catch{}
+   const counts=Object.fromEntries(entries().filter(a=>['use','decor','relic','aspect'].includes(a.kind)&&(stock(a.id)[0]||stock(a.id)[1])).map(a=>[a.id,Number(stock(a.id)[0])+Number(stock(a.id)[1])]));
+   const unread={};const viewing=view==='chest'&&visible;
+   for(const [id,qty] of Object.entries(counts)){
+     const delta=Math.max(0,qty-Number(previous?.counts?.[id]||0));
+     if(!viewing)unread[id]=Math.min(qty,Number(previous?.unread?.[id]||0)+delta);
+   }
+   chestLedger={key,counts,unread};
+   try{localStorage.setItem(key,JSON.stringify(chestLedger));}catch{}
+ }
+ function chestUnread(viewing=false){
+   if(!state?.chronicleCode)return 0;
+   const key='aeterna-wealth-chest-v1:'+state.chronicleCode;
+   if(chestLedger?.key!==key){try{chestLedger=JSON.parse(localStorage.getItem(key)||'null');}catch{chestLedger=null;}}
+   if(chestLedger?.key!==key)return 0;
+   if(viewing){chestLedger.unread={};try{localStorage.setItem(key,JSON.stringify(chestLedger));}catch{}}
+   return Object.values(chestLedger.unread||{}).reduce((sum,n)=>sum+Number(n||0),0);
+ }
  function refresh(){
   if(busy){pending=true;return;}
   return request();
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden){reportId=0;clearTimeout(countdownTimer);}else if(visible)refresh();});
- return {syncPayments,listen,militaryListen(enabled){if(militaryListening===enabled)return;militaryListening=enabled;listen();},refresh(){if(visible)refresh();},openProfile(code){wanted=code;document.querySelector('[data-area="territorios,habitat"]')?.click();},tab(key){
+ return {syncPayments,chestUnread,primeChest(){if(!busy&&state?.initialized)return request();},listen,militaryListen(enabled){if(militaryListening===enabled)return;militaryListening=enabled;listen();},refresh(){if(visible)refresh();},openProfile(code){wanted=code;document.querySelector('[data-area="territorios,habitat"]')?.click();},tab(key){
   clearTimeout(timer);clearTimeout(countdownTimer);reportId=0;
   visible=Object.hasOwn(sections,key);
   if(!visible){lastRenderedView='';listen();return;}
   if(view!==sections[key]&&!busy)actionFeedback=null;
   view=sections[key];if(view==='store')syncPayments();own=key==='habitat';visit=0;territory='';decorPage=0;
-  document.getElementById('tab-'+key).append(root);
+  if(key==='bau')document.getElementById('wealthChestAnchor').append(root);else document.getElementById('tab-'+key).append(root);
   root.textContent='Carregando…';
   listen();refresh();
  }};

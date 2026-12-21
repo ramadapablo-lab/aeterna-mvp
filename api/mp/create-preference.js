@@ -30,11 +30,14 @@ export default async function handler(req,res){
   if(!result.ok)return res.status(409).json({error:'Não foi possível iniciar o pedido. Confira sua crônica e tente novamente mais tarde.'});
   const order=await result.json();
   if(!uuid.test(order.id)||!Number.isInteger(order.gold)||!Number.isInteger(order.cents))throw Error('Pedido inválido');
+  const giftNames={small:'Escudo Comum (6 h)',large:'Escudo Raro (12 h)',attack_2:'Crista de Impacto Incomum',attack_3:'Crista de Impacto Raro'};
+  const bonus=Array.isArray(order.gifts)?order.gifts.map(id=>giftNames[id]).filter(Boolean):[];
   const back=ORIGIN+'/?mp_order='+order.id;
-  const pay=await fetch('https://api.mercadopago.com/checkout/preferences',{method:'POST',headers:{Authorization:'Bearer '+mp,'Content-Type':'application/json'},body:JSON.stringify({items:[{id:pack,title:'Crônicas de Aeterna — '+order.gold+' Áureos',quantity:1,currency_id:'BRL',unit_price:order.cents/100}],external_reference:'aureos:'+order.id,notification_url:ORIGIN+'/api/mp/webhook?source_news=webhooks',back_urls:{success:back,pending:back,failure:back},auto_return:'approved',expires:true,expiration_date_from:new Date().toISOString(),expiration_date_to:new Date(Date.now()+30*60*1000).toISOString()})});
+  const pay=await fetch('https://api.mercadopago.com/checkout/preferences',{method:'POST',headers:{Authorization:'Bearer '+mp,'Content-Type':'application/json'},body:JSON.stringify({items:[{id:pack,title:'Crônicas de Aeterna — '+order.gold+' Áureos'+(bonus.length?' + '+bonus.join(' + '):''),quantity:1,currency_id:'BRL',unit_price:order.cents/100}],external_reference:'aureos:'+order.id,notification_url:ORIGIN+'/api/mp/webhook?source_news=webhooks',back_urls:{success:back,pending:back,failure:back},auto_return:'approved',expires:true,expiration_date_from:new Date().toISOString(),expiration_date_to:new Date(Date.now()+30*60*1000).toISOString()})});
   if(!pay.ok)return res.status(502).json({error:'Mercado Pago indisponível. Tente mais tarde.'});
   const data=await pay.json(), dest=new URL(data.init_point);
   if(dest.protocol!=='https:'||!['www.mercadopago.com.br','www.mercadopago.com','mercadopago.com.br','mercadopago.com'].includes(dest.hostname))throw Error('Destino inválido');
   return res.status(200).json({order:order.id,init_point:dest.href});
  }catch(e){console.error('mp checkout failed',e?.name);return res.status(502).json({error:'Não foi possível consultar o pagamento.'});}
 }
+

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" href="/inf_alvor.jpg" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="./military-polish.css?v=2026121916">
+  <link rel="stylesheet" href="./military-polish.css?v=12.1-inventario">
   <link rel="stylesheet" href="./rebalanceamento.css?v=8">
   <script src="./vigilia.js?v=10"></script>
   <script src="./pesquisa.js"></script>
@@ -814,7 +814,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){.asc-celebration{animation:none}}
 </style><style>body.admin-only #gameMainWrapper > :not(.topbar):not(#tab-mododeus){display:none!important}body.admin-only .top-actions > :not(#adminLogoutBtn),body.admin-only #guideWidget{display:none!important}body.admin-only #tab-mododeus.active{display:block!important}body.admin-only .topbar{position:sticky;top:0;z-index:40}</style><link rel="stylesheet" href="./mundo-vivo.css">
 <link rel="stylesheet" href="./habitat.css?v=vivo1">
-<link rel="stylesheet" href="./riquezas.css?v=12-arauto">
+<link rel="stylesheet" href="./riquezas.css?v=12.1-inventario">
 <link rel="stylesheet" href="./prosperidade.css?v=2026121803">
 </head>
 <body>
@@ -922,7 +922,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
   <!-- CONTEÚDO PRINCIPAL DO JOGO -->
   <div id="gameMainWrapper" class="container">
-    <p role="status" class="rule-note">Atualização 12 · O Arauto</p>
+    <p role="status" class="rule-note">Atualização 12.1 · O Arauto</p>
     <div class="topbar">
       <div class="brand-title">Crônicas de Aeterna</div>
       <div class="top-actions">
@@ -1062,7 +1062,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <section id="tab-perfis" class="section">
       <div class="panel">
         <h2>Acontecimentos Recentes do Reino</h2>
-        <div id="kingdomEventsList" style="max-height:32vh;overflow:auto">Carregando acontecimentos…</div><div id="militaryPublicFeed" hidden></div>
+        <div id="kingdomEventsList" class="realm-recent-list">Carregando acontecimentos…</div><div id="militaryPublicFeed" hidden></div>
       </div>
 
       <div class="panel">
@@ -1114,11 +1114,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <section id="tab-territorios" class="section"></section>
     <section id="tab-habitat" class="section"></section>
     <section id="tab-bau" class="section">
+      <div id="wealthChestAnchor"></div>
       <details class="panel"><summary>Simulador de habitats · sem progresso</summary><div id="aetPreview"></div></details>
       <div class="panel">
         <h2>Baú da Crônica</h2>
         <p class="desc">
-          Aplique itens e recompensas recebidos no seu Baú (incluindo a <strong>Skin de Gala Dourada</strong> e presentes enviados pelo Modo Deus).
+          Presentes especiais da crônica, incluindo a Skin de Gala Dourada e recompensas enviadas pela administração.
         </p>
         <div id="chestItemsList"></div>
       </div>
@@ -1994,7 +1995,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         const {data,error}=await sbClient.rpc("recent_realm_events");
         if (error || !Array.isArray(data)) throw error;
         const rows=[];
-        for (const ev of data) {
+        for (const ev of [...data].sort((a,b)=>Date.parse(b.occurred_at)-Date.parse(a.occurred_at))) {
           const label=/^rara-[0-9]+$/.test(ev.milestone) ? "concluiu uma missão rara" : labels[ev.milestone] || Autonomos.news(ev.milestone);
           if (!label) continue;
           const item=document.createElement("div");
@@ -2003,7 +2004,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           item.textContent=ev.player_name+" "+label+". · "+new Date(ev.occurred_at).toLocaleString("pt-BR");
           rows.push(item);
         }
-        list.replaceChildren(...rows);
+        list.replaceChildren(...rows.slice(0,5));
         if (!rows.length) list.textContent="Ainda não há acontecimentos no Reino.";
       } catch {
         list.textContent="Não foi possível atualizar os acontecimentos. Tentando novamente em breve.";
@@ -3138,7 +3139,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
               </div>
             `;
           }).join("")
-        : `<div class="rule-note">Seu Baú está vazio no momento.</div>`;
+        : `<div class="rule-note">Nenhum presente especial disponível.</div>`;
 
       document.getElementById("erasTreeBox").innerHTML = `
         <div><strong>Era Global Atual:</strong> Era ${era.eraNumber}</div>
@@ -3240,7 +3241,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         });
         document.getElementById("ascAuthGate").remove();
         document.body.inert=false;
-        if(!isAdminRoute())setTimeout(()=>globalThis.Riquezas?.syncPayments(),1200);
+        if(!isAdminRoute())setTimeout(async()=>{await globalThis.Riquezas?.syncPayments();globalThis.Riquezas?.primeChest();},1200);
       } catch(e) {
         document.getElementById("ascAuthGate").textContent="Não foi possível recuperar sua crônica. Acesse novamente pela página de autenticação.";
         return;
@@ -3352,10 +3353,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       record = { known: [...new Set([...record.known, ...currentIds])], unread };
       chestMemory.set(storageKey, record);
       try { localStorage.setItem(storageKey, JSON.stringify(record)); } catch (_) {}
+      const wealthUnread=globalThis.Riquezas?.chestUnread(viewing)||0;
+      const chestUnread=unread.length+wealthUnread;
       const chestBtn = Array.from(document.querySelectorAll(".tab-btn")).find(b => (b.textContent || "").includes("Baú"));
       if (chestBtn) {
-        chestBtn.classList.toggle("chest-has-items", unread.length > 0);
-        chestBtn.textContent = unread.length ? `Baú & Eras (${unread.length})` : "Baú & Eras";
+        chestBtn.classList.toggle("chest-has-items", chestUnread > 0);
+        chestBtn.textContent = chestUnread ? `Baú & Eras (${chestUnread})` : "Baú & Eras";
       }
       if (arrived.length && !viewing && typeof showToast === "function") {
         const item = items.find(it => keyOf(it) === arrived[arrived.length - 1]);
@@ -3782,14 +3785,14 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=9"></script>
-<script src="./riquezas.js?v=12-arauto"></script>
+<script src="./riquezas.js?v=12.1-inventario"></script>
 <link rel="stylesheet" href="./rare-trials.css?v=12">
 <script src="./rare-trials.js?v=12"></script>
 <link rel="stylesheet" href="./codice.css">
 <script src="./codice-dados.js"></script>
 <script src="./codice.js?v=9"></script>
 <script src="./manual-guerra.js?v=10-equilibrio"></script>
-<script src="./militar.js?v=10-equilibrio"></script>
+<script src="./militar.js?v=12.1-inventario"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>

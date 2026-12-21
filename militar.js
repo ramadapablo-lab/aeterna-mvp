@@ -133,7 +133,7 @@ globalThis.Militar=(()=>{
  }
  function renderFeed(){
   const el=document.getElementById('militaryPublicFeed');if(!el)return;el.hidden=!context.enabled;
-  if(!context.enabled)return;el.innerHTML='<h3>Crônicas de guerra</h3>'+ (feed.length?feed.map(b=>'<p>'+esc(b.mode==='alliance_duel'||b.mode==='duel'?b.actor_name+identity(b.actor_generation,b.coward_until)+' duelou com '+b.target_name+identity(b.target_generation):b.actor_name+identity(b.actor_generation,b.coward_until)+' atacou '+b.target_name+identity(b.target_generation))+' · '+esc(b.outcome==='draw'?'Empate':(b.outcome==='attack'?b.actor_name:b.target_name)+' venceu')+' · '+esc(new Date(b.ended_at).toLocaleString('pt-BR'))+'</p>').join(''):'<p>Nenhum combate registrado.</p>');
+  if(!context.enabled)return;el.innerHTML='<h3>Crônicas de guerra</h3>'+ (feed.length?[...feed].sort((a,b)=>Date.parse(b.ended_at)-Date.parse(a.ended_at)).slice(0,10).map(b=>'<p>'+esc(b.mode==='alliance_duel'||b.mode==='duel'?b.actor_name+identity(b.actor_generation,b.coward_until)+' duelou com '+b.target_name+identity(b.target_generation):b.actor_name+identity(b.actor_generation,b.coward_until)+' atacou '+b.target_name+identity(b.target_generation))+' · '+esc(b.outcome==='draw'?'Empate':(b.outcome==='attack'?b.actor_name:b.target_name)+' venceu')+' · '+esc(new Date(b.ended_at).toLocaleString('pt-BR'))+'</p>').join(''):'<p>Nenhum combate registrado.</p>');
  }
  async function loadFeed(){
   if(!realmVisible||!context.enabled)return;const n=++feedRequest;
@@ -253,7 +253,7 @@ globalThis.Militar=(()=>{
  }
  function renderPreferences(){
   const el=document.getElementById('duelPreferences');if(!el)return;
-  el.innerHTML=context.enabled?'<label><input type="checkbox" data-duel-block '+(context.duel_blocked?'checked':'')+'> Bloquear desafios individuais recebidos</label>':'';
+  el.innerHTML=context.enabled?'<label class="duel-preference-row"><input type="checkbox" data-duel-block '+(context.duel_blocked?'checked':'')+'><span><strong>Bloquear desafios individuais</strong><small>'+(context.duel_blocked?'Desafios bloqueados':'Desafios permitidos')+'</small></span></label>':'';
  }
  function renderNotice(){
   const b=context.battles.find(x=>isDuel(x)&&x.can_join&&!x.locked&&clock(x)>0);
