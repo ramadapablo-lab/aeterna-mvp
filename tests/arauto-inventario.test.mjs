@@ -15,7 +15,7 @@ test('apresentação: quatro cards, replay sem nova gravação, conclusão salva
  assert.match(element('welcomeArt').src,/card_04/);ctx.advanceWelcome(1);
  assert.equal(state.ravenaSeen,true);assert.equal(saves,1);
  ctx.openAeternaPresentation(true);ctx.enterAeternaFromRavena();assert.equal(saves,1);
- assert.match(html,/ravenaSeen: data\.dados_json\.ravenaSeen !== false/);
+ assert.match(html,/ravenaSeen: true/);assert.match(html,/if\(row\)\{state\.ravenaSeen=true;/);
 });
 test('Loja independente antes de Legado',()=>{
  const nav=html.match(/<nav id="ascensaoAreas"[^>]*>(.*?)<\/nav>/s)[1];

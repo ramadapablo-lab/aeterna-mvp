@@ -118,7 +118,7 @@ globalThis.Riquezas=(()=>{
   const depot=report?x.armazem:me.depot,capacity=v.capacity??r.capacity[depot-1];
   const used=Object.entries(q).filter(([k])=>catalog[k]?.kind==='material').reduce((n,[,a])=>n+Number(a||0),0);
   const ownRaven=data.day>5&&data.day<=Mundo.rules.journey&&r.scouting;
-  return {name:report?x.name:(state.playerName||me.nickname),title:titles(report?x.titles:state.unlockedTitles),phaseTier:phase,portraitVariant:report?x.portrait_variant:state.portraitVariant,
+  return {name:report?x.name:(state.playerName||me.nickname),title:report?(x.active_title||titles(x.titles,x.people,x.portrait_variant)):(state.activeTitle||''),phaseTier:phase,portraitVariant:report?x.portrait_variant:state.portraitVariant,
    depot,capacity,used,room:v.room??(capacity-used),carts:v.carts,freeCarts:v.free_carts,materials:q,
    forts:x.forts||[],armed:x.armed||[],gear:Object.entries(q).filter(([k])=>['gear','counter'].includes(catalog[k]?.kind)).reduce((n,[,a])=>n+Number(a||0),0),
    relics:Object.entries(q).filter(([k])=>catalog[k]?.kind==='relic').reduce((n,[,a])=>n+Number(a||0),0),
@@ -333,7 +333,7 @@ globalThis.Riquezas=(()=>{
  }
  const regions={alvor:[21,21,'❄','Cristais opalinos'],nyxel:[40,18,'☾','Florestas sombrias'],ametis:[59,20,'◆','Montanhas ametistas'],solis:[67,38,'☀','Terras solares'],zefiro:[71,61,'≋','Falésias dos ventos'],florael:[22,44,'♣','Floresta ancestral'],coralim:[20,71,'▲','Terras vulcânicas'],rosalia:[40,76,'✿','Jardins floridos'],rubion:[55,72,'♦','Montanhas rubras'],aquaris:[86,47,'≈','Reino oceânico']};
  const rel={self:'Você',ally:'Aliado',rival:'Rival',neutral:'Neutro',protected:'Infância protegida'};
- const titles=ids=>(Array.isArray(ids)?ids:[]).map(id=>typeof HONOR_TITLES_CATALOG!=='undefined'?(HONOR_TITLES_CATALOG.find(t=>t.id===id)?.name||id):id).join(', ');
+ const titles=(ids,people,gender)=>(Array.isArray(ids)?ids:[]).filter(id=>/^[a-z]+_honor_[1-7]$/.test(id)).map(id=>globalThis.HonorTitles?.nameFor(id,people||id.split('_honor_')[0],gender)||'').filter(Boolean).join(', ');
  function roman(n){
   n=Math.max(0,Math.floor(Number(n)||0));if(n>3999)return '('+roman(Math.floor(n/1000))+')'+roman(n%1000);
   let out='';for(const [v,k] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){out+=k;n-=v;}return out;
@@ -348,7 +348,7 @@ globalThis.Riquezas=(()=>{
   }catch{showToast('Não foi possível consultar o histórico de existências.');}
  }
  function publicCard(t){
-  return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><strong>'+esc(t.name)+'</strong>'+seal(t)+'<p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance_name?esc(t.alliance_name):typeof t.alliance==='string'&&t.alliance?esc(t.alliance):t.alliance?'Com aliança':'Sem aliança')+(t.shield_active?' · Escudo ativo':'')+(titles(t.titles)?' · '+esc(titles(t.titles)):'')+'</p>'+(t.coward_until&&Date.parse(t.coward_until)>Mundo.now()?'<p class="military-coward">Marca da Covardia</p>':'')+'</div>';
+  return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><strong>'+esc(t.name)+'</strong>'+seal(t)+'<p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance_name?esc(t.alliance_name):typeof t.alliance==='string'&&t.alliance?esc(t.alliance):t.alliance?'Com aliança':'Sem aliança')+(t.shield_active?' · Escudo ativo':'')+(t.active_title?' · '+esc(t.active_title):'')+'</p>'+(t.coward_until&&Date.parse(t.coward_until)>Mundo.now()?'<p class="military-coward">Marca da Covardia</p>':'')+'</div>';
  }
  function reportCard(b){
   const x=b.report;if(!x)return '<div class="raven-flight">◈ Corvo em voo · relatório disponível em instantes '+button('closeReport','Fechar')+'</div>';

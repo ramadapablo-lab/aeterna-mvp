@@ -18,6 +18,8 @@
   <script src="./pesquisa.js"></script>
   <script src="./mundo-vivo.js?v=20261220mp2"></script>
   <script src="./portraits.js?v=12-avatares"></script>
+  <script src="./honor-titles.js?v=13"></script>
+  <link rel="stylesheet" href="./honor-titles.css?v=13">
   <style>
     :root {
       --bg-dark: #100822;
@@ -922,7 +924,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
   <!-- CONTEÚDO PRINCIPAL DO JOGO -->
   <div id="gameMainWrapper" class="container">
-    <p role="status" class="rule-note">Atualização 12.1 · O Arauto</p>
+    <p role="status" class="rule-note">Atualização 13 · Títulos de Honra</p>
     <div class="topbar">
       <div class="brand-title">Crônicas de Aeterna</div>
       <div class="top-actions">
@@ -978,14 +980,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div id="activities" role="group" aria-label="Atividades e Legados Ancestrais" hidden></div>
     <div id="statsGrid" class="stats-grid"></div>
 
-    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,familia,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca,codice" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="rotas,estoque,forja,runas,mercado,bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="territorios,habitat" aria-pressed="false"><span aria-hidden="true">⌖</span>Territórios</button><button type="button" class="asc-area" data-area="militar" aria-pressed="false"><span aria-hidden="true">⚔</span>Domínio Militar</button><button type="button" class="asc-area" data-area="loja" aria-pressed="false"><span aria-hidden="true">◈</span>Loja</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
+    <nav id="ascensaoAreas" aria-label="Áreas de Aeterna"><button type="button" class="asc-area" data-area="diario,suporte" aria-pressed="false"><span aria-hidden="true">◇</span>Existência</button><button type="button" class="asc-area" data-area="missoes,raras" aria-pressed="false"><span aria-hidden="true">✧</span>Jornada</button><button type="button" class="asc-area" data-area="perfis,alianca,codice" aria-pressed="false"><span aria-hidden="true">♜</span>Reino</button><button type="button" class="asc-area" data-area="rotas,estoque,forja,runas,mercado,bau" aria-pressed="false"><span aria-hidden="true">◈</span>Inventário</button><button type="button" class="asc-area" data-area="territorios,habitat" aria-pressed="false"><span aria-hidden="true">⌖</span>Territórios</button><button type="button" class="asc-area" data-area="militar" aria-pressed="false"><span aria-hidden="true">⚔</span>Domínio Militar</button><button type="button" class="asc-area" data-area="loja" aria-pressed="false"><span aria-hidden="true">◈</span>Loja</button><button type="button" class="asc-area" data-area="etereos,divos" aria-pressed="false"><span aria-hidden="true">♔</span>Legado</button></nav>
 <div class="nav-tabs" id="mainNavTabs">
       <button class="tab-btn active" onclick="openTab('missoes', this)">Expedições, Missões & Arrebatamento</button>
       <button class="tab-btn" onclick="openTab('raras', this)">6 Missões Raras & Títulos</button>
       <button class="tab-btn" onclick="openTab('alianca', this)">Aliança e Social</button>
       <button class="tab-btn" onclick="openTab('perfis', this)">Reino</button>
       <button class="tab-btn" onclick="openTab('codice', this)">Códice de Aeterna</button>
-      <button class="tab-btn" onclick="openTab('familia', this)">Família & PINs</button>
       <button class="tab-btn" onclick="openTab('rotas', this)">Rotas de Coleta</button>
       <button class="tab-btn" onclick="openTab('estoque', this)">Estoque</button>
       <button class="tab-btn" onclick="openTab('forja', this)">Forja</button>
@@ -1024,9 +1025,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       </div>
 
       <div class="panel">
-        <h2>Os 7 Títulos de Honra & Conquistas Ocultas</h2>
+        <h2>Títulos de Honra do seu povo</h2>
         <p class="desc">
-          Conquistar <strong>1 ou mais</strong> dos 7 Títulos de Honra cumpre o critério de honra para entrar em <strong>Amaravati</strong> ao lado de Ravena. Selecione qual título conquistado deseja exibir no seu perfil.
+          Cada povo possui sete títulos exclusivos. A partir dos 35 anos, cumpra os requisitos para desbloqueá-los; basta um para cumprir o critério de honra de Amaravati. Escolha qual título exibir no perfil.
         </p>
         <div id="honorsList" class="two-col"></div>
       </div>
@@ -1082,27 +1083,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     </section>
 
-    <!-- ABA 5: FAMÍLIA & PINS -->
-    <section id="tab-familia" class="section">
-      <div class="panel">
-        <h2>Registro Familiar com PIN Individual</h2>
-        <p class="desc">
-          Máximo de 1 registro por papel familiar no dia. Quando <strong>2 ou mais identidades distintas</strong> registram apoio no mesmo dia, ativa-se o bônus diário de <strong>+3 Áureos</strong>.
-        </p>
-        <div class="form-row">
-          <select id="familyRole">
-            <option value="Responsável Principal">Responsável Principal</option>
-            <option value="Parceiro / Parceira">Parceiro / Parceira</option>
-            <option value="Irmão / Irmã">Irmão / Irmã</option>
-            <option value="Apoio da Casa">Apoio da Casa</option>
-          </select>
-          <input id="familyPin" type="password" maxlength="6" placeholder="PIN individual (mín. 4 dígitos)" />
-          <input id="familyNote" type="text" placeholder="Observação rápida do dia" />
-        </div>
-        <button onclick="registerFamilySupport()">Registrar Apoio Familiar</button>
-      </div>
-      <div id="familySummary" class="panel"></div>
-    </section>
+
 
     <!-- ABA 7: BAÚ & ÁRVORE DAS ERAS (62 DIAS) -->
     <section id="tab-rotas" class="section"><div class="panel" id="wealth"></div></section>
@@ -1356,21 +1337,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     const RARE_MISSIONS = [
       { id: "r1", day: 10, phase: "Juventude", pts: 100, title: "O Teste da Lâmina e da Calma", focus: "Firmeza e precisão logo após deixar a proteção da Infância", prompt: "Como você equilibrou ação rápida e serenidade ao entrar na Juventude?" },
-      { id: "r2", day: 18, phase: "Juventude", pts: 150, title: "O Eco da Casa", focus: "Constância diária e apoio familiar na Juventude", prompt: "De que forma o apoio ao seu redor fortaleceu sua caminhada até aqui?" },
+      { id: "r2", day: 18, phase: "Juventude", pts: 150, title: "O Eco da Casa", focus: "Constância diária e autonomia na Juventude", prompt: "De que forma o apoio ao seu redor fortaleceu sua caminhada até aqui?" },
       { id: "r3", day: 28, phase: "Juventude", pts: 200, title: "A Travessia Sem Escudo", focus: "Autonomia e disciplina sob pressão na Juventude", prompt: "Relate uma decisão firme que você sustentou sem depender de atalhos." },
       { id: "r4", day: 40, phase: "Juventude", pts: 250, title: "O Peso do Relógio", focus: "Pontualidade e fechamento impecável das metas", prompt: "Qual hábito você consolidou na Juventude que transformou sua rotina?" },
       { id: "r5", day: 48, phase: "Juventude", pts: 300, title: "O Julgamento das Pegadas", focus: "Coerência entre conquistas e postura no Limiar", prompt: "Olhando para suas escolhas até o Limiar, o que define a sua honra?" },
       { id: "r6", day: 56, phase: "Juventude", pts: 350, title: "A Última Vigília Antes do Véu", focus: "Preparo definitivo antes dos 3 dias do Arrebatamento", prompt: "Deixe sua mensagem de preparo antes de alcançar o Arrebatamento." }
-    ];
-
-    const HONOR_TITLES_CATALOG = [
-      { id: "t_muralha", name: "Muralha Viva", desc: "Estilo Bastião com constância e 15+ missões diárias concluídas." },
-      { id: "t_passo", name: "Passo Oculto", desc: "Estilo Sombra com precisão e 15+ missões diárias concluídas." },
-      { id: "t_olho", name: "Olho do Horizonte", desc: "Estilo Sentinela com vigilância e 15+ missões diárias concluídas." },
-      { id: "t_tecelao", name: "Tecelão do Saber", desc: "Estilo Arcanista com foco e 15+ missões diárias concluídas." },
-      { id: "t_andarilho", name: "Andarilho das Eras", desc: "Alcançar 100+ expedições e 2+ Missões Raras concluídas." },
-      { id: "t_pilar", name: "Pilar do Lar", desc: "Ativar 3+ dias de bônus familiar com PINs distintos." },
-      { id: "t_limiar", name: "Senhor / Senhora do Limiar", desc: "Chegar ao Limiar a partir dos 54 anos com 20+ saques vencidos." }
     ];
 
     const RAPTURE_DAYS = [
@@ -1439,9 +1410,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         ],
         broadcasts: [],
         supportTickets: [],
-        familyLogs: [],
-        familyBonusDaysCount: 0,
-        familyBonusToday: false,
         alliance: null,
         apprentices: [],
         wallPosts: [
@@ -1467,6 +1435,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         raptureSoloPowerUsedToday: false,
         raptureLegacyNote: "",
         unlockedTitles: [],
+        legacyHonorTitles: [],
+        honorProgress: {},
         activeTitle: ""
       };
     }
@@ -1644,6 +1614,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       let payload;
       try {
         const snapshot = JSON.parse(JSON.stringify(state));
+        for(const key of ["familyLogs","familyBonusToday","familyBonusDaysCount"])delete snapshot[key];
         const creditAtCapture = pulseCredits.get(state.chronicleCode) || 0;
         for (const key of ["rivals","etereos","divos","day","persona","shieldType","potionsThisWeek",
           "potionsTotalUsed","raptureTimeLocked","name","code","creature"]) delete snapshot[key];
@@ -1686,6 +1657,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           ascCloudVersions.set(code,version);
           if (state.chronicleCode === code) {
             state._cloudLastSeen = version;
+            if(Array.isArray(data.unlockedTitles)){
+              const old=new Set(state.unlockedTitles||[]);
+              state.unlockedTitles=data.unlockedTitles;
+              state.activeTitle=data.activeTitle||"";
+              state.legacyHonorTitles=data.legacyHonorTitles||[];
+              state.honorProgress=data.honorProgress||{};
+              if(data.ravenaSeen===true)state.ravenaSeen=true;
+              for(const id of state.unlockedTitles)if(!old.has(id)){
+                const name=HonorTitles.nameFor(id,state.creatureId,state.portraitVariant);
+                if(name)ascCelebrate("honor",name,"Uma conquista da sua existência.");
+              }
+              renderHonorTitles();
+            }
             if(Array.isArray(data.runeInventory)){
               state.runeInventory=data.runeInventory;
               if(data.transcended){
@@ -1866,7 +1850,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const militaryGoal=Mundo.amaravati();
       const reqInsignias=militaryGoal.goal!=null && militaryGoal.insignias>=militaryGoal.goal;
       const reqRares = state.completedRare.length >= 4;
-      const reqHonor = state.unlockedTitles.length >= 1;
+      const reqHonor = honorQualified();
       const trials=[1,2,3].filter(d=>state.raptureCompletedDays.includes(d)).length;
       const playerIsDivo = militaryGoal.finalized?.code===state.chronicleCode && militaryGoal.finalized.divo===true;
 
@@ -1878,7 +1862,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <span class="req-pill ${reqExpeditions ? "req-ok" : "req-no"}">350+ Expedições (${Number(state.expeditionsTotal || 0)}/350)</span>
           <span class="req-pill ${reqInsignias ? "req-ok" : "req-no"}">Insígnias (${militaryGoal.goal==null?"consultando":Mundo.fmt(militaryGoal.insignias)+"/"+Mundo.fmt(militaryGoal.goal)})</span>
           <span class="req-pill ${reqRares ? "req-ok" : "req-no"}">4+ Missões Raras (${state.completedRare.length}/4)</span>
-          <span class="req-pill ${reqHonor ? "req-ok" : "req-no"}">1+ Título de Honra (${state.unlockedTitles.length}/7)</span>
+          <span class="req-pill ${reqHonor ? "req-ok" : "req-no"}">1+ Título de Honra (${honorQualified()?"Cumprido":"Pendente"})</span>
         </div>
       `;
 
@@ -1960,7 +1944,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                   </div>
                 </div>
 
-                <div class="stat-sub">${r.alliance?"Com aliança":"Sem aliança"} · ${safe((Array.isArray(r.titles)?r.titles:[]).map(id=>HONOR_TITLES_CATALOG.find(t=>t.id===id)?.name||id).join(", "))}</div><button class="secondary" onclick="Riquezas.openProfile('${safe(r.code)}')">Consultar no mapa</button>
+                <div class="stat-sub">${r.alliance?"Com aliança":"Sem aliança"} · ${safe((Array.isArray(r.titles)?r.titles:[]).map(id=>/^[a-z]+_honor_[1-7]$/.test(id)?HonorTitles.nameFor(id,r.creatureId||id.split("_honor_")[0],r.portraitVariant):"").join(", "))}</div><button class="secondary" onclick="Riquezas.openProfile('${safe(r.code)}')">Consultar no mapa</button>
                 ${globalThis.Militar?.enabled?.()&&r.duel_eligible?`<button class="secondary" data-duel-target="${safe(r.id)}" data-duel-name="${safe(r.name)}" ${r.duel_blocked?'disabled':''}>${r.duel_blocked?'Duelos bloqueados':'Duelar'}</button>`:''}
               </div>
             `;
@@ -2146,7 +2130,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             return;
           }
         }
-        state = { ...defaultState(), ...data.dados_json, chronicleCode: code, initialized: true, ravenaSeen: data.dados_json.ravenaSeen !== false, _cloudLastSeen: data.last_seen };
+        state = { ...defaultState(), ...data.dados_json, chronicleCode: code, initialized: true, ravenaSeen: true, _cloudLastSeen: data.last_seen };
         ascCloudVersions.set(code,data.last_seen);
         ascCloudConflicts.delete(code);
         Vigilia.archive(Vigilia.key(ascOwner),ascOwner);
@@ -2478,33 +2462,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     function evaluateHonorTitles() {
-      if(Number(state.realDay)<26)return;
-      const unlock = (id) => {
-        if (!state.unlockedTitles.includes(id)) {
-          state.unlockedTitles.push(id);
-          const honor = HONOR_TITLES_CATALOG.find(t=>t.id===id);
-          if(honor) ascCelebrate("honor",honor.name,"Uma conquista da sua existência.");
-          if (!state.activeTitle) {
-            const found = HONOR_TITLES_CATALOG.find((t) => t.id === id);
-            if (found) state.activeTitle = found.name;
-          }
-        }
-      };
-
-      if (state.style === "Bastião" && state.totalMissionsDone >= 15) unlock("t_muralha");
-      if (state.style === "Sombra" && state.totalMissionsDone >= 15) unlock("t_passo");
-      if (state.style === "Sentinela" && state.totalMissionsDone >= 15) unlock("t_olho");
-      if (state.style === "Arcanista" && state.totalMissionsDone >= 15) unlock("t_tecelao");
-      if (state.expeditionsTotal >= Mundo.rules.wanderer && state.completedRare.length >= 2) unlock("t_andarilho");
-      if (state.familyBonusDaysCount >= 3) unlock("t_pilar");
-      if (state.realDay >= 45 && state.raidsWon >= 20) unlock("t_limiar");
+      // A conquista é validada exclusivamente no servidor.
+      HonorTitles.normalize(state);
     }
-
-    function equipHonorTitle(titleName) {
+    function equipHonorTitle(id) {
       if(Vigilia.stop())return;
-      state.activeTitle = titleName;
-      showToast(`Título "${titleName}" exibido na sua crônica!`);
+      const title=HonorTitles.catalogue(state.creatureId,state.portraitVariant).find(t=>t.id===id);
+      if(!title||!state.unlockedTitles.includes(id))return;
+      state.activeTitle=title.name;
+      showToast(`Título "${title.name}" exibido na sua crônica!`);
       renderAll(true);
+    }
+    function honorQualified(){return HonorTitles.qualifies(state);}
+    function renderHonorTitles(){
+      HonorTitles.render(state,document.getElementById("honorsList"));
+      const badge=document.getElementById("activeTitleBadge");
+      if(badge)badge.textContent=state.activeTitle?"Título: "+state.activeTitle:"Sem Título Ativo";
     }
 
     function getDailyStepValue(isWritten, isInfancy) {
@@ -2602,45 +2575,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       state.wallPosts = state.wallPosts.slice(0, 8);
       document.getElementById("wallPostInput").value = "";
       showToast("Mensagem publicada no Mural Vivo!");
-      renderAll(true);
-    }
-
-    // Família & PINs
-    function registerFamilySupport() {
-      if(Vigilia.stop())return;
-      const role = document.getElementById("familyRole").value;
-      const pin = document.getElementById("familyPin").value.trim();
-      const rawNote = document.getElementById("familyNote").value.trim();
-      if (pin.length < 4) {
-        showToast("Informe um PIN individual com pelo menos 4 dígitos.");
-        return;
-      }
-      let safeNote = "";
-      if (rawNote) {
-        const chk = validateText(rawNote, 2);
-        if (!chk.ok) {
-          showToast(chk.reason);
-          return;
-        }
-        safeNote = chk.text;
-      }
-      if (state.familyLogs.some((l) => l.day === state.realDay && l.role === role)) {
-        showToast(`Já existe 1 registro hoje para ${role}.`);
-        return;
-      }
-      state.familyLogs.push({ day: state.realDay, role, pin, note: safeNote });
-      document.getElementById("familyPin").value = "";
-      document.getElementById("familyNote").value = "";
-
-      const distinctPins = new Set(state.familyLogs.filter((l) => l.day === state.realDay).map((l) => l.pin));
-      if (distinctPins.size >= 2 && !state.familyBonusToday) {
-        state.familyBonusToday = true;
-        state.familyBonusDaysCount += 1;
-        state.steps += 30;
-        showToast("Bônus familiar diário ativado! +3 Áureos.");
-      } else {
-        showToast(`Apoio registrado para ${role}.`);
-      }
       renderAll(true);
     }
 
@@ -2801,8 +2735,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const remExpeditions = Math.max(0, 350 - Number(state.expeditionsTotal || 0));
       const remRares = Math.max(0, 4 - state.completedRare.length);
       const map = {
-        amaravati: `Para entrar em Amaravati ao lado de Ravena, você precisa concluir os 3 dias do Arrebatamento com: 350+ expedições (faltam ${remExpeditions}; acesse Jornada → Expedições, Missões & Arrebatamento, antes do Arrebatamento), ${militaryGoal.goal??'Meta de'} Insígnias (faltam ${remInsignias}), 4+ Missões Raras (faltam ${remRares}) e 1+ Título de Honra (você tem ${state.unlockedTitles.length}).`,
-        titulos: "Existem 7 Títulos de Honra oficiais: Muralha Viva, Passo Oculto, Olho do Horizonte, Tecelão do Saber, Andarilho das Eras, Pilar do Lar e Senhor/Senhora do Limiar. Basta conquistar 1 para cumprir o critério de honra.",
+        amaravati: `Para entrar em Amaravati ao lado de Ravena, você precisa concluir os 3 dias do Arrebatamento com: 350+ expedições (faltam ${remExpeditions}; acesse Jornada → Expedições, Missões & Arrebatamento, antes do Arrebatamento), ${militaryGoal.goal??'Meta de'} Insígnias (faltam ${remInsignias}), 4+ Missões Raras (faltam ${remRares}) e 1+ Título de Honra (${honorQualified()?"cumprido":"pendente"}).`,
+        titulos: "Cada povo possui 7 títulos exclusivos: Disciplina, Exploração, Superação, Prosperidade, Maestria, Domínio Militar e Grandeza. Acompanhe os requisitos na Jornada. Basta conquistar 1 para cumprir o critério de honra.",
         saques: "Na Infância (10–14 anos) você é protegido. Dos 15 aos 69 anos, ataques sem limite diário, respeitando a proteção e a honra. O defensor recebe 15 minutos de escudo após ataque resolvido. Insígnias só contam em vitórias reconhecidas pela janela de seis horas.",
         pocoes: "A idade avança um ano por dia real; começa aos 10 anos.",
         arrebatamento: "Aos 70 anos, começam as três provações do Arrebatamento: sem saques, alianças encerradas com honra, escolha um horário antes da virada e consagração final."
@@ -2836,6 +2770,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       if(tabKey==="runas") globalThis.aeternaPart1?.renderRunes?.();
       globalThis.Militar?.tab(tabKey);
       if(tabKey==="bau") globalThis.Habitat?.mount(state.creatureId,ascOwner,state.chronicleCode);
+      if(tabKey==="raras"&&state.initialized&&!isAdminRoute())pushChronicleToCloud();
       if (tabKey==="perfis" || tabKey==="alianca") { refreshRealmEvents(); syncFromCloud(); }
 
       const scene = SCENE_MAP[tabKey] || "./bg_missoes.jpg";
@@ -3045,7 +2980,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
               <strong>Veredito Final: ${!finalized?"AGUARDANDO CONFIRMAÇÃO":isDivo ? "DIVO / DIVA EM AMARAVATI" : "ETÉREO CONSAGRADO"}</strong>
               <div>Crônica: <strong>${state.playerName}</strong> (${state.chronicleCode}) · Persona: <strong>${creature.name}</strong></div>
               <div>Expedições: <strong>${state.expeditionsTotal || 0}</strong> (meta: 350+) · Insígnias: <strong>${finalized?(finalized.insignias??"—"):(militaryGoal.insignias??"—")}</strong> (meta: ${finalized?(finalized.goal??"—"):(militaryGoal.goal??"—")})</div>
-              <div>Missões Raras: <strong>${state.completedRare.length}/6</strong> (meta: 4+) · Títulos de Honra: <strong>${state.unlockedTitles.length}</strong> (meta: 1+)</div>
+              <div>Missões Raras: <strong>${state.completedRare.length}/6</strong> (meta: 4+) · Títulos de Honra: <strong>${honorQualified()?"Cumprido":"Pendente"}</strong> (meta: 1+)</div>
             </div>
           </div>
         `;
@@ -3058,22 +2993,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       globalThis.RareTrials?.render();
       if(document.getElementById("tab-raras")?.classList.contains("active")) globalThis.RareTrials?.refresh();
 
-      document.getElementById("honorsList").innerHTML = HONOR_TITLES_CATALOG.map((t) => {
-        const unlocked = state.unlockedTitles.includes(t.id);
-        const equipped = state.activeTitle === t.name;
-        return `
-          <div class="info-box asc-honor-card" data-unlocked="${unlocked}">
-            <div>
-              <span class="badge">${unlocked ? "✦ Conquistado" : "Bloqueado"}</span>
-              <div class="mission-title" style="margin-top: 4px;">${t.name}</div>
-              <div class="stat-sub">${t.desc}</div>
-            </div>
-            ${unlocked
-              ? `<button class="small-btn ${equipped ? "gold-btn" : "secondary"}" onclick="equipHonorTitle('${t.name}')">${equipped ? "Exibindo no Perfil" : "Exibir Título"}</button>`
-              : `<span class="stat-sub">Siga avançando para desbloquear</span>`}
-          </div>
-        `;
-      }).join("");
+      renderHonorTitles();
 
       // Aba 3: Aliança & Social
       document.getElementById("allianceContainer").textContent = prog.isInfancy
@@ -3104,22 +3024,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       // Aba 4: Reino, Saques (15 por página rotativa) & Pegadas
       renderRealmProfiles();
-
-      // Aba 5: Família
-      const todayFam = state.familyLogs.filter((l) => l.day === state.realDay);
-      const distinctPins = new Set(todayFam.map((l) => l.pin));
-      document.getElementById("familySummary").innerHTML = `
-        <h2>Registros da Casa</h2>
-        <p class="desc">
-          Identidades distintas hoje: <strong>${distinctPins.size}</strong> · Bônus diário (+3 Áureos): <strong>${state.familyBonusToday ? "Ativado" : "Aguardando 2+ PINs distintos"}</strong>
-        </p>
-        ${state.familyLogs.slice(-6).reverse().map((l) => `
-          <div class="list-item">
-            <span><strong>${l.role}</strong> (${Mundo.age(l.day)} anos) — ${l.note || "Apoio confirmado"}</span>
-            <span class="badge">PIN ••••</span>
-          </div>
-        `).join("") || `<div class="rule-note">Nenhum registro familiar ainda.</div>`}
-      `;
 
       // Aba 7: Baú & Árvore das Eras
       const freeItems = state.chestItems.filter(item=>["gala_skin","steps_100"].includes(item.type));
@@ -3212,7 +3116,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         if(result.error || (result.data && !result.data.dados_json)) throw new Error("Crônica indisponível");
         const row = result.data;
         state = row ? {...defaultState(),...row.dados_json,chronicleCode:row.chronicle_code,
-          _cloudLastSeen:row.last_seen, rivals:[]} : defaultState();
+          _cloudLastSeen:row.last_seen, ravenaSeen:true, rivals:[]} : defaultState();
         if(row) ascCloudVersions.set(state.chronicleCode,row.last_seen);
         window.aeterna22?.load(state.creatureId);
         const pending=!isAdminRoute()&&Vigilia.recover(owner,row,Mundo.era);
@@ -3230,6 +3134,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           delete draft._worldEra;
           state={...defaultState(),...draft};
         }
+        if(row){state.ravenaSeen=true;HonorTitles.normalize(state);}
         ascOwner=owner;ascReady=true;
         sbClient.auth.onAuthStateChange?.((event,session)=>{
           if(ascReady && (event==="SIGNED_OUT" || (session?.user && session.user.id!==ascOwner))){
@@ -3251,7 +3156,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         state.persona = state.creatureId || "alvor";
       }
       renderAll(false);
-      if (pendingRetry()) pushChronicleToCloud();
+      if (pendingRetry() || (state.initialized&&!isAdminRoute())) pushChronicleToCloud();
       if (!isAdminRoute()) {
         MundoUI.refresh();
         sendPresence();
@@ -3785,7 +3690,7 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=9"></script>
-<script src="./riquezas.js?v=12.1-inventario"></script>
+<script src="./riquezas.js?v=13-honra"></script>
 <link rel="stylesheet" href="./rare-trials.css?v=12">
 <script src="./rare-trials.js?v=12"></script>
 <link rel="stylesheet" href="./codice.css">
@@ -3796,9 +3701,9 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>
-<script src="./part1-expeditions.js?v=10-equilibrio"></script>
+<script src="./part1-expeditions.js?v=13-honra"></script>
 <script src="./part2-rapture.js?v=9"></script>
-<script src="./part21.js?v=10-loja-final"></script>
+<script src="./part21.js?v=13-honra"></script>
 
 <div id="ascAuthGate" style="position:fixed;inset:0;z-index:2147483647;background:#080c15;color:#d4b675;display:grid;place-items:center;text-align:center;padding:24px" role="status">Verificando identidade e recuperando sua crônica...</div>
 <script>document.body.inert=true;</script>

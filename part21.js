@@ -45,7 +45,7 @@ const faq=[
 ['Onde estão meus Áureos?','Seu saldo aparece na tela principal e em Inventário. Os créditos de recompensas são confirmados pelo servidor.','carteira saldo aureos']
 
 ];
-function goal(){const m=Mundo.amaravati();return `Amaravati: faltam ${Math.max(0,350-(state.expeditionsTotal||0))} expedições, ${m.goal==null?"meta a consultar":Math.max(0,m.goal-m.insignias)} Insígnias, ${Math.max(0,4-(state.completedRare||[]).length)} raras e ${Math.max(0,1-(state.unlockedTitles||[]).length)} título. Conclua também as três provações.`;}
+function goal(){const m=Mundo.amaravati();return `Amaravati: faltam ${Math.max(0,350-(state.expeditionsTotal||0))} expedições, ${m.goal==null?"meta a consultar":Math.max(0,m.goal-m.insignias)} Insígnias, ${Math.max(0,4-(state.completedRare||[]).length)} raras e ${(HonorTitles.qualifies(state)?0:1)} título. Conclua também as três provações.`;}
 function reply(i){const a=faq[i];$('guideAnswer').textContent=a?(a[1]?.replace('{meta}',Mundo.amaravati().goal??'a meta de')||goal()):'Escolha uma das perguntas do catálogo.'}
 askGuideFree=function(){const q=norm($('guideQuestionInput').value);if(q.includes('ravena')){$('guideAnswer').textContent='Ravena é a Eterna.';return;}const exact=faq.findIndex(a=>norm(a[0])===q);if(exact>=0)return reply(exact);let best=-1,score=0;faq.forEach((a,i)=>{const n=a[2].split(' ').filter(w=>q.includes(w)).length;if(n>score){score=n;best=i}});reply(best)};
 askGuidePreset=function(t){if(norm(t).includes('ravena'))return reply(1);const i=faq.findIndex(a=>a[2].split(' ').includes(norm(t)));reply(i)};

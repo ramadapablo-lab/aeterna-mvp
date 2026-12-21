@@ -160,7 +160,6 @@
     state.soloRaidsToday = 0; state.teamRaidsToday = 0;
     state.autoProtHours = Math.max(0, Number(state.autoProtHours || 0) - delta * 24);
     state.completedDaily = []; state.dailyAnswers = {};
-    state.familyBonusToday = false;
 
     state.expeditionsToday = 0; state.expeditionCharges = PART1.maxCharges-(state.expeditionActive?1:0); state.expeditionChargeRegenAt = state.expeditionActive ? now()+rechargeMs() : 0;
     // Uma sessão iniciada antes das 07h pode terminar normalmente depois da virada.
@@ -440,7 +439,7 @@
       ['Expedições concluídas',Number(state.expeditionsTotal||0),350,'missoes','Expedições'],
       ['Insígnias militares',militaryGoal.insignias,militaryGoal.goal,'militar','Domínio Militar'],
       ['Missões raras concluídas',(state.completedRare||[]).length,4,'raras','Missões Raras'],
-      ['Títulos de Honra',(state.unlockedTitles||[]).length,1,'raras','Títulos']
+      ['Títulos de Honra',HonorTitles.qualifies(state)?1:0,1,'raras','Títulos']
     ];
     return `<section class="panel p1-panel"><div class="p1-kicker">CAMINHO DE AMARAVATI</div><h2>Requisitos de Divo / Diva</h2><p class="desc">Conclua as três provações e cumpra os quatro requisitos até o fim da crônica. Caso contrário, sua consagração será como Etéreo.</p>
       ${goals.map(([label,value,target,tab,where])=>target==null||value==null?`<div class="p1-goal"><span>${label}</span><p>Consultando meta do servidor…</p></div>`:`<div class="p1-goal"><div><span>${label}</span><strong>${value.toLocaleString('pt-BR')} / ${target.toLocaleString('pt-BR')}</strong></div><div class="p1-progress"><span style="width:${Math.max(0,Math.min(100,value/target*100))}%"></span></div><small>${value>=target?'Requisito alcançado':'Faltam '+(target-value).toLocaleString('pt-BR')} · <button type="button" onclick="Array.from(document.querySelectorAll('#mainNavTabs button')).find(b=>b.getAttribute('onclick')?.startsWith(&quot;openTab('${tab}'&quot;))?.click()">${where}</button></small></div>`).join('')}
@@ -574,3 +573,4 @@
   }, 1000);
   window.addEventListener('load', () => { initPart1State(); renderPart1Panel(); }, { once:true });
 })();
+
