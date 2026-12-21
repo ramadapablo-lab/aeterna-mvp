@@ -43,7 +43,7 @@ function getCreaturePortraitPath({ creatureId, phaseTier = 1, baseDir = ".", por
 
   const variant = portraitVariant === "m" || portraitVariant === "f" ? portraitVariant : finalId === "rosalia" ? "f" : "m";
   const tier = Math.min(4, Math.max(1, Math.floor(Number(phaseTier) || 1)));
-  return `${cleanDir}/assets/avatares/${finalId}_${variant}_nivel_0${tier}.webp?v=11`;
+  return `${cleanDir}/assets/avatares/${finalId}_${variant}_nivel_0${tier}.webp?v=${finalId==="alvor"&&variant==="f"&&tier===2?12:11}`;
 }
 
 window.AETERNA_CREATURES = AETERNA_CREATURES;

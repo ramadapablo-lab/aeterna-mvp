@@ -93,3 +93,16 @@
 #wealth .map-profile{overflow-wrap:break-word}
 #wealth .wealth-card label>input[type=number]{width:100%}
 #tab-diario #p23Diary details details{background:transparent}
+
+/* V12 — Rotas, Estoque, Mercado e categorias de equipamento. */
+#wealth .wealth-filters{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+#wealth .wealth-filters button{margin:0;min-height:40px;white-space:normal}
+#wealth .wealth-filters button:disabled{background:#493a26;color:#ffe1a1;opacity:1;border-color:#c7a96e}
+#wealth .wealth-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:5px 0}
+#wealth .wealth-metrics>div{display:flex;flex-direction:column;gap:4px;border:1px solid #4d4b43;background:#101a2b;padding:9px;border-radius:8px;min-width:0}
+#wealth .wealth-metrics small{color:#b9c6d8;font-size:.78rem}
+#wealth .wealth-metrics strong{color:#edd7a1;font-size:1rem;overflow-wrap:anywhere}
+#wealth .wealth-kind{display:block;color:#b9cee3;font-size:.82rem}
+#wealth .wealth-empty{color:#aab9cb;padding:9px;grid-column:1/-1}
+#wealth .wealth-card>button:last-child{margin-top:auto}
+#welcomeBack[hidden]{display:none!important}

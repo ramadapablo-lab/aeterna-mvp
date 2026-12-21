@@ -1,0 +1,44 @@
+# Missões Raras — especificação aprovada, implementação pendente
+
+As seis missões narrativas existentes mantêm IDs, títulos, calendário e histórico.
+A nova etapa interativa substitui a resposta escrita como único requisito; o Arauto
+explica a prova antes de qualquer contagem. O relógio da prova começa por ação explícita.
+Não há bônus pago, repetição oficial nem perda de relíquias já obtidas.
+
+| ID | Dia de vida | Idade | Prova | Tempo |
+|---|---:|---:|---|---:|
+| r1 | 10 | 19 | Lâmina e Calma: identificar a runa-alvo entre 12 similares em anel rotativo, sete acertos; acelera a cada acerto, erro −3 s | 30 s |
+| r2 | 18 | 27 | Memória Ancestral: memorizar 5 e 7 símbolos (4 e 5 s de exibição), reproduzir ordem em conjunto de 12, erro −3 s e avança | 60 s |
+| r3 | 28 | 37 | Selo Fragmentado: reconstruir selo com 9 fragmentos corretos entre 24, incluindo rotações e distratores | 60 s |
+| r4 | 40 | 49 | Labirinto do Destino: escolher trajeto em labirinto com armadilhas, portais, chaves e limite de movimentos | 75 s |
+| r5 | 48 | 57 | Confronto Estratégico: guardião por turnos, energia, ataque, defesa, contra-ataque e poder especial; interpretar sinais do rival | 90 s |
+| r6 | 56 | 65 | Julgamento da Existência: dedução e associação de seis entidades, relíquias e territórios, com solução única | 120 s |
+
+R1: 0–3 acertos falha; 4–5 conclusão; 6 excelência; 7 triunfo.
+R2: 0–6 falha; 7–9 conclusão; 10–11 excelência; 12 triunfo.
+Demais critérios devem ser calibrados por testes automáticos e humanos.
+Manter tempo razoável, clareza do objetivo, alternativas visualmente distinguíveis
+e dificuldade crescente sem tornar a última impossível.
+
+## Integração técnica necessária antes de publicar
+
+- Hoje `public.save_world` confere o calendário de `completedRare`, mas não prova
+  vitória num desafio. `wealth.chronicle_rewards` paga automaticamente 10/15/20/25/30/35
+  Áureos ao detectar o novo ID. Não aceitar resultado declarado pelo cliente.
+- Criar armazenamento privado de tentativas por crônica, era e missão, com
+  chave única, estado terminal e prazo servidor; RPC autenticada, PIN e bloqueio
+  militar conforme as demais atividades. Servidor sorteia e valida ações,
+  penalidades e sequência, sem expor solução privada; reconexão não reinicia prazo.
+- Atualizar o guarda de `save_world` e os contratos de recompensa de forma
+  coordenada. A recompensa é idempotente por missão e o servidor deriva o
+  resultado; preservar títulos, relíquias, progresso antigo e não pagar duplicado.
+- Disponibilidade oficial: 24 horas no aniversário correspondente. Tratar
+  explicitamente elegibilidade legada para quem já passou da idade na ativação,
+  sem apagar completadas nem invalidar a gravação normal de uma conta antiga.
+- Separar convocação/explicação, início, prova, conclusão e consequência narrativa.
+  Os controles precisam funcionar com toque e teclado. Não exigir arrastar
+  quando seleção por toque também resolve o desafio.
+- Testar cada limite temporal e faixa de pontuação, perda de conexão, atualização
+  concorrente, transição de dia, nova crônica/transcendência, replay, manipulação
+  de pontuação, título/recompensa e o comportamento de contas antigas.
+- Migração e publicação somente depois de validar código e servidor juntos.
