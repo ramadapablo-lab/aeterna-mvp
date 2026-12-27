@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
-test('Armazém próprio: proteção por inteiro, capacidade, descarte explícito e decoração',async t=>{
- const {window:w}=new JSDOM('<div id="tab-habitat"></div><div id="tab-estoque"></div><section id="wealth"></section>',{runScripts:'outside-only',pretendToBeVisual:true});t.after(()=>w.close());
+test('Armazém próprio: proteção por inteiro, estoque livre e abas do Habitat',async t=>{
+ const {window:w}=new JSDOM('<div id="tab-habitat"></div><div id="tab-estoque"></div><section id="wealth"></section>',{runScripts:'outside-only',pretendToBeVisual:true,url:'https://aeterna.test/'});t.after(()=>w.close());
  w.ascReady=true;w.Vigilia={stop:()=>false};w.Mundo={fmt:String,setGold(){},now:Date.now,tier:()=>2,rules:{journey:60}};
  w.state={playerName:'Bravos',unlockedTitles:[]};w.Habitat={scene:()=>'<div>Habitat</div>'};w.showToast=()=>{};
  const catalog={wood:{id:'wood',kind:'material',label:'Madeira'},dust:{id:'dust',kind:'material',label:'Pó de essência'},arch:{id:'arch',kind:'decor',label:'Arco',recipe:{wood:10}}};
@@ -12,12 +12,17 @@ test('Armazém próprio: proteção por inteiro, capacidade, descarte explícito
  const calls=[];w.sbClient={rpc:async(name,arg)=>{calls.push(arg.req.op);return {data:payload}}};
  w.eval(readFileSync('riqueza-assets.js','utf8')+'\n'+readFileSync('riquezas.js','utf8'));
  w.Riquezas.tab('habitat');await new Promise(r=>setTimeout(r,15));
- const summary=w.document.querySelector('.warehouse-summary');assert.ok(summary);assert.match(summary.textContent,/50%/);assert.equal(summary.querySelector('progress').value,21);
- const rows=[...summary.querySelectorAll('tbody tr')];assert.match(rows[0].textContent,/Madeira110/);assert.match(rows[1].textContent,/Pó de essência201010/);
- assert.equal(w.document.querySelectorAll('[data-act="arm"]').length,0);
- assert.equal(w.document.querySelectorAll('[data-act="move"]').length,1);
+ const tab=id=>[...w.document.querySelectorAll('[data-act=habitatTab]')].find(b=>JSON.parse(b.dataset.params).id===id).click();
+ assert.equal(w.document.querySelectorAll('[data-act=habitatTab]').length,7);tab('warehouse');
+ const summary=w.document.querySelector('.warehouse-summary');assert.ok(summary);assert.match(summary.textContent,/50%/);assert.equal(summary.querySelector('progress').value,50);assert.match(summary.textContent,/Ilimitado/);assert.doesNotMatch(summary.textContent,/Arco/);
+ const rows=[...summary.querySelectorAll('tbody tr')];assert.match(rows[0].textContent,/Madeira1110/);assert.match(rows[1].textContent,/Pó de essência20201010/);
  assert.match(w.document.querySelector('[data-act="depot"]').textContent,/24 h/);
- w.Riquezas.tab('estoque');await new Promise(r=>setTimeout(r,15));
+ tab('defenses');assert.equal(w.document.querySelectorAll('[data-act="arm"]').length,0);
+ tab('equipment');assert.ok(w.document.querySelector('.hab-avatar img'));
+ tab('runes');assert.ok(w.document.getElementById('habitatRuneInventory'));
+ tab('achievements');assert.ok(w.document.getElementById('habitatHonorsList'));
+ tab('chest');[...w.document.querySelectorAll('[data-act=category]')].find(b=>JSON.parse(b.dataset.params).id==='decor').click();assert.equal(w.document.querySelectorAll('[data-act="move"]').length,1);
+ payload.stock.arch=[2,0,1];w.Riquezas.tab('habitat');await new Promise(r=>setTimeout(r,15));tab('chest');
  const input=w.document.querySelector('[name="discardQty"]');assert.equal(input.value,'');assert.ok(input.closest('label').textContent.includes('Quantidade a descartar'));
  const discard=input.closest('article').querySelector('[data-act="discard"]');discard.click();assert.equal(calls.filter(x=>x==='discard').length,0);
 });

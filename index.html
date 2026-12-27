@@ -816,7 +816,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){.asc-celebration{animation:none}}
 </style><style>body.admin-only #gameMainWrapper > :not(.topbar):not(#tab-mododeus){display:none!important}body.admin-only .top-actions > :not(#adminLogoutBtn),body.admin-only #guideWidget{display:none!important}body.admin-only #tab-mododeus.active{display:block!important}body.admin-only .topbar{position:sticky;top:0;z-index:40}</style><link rel="stylesheet" href="./mundo-vivo.css">
 <link rel="stylesheet" href="./habitat.css?v=vivo1">
-<link rel="stylesheet" href="./riquezas.css?v=12.1-inventario">
+<link rel="stylesheet" href="./riquezas.css?v=14-habitat">
 <link rel="stylesheet" href="./prosperidade.css?v=2026121803">
 </head>
 <body>
@@ -2476,6 +2476,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     function honorQualified(){return HonorTitles.qualifies(state);}
     function renderHonorTitles(){
       HonorTitles.render(state,document.getElementById("honorsList"));
+      HonorTitles.render(state,document.getElementById("habitatHonorsList"));
       const badge=document.getElementById("activeTitleBadge");
       if(badge)badge.textContent=state.activeTitle?"Título: "+state.activeTitle:"Sem Título Ativo";
     }
@@ -2579,6 +2580,28 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 
     // Baú & Árvore das Eras
+    function renderChronicleChest(){
+      const safe=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+      const freeItems = (state.chestItems||[]).filter(item=>["gala_skin","steps_100"].includes(item.type));
+      const html = freeItems.length
+        ? freeItems.map((item) => {
+            const labelBtn = item.type === "gala_skin"
+              ? (state.galaSkinEquipped ? "Desequipar" : "Aplicar")
+              : (item.used ? "Aplicado" : "Aplicar");
+            const disabledBtn = item.type !== "gala_skin" && item.used;
+            return `
+              <div class="list-item">
+                <div>
+                  <strong>${safe(item.title)}</strong>
+                  <div class="stat-sub">${safe(item.desc)}</div>
+                </div>
+                <button class="small-btn" ${disabledBtn ? "disabled" : ""} data-chronicle-item="${safe(item.id)}">${labelBtn}</button>
+              </div>
+            `;
+          }).join("")
+        : `<div class="rule-note">Nenhum presente especial disponível.</div>`;
+      for(const el of document.querySelectorAll("#chestItemsList, #habitatChronicleChest")){el.innerHTML=html;el.querySelectorAll("[data-chronicle-item]").forEach(b=>b.addEventListener("click",()=>applyChestItem(b.dataset.chronicleItem)));}
+    }
     function applyChestItem(itemId) {
       if(Vigilia.stop())return;
       const item = state.chestItems.find((i) => i.id === itemId);
@@ -3026,24 +3049,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       renderRealmProfiles();
 
       // Aba 7: Baú & Árvore das Eras
-      const freeItems = state.chestItems.filter(item=>["gala_skin","steps_100"].includes(item.type));
-      document.getElementById("chestItemsList").innerHTML = freeItems.length
-        ? freeItems.map((item) => {
-            const labelBtn = item.type === "gala_skin"
-              ? (state.galaSkinEquipped ? "Desequipar" : "Aplicar")
-              : (item.used ? "Aplicado" : "Aplicar");
-            const disabledBtn = item.type !== "gala_skin" && item.used;
-            return `
-              <div class="list-item">
-                <div>
-                  <strong>${item.title}</strong>
-                  <div class="stat-sub">${item.desc}</div>
-                </div>
-                <button class="small-btn" ${disabledBtn ? "disabled" : ""} onclick="applyChestItem('${item.id}')">${labelBtn}</button>
-              </div>
-            `;
-          }).join("")
-        : `<div class="rule-note">Nenhum presente especial disponível.</div>`;
+      renderChronicleChest();
 
       document.getElementById("erasTreeBox").innerHTML = `
         <div><strong>Era Global Atual:</strong> Era ${era.eraNumber}</div>
@@ -3253,7 +3259,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         record = { known: currentIds, unread: [] };
       }
       const arrived = currentIds.filter(id => !record.known.includes(id));
-      const viewing = !!document.getElementById("tab-bau")?.classList.contains("active");
+      const viewing = !!document.getElementById("tab-bau")?.classList.contains("active") || !!document.querySelector("#tab-habitat.active #habitatChronicleChest");
       const unread = viewing ? [] : [...new Set([...record.unread, ...arrived])].filter(id => currentIds.includes(id));
       record = { known: [...new Set([...record.known, ...currentIds])], unread };
       chestMemory.set(storageKey, record);
@@ -3690,7 +3696,7 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=9"></script>
-<script src="./riquezas.js?v=13-honra"></script>
+<script src="./riquezas.js?v=14-habitat"></script>
 <link rel="stylesheet" href="./rare-trials.css?v=12">
 <script src="./rare-trials.js?v=12"></script>
 <link rel="stylesheet" href="./codice.css">
@@ -3701,7 +3707,7 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>
-<script src="./part1-expeditions.js?v=13-honra"></script>
+<script src="./part1-expeditions.js?v=14-habitat"></script>
 <script src="./part2-rapture.js?v=9"></script>
 <script src="./part21.js?v=13-honra"></script>
 

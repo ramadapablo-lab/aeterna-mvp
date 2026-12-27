@@ -1,7 +1,7 @@
 // PostgreSQL WASM local descartável. Auth simulado e catálogo cron sem worker.
 import {PGlite} from '@electric-sql/pglite';
 import {readFileSync,readdirSync} from 'node:fs';
-export async function fullLab(t,before031){
+export async function fullLab(t,before031,before066){
  const db=new PGlite();t.after(()=>db.close());
  const bootstrap=readFileSync('tests/cluster.sql','utf8').split('\\ir')[0].replace(/^\\set[^\n]*\n/m,'');
  await db.exec(bootstrap);
@@ -15,6 +15,7 @@ export async function fullLab(t,before031){
    // Origem relativa controlada só para a guarda histórica de 030.
    if(file.startsWith('030_'))await db.exec("update aeterna_private.world set origin=((now() at time zone 'UTC'-interval '10 hours')::date-6)::timestamp at time zone 'UTC'");
    if(file.startsWith('031_')&&before031)await before031(db);
+   if(file.startsWith('066_')&&before066)await before066(db);
    try{await db.exec(readFileSync('supabase/migrations/'+file,'utf8'));}
    catch(e){throw new Error('Migração '+file+': '+e.message+' ('+(e.position||'')+')');}
  }
