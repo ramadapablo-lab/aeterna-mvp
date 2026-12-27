@@ -196,7 +196,14 @@ begin
  if v=s or strpos(v,'aeterna_private.agent_titles(bot.id)')=0 then raise exception 'Mapa incompatível';end if;
  execute v;
  s:=pg_get_functiondef('aeterna_private.agent_turn(aeterna_private.autonomous_agents,integer,timestamptz)'::regprocedure);
- v:=replace(s,'kind:=''campo''; a.farms:=a.farms+1;', 'if not aeterna_private.agent_collection_reserve(a.id,t,t+interval ''150 seconds'') then update aeterna_private.autonomous_agents set due=t+interval ''30 minutes'',activity=''descanso'' where id=a.id; return false;end if; kind:=''campo''; a.farms:=a.farms+1;');
+ -- No mandatory time window: voluntary rest remains probabilistic.
+ v:=replace(s,'(hour_local+24-(a.id*7%24))%24<5 or random()<w[4]*.0007','random()<w[4]*.0007');
+ if v=s then raise exception 'Horário de descanso incompatível';end if;
+ -- Keep the full earned inventory. Only the equipped selection is limited to two.
+ v:=replace(v,'select jsonb_build_object(''runeInventory'',jsonb_agg(r),''equippedRunes'',jsonb_agg(r->''instanceId'')) into a.gear',
+ 'select jsonb_set(a.gear,''{equippedRunes}'',jsonb_agg(r->''instanceId'')) into a.gear');
+ if strpos(v,'jsonb_set(a.gear,''{equippedRunes}''')=0 then raise exception 'Inventário de runas incompatível';end if;
+ v:=replace(v,'kind:=''campo''; a.farms:=a.farms+1;', 'if not aeterna_private.agent_collection_reserve(a.id,t,t+interval ''150 seconds'') then update aeterna_private.autonomous_agents set due=t+interval ''30 minutes'',activity=''descanso'' where id=a.id; return false;end if; kind:=''campo''; a.farms:=a.farms+1;');
  if v=s then raise exception 'Coleta civil incompatível';end if;
  execute v;
  s:=pg_get_functiondef('wealth.send_cart(bigint,text,integer,text)'::regprocedure);
