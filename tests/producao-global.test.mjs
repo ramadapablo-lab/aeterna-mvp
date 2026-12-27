@@ -115,12 +115,12 @@ test('Produção global: materiais, relógios, conclusão única, isolamento e A
 });
 
 test('Forja apresenta cronômetro global e trabalho pendente sem consultar banco por segundo',async t=>{
- const {window:w}=new JSDOM('<div id="tab-forja"></div><section id="wealth"></section>',{runScripts:'outside-only',pretendToBeVisual:true});t.after(()=>w.close());
+ const {window:w}=new JSDOM('<div id="tab-forja"></div><section id="wealth"></section>',{runScripts:'outside-only',pretendToBeVisual:true,url:'https://aeterna.test/'});t.after(()=>w.close());
  const end=new Date(Date.now()+600000).toISOString(),due=new Date(Date.now()+300000).toISOString();
  const catalog={arch:{id:'arch',label:'Arco de pedra',kind:'decor',recipe:{rock:10}},rock:{id:'rock',label:'Pedra',kind:'material'}};
- w.ascReady=true;w.Vigilia={stop:()=>false};w.Mundo={fmt:String,setGold(){},now:Date.now};
+ w.state={chronicleCode:'LAB-TEST',initialized:true};w.ascReady=true;w.Vigilia={stop:()=>false};w.Mundo={fmt:String,setGold(){},now:Date.now};
  w.showToast=()=>{};let calls=0;
- w.sbClient={rpc:async()=>{calls++;return {data:{me:{id:1,revision:0,gold:0,depot:1,people:'coralim',production_boost_until:end},room:500,catalog,rules:{shop:true,war:false,capacity:[500],production_times:{craft:[5,10,15,20,25,30]}},stock:{rock:[20,0,20]},production:[{kind:'craft',job_key:'arch',item:'arch',target:1,due}]}};}};
+ w.sbClient={rpc:async()=>{calls++;return {data:{me:{id:1,code:'LAB-TEST',revision:0,gold:0,depot:1,people:'coralim',production_boost_until:end},room:500,catalog,rules:{shop:true,war:false,capacity:[500],production_times:{craft:[5,10,15,20,25,30]}},stock:{rock:[20,0,20]},production:[{kind:'craft',job_key:'arch',item:'arch',target:1,due}]}};}};
  w.eval(read('riqueza-assets.js')+'\n'+read('riquezas.js'));w.Riquezas.tab('forja');await new Promise(r=>setTimeout(r,10));
  assert.equal(w.document.querySelectorAll('[data-production-countdown]').length,2);
  assert.match(w.document.querySelector('[data-production-countdown]').textContent,/00:10:00|00:09:59/);

@@ -1179,8 +1179,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <form onsubmit="event.preventDefault();Autonomos.admin(true)">
           <label><input type="checkbox" id="autoEnabled">Motor ativo</label>
           <label><input type="checkbox" id="autoPause">Manutenção dos Autônomos</label>
-          <label>Ações por ciclo<input id="autoBatch" type="number" required min="1" max="4"></label>
-          <label>Ações por dia<input id="autoQuota" type="number" required min="1" max="384"></label>
+          <label>Ações por ciclo<input id="autoBatch" type="number" required min="1" max="8"></label>
+          <label>Ações por dia<input id="autoQuota" type="number" required min="1" max="768"></label>
           <button id="autoSave" disabled>Aplicar</button>
           <button type="button" onclick="Autonomos.admin()">Atualizar</button>
         </form>

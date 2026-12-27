@@ -11,7 +11,7 @@ test('Migração libera reservas humanas e Autônomos, mantém proteção e não
   bot=(await db.query('select id from wealth.homes where owner_id is null order by id limit 1')).rows[0].id;
   await db.query(`insert into wealth.stock(h,item,qty,waiting) values($1,'wood',400,7426),($1,'rock',100,4959),($1,'iron',0,1690),($2,'wood',100,321) on conflict(h,item) do update set qty=excluded.qty,waiting=excluded.waiting`,[human,bot]);
   protection=(await db.query("select wealth.military_rules()->'warehouse_protection' p")).rows[0].p;
- });
+ },66);
  const rows=async h=>(await db.query('select item,qty,waiting from wealth.stock where h=$1 and item in (\'wood\',\'rock\',\'iron\') order by item',[h])).rows;
  assert.deepEqual(await rows(human),[{item:'iron',qty:1690,waiting:0},{item:'rock',qty:5059,waiting:0},{item:'wood',qty:7826,waiting:0}]);
  assert.equal((await rows(bot)).find(x=>x.item==='wood').qty,421);
