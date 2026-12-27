@@ -148,3 +148,32 @@ test('Equidade: bônus de runas, títulos pelos mesmos requisitos e arquivo Eté
  assert.equal(await scalar("record->>'phase' from aeterna_private.autonomous_finalists where agent=21"),"Etéreo");
  assert.equal(await scalar("record->>'divo' from aeterna_private.autonomous_finalists where agent=21"),"false");
 });
+
+test('Agendador civil: 40 personagens em 288 intervalos simulados (72 horas)', async t=>{
+ const db=await fullLab(t);
+ const scalar=async(s,args=[])=>Object.values((await db.query('select '+s,args)).rows[0])[0];
+ await db.exec(readFileSync('lab/autonomous-rules.sql','utf8'));
+ await db.exec(`update aeterna_private.vigil set mode='live';
+ update aeterna_private.autonomous_settings set enabled=true,maintenance=false,batch=8,quota=768,last_slot=null;
+ select setseed(0.271);
+ update aeterna_private.autonomous_agents set born_at=now()-interval '7 days',due='-infinity';
+ update aeterna_private.autonomous_agents set gear='{"runeInventory":[{"type":"Fortuna","rarity":1,"instanceId":"existing-1"},{"type":"Vitalidade","rarity":0,"instanceId":"existing-2"},{"type":"Fúria","rarity":2,"instanceId":"existing-3"}],"equippedRunes":["existing-1","existing-2"]}' where id=21;`);
+ const start=await scalar("date_bin('15 minutes',now()+interval '1 day','2000-01-01')");
+ let actions=0;
+ for(let i=0;i<288;i++){
+   const at=new Date(new Date(start).getTime()+i*900000).toISOString();
+   const n=await scalar("aeterna_private.agent_tick($1::timestamptz)",[at]);
+   assert.ok(n>=0&&n<=8);
+   actions+=n;
+   assert.equal(await scalar("aeterna_private.agent_tick($1::timestamptz)",[at]),0);
+ }
+ assert.ok(actions>100);
+ assert.equal(await scalar('failures::int from aeterna_private.autonomous_settings'),0);
+ assert.equal(await scalar('count(distinct agent)::int from aeterna_private.autonomous_actions'),40);
+ assert.equal(await scalar("count(*)::int from (select agent,cycle,sum(extract(epoch from upper(r)-lower(r))) seconds from aeterna_private.autonomous_collection_usage cross join lateral unnest(work) r group by agent,cycle having sum(extract(epoch from upper(r)-lower(r)))>28800) x"),0);
+ assert.equal(await scalar("count(*)::int from aeterna_private.autonomous_agents where jsonb_array_length(gear->'equippedRunes')>2"),0);
+ assert.equal(await scalar("count(*)::int from aeterna_private.autonomous_agents a cross join lateral jsonb_array_elements(gear->'runeInventory') r where a.id=21 and r->>'instanceId' in ('existing-1','existing-2','existing-3')"),3);
+ assert.ok(await scalar("jsonb_array_length(gear->'runeInventory') from aeterna_private.autonomous_agents where id=21")>3);
+ assert.equal(await scalar("count(*)::int from aeterna_private.autonomous_actions x where x.activity='campo' and (extract(hour from x.slot at time zone 'America/Sao_Paulo')::int+24-(x.agent*7%24))%24<5")>0,true);
+ t.diagnostic(actions+' ações civis; 40 personagens participaram; zero falhas; nenhum limite diário excedido.');
+});
