@@ -6,7 +6,7 @@ const source=fs.readFileSync('rare-trials.js','utf8'),sql=fs.readFileSync('supab
 test('six proofs integrated; old written-only completion removed',()=>{
  new vm.Script(source);
  assert.match(source,/durations=\[30,60,60,75,90,120\]/);
- assert.match(html,/rare-trials\.js\?v=12/);
+ assert.match(html,/rare-trials\.js\?v=68/);
  assert.ok(!html.includes('function completeRareMission('));
  assert.ok(!html.includes('rare_input_'));
 });
@@ -24,4 +24,11 @@ test('public RPC uses invoker and elevated function is isolated',()=>{
  assert.match(migration,/alter function public\.rare_trial\(jsonb\) set schema aeterna_rare_api/);
  assert.match(migration,/language sql security invoker/);
  assert.match(migration,/grant usage on schema aeterna_rare_api to authenticated/);
+});
+
+test('068: alerta não libera missão sem estado oficial e janela de recuperação preserva tentativas',()=>{
+ const migration=fs.readFileSync('supabase/migrations/068_convocacoes_habitat.sql','utf8');
+ assert.match(source,/renderBanner/);assert.match(source,/m.status==='available'/);assert.match(source,/listError/);
+ assert.match(migration,/recovery_started_at/);assert.match(migration,/"home":\[0,1440,4320,10080\]/);assert.match(migration,/available_until/);
+ assert.ok(!/delete from aeterna_private.rare_attempts/i.test(migration));
 });

@@ -975,6 +975,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div id="rareAlert" class="banner-box rare-alert">
       <strong id="rareAlertTitle"></strong>
       <p id="rareAlertBody" class="stat-sub" style="margin-top: 4px;"></p>
+      <button type="button" class="gold-btn" id="rareAlertAction" hidden>Ler convocação</button>
     </div>
 
     <div id="activities" role="group" aria-label="Atividades e Legados Ancestrais" hidden></div>
@@ -2034,7 +2035,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         if(error)throw error;
         if(!data?.last_seen||!Array.isArray(data.runeInventory)||ascOwner!==owner||state.chronicleCode!==code)throw Error('Confira seu inventário antes de repetir.');
         state.runeInventory=data.runeInventory;state._cloudLastSeen=data.last_seen;ascCloudVersions.set(code,data.last_seen);
-        saveState(false);aeternaPart1.render?.();showToast('Convergência concluída: '+data.rune.name);
+        saveState(false);aeternaPart1.render?.();showToast('Convergência concluída: '+data.rune.name);return data.rune;
       }finally{document.body.inert=inert;globalThis.activityRechargeBusy=false;}
     };
 
@@ -2943,24 +2944,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       document.getElementById("raptureBanner").style.display = prog.inRapture ? "block" : "none";
 
-      // Radar de Missão Rara (D-3 / D-1 / Hoje)
-      const alertBox = document.getElementById("rareAlert");
-      const rareAlert = RARE_MISSIONS.find((r) => {
-        const diff = r.day - state.realDay;
-        return !state.completedRare.includes(r.id) && (diff === 3 || diff === 1 || diff === 0);
-      });
-      if (!prog.inRapture && !prog.inEternal && rareAlert) {
-        const diff = rareAlert.day - state.realDay;
-        alertBox.classList.add("visible");
-        document.getElementById("rareAlertTitle").textContent = diff === 0
-          ? `Missão Rara Liberada Hoje: ${rareAlert.title} (até ${Mundo.rewardValue(rareAlert.pts)} Áureos)`
-          : `Missão Rara aos ${Mundo.age(rareAlert.day)} anos: ${rareAlert.title}`;
-        document.getElementById("rareAlertBody").textContent = diff === 0
-          ? `Foco: ${rareAlert.focus}. Abra a aba "6 Missões Raras & Títulos" para ler a convocação.`
-          : `Foco previsto: ${rareAlert.focus}. Prepare-se, e boa sorte!`;
-      } else {
-        alertBox.classList.remove("visible");
-      }
+      // O mesmo estado oficial alimenta os cards e a convocação do Arauto.
+      globalThis.RareTrials?.renderBanner();
 
       // Cards de Status
       document.getElementById("statsGrid").innerHTML = `
@@ -3697,8 +3682,8 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=9"></script>
 <script src="./riquezas.js?v=14-habitat"></script>
-<link rel="stylesheet" href="./rare-trials.css?v=12">
-<script src="./rare-trials.js?v=12"></script>
+<link rel="stylesheet" href="./rare-trials.css?v=68">
+<script src="./rare-trials.js?v=68"></script>
 <link rel="stylesheet" href="./codice.css">
 <script src="./codice-dados.js"></script>
 <script src="./codice.js?v=9"></script>
@@ -3707,7 +3692,7 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>
-<script src="./part1-expeditions.js?v=14-habitat"></script>
+<script src="./part1-expeditions.js?v=68-convergencia"></script>
 <script src="./part2-rapture.js?v=9"></script>
 <script src="./part21.js?v=13-honra"></script>
 
