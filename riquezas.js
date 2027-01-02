@@ -8,7 +8,7 @@ globalThis.Riquezas=(()=>{
  const shields=new Set(['small','large','shield_24h','shield_48h']);
  const cats={gear:'Equipamentos',decor:'Decorações',use:'Consumíveis',relic:'Relíquias',aspect:'Aspectos'};
  const slots={attack:'Ofensivo',defense:'Defensivo',speed:'Movimento',focus:'Foco',natural:'Contrapeso natural',choice:'Contrapeso livre',aspect:'Aspecto'};
- const forts=['Barreira Guardiã','Torre da Vigília','Obelisco Guardião','Câmara Oculta'];
+ const forts=['Baluarte Guardião','Torre da Retaliação','Obelisco da Supressão','Santuário da Concentração','Farol dos Ventos'];
  const rarity=['Comum','Incomum','Raro','Épico','Lendário','Ancestral'];
  let flags={},militaryListening=false,audio,decorPage=0,zoom=1,wanted='',reportId=0;
  let countdownTimer;
@@ -147,7 +147,7 @@ globalThis.Riquezas=(()=>{
   if(a.kind==='decor')return a.military_defense_points?'<p>Instalado: +'+fmt(a.military_defense_points)+' pontos de defesa territorial.</p>':'';return '';
  };
  const homeBonus=()=>{const c=militaryRules();if(!c||me.home>=4)return '';const i=me.home-1;return '<p>Defesa territorial: +'+(c.habitat_points[i+1]-c.habitat_points[i]+(me.style==='Sentinela'?c.sentinel_points[i+1]-c.sentinel_points[i]:0))+' pts na evolução.</p>';};
- const fortBonus=i=>{const c=militaryRules();if(!c)return '';if(i===3)return '<p class="wealth-risk">Não acrescenta pontos de defesa nem proteção adicional contra saque na regra vigente.</p>';const n=me.forts[i],current=n?c.fort_points[n-1]:0,next=n<4?c.fort_points[n]:current;return '<p>'+current+' pts de defesa quando armada'+(n<4?' · Próximo nível: '+next+' pts':'')+'.</p>';};
+ const fortBonus=i=>{const c=militaryRules();if(!c)return '';const n=Number(me.forts[i]||0),values=c.fort_specializations?.[i]||c.fort_points, effect=['defesa territorial','ataque pessoal','contrapeso equipado aplicável','defesa via runa defensiva equipada','ataque e defesa pessoal (metade para cada)'][i];return '<p>'+ (n?values[n-1]:0)+' pts de '+effect+' em saque ao seu habitat'+(n<4?' · Próximo nível: '+values[n]+' pts':'')+'.</p>'+(n<4&&n>=me.home?'<small>Requer habitat nível '+(n+1)+'</small>':'');};
  const title=a=>image(art.item(a),'◈')+esc(label(a.id))+(a.tier?` <em class="tier${a.tier}">${rarity[a.tier-1]}</em>`:'');
  const entries=()=>Object.values(catalog);
  const typeLabel=a=>a.kind==='gear'?'<small class="wealth-kind">'+esc(slots[a.effect]||slots[a.slot]||'Equipamento')+'</small>':'';
@@ -373,7 +373,7 @@ globalThis.Riquezas=(()=>{
    '<h3>Habitat · nível '+x.home+'</h3>'+Array.from({length:Math.ceil(count/8)},(_,i)=>Habitat.scene(x.people,x.home,places,i,false,i===0?visualOf(x,true):null)).join('')+
    '<p>Armazém · nível '+x.armazem+'</p><h3>Recursos e estoque</h3><ul>'+list(x.resources)+'</ul>'+
    '<h3>Equipamentos e decorações</h3><ul>'+Object.entries(places).map(([k,v])=>'<li>'+esc(slots[k]||k)+': '+esc(label(v,x.people))+'</li>').join('')+'</ul>'+
-   '<h3>Defesas e proteção</h3><p>'+esc((x.forts||[]).map((n,i)=>forts[i]+': '+n+((x.armed||[]).includes(i+1)?' (ativa)':'')).join(' · '))+'</p>'+
+   '<h3>Defesas e proteção</h3><p>'+esc((x.forts||[]).slice(0,5).map((n,i)=>forts[i]+': '+n+((x.armed||[]).includes(i+1)?' (ativa)':'')).join(' · '))+'</p>'+
    '<p>Escudo '+esc(x.escudo?time(x.escudo):'inativo')+' · Égide '+esc(x.egide?time(x.egide):'inativa')+'</p>'+
    (Object.keys(x.attributes||{}).length?'<h3>Atributos</h3><ul>'+list(x.attributes)+'</ul>':'')+'</article>';
  }
@@ -428,8 +428,8 @@ globalThis.Riquezas=(()=>{
   return warehouse()+productionStatus()+(me.depot<r.capacity.length?'<article class="hab-upgrade"><h3>Ampliar Armazém</h3><div class="hab-cost">'+cost.map(([k,v])=>'<span class="'+(stock(k)[2]>=v?'enough':'missing')+'">'+esc(label(k))+' <strong>'+fmt(stock(k)[2])+'/'+fmt(v)+'</strong></span>').join('')+'</div>'+button('depot',producing('depot','depot')?'Em ampliação':'Ampliar Armazém'+baseTime('depot',me.depot+1),{},producing('depot','depot')||cost.some(([k,v])=>stock(k)[2]<v))+'</article>':'');
  }
  function habitatDefenses(){
-  return productionStatus()+'<p>Defesas ativas: '+esc((me.armed||[]).map(i=>forts[i-1]).join(' · ')||'Nenhuma')+'</p><p>'+[['Escudo',me.shield],['Manto',me.cloak],['Égide · '+me.charges+' ataques',me.charges&&me.aegis]].filter(([,until])=>until&&Date.parse(until)>Mundo.now()).map(([name,until])=>esc(name+' até '+time(until))).join(' · ')+'</p>'+grid(forts.map((f,i)=>tile(image(art.url('defesas/'+(i+1)+'_0'+Math.max(1,me.forts[i])),'◉')+f+' · Nível '+me.forts[i],
-    fortBonus(i)+(me.forts[i]<4?button('fort',producing('fort',i+1)?'Em construção':'Construir · '+r.defense_cost[me.forts[i]]+' '+label('rock')+baseTime('fort',me.forts[i]+1),{qty:i+1},producing('fort',i+1)||stock('rock')[2]<r.defense_cost[me.forts[i]]):'')+
+  return productionStatus()+'<p>Defesas ativas: '+esc((me.armed||[]).map(i=>forts[i-1]).join(' · ')||'Nenhuma')+'</p><p>'+[['Escudo',me.shield],['Manto',me.cloak],['Égide · '+me.charges+' ataques',me.charges&&me.aegis]].filter(([,until])=>until&&Date.parse(until)>Mundo.now()).map(([name,until])=>esc(name+' até '+time(until))).join(' · ')+'</p>'+grid(forts.map((f,i)=>tile('<span class="forge-symbol">'+['⬡','⚔','◈','✧','➶'][i]+'</span> '+f+' · Nível '+(me.forts[i]||0),
+    fortBonus(i)+((me.forts[i]||0)<4?button('fort',producing('fort',i+1)?'Em construção':'Construir · '+r.defense_cost[(me.forts[i]||0)]+' '+label('rock')+baseTime('fort',(me.forts[i]||0)+1),{qty:i+1},producing('fort',i+1)||(me.forts[i]||0)>=me.home||stock('rock')[2]<r.defense_cost[(me.forts[i]||0)]):'')+
     (me.forts[i]?button('arm',me.armed.includes(i+1)?'Desativar':'Ativar',{qty:i+1}):'<small>Não construída</small>'))).join(''));
  }
  function habitatDecor(){
