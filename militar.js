@@ -251,7 +251,7 @@ globalThis.Militar=(()=>{
  }
  async function duel(p){
   if(!context.enabled||globalThis.militaryLocked||actionBusy)return;
-  if(!confirm('Deseja duelar contra '+p.name+'? '+(p.alliance?'2 minutos':'1 minuto para aceitar, depois 7 rodadas de 15 segundos')+' desde o desafio. Sem saque nem perda de escudo.'))return;
+  if(!confirm('Deseja duelar contra '+p.name+'? '+(p.alliance?'2 minutos':'15 segundos para aceitar, depois 7 rodadas de 15 segundos')+' desde o desafio. Sem saque nem perda de escudo.'))return;
   return command({duel:true,op:'declare',...(p.alliance?{alliance:p.alliance}:{target:p.target})});
  }
  function renderPreferences(){
