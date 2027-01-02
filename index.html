@@ -1068,9 +1068,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       </div>
 
       <div class="panel">
-        <h2>Reino</h2>
+        <h2>Reino <small class="realm-build" title="Versão da interface carregada">v070.1</small></h2>
         <p class="desc">
-          Infância protegida · Ataques pelo mapa em Territórios.
+          Ataques em Territórios · Duelos consentidos disponíveis na ficha do jogador.
         </p>
         <div style="margin-bottom: 12px;">
           <button class="secondary small-btn" onclick="rotateProfilesOrder()">↻ Girar Ordem do Reino</button>
@@ -1921,7 +1921,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     function renderRealmProfiles() {
       const expanded=new Set([...document.querySelectorAll("#profilesGrid details[data-auto][open]")].map(d=>d.dataset.auto));
       const board=MundoUI.directory().slice().sort((a,b)=>b.power-a.power||a.name.localeCompare(b.name));
-      document.getElementById("realmRank").textContent="Jogadores no Reino · "+board.length;
+      document.getElementById("realmRank").textContent="Jogadores no Reino · "+board.length+" · Online "+board.filter(r=>r.online===true).length;
       const safe=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
       const rotatedRivals=Pesquisa.filter('profilesGrid',
         board.map((_,i)=>board[(i+state.profilesRotationOffset)%board.length]),
@@ -1938,7 +1938,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 <div style="display: flex; gap: 12px; align-items: center;">
                   <img src="${resolvePortrait(rc.id, r.portrait_tier || (r.phase==="Infância"?1:r.phase==="Juventude"?2:r.phase==="Maioridade"?3:4), r.portrait_variant)}" onerror="this.src='./inf_${rc.id}.jpg'" style="width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--gold);" />
                   <div>
-                    <div class="mission-title"><span class="realm-presence ${r.online===true?'online':''}" role="img" aria-label="${r.online===true?'Online':'Offline'}" title="${r.online===true?'Online':'Offline'}"></span>${safe(r.name)}</div>
+                    <div class="mission-title realm-player-name">${safe(r.name)} <span class="realm-presence-badge ${r.online===true?'online':'offline'}" title="${r.online===true?'Atividade recente no Reino':'Sem atividade recente no Reino'}"><i aria-hidden="true"></i>${r.online===true?'Online':'Offline'}</span></div>
                     <div class="stat-sub">${rc.name} (${rc.color}) · ${safe(r.style)}</div>
                     <div class="stat-sub">${safe(r.phase)} · Poder ${Number(r.power).toLocaleString("pt-BR")}</div>
                     ${r.coward_until&&Date.parse(r.coward_until)>Mundo.now()?'<span class="badge">Marca da Covardia</span>':''}
@@ -3680,14 +3680,14 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=10"></script>
-<script src="./riquezas.js?v=70-carrocas"></script>
+<script src="./riquezas.js?v=70.1-carrocas"></script>
 <link rel="stylesheet" href="./rare-trials.css?v=68">
 <script src="./rare-trials.js?v=68"></script>
 <link rel="stylesheet" href="./codice.css">
 <script src="./codice-dados.js"></script>
 <script src="./codice.js?v=9"></script>
 <script src="./manual-guerra.js?v=70-tatico"></script>
-<link rel="stylesheet" href="./tactical-duel.css?v=70">
+<link rel="stylesheet" href="./tactical-duel.css?v=70.1">
 <script src="./tactical-duel.js?v=70"></script>
 <script src="./militar.js?v=70-tatico"></script>
 <script src="./legados.js?v=aureos1"></script>

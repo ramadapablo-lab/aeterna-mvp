@@ -349,7 +349,7 @@ globalThis.Riquezas=(()=>{
   }catch{showToast('Não foi possível consultar o histórico de existências.');}
  }
  function publicCard(t){
-  return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><span class="realm-presence '+(t.online===true?'online':'')+'" role="img" aria-label="'+(t.online===true?'Online':'Offline')+'"></span><strong>'+esc(t.name)+'</strong>'+seal(t)+'<p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance_name?esc(t.alliance_name):typeof t.alliance==='string'&&t.alliance?esc(t.alliance):t.alliance?'Com aliança':'Sem aliança')+(t.shield_active?' · Escudo ativo':'')+(t.active_title?' · '+esc(t.active_title):'')+'</p>'+(t.coward_until&&Date.parse(t.coward_until)>Mundo.now()?'<p class="military-coward">Marca da Covardia</p>':'')+'</div>';
+  return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><strong>'+esc(t.name)+'</strong> <span class="realm-presence-badge '+(t.online===true?'online':'offline')+'"><i aria-hidden="true"></i>'+(t.online===true?'Online':'Offline')+'</span>'+seal(t)+'<p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance_name?esc(t.alliance_name):typeof t.alliance==='string'&&t.alliance?esc(t.alliance):t.alliance?'Com aliança':'Sem aliança')+(t.shield_active?' · Escudo ativo':'')+(t.active_title?' · '+esc(t.active_title):'')+'</p>'+(t.coward_until&&Date.parse(t.coward_until)>Mundo.now()?'<p class="military-coward">Marca da Covardia</p>':'')+'</div>';
  }
  function reportCard(b){
   const x=b.report;if(!x)return '<div class="raven-flight">◈ Corvo em voo · relatório disponível em instantes '+button('closeReport','Fechar')+'</div>';
