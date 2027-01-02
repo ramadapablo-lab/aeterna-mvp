@@ -29,7 +29,7 @@ globalThis.Militar=(()=>{
  const details=(o,labels)=>Object.entries(labels).map(([k,l])=>line(l,o[k])).join('');
  let activeTab='batalhas', lastReportPayload='', protectionTimer, ownProfile=null, ownRules=null;
  const tabs={batalhas:'Batalhas',rankings:'Rankings',regulamento:'Regulamento'};
- function selectTab(key){if(!Object.hasOwn(tabs,key))return;activeTab=key;root.querySelectorAll('[data-military-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.militaryTab===key)));root.querySelectorAll('[data-military-section]').forEach(e=>e.hidden=e.dataset.militarySection!==key);if(key==='rankings'&&!rankings)loadRankings();}
+ function selectTab(key){if(!Object.hasOwn(tabs,key))return;activeTab=key;root.querySelectorAll('[data-military-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.militaryTab===key)));root.querySelectorAll('[data-military-section]').forEach(e=>e.hidden=e.dataset.militarySection!==key);if(key==='rankings'){if(!rankings)loadRankings();TacticalDuel.ranking(document.getElementById('tacticalRankingPanel'));}}
  function privatePower(p){
   const el=document.getElementById('privateMilitaryPower');if(!el||!p)return;
   const serialized=JSON.stringify(p);if(el.dataset.profile===serialized)return;el.dataset.profile=serialized;const old=el.querySelector('details')?.open;
@@ -53,7 +53,7 @@ globalThis.Militar=(()=>{
   const p=data.profile,c=data.rules;ownProfile=p;ownRules=c;privatePower(p);lastReportPayload='';
   root.innerHTML='<h2>Domínio Militar</h2><nav class="military-tabs" role="tablist" aria-label="Domínio Militar">'+Object.entries(tabs).map(([k,v])=>'<button type="button" role="tab" data-military-tab="'+k+'" aria-controls="military-section-'+k+'">'+v+'</button>').join('')+'</nav>'+
    '<section role="tabpanel" id="military-section-batalhas" data-military-section="batalhas">'+(!data.war_enabled?'<p>Combates ainda indisponíveis.</p>':'')+'<div id="militaryRewardPanel"></div><div id="militaryBattleList"></div><div id="duelPreferences"></div><div id="militaryReports"></div></section>'+
-   '<section role="tabpanel" id="military-section-rankings" data-military-section="rankings"><div id="militaryRankingPanel"></div></section>'+
+   '<section role="tabpanel" id="military-section-rankings" data-military-section="rankings"><div id="tacticalRankingPanel"></div><div id="militaryRankingPanel"></div></section>'+
    '<section role="tabpanel" id="military-section-regulamento" data-military-section="regulamento"><div id="warManual">'+ManualGuerra.html(c)+'</div></section>';
   ManualGuerra.bind(root,c);selectTab(activeTab);renderBattles();renderReports();renderPreferences();renderRewards();renderRankings();
  }
@@ -72,7 +72,7 @@ globalThis.Militar=(()=>{
  const clock=b=>Math.max(0,Math.ceil((Date.parse(b.deadline)-Mundo.now())/1000));
  const isDuel=b=>['duel','alliance_duel'].includes(b.mode);
  const attackDescription=b=>isDuel(b)?b.actor+' desafiou '+b.target:b.actor+(b.grouped?' declarou ataque em grupo':' ataca sozinho')+' contra '+b.target;
- const modeLabel=b=>b.mode==='duel'?'Duelo individual':b.mode==='alliance_duel'?'Duelo de alianças':b.mode==='raid'?'Saque ao habitat':'Ataque pessoal';
+ const modeLabel=b=>b.mode==='duel'?'Duelo Tático':b.mode==='alliance_duel'?'Duelo de alianças':b.mode==='raid'?'Saque ao habitat':'Ataque pessoal';
  const btn=(op,id,title)=>'<button type="button" data-military-op="'+op+'" data-battle="'+esc(id)+'">'+esc(title)+'</button>';
  function renderBattles(){
   const el=document.getElementById('militaryBattleList');if(!el)return;
@@ -80,14 +80,14 @@ globalThis.Militar=(()=>{
   el.innerHTML=
    (coward?'<p class="military-coward">Marca da Covardia até '+esc(new Date(context.coward_until).toLocaleString('pt-BR'))+'</p>':'')+
    (context.battles.length?'<h3>Batalhas em preparação</h3>'+context.battles.map(b=>'<article class="info-box"><strong>'+esc(attackDescription(b))+'</strong><p>'+esc(modeLabel(b))+(isDuel(b)?' · '+esc(b.arena)+' · '+(b.accepted?'Aceito':'Aguardando aceite'):'')+' · <span data-military-clock="'+esc(b.id)+'">'+clock(b)+' s</span></p>'+
-    (isDuel(b)?(b.can_join&&!globalThis.militaryLocked?btn('duel_join',b.id,b.accepted?'Confirmar participação':'Aceitar duelo'):''):!b.locked&&!globalThis.militaryLocked&&clock(b)>0&&['attack_ally','defense_ally'].includes(b.role)?btn(b.role==='attack_ally'?'attack':'defense',b.id,'Enviar reforço · 15% dos meus pontos'):'')+'</article>').join(''):'');
+    (isDuel(b)?(b.can_join&&!globalThis.militaryLocked?btn('duel_join',b.id,b.accepted?'Confirmar participação':'Aceitar duelo')+(b.mode==='duel'&&!b.accepted?btn('duel_decline',b.id,'Recusar'):''):''):!b.locked&&!globalThis.militaryLocked&&clock(b)>0&&['attack_ally','defense_ally'].includes(b.role)?btn(b.role==='attack_ally'?'attack':'defense',b.id,'Enviar reforço · 15% dos meus pontos'):'')+'</article>').join(''):'');
  }
  function renderReports(){
   const el=document.getElementById('militaryReports');if(!el)return;
   if(!context.enabled&&!reports.length){el.innerHTML='';return;}
   const payload=JSON.stringify(reports);if(lastReportPayload===payload)return;lastReportPayload=payload;
   el.innerHTML='<h3>Histórico de batalhas</h3>'+ (reports.length?reports.map(b=>{
-   const r=b.result||{},a=r.attack_team||{},d=r.defense_team||{},win=r.outcome===b.side,outcome=win?'Vitória':r.outcome==='draw'?'Empate':'Derrota';
+   const r=b.result||{};if(r.version==='TACTICAL-1')return TacticalDuel.report(b);const a=r.attack_team||{},d=r.defense_team||{},win=r.outcome===b.side,outcome=win?'Vitória':r.outcome==='draw'?'Empate':'Derrota';
    const avatar=(people,member)=>/^(alvor|nyxel|ametis|solis|zefiro|florael|coralim|rosalia|aquaris|rubion)$/.test(people||'')&&b.mode!=='alliance_duel'?'<img loading="lazy" alt="" src="'+esc(resolvePortrait(member?.portrait_people||people,member?.portrait_tier||2,member?.portrait_variant))+'">':'<span class="military-portrait-fallback" aria-hidden="true">⚔</span>';
    const side=(name,p,role,people,member)=>'<div class="military-report-side">'+avatar(people,member)+'<strong>'+esc(name)+'</strong><small>'+role+'</small><b>'+points(p)+'</b></div>';
    const memberList=(team)=>(team.members||[]).map(m=>'<li>'+esc(m.code)+esc(identity(m.generation))+' · '+esc(m.style)+' · '+(isDuel(b)?'Combatente':m.principal?'Principal':'Reforço')+' · '+esc(points(m.points))+'</li>').join('');
@@ -176,6 +176,7 @@ globalThis.Militar=(()=>{
  }
  function showBattle(b){
   if(dialogId===b.id&&battleDialog){
+   if(b.mode==='duel'&&b.accepted){if(chatGroup)closeChat();TacticalDuel.mount(battleDialog,b.id,closeBattle);return;}
    if(isDuel(b)){battleDialog.querySelector('[data-duel-state]').textContent=b.accepted?'Duelo aceito. Não pode mais ser cancelado.':'Aguardando aceite.';if(b.accepted)battleDialog.querySelector('[data-military-op="duel_cancel"]')?.remove();}
    return;
   }
@@ -184,15 +185,16 @@ globalThis.Militar=(()=>{
   battleDialog.setAttribute('aria-label','Batalha em preparação');
   battleDialog.innerHTML='<h2>'+esc(isDuel(b)?modeLabel(b):b.role==='defender'?'ATAQUE A CAMINHO':'Batalha em preparação')+'</h2><p>'+esc(attackDescription(b))+'</p><p>'+esc(isDuel(b)?b.arena:modeLabel(b))+'</p>'+
    '<strong class="military-countdown" data-military-clock="'+esc(b.id)+'">'+clock(b)+' s</strong>'+
-   (isDuel(b)?'<p data-duel-state>'+(b.accepted?'Duelo aceito. Não pode mais ser cancelado.':'Aguardando aceite.')+'</p><p>Sem saque, sem alteração de escudo. Apenas poder militar.</p>':'<p>Durante a preparação, você só pode conversar com sua aliança'+(b.role==='attacker'?' ou cancelar o ataque':'')+'.</p>')+
+   (isDuel(b)?'<p data-duel-state>'+(b.accepted?'Duelo aceito. Não pode mais ser cancelado.':'Aguardando aceite.')+'</p><p>Sem saque nem alteração de escudo. O duelo individual é tático.</p>':'<p>Durante a preparação, você só pode conversar com sua aliança'+(b.role==='attacker'?' ou cancelar o ataque':'')+'.</p>')+
    (isDuel(b)?(b.can_cancel?btn('duel_cancel',b.id,'Cancelar desafio'):''):(b.role==='attacker'?btn('cancel',b.id,'Cancelar ataque'):''))+
    '<p data-battle-chat-status>Consultando aliança…</p><div data-battle-messages aria-live="polite"></div><form hidden><textarea aria-label="Mensagem à aliança" maxlength="300" required placeholder="Peça reforços…"></textarea><button type="submit">Enviar</button></form>';
   battleDialog.addEventListener('cancel',e=>e.preventDefault());
   battleDialog.addEventListener('click',handleBattleButton);
   battleDialog.querySelector('form').addEventListener('submit',sendChat);
-  document.body.append(battleDialog);battleDialog.showModal();readChat();
+  document.body.append(battleDialog);battleDialog.showModal();if(b.mode==='duel'&&b.accepted)TacticalDuel.mount(battleDialog,b.id,closeBattle);else readChat();
  }
  function closeBattle(){
+  TacticalDuel.unmount();
   if(battleDialog){battleDialog.close();battleDialog.remove();battleDialog=null;}
   dialogId=null;closeChat();
  }
@@ -217,7 +219,7 @@ globalThis.Militar=(()=>{
    globalThis.Riquezas?.militaryListen?.(data.enabled===true);
    const locked=data.battles.find(b=>b.locked);
    globalThis.militaryLocked=!!locked;
-   if(locked)showBattle(locked);else if(was){closeBattle();showToast('Arauto · Batalha encerrada. Confira o resultado no Domínio Militar.');globalThis.Riquezas?.refresh?.();if(typeof renderAll==='function')renderAll(false);}
+   if(locked)showBattle(locked);else if(was){if(!TacticalDuel.active())closeBattle();else TacticalDuel.finish();showToast('Arauto · Batalha encerrada. Confira o resultado no Domínio Militar.');globalThis.Riquezas?.refresh?.();if(typeof renderAll==='function')renderAll(false);}
    for(const b of data.battles){
     if(seen.has(b.id))continue;seen.add(b.id);
     if(isDuel(b)&&!b.locked)showToast('Arauto · '+attackDescription(b)+'. Confira o desafio no Domínio Militar.');
@@ -229,7 +231,7 @@ globalThis.Militar=(()=>{
  }
  async function command(args){
   if(actionBusy)return;actionBusy=true;
-  try{await globalThis.militaryCommand(args);showToast(args.duel?({declare:'Desafio lançado.',join:'Participação confirmada.',cancel:'Desafio cancelado.',block:'Preferência salva.',policy:'Política da aliança salva.'}[args.op]):args.op==='cancel'?'Ataque cancelado.':args.op==='reinforce'?'Reforço enviado.':'Ataque declarado.');}
+  try{await globalThis.militaryCommand(args);showToast(args.duel?({declare:'Desafio lançado.',join:'Participação confirmada.',cancel:'Desafio cancelado.',decline:'Desafio recusado.',block:'Preferência salva.',policy:'Política da aliança salva.'}[args.op]):args.op==='cancel'?'Ataque cancelado.':args.op==='reinforce'?'Reforço enviado.':'Ataque declarado.');}
   catch(e){showToast(e?.message==='EM_COMBATE'?'Você já está em combate.':e?.message||'Não foi possível confirmar a ação.');}
   finally{actionBusy=false;await signal();}
  }
@@ -242,13 +244,14 @@ globalThis.Militar=(()=>{
   const b=e.target.closest('[data-military-op]');if(!b||b.disabled)return;
   const op=b.dataset.militaryOp,id=b.dataset.battle;
   if(op==='duel_join'){if(confirm('Aceitar ou participar deste duelo? Depois do aceite ninguém poderá cancelar.'))command({duel:true,op:'join',battle_id:id});}
+  else if(op==='duel_decline'){command({duel:true,op:'decline',battle_id:id});}
   else if(op==='duel_cancel'){if(confirm('Cancelar este desafio?'))command({duel:true,op:'cancel',battle_id:id});}
   else if(op==='cancel'){if(confirm('Cancelar este ataque?'))command({op:'cancel',battle_id:id});}
   else if(confirm('Enviar reforço para esta batalha? Você ficará bloqueado até a resolução.'+(op==='attack'?' Seu escudo será desativado.':'')))command({op:'reinforce',battle_id:id,side:op});
  }
  async function duel(p){
   if(!context.enabled||globalThis.militaryLocked||actionBusy)return;
-  if(!confirm('Deseja duelar contra '+p.name+'? '+(p.alliance?'2 minutos':'1 minuto')+' desde o desafio. Sem saque nem perda de escudo.'))return;
+  if(!confirm('Deseja duelar contra '+p.name+'? '+(p.alliance?'2 minutos':'1 minuto para aceitar, depois 7 rodadas de 15 segundos')+' desde o desafio. Sem saque nem perda de escudo.'))return;
   return command({duel:true,op:'declare',...(p.alliance?{alliance:p.alliance}:{target:p.target})});
  }
  function renderPreferences(){
@@ -259,7 +262,7 @@ globalThis.Militar=(()=>{
   const b=context.battles.find(x=>isDuel(x)&&x.can_join&&!x.locked&&clock(x)>0);
   if(!b||globalThis.militaryLocked){duelNotice?.remove();duelNotice=null;return;}
   if(!duelNotice){duelNotice=document.createElement('aside');duelNotice.className='duel-notice';duelNotice.addEventListener('click',handleBattleButton);document.body.append(duelNotice);}
-  duelNotice.innerHTML='<strong>'+esc(attackDescription(b))+'</strong><p>'+esc(b.arena)+' · <span data-military-clock="'+esc(b.id)+'">'+clock(b)+' s</span></p>'+btn('duel_join',b.id,b.accepted?'Confirmar participação':'Aceitar duelo');
+  duelNotice.innerHTML='<strong>'+esc(attackDescription(b))+'</strong><p>'+esc(b.arena)+' · <span data-military-clock="'+esc(b.id)+'">'+clock(b)+' s</span></p>'+btn('duel_join',b.id,b.accepted?'Confirmar participação':'Aceitar duelo')+(b.mode==='duel'&&!b.accepted?btn('duel_decline',b.id,'Recusar'):'');
  }
  async function loadDirectory(){
   const el=document.getElementById('duelAllianceDirectory');if(!el||!allianceVisible||!context.enabled)return;
@@ -288,4 +291,3 @@ globalThis.Militar=(()=>{
  root?.addEventListener('click',e=>{const tab=e.target.closest('[data-military-tab]');if(tab){selectTab(tab.dataset.militaryTab);return;}if(e.target.closest('[data-military-refresh]')){refresh();signal();}else if(e.target.closest('[data-rank-refresh]'))loadRankings();else handleBattleButton(e);});
  return {signal,declare,duel,identity,renderExistence,renderProtection,profile:()=>ownProfile,rules:()=>ownRules,enabled:()=>context.enabled,hasAlliance:()=>context.alliance,tab(key){visible=key==='militar';allianceVisible=key==='alianca';realmVisible=key==='perfis';if(visible){refresh();signal();loadRankings();}else generation++;if(allianceVisible||realmVisible||key==='diario')signal();}};
 })();
-

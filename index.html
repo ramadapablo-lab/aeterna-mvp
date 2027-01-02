@@ -1938,7 +1938,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 <div style="display: flex; gap: 12px; align-items: center;">
                   <img src="${resolvePortrait(rc.id, r.portrait_tier || (r.phase==="Infância"?1:r.phase==="Juventude"?2:r.phase==="Maioridade"?3:4), r.portrait_variant)}" onerror="this.src='./inf_${rc.id}.jpg'" style="width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--gold);" />
                   <div>
-                    <div class="mission-title">${safe(r.name)}</div>
+                    <div class="mission-title"><span class="realm-presence ${r.online===true?'online':''}" role="img" aria-label="${r.online===true?'Online':'Offline'}" title="${r.online===true?'Online':'Offline'}"></span>${safe(r.name)}</div>
                     <div class="stat-sub">${rc.name} (${rc.color}) · ${safe(r.style)}</div>
                     <div class="stat-sub">${safe(r.phase)} · Poder ${Number(r.power).toLocaleString("pt-BR")}</div>
                     ${r.coward_until&&Date.parse(r.coward_until)>Mundo.now()?'<span class="badge">Marca da Covardia</span>':''}
@@ -2049,7 +2049,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         await ascCloudQueue;
         const setting=args.duel&&['block','policy'].includes(args.op);
         if(args.op!=='cancel'&&!setting&&!await pushChronicleToCloud(true))throw Error('Sincronize sua crônica antes de combater.');
-        const {data,error}=await sbClient.rpc(args.duel?'duel_action':'military_action',{req:{...args,expected:ascCloudVersions.get(code)}});
+        const {data,error}=await sbClient.rpc(args.duel?'duel_action':'military_action',{req:{...args,tactical_version:1,expected:ascCloudVersions.get(code)}});
         if(error)throw error;
         if((!setting&&!data?.battle_id)||!data?.last_seen)throw Error('Confirme o estado da batalha antes de repetir.');
         if(ascOwner!==owner||state.chronicleCode!==code)throw Error('Sessão alterada.');
@@ -2750,7 +2750,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         bubble.classList.toggle("hidden");
       }
     }
-
     function askGuidePreset(topic) {
       const prog = getProgressInfo();
 
@@ -3681,14 +3680,16 @@ buttons.forEach(b=>b.addEventListener('click',sync));sync();
 <link rel="stylesheet" href="./legados.css">
 <script src="./riqueza-assets.js"></script>
 <script src="./habitat.js?v=10"></script>
-<script src="./riquezas.js?v=15-fortificacoes"></script>
+<script src="./riquezas.js?v=70-carrocas"></script>
 <link rel="stylesheet" href="./rare-trials.css?v=68">
 <script src="./rare-trials.js?v=68"></script>
 <link rel="stylesheet" href="./codice.css">
 <script src="./codice-dados.js"></script>
 <script src="./codice.js?v=9"></script>
-<script src="./manual-guerra.js?v=11-honra"></script>
-<script src="./militar.js?v=13-honra"></script>
+<script src="./manual-guerra.js?v=70-tatico"></script>
+<link rel="stylesheet" href="./tactical-duel.css?v=70">
+<script src="./tactical-duel.js?v=70"></script>
+<script src="./militar.js?v=70-tatico"></script>
 <script src="./legados.js?v=aureos1"></script>
 <script src="./atividades.js?v=2026121803"></script>
 <script src="./atlas.js?v=2026121901"></script>

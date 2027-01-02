@@ -163,7 +163,7 @@ globalThis.Riquezas=(()=>{
    (me.caravan_until&&Date.parse(me.caravan_until)>Mundo.now()?`<p>Caravana Extra ativa até ${time(me.caravan_until)} · 2 carroças com velocidade +50%.</p>`:'') +
    '<h3>Coletas em andamento</h3>'+grid((data.trips||[]).map(x=>tile(esc(label(x.item)),metrics(['Carroças',x.carts],['Retorno','+'+fmt(x.amount)])+'<p>Chegada: '+esc(time(x.due))+(x.extra_carts?' · Velocidade +50%':'')+'</p>')).join('')||empty('Nenhuma carroça em rota.'))+'<h3>Rotas disponíveis</h3>'+
    grid(entries().filter(a=>a.minutes).sort((a,b)=>a.minutes-b.minutes).map(a=>tile(title(a),
-    metrics(['Duração',duration(a.minutes)],['Por carroça',fmt(a.yield)])+'<label>Carroças a enviar '+select('qty',Array.from({length:free},(_,i)=>[i+1,(i+1)+' carroça(s)']))+'</label>'+
+    metrics(['Duração',duration(a.minutes)],['Por carroça',fmt(Math.round(a.yield*(Number(me.home)+1)/2))])+'<label>Carroças a enviar '+select('qty',Array.from({length:free},(_,i)=>[i+1,(i+1)+' carroça(s)']))+'</label>'+
     button('collect','Enviar',{item:a.id},!free))).join(''))+
    '<h3>Arauto</h3>'+(data.notices||[]).map(x=>'<p>'+time(x.at)+' · '+esc(x.body)+'</p>').join('');
  }
@@ -349,7 +349,7 @@ globalThis.Riquezas=(()=>{
   }catch{showToast('Não foi possível consultar o histórico de existências.');}
  }
  function publicCard(t){
-  return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><strong>'+esc(t.name)+'</strong>'+seal(t)+'<p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance_name?esc(t.alliance_name):typeof t.alliance==='string'&&t.alliance?esc(t.alliance):t.alliance?'Com aliança':'Sem aliança')+(t.shield_active?' · Escudo ativo':'')+(t.active_title?' · '+esc(t.active_title):'')+'</p>'+(t.coward_until&&Date.parse(t.coward_until)>Mundo.now()?'<p class="military-coward">Marca da Covardia</p>':'')+'</div>';
+  return '<div class="map-profile"><span class="map-dot '+esc(t.relation)+'"></span><span class="realm-presence '+(t.online===true?'online':'')+'" role="img" aria-label="'+(t.online===true?'Online':'Offline')+'"></span><strong>'+esc(t.name)+'</strong>'+seal(t)+'<p>'+esc(t.style)+' · '+esc(t.phase)+' · Poder '+Number(t.power).toLocaleString('pt-BR')+'</p><p>'+ (t.alliance_name?esc(t.alliance_name):typeof t.alliance==='string'&&t.alliance?esc(t.alliance):t.alliance?'Com aliança':'Sem aliança')+(t.shield_active?' · Escudo ativo':'')+(t.active_title?' · '+esc(t.active_title):'')+'</p>'+(t.coward_until&&Date.parse(t.coward_until)>Mundo.now()?'<p class="military-coward">Marca da Covardia</p>':'')+'</div>';
  }
  function reportCard(b){
   const x=b.report;if(!x)return '<div class="raven-flight">◈ Corvo em voo · relatório disponível em instantes '+button('closeReport','Fechar')+'</div>';
@@ -644,4 +644,3 @@ globalThis.Riquezas=(()=>{
   listen();refresh();
  }};
 })();
-
